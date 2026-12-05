@@ -239,7 +239,9 @@ def main():
             if local:
                 if opts.installed:
                     tree = work / (name + "-source")
-                    run(["git", "clone", "--local", "--shared", local, tree], work)
+                    revision = run(["git", "rev-parse", "HEAD"], local).decode().strip()
+                    run(["git", "clone", "--local", "--shared", "--no-checkout", local, tree], work)
+                    run(["git", "checkout", "--detach", revision], tree)
                 else:
                     tree = shared["checkout"](name, local, work)
                     for module in ("sort", "prng", "hex"):
