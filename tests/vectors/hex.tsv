@@ -1,0 +1,18 @@
+name	source_hex	capacity	status	output_hex
+empty		0	0	
+empty-room		3	0	
+zero	3030	1	0	00
+mixed	303061466666	3	0	00afff
+upper	38304645	3	0	80fe
+digits	30313233343536373839	5	0	0123456789
+letters	616263646566414243444546	6	0	abcdefabcdef
+short	30303031	1	2	
+no-space	4646	0	2	
+odd	66	2	1	
+prefix	30783030	2	1	
+space	2031	1	1	
+newline	300a	1	1	
+invalid-tail	30306667	2	1	
+invalid-short	30673030	0	1	
+nul-input	3000	1	1	
+high-input	ff30	1	1	
