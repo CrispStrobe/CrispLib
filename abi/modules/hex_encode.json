@@ -1,0 +1,83 @@
+{
+  "id": "crisp.hex_encode",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/hex_encode.c",
+  "header": "crisp/hex_encode.h",
+  "includeDirectory": "include",
+  "encoding": "binary octets to lowercase hexadecimal (ASCII)",
+  "symbols": {
+    "encode": "cl_hex_encode"
+  },
+  "heapBytes": 0,
+  "qualificationInputs": "abi/qualification/crisp.hex_encode.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/hex_encode-c/check.c",
+      "replay": "tools/test-hex_encode-core.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/hex_encode-ack/check.p",
+      "replay": "tools/test-hex_encode-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-buffer"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/hex_encode-ack/check.mod",
+      "replay": "tools/test-hex_encode-ack.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/hex_encode-ack/check.bas",
+      "replay": "tools/test-hex_encode-ack.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/hex_encode-cowgol/encode.cow",
+      "replay": "tools/test-hex_encode-cowgol.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/hex_encode-basic/encode.bas",
+      "replay": "tools/test-hex_encode-basic-logo.py",
+      "providers": [
+        "c-buffer",
+        "wasm-c-buffer"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/hex_encode-logo/encode.lgo",
+      "replay": "tools/test-hex_encode-basic-logo.py",
+      "providers": [
+        "c-buffer",
+        "wasm-c-buffer"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/hex_encode-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-buffer"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/hex_encode-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-buffer"
+      ]
+    }
+  }
+}

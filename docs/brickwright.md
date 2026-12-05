@@ -1,6 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-8/SMBUS, CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication, strict Base64 decoding and encoding, Gregorian month lengths and greatest common divisors. The thirteen Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-8/SMBUS, CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding and encoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication, strict Base64 decoding and encoding, Gregorian month lengths and greatest common divisors. Each provider is its own Wasm module, and all of them ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
@@ -347,3 +347,7 @@ sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production
 session and worker builders. Interactive IDE package selection, source
 stepping and physical board execution remain open in CLIB14 and CLIB08.
+
+## Lowercase hexadecimal output
+
+In the JavaScript Stage console, `crispLib.hexEncode(Uint8Array.of(0, 128, 255))` returns `"0080ff"`. In Python, import `hex_encode` from `crisplib` and call `hex_encode([0, 128, 255])` for the same result. Both workers preserve the input and accept at most 32,767 bytes per call. The existing hexadecimal decoder accepts the returned text. [API](hex_encode.md) · [Offline worker results](../reports/2026-12-05/hex_encode.md)

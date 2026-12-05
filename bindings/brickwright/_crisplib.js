@@ -33,6 +33,19 @@ var $builtinmodule = function () {
             return new Sk.builtin.int_(written);
         });
     }
+    function byteEncoder(name, encode, maximum) {
+        return new Sk.builtin.func(function (source) {
+            Sk.builtin.pyCheckArgsLen(name, arguments.length, 1, 1);
+            if (!(source instanceof Sk.builtin.bytes) && !(source instanceof Sk.builtin.list) &&
+                !(source instanceof Sk.builtin.tuple)) {
+                throw new Sk.builtin.TypeError(name + " requires bytes, a list or a tuple");
+            }
+            if (source.v.length > maximum) throw new Sk.builtin.ValueError("source is too long");
+            var octets = source instanceof Sk.builtin.bytes ? source.v :
+                Uint8Array.from(source.v, function (v) { return argument(v, 255, "octet"); });
+            return new Sk.builtin.str(encode(octets));
+        });
+    }
     function crc16(data, state) {
         argument(state, 65535, "state");
         return Sk.misceval.iterFor(Sk.abstr.iter(data), function (octet, previous) {
@@ -135,17 +148,8 @@ var $builtinmodule = function () {
             return new Sk.builtin.int_(self.crispLib.jsonTokenField(text.v, i, f));
         }),
         hex_decode_into: byteDecoder("hex_decode_into", self.crispLib.hexDecodeInto, 65534, 2, 1),
-        base64_encode: new Sk.builtin.func(function (source) {
-            Sk.builtin.pyCheckArgsLen("base64_encode", arguments.length, 1, 1);
-            if (!(source instanceof Sk.builtin.bytes) && !(source instanceof Sk.builtin.list) &&
-                !(source instanceof Sk.builtin.tuple)) {
-                throw new Sk.builtin.TypeError("base64_encode requires bytes, a list or a tuple");
-            }
-            if (source.v.length > 49149) throw new Sk.builtin.ValueError("source is too long");
-            var octets = source instanceof Sk.builtin.bytes ? source.v :
-                Uint8Array.from(source.v, function (v) { return argument(v, 255, "octet"); });
-            return new Sk.builtin.str(self.crispLib.base64Encode(octets));
-        }),
+        hex_encode: byteEncoder("hex_encode", self.crispLib.hexEncode, 32767),
+        base64_encode: byteEncoder("base64_encode", self.crispLib.base64Encode, 49149),
         base64_decode_into: byteDecoder("base64_decode_into", self.crispLib.base64DecodeInto, 65532, 4, 3),
         q8_mul_sat: new Sk.builtin.func(function (a, b) {
             Sk.builtin.pyCheckArgsLen("q8_mul_sat", arguments.length, 2, 2);

@@ -29,7 +29,7 @@ jobs:
             --target em44-wasm --target em22-wasm --em-package "$CRISP_EM_PACKAGE"
       - name: Run search, sort, PRNG, hex, JSON, INI, Q8, Base64 decoding, encoding and combined applications in all ACK languages and runners
         run: |
-          for replay in tools/test-calendar-ack.py tools/measure-calendar-ack.py tools/test-gcd-ack.py tools/measure-gcd-ack.py tools/test-search-ack.py tools/test-sort-ack.py tools/test-prng-ack.py tools/test-hex-ack.py tools/measure-hex-ack.py tools/test-json-ack.py tools/measure-json-ack.py tools/test-ini-ack.py tools/measure-ini-ack.py tools/test-q8-ack.py tools/measure-q8-ack.py tools/test-base64-ack.py tools/measure-base64-ack.py tools/test-crc8-ack.py tools/measure-crc8-ack.py tools/test-base64_encode-ack.py tools/measure-base64_encode-ack.py tools/measure-sort-ack.py tools/measure-prng-ack.py tools/test-ack-pascal-modules.py tools/test-ack-modules.py; do
+          for replay in tools/test-calendar-ack.py tools/measure-calendar-ack.py tools/test-gcd-ack.py tools/measure-gcd-ack.py tools/test-search-ack.py tools/test-sort-ack.py tools/test-prng-ack.py tools/test-hex-ack.py tools/measure-hex-ack.py tools/test-json-ack.py tools/measure-json-ack.py tools/test-ini-ack.py tools/measure-ini-ack.py tools/test-q8-ack.py tools/measure-q8-ack.py tools/test-base64-ack.py tools/measure-base64-ack.py tools/test-crc8-ack.py tools/measure-crc8-ack.py tools/test-base64_encode-ack.py tools/measure-base64_encode-ack.py tools/test-hex_encode-ack.py tools/measure-hex_encode-ack.py tools/measure-sort-ack.py tools/measure-prng-ack.py tools/test-ack-pascal-modules.py tools/test-ack-modules.py; do
             python3 "$replay" \
               --target em44 --target em22 --target linux386 --target cpm --target msdos86 \
               --target em44-wasm --target em22-wasm
@@ -52,6 +52,14 @@ jobs:
           "$ACKDIR/bin/ack" -mem22 -I"$GITHUB_WORKSPACE/include" -o limits.e \
             "$GITHUB_WORKSPACE/tests/base64_encode-ack/limits.c" "$GITHUB_WORKSPACE/c/core/base64_encode.c"
           test "$("$ACKDIR/lib/ack/em_int" limits.e)" = 'EM22 ENCODE LIMITS OK'
+      - name: Measure hexadecimal encoder stack and exercise the EM22 length boundary
+        run: |
+          python3 tools/measure-hex_encode-stack.py --target em22 --target em44 --target cpm
+          mkdir -p "$RUNNER_TEMP/hex-encode-limits"
+          cd "$RUNNER_TEMP/hex-encode-limits"
+          "$ACKDIR/bin/ack" -mem22 -I"$GITHUB_WORKSPACE/include" -o limits.e \
+            "$GITHUB_WORKSPACE/tests/hex_encode-ack/limits.c" "$GITHUB_WORKSPACE/c/core/hex_encode.c"
+          test "$("$ACKDIR/lib/ack/em_int" limits.e)" = 'EM22 HEX ENCODE LIMITS OK'
       - name: Check every signed 16-bit seed through standalone Pascal and the C provider
         run: python3 tools/test-prng-domain.py --target em22 --target em44 --target linux386 --target cpm
       - name: Check the native Pascal and linked C fractional products

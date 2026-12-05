@@ -75,6 +75,14 @@
 450 C%=2
 460 CALL clbb64(CLV%(0),N%,CLV%(0),C%,W%,S%)
 470 IF (S% <> 0) OR (W% <> 2) THEN 900
+471 N%=W%
+472 C%=4
+473 CALL clbhen(CLV%(0),N%,CLV%(0),C%,W%,S%)
+474 IF (S% <> 0) OR (W% <> 4) OR (CLV%(2) <> 102) THEN 900
+475 N%=W%
+476 C%=2
+477 CALL clbhex(CLV%(0),N%,CLV%(0),C%,W%,S%)
+478 IF (S% <> 0) OR (W% <> 2) THEN 900
 480 H%=255
 490 L%=255
 500 FOR V%=0 TO W%-1

@@ -1,0 +1,13 @@
+name	source_hex	capacity	status	output_hex
+empty		0	0	
+empty-room		16	0	
+zero	00	2	0	3030
+leading-zero	09	4	0	3039
+ten	0a	2	0	3061
+high	ff	2	0	6666
+binary	00ff80	6	0	303066663830
+mixed	ab01efdc	9	0	6162303165666463
+all-digits	0123456789abcdef	16	0	30313233343536373839616263646566
+no-room	10	0	2	
+one-short	123456	5	2	
+block-overflow	000102030405060708	16	2	

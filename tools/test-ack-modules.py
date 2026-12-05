@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Execute eleven-module applications in ACK C, Modula-2 and BASIC."""
+"""Execute combined applications in ACK C, Modula-2 and BASIC."""
 import os
 from pathlib import Path
 import shutil
@@ -15,9 +15,9 @@ def exercise(args, target, ext, work):
     program = work / fixture.name
     adapters = [BINDINGS / 'crc_adapter.c', BINDINGS / 'sort_adapter.c', BINDINGS / 'prng_adapter.c',
                 BINDINGS / 'hex_adapter.c', BINDINGS / 'json_adapter.c', BINDINGS / 'ini_adapter.c', BINDINGS / 'q8_adapter.c', BINDINGS / 'base64_adapter.c',
-                BINDINGS / 'base64encode_adapter.c', BINDINGS / 'crc8_adapter.c']
+                BINDINGS / 'base64encode_adapter.c', BINDINGS / 'crc8_adapter.c', BINDINGS / 'hexencode_adapter.c']
     if ext == 'mod':
-        for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex', 'CrispJSON', 'CrispINI', 'CrispQ8', 'CrispBase64', 'CrispB64Enc', 'CrispCRC8', 'CrispCalendar', 'CrispGCD'):
+        for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex', 'CrispJSON', 'CrispINI', 'CrispQ8', 'CrispBase64', 'CrispB64Enc', 'CrispCRC8', 'CrispCalendar', 'CrispGCD', 'CrispHexEnc'):
             shutil.copy(BINDINGS / (name + '.def'), work)
         shutil.copy(fixture, program)
         adapters.append(BINDINGS / 'search_adapter.c')
@@ -32,7 +32,7 @@ def exercise(args, target, ext, work):
         expected = b'C MODULES OK'
     image = work / 'program'
     env = os.environ | {'ACKDIR': str(args.ack)}
-    sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex', 'json', 'ini', 'q8', 'base64', 'base64_encode', 'crc8', 'calendar', 'gcd')]
+    sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex', 'json', 'ini', 'q8', 'base64', 'base64_encode', 'crc8', 'calendar', 'gcd', 'hex_encode')]
     if ext in ('mod', 'bas'):
         adapters.append(BINDINGS / 'calendar_adapter.c')
         adapters.append(BINDINGS / 'gcd_adapter.c')

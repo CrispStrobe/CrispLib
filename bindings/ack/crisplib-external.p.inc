@@ -6,6 +6,7 @@
 #include "crc8-external.p.inc"
 #include "gcd-external.p.inc"
 #include "hex-external.p.inc"
+#include "hexencode-external.p.inc"
 #include "ini-external.p.inc"
 #include "json-external.p.inc"
 #include "prng-external.p.inc"

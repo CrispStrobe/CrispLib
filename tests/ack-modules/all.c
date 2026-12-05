@@ -3,6 +3,7 @@
 #include <crisp/calendar.h>
 #include <crisp/gcd.h>
 #include <crisp/base64.h>
+#include <crisp/hex_encode.h>
 #include <string.h>
 #include <crisp/crc16.h>
 #include <crisp/crc8.h>
@@ -29,6 +30,7 @@ int main(void)
     cl_u8 config[15];
     cl_json_token tokens[3];
     cl_size written;
+    cl_u8 text[6];
     int state;
     int i;
 
@@ -69,7 +71,10 @@ int main(void)
         return 1;
     for (i = 0; i < 3; ++i)
         bytes[i] = (cl_u8)cl_q8_mul_sat(samples[i], 128);
-    if (cl_crc16(bytes, 3, &crc) != CL_OK || crc != 0xdb75)
+    if (cl_hex_encode(bytes, 3, text, sizeof(text), &written) != CL_OK ||
+        cl_hex_decode(text, written, bytes, sizeof(bytes), &written) != CL_OK || written != 3)
+        return 1;
+    if (cl_crc16(bytes, written, &crc) != CL_OK || crc != 0xdb75)
         return 1;
     puts("C MODULES OK");
     return 0;

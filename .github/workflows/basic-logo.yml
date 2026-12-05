@@ -245,5 +245,41 @@ jobs:
             --browser --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" \
             --ack-boot "$ACKDIR/share/ack/cpm/boot.s" --i386-runner "$(command -v qemu-i386)" \
             --cpm-runner "$ACK_CPM_EMU"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 25fc6dbebdd6c78240d31d2f364113552facbc7b
+          path: checkouts/hex-encode-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 58ce12f58794151483958e7f4d88c48e07a02ab0
+          path: checkouts/hex-encode-logo
+          persist-credentials: false
+      - name: Exercise the installed hexadecimal encoder and decoder round trip
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_HEX_ENCODE_ROOT: ${{ github.workspace }}
+        run: |
+          git -C checkouts/hex-encode-basic apply --reverse --check "$GITHUB_WORKSPACE/bindings/basic/hex_encode-frontend.patch"
+          git -C checkouts/hex-encode-logo apply --reverse --check "$GITHUB_WORKSPACE/bindings/logo/hex_encode-installed-frontend.patch"
+          node checkouts/hex-encode-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/hex-encode-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          args=(--installed --basic checkouts/hex-encode-basic --logo checkouts/hex-encode-logo
+                --emcc "$(command -v emcc)")
+          for mode in solo combined; do
+            extra=()
+            if [[ "$mode" == combined ]]; then extra=(--combined); fi
+            python3 tools/test-hex_encode-basic-logo.py "${args[@]}" "${extra[@]}" \
+              --basic-native checkouts/hex-encode-basic/.build/crispbasic-native --clang-dispatch \
+              --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+              --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+            "$RUNNER_TEMP/browser-test/bin/python" tools/test-hex_encode-basic-logo.py "${args[@]}" "${extra[@]}" \
+              --browser --basic-wasm checkouts/hex-encode-basic/.build/wasm
+          done
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require crispbasic crisplogo
