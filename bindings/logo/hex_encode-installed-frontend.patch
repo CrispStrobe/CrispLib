@@ -1,7 +1,7 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -803,10 +803,16 @@ if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_INI_ROOT)
+@@ -810,10 +810,16 @@ if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_INI_ROOT)
      target_include_directories(logo_core PRIVATE "${CRISPLIB_INI_ROOT}" "${CRISPLIB_INI_ROOT}/include")
      target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_INI=1)
  endif()
@@ -22,7 +22,7 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 diff --git a/compiler/compact.c b/compiler/compact.c
 --- a/compiler/compact.c
 +++ b/compiler/compact.c
-@@ -44,6 +44,7 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
+@@ -49,6 +49,7 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
              return false;
          case LC_Q8_MUL:
          case LC_INI_FIELD: case LC_INI_PUT:
@@ -30,7 +30,7 @@ diff --git a/compiler/compact.c b/compiler/compact.c
          case LC_JSON_FIELD: case LC_JSON_PUT: case LC_JSON_TOKENS:
          case LC_HEX_COUNT:
          case LC_HEX_PAIR:
-@@ -135,6 +136,10 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
+@@ -140,6 +141,10 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
          fprintf(e->out, "c_num(%s(c_integer(v[%d]), c_integer(v[%d])))",
                  node->op == LC_INI_PUT ? "cl_front_ini_put" : "cl_front_ini_field", slot, slot + 1);
          break;
@@ -41,7 +41,7 @@ diff --git a/compiler/compact.c b/compiler/compact.c
      case LC_JSON_FIELD: case LC_JSON_PUT: case LC_JSON_TOKENS:
          fprintf(e->out, "c_num(%s(c_integer(v[%d]), c_integer(v[%d])))",
                  node->op == LC_JSON_PUT ? "cl_front_json_put" :
-@@ -298,6 +303,12 @@ bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename,
+@@ -303,6 +308,12 @@ bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename,
              break;
          }
      }
@@ -70,7 +70,7 @@ diff --git a/compiler/compiler.h b/compiler/compiler.h
 diff --git a/compiler/emit.c b/compiler/emit.c
 --- a/compiler/emit.c
 +++ b/compiler/emit.c
-@@ -133,7 +133,8 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
+@@ -159,7 +159,8 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
      }
  
      int a = n->first, b = e->program->nodes[a].next;
@@ -80,7 +80,7 @@ diff --git a/compiler/emit.c b/compiler/emit.c
          n->op == LC_COUNT || n->op == LC_ITEM || n->op == LC_NUMBER_P ||
          n->op == LC_MAKE_LIST || n->op == LC_SENTENCE ||
          n->op == LC_RANDOM || n->op == LC_READWORD || n->op == LC_LOWERCASE || n->op == LC_NOT || n->op == LC_MEMBER_P ||
-@@ -231,6 +232,13 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
+@@ -258,6 +259,13 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
                  n->op == LC_INI_PUT ? "cl_front_ini_put" : "cl_front_ini_field", op, a, op, b);
          break;
      }
@@ -94,7 +94,7 @@ diff --git a/compiler/emit.c b/compiler/emit.c
      case LC_JSON_FIELD: case LC_JSON_PUT: case LC_JSON_TOKENS: {
          const char *op = n->op == LC_JSON_PUT ? "cljsonput" : n->op == LC_JSON_FIELD ? "cljsonfield" : "cljsontokens";
          fprintf(e->out, "lg_num((float)%s(cl_logo_json_integer(lg_numeric(run, \"%s\", value%d)), "
-@@ -467,6 +475,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
+@@ -494,6 +502,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
      Emitter e = { .out = out, .program = program };
      bool lists = false, empty_list = false, readword = false;
      bool seeded_random = false, stages_inputs = false, crc16 = false, search = false, sort = false, prng = false, hex = false, json = false, ini = false, q8 = false;
@@ -102,7 +102,7 @@ diff --git a/compiler/emit.c b/compiler/emit.c
      for (int i = 1; i <= program->node_count; i++) {
          LcOp op = program->nodes[i].op;
          if (op == LC_LIST) {
-@@ -475,6 +484,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
+@@ -502,6 +511,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
          }
          if (op == LC_Q8_MUL) q8 = true;
          if (op == LC_INI_FIELD || op == LC_INI_PUT) ini = true;
@@ -110,7 +110,7 @@ diff --git a/compiler/emit.c b/compiler/emit.c
          if (op == LC_JSON_FIELD || op == LC_JSON_PUT || op == LC_JSON_TOKENS) json = true;
          if (op == LC_HEX_PAIR || op == LC_HEX_COUNT) hex = true;
          if (op == LC_PRNG_NEXT) prng = true;
-@@ -497,6 +507,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
+@@ -524,6 +534,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
      if (fwrite(lc_runtime, 1, sizeof lc_runtime, out) != sizeof lc_runtime) return false;
      if (q8) fputs("\n#include \"bindings/logo/q8-rich.h\"\n", out);
      if (ini) fputs("\n#include \"bindings/logo/ini-number.h\"\n", out);
@@ -121,7 +121,7 @@ diff --git a/compiler/emit.c b/compiler/emit.c
 diff --git a/compiler/frontend.c b/compiler/frontend.c
 --- a/compiler/frontend.c
 +++ b/compiler/frontend.c
-@@ -151,6 +151,9 @@ static const Builtin builtins[] = {
+@@ -134,6 +134,9 @@ static const Builtin builtins[] = {
  #ifdef CRISPLIB_LOGO_INI
      {"clinifield", LC_INI_FIELD, 2, false}, {"cliniput", LC_INI_PUT, 2, false},
  #endif
@@ -131,7 +131,7 @@ diff --git a/compiler/frontend.c b/compiler/frontend.c
  #ifdef CRISPLIB_LOGO_JSON
      {"cljsonfield", LC_JSON_FIELD, 2, false},
      {"cljsonput", LC_JSON_PUT, 2, false}, {"cljsontokens", LC_JSON_TOKENS, 2, false},
-@@ -289,6 +292,8 @@ static int call(Parser *p, CallForm form, unsigned depth, bool tail)
+@@ -272,6 +275,8 @@ static int call(Parser *p, CallForm form, unsigned depth, bool tail)
          fail_at(p, token, "clq8mul expects two inputs");
      if ((op == LC_INI_FIELD || op == LC_INI_PUT) && i != arity)
          fail_at(p, token, "CrispLib INI reporter expects two inputs");
@@ -140,7 +140,7 @@ diff --git a/compiler/frontend.c b/compiler/frontend.c
      if ((op == LC_JSON_FIELD || op == LC_JSON_PUT || op == LC_JSON_TOKENS) && i != arity)
          fail_at(p, token, "CrispLib JSON reporter expects two inputs");
      if (op == LC_HEX_COUNT && i != arity)
-@@ -380,6 +385,7 @@ static int primary(Parser *p, unsigned depth, bool tail)
+@@ -363,6 +368,7 @@ static int primary(Parser *p, unsigned depth, bool tail)
                              builtin->op == LC_SORT_AFTER || builtin->op == LC_PRNG_NEXT || builtin->op == LC_HEX_PAIR || builtin->op == LC_HEX_COUNT ||
                              builtin->op == LC_Q8_MUL ||
                              builtin->op == LC_INI_PUT || builtin->op == LC_INI_FIELD ||

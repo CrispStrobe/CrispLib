@@ -164,7 +164,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: 4a4659f4fe8836b417ede8feab867022baed8f33
+          ref: 58ce12f58794151483958e7f4d88c48e07a02ab0
           path: checkouts/hex-encode-logo
           persist-credentials: false
       - name: Exercise the installed hexadecimal encoder and decoder round trip
