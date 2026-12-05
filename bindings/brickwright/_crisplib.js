@@ -12,6 +12,27 @@ var $builtinmodule = function () {
         }
         return number;
     }
+    function byteDecoder(name, decode, maximum, groupChars, groupBytes) {
+        return new Sk.builtin.func(function (source, output) {
+            Sk.builtin.pyCheckArgsLen(name, arguments.length, 2, 2);
+            if (!(source instanceof Sk.builtin.str) || !(output instanceof Sk.builtin.list)) {
+                throw new Sk.builtin.TypeError(name + " requires a string and a mutable list");
+            }
+            if (source.v.length > maximum) throw new Sk.builtin.ValueError("source is too long");
+            var bytes = new Uint8Array(Math.min(output.v.length, Math.floor(source.v.length / groupChars) * groupBytes));
+            var written;
+            try {
+                written = decode(source.v, bytes);
+            } catch (error) {
+                if (error instanceof SyntaxError || error instanceof RangeError) {
+                    throw new Sk.builtin.ValueError(error.message);
+                }
+                throw error;
+            }
+            for (var i = 0; i < written; ++i) output.v[i] = new Sk.builtin.int_(bytes[i]);
+            return new Sk.builtin.int_(written);
+        });
+    }
     function crc16(data, state) {
         argument(state, 65535, "state");
         return Sk.misceval.iterFor(Sk.abstr.iter(data), function (octet, previous) {
@@ -89,25 +110,8 @@ var $builtinmodule = function () {
             if (!Number.isInteger(i) || !Number.isInteger(f)) return new Sk.builtin.int_(-4);
             return new Sk.builtin.int_(self.crispLib.jsonTokenField(text.v, i, f));
         }),
-        hex_decode_into: new Sk.builtin.func(function (source, output) {
-            Sk.builtin.pyCheckArgsLen("hex_decode_into", arguments.length, 2, 2);
-            if (!(source instanceof Sk.builtin.str) || !(output instanceof Sk.builtin.list)) {
-                throw new Sk.builtin.TypeError("hex_decode_into requires a string and a mutable list");
-            }
-            if (source.v.length > 65534) throw new Sk.builtin.ValueError("source is too long");
-            var bytes = new Uint8Array(Math.min(output.v.length, Math.floor(source.v.length / 2)));
-            var written;
-            try {
-                written = self.crispLib.hexDecodeInto(source.v, bytes);
-            } catch (error) {
-                if (error instanceof SyntaxError || error instanceof RangeError) {
-                    throw new Sk.builtin.ValueError(error.message);
-                }
-                throw error;
-            }
-            for (var i = 0; i < written; ++i) output.v[i] = new Sk.builtin.int_(bytes[i]);
-            return new Sk.builtin.int_(written);
-        }),
+        hex_decode_into: byteDecoder("hex_decode_into", self.crispLib.hexDecodeInto, 65534, 2, 1),
+        base64_decode_into: byteDecoder("base64_decode_into", self.crispLib.base64DecodeInto, 65532, 4, 3),
         q8_mul_sat: new Sk.builtin.func(function (a, b) {
             Sk.builtin.pyCheckArgsLen("q8_mul_sat", arguments.length, 2, 2);
             return new Sk.builtin.int_(self.crispLib.q8MulSat(

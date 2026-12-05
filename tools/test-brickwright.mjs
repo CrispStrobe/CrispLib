@@ -59,6 +59,8 @@ for (const [name, file] of Object.entries({
     sortPy: path.join(root, 'tests/sort-brickwright/check.py'),
     prngJs: path.join(root, 'tests/prng-brickwright/check.js'),
     prngPy: path.join(root, 'tests/prng-brickwright/check.py'),
+    base64Js: path.join(root, 'tests/base64-brickwright/check.js'),
+    base64Py: path.join(root, 'tests/base64-brickwright/check.py'),
     q8Js: path.join(root, 'tests/q8-brickwright/check.js'),
     q8Py: path.join(root, 'tests/q8-brickwright/check.py'),
     iniJs: path.join(root, 'tests/ini-brickwright/check.js'),
@@ -92,15 +94,17 @@ const q8File = await fs.readFile(path.join(root, 'tests/vectors/q8.tsv'), 'utf8'
 const q8Vectors = q8File.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.q8Js = 'const q8Vectors = ' + JSON.stringify(q8Vectors) + ';\n' + fixtures.q8Js;
 fixtures.q8Py = 'q8_vectors = ' + JSON.stringify(q8Vectors) + '\n' + fixtures.q8Py;
-const hexFile = await fs.readFile(path.join(root, 'tests/vectors/hex.tsv'), 'utf8');
-const hexVectors = hexFile.split('\n').slice(1).filter(Boolean).map(line => {
-    const [name, input, capacity, status, output] = line.split('\t');
-    return [name, Buffer.from(input, 'hex').toString('latin1'), Number(capacity), Number(status),
-        [...Buffer.from(output, 'hex')]];
-});
-// Escape controls for both source languages (JSON uses \u0000 for NUL).
-fixtures.hexJs = 'const hexVectors = ' + JSON.stringify(hexVectors) + ';\n' + fixtures.hexJs;
-fixtures.hexPy = 'hex_vectors = ' + JSON.stringify(hexVectors) + '\n' + fixtures.hexPy;
+for (const decoder of ['hex', 'base64']) {
+    const text = await fs.readFile(path.join(root, 'tests/vectors', decoder + '.tsv'), 'utf8');
+    const rows = text.split('\n').slice(1).filter(Boolean).map(line => {
+        const [name, input, capacity, status, output] = line.split('\t');
+        return [name, Buffer.from(input, 'hex').toString('latin1'), Number(capacity), Number(status),
+            [...Buffer.from(output, 'hex')]];
+    });
+    // JSON escapes embedded NUL and newline in the source for both languages.
+    fixtures[decoder + 'Js'] = 'const ' + decoder + 'Vectors = ' + JSON.stringify(rows) + ';\n' + fixtures[decoder + 'Js'];
+    fixtures[decoder + 'Py'] = decoder + '_vectors = ' + JSON.stringify(rows) + '\n' + fixtures[decoder + 'Py'];
+}
 const jsonFile = await fs.readFile(path.join(root, 'tests/vectors/json.tsv'), 'utf8');
 const jsonVectors = jsonFile.trimEnd().split('\n').slice(1).map(line => {
     const [name, source, capacity, result] = line.split('\t');
@@ -154,7 +158,8 @@ try {
             ['javascript', javascript], ['python', checkedImport], ['searchJs', javascript], ['searchPy', python],
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
             ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python],
-            ['iniJs', javascript], ['iniPy', python], ['q8Js', javascript], ['q8Py', python]
+            ['iniJs', javascript], ['iniPy', python], ['q8Js', javascript], ['q8Py', python],
+            ['base64Js', javascript], ['base64Py', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
@@ -167,12 +172,15 @@ try {
     }, {fixtures, integrated: !!args.integrated});
     for (const {name, result} of results) {
         assert.equal(result.status, 'completed', JSON.stringify(result));
-        const expected = name.startsWith('q8') ? 'q8 OK\n' : name.startsWith('ini') ? 'ini OK\n' : name.startsWith('json') ? 'json OK\n' : name.startsWith('hex') ? 'hex OK\n' : name.startsWith('prng') ? 'prng OK\n' : name.startsWith('sort') ? 'sort OK\n' :
-            name.startsWith('search') ? 'search OK\n' : '65535 10673 51700\n51700 51074\n';
+        const module = name.replace(/(?:Js|Py)$/, '');
+        const expected = module === name ? '65535 10673 51700\n51700 51074\n' : module + ' OK\n';
         assert.equal(result.output, expected, name);
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.base64',
+                'brickwright-' + language, 'c/core/base64.c', 'tests/base64-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.q8',
                 'brickwright-' + language, 'c/core/q8.c', 'tests/q8-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
@@ -199,7 +207,7 @@ try {
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex, JSON, INI and Q8.8 multiplication in 32 fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex, JSON, INI, Q8.8 multiplication and Base64 in 36 fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }

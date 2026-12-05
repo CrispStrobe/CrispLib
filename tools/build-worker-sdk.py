@@ -37,6 +37,8 @@ def main():
                              "--max-memory=65536,-z,stack-size=2048")
         json_tokens = compile_module("json", "--export=cl_json_tokens,--export=cl_json_token_field,--export=__heap_base,"
                                      "--max-memory=65536,-z,stack-size=1024")
+        base64_decoder = compile_module("base64", "--export=cl_base64_decode,--export=__heap_base,"
+                                        "--max-memory=131072,-z,stack-size=1024")
         hex_decoder = compile_module("hex", "--export=cl_hex_decode,--export=__heap_base,"
                                      "--max-memory=131072,-z,stack-size=1024")
         sort = compile_module("sort", "--export=cl_sort_i16,--export=__heap_base,"
@@ -50,6 +52,8 @@ def main():
     worker = worker.replace("@SORT_BINDING@", sort_binding)
     hex_binding = (BINDINGS / "hex.js.in").read_text().replace("@HEX_WASM@", hex_decoder)
     worker = worker.replace("@HEX_BINDING@", hex_binding)
+    base64_binding = (BINDINGS / "base64.js.in").read_text().replace("@BASE64_WASM@", base64_decoder)
+    worker = worker.replace("@BASE64_BINDING@", base64_binding)
     json_binding = (BINDINGS / "json.js.in").read_text().replace("@JSON_WASM@", json_tokens)
     worker = worker.replace("@JSON_BINDING@", json_binding)
     ini_binding = (BINDINGS / "ini.js.in").read_text().replace("@INI_WASM@", ini)
