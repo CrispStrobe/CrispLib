@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "json.coh";
+var text: uint8[127];
+sub Probe(n: uint16, capacity: int16, expected: int16) is
+    if ClJsonTokens(&text[0], n, capacity) != expected then ExitWithError(); end if;
+end sub;
+Probe(65535, 0, -4);
+Probe(0, -32767, -4);

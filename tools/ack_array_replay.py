@@ -28,6 +28,7 @@ class Module:
     missing_symbol: bytes
     basic_missing_symbol: bytes
     output: bytes
+    standalone_pascal: bool = True
 
 
 def runner_for(args, target):
@@ -49,6 +50,8 @@ def run_target(module, target, args, work, count, env):
                '-I' + str(BINDINGS), '-I' + str(ROOT / 'pascal/core')]
     runner = runner_for(args, target)
     for route, ext in SUFFIX.items():
+        if route == 'pascal-only' and not module.standalone_pascal:
+            continue
         directory = work / target / route
         directory.mkdir(parents=True)
         if ext == 'mod':
