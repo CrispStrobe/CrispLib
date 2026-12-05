@@ -8,7 +8,7 @@ import tempfile
 from ack_array_replay import ROOT, arguments, runner_for
 
 
-def measure(args, target, work, name, fixture, baseline_output, linked_output):
+def measure(args, target, work, name, fixture, baseline_output, linked_output, missing_symbol=None):
     machine = target.removesuffix('-wasm')
     env = os.environ | {'ACKDIR': str(args.ack)}
     flags = [args.ack / 'bin/ack', '-m' + machine, '-I' + str(ROOT / 'include')]
@@ -24,6 +24,11 @@ def measure(args, target, work, name, fixture, baseline_output, linked_output):
     archive = work / ('lib' + name + '.a')
     build([*flags, *library_flags, '-c.' + obj.split('.')[-1], '-o', obj, source])
     build([args.ack / 'bin/aal', 'qc', archive, obj])
+    if missing_symbol:
+        missing = subprocess.run([*flags, '-DWITH_' + name.upper(), '-o', 'missing.out', fixture],
+                                 cwd=work, env=env, capture_output=True, timeout=90)
+        if not missing.returncode or missing_symbol not in missing.stdout + missing.stderr:
+            raise ValueError(f'{target}: expected missing provider symbol {missing_symbol!r}')
     sizes = []
     for mode in ('baseline', 'unused', name):
         image = work / mode
@@ -43,9 +48,9 @@ def measure(args, target, work, name, fixture, baseline_output, linked_output):
     print(f'{target:10} {baseline:8} {unused:8} {included:8} {included - baseline:+7}')
 
 
-def measure_targets(name, fixture, baseline_output, linked_output):
+def measure_targets(name, fixture, baseline_output, linked_output, *, missing_symbol=None):
     args, targets = arguments(f'Measure {name} archive extraction in executed ACK images.')
     print(f'target     baseline   unused   {name:>6}   delta (bytes)')
     for target in targets:
         with tempfile.TemporaryDirectory(prefix='crisplib-ack-size-') as directory:
-            measure(args, target, Path(directory), name, fixture, baseline_output, linked_output)
+            measure(args, target, Path(directory), name, fixture, baseline_output, linked_output, missing_symbol)

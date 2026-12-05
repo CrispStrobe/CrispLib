@@ -3,4 +3,4 @@
 from ack_archive_size import ROOT, measure_targets
 
 if __name__ == '__main__':
-    measure_targets('q8', ROOT / 'tests/q8-ack/size.c', b'0', b'7')
+    measure_targets('q8', ROOT / 'tests/q8-ack/size.c', b'0', b'7', missing_symbol=b'cl_q8_mul_sat')
