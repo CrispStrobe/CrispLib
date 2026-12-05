@@ -5,18 +5,21 @@ to clhexdecode :length :capacity
   make "clwritten 0
   if (clhexcount :length) < 0 [stop]
   if (clhexcount :capacity) < 0 [stop]
-  localmake "pairs :length / 2
-  if (clhexcount :pairs) < 0 [stop]
-  if (:pairs * 2) < :length [stop]
+  localmake "pairs 0
+  localmake "pending 0
   localmake "hi 0
   localmake "lo 0
   localmake "offset 0
-  repeat :pairs [
-    make "offset (repcount - 1) * 2
-    make "hi clhexread :offset
-    make "lo clhexread (:offset + 1)
-    if (clhexpair :hi :lo) < 0 [stop]
+  repeat :length [
+    if :pending = 0 [make "hi clhexread (repcount - 1)]
+    if :pending = 1 [
+      make "lo clhexread (repcount - 1)
+      if (clhexpair :hi :lo) < 0 [stop]
+      make "pairs :pairs + 1
+    ]
+    make "pending 1 - :pending
   ]
+  if :pending = 1 [stop]
   if :pairs > :capacity [make "clstatus 2 stop]
   repeat :pairs [
     make "offset (repcount - 1) * 2
