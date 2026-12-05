@@ -12,4 +12,6 @@ for (const value of [false, "4", 2.5, NaN, Infinity, 4n, undefined]) {
     }
     throw Error("accepted non-integer " + String(value));
 }
+const checksum = crispLib.crc16(Array.from("123456789", c => c.charCodeAt(0)));
+if (checksum !== 10673 || crispLib.isqrt(checksum) !== 103) throw Error("isqrt of CRC-16");
 console.log("isqrt OK");

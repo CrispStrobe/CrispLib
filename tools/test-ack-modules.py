@@ -15,9 +15,9 @@ def exercise(args, target, fixture, expected, work):
     program = work / fixture.name
     adapters = [BINDINGS / 'crc_adapter.c', BINDINGS / 'sort_adapter.c', BINDINGS / 'prng_adapter.c',
                 BINDINGS / 'hex_adapter.c', BINDINGS / 'json_adapter.c', BINDINGS / 'ini_adapter.c', BINDINGS / 'q8_adapter.c', BINDINGS / 'base64_adapter.c',
-                BINDINGS / 'base64encode_adapter.c', BINDINGS / 'crc8_adapter.c', BINDINGS / 'hexencode_adapter.c', BINDINGS / 'popcount16_adapter.c']
+                BINDINGS / 'base64encode_adapter.c', BINDINGS / 'crc8_adapter.c', BINDINGS / 'hexencode_adapter.c', BINDINGS / 'popcount16_adapter.c', BINDINGS / 'isqrt_adapter.c']
     if ext == 'mod':
-        for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex', 'CrispJSON', 'CrispINI', 'CrispQ8', 'CrispBase64', 'CrispB64Enc', 'CrispCRC8', 'CrispCalendar', 'CrispGCD', 'CrispHexEnc', 'CrispPop16'):
+        for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex', 'CrispJSON', 'CrispINI', 'CrispQ8', 'CrispBase64', 'CrispB64Enc', 'CrispCRC8', 'CrispCalendar', 'CrispGCD', 'CrispHexEnc', 'CrispPop16', 'CrispISqrt'):
             shutil.copy(BINDINGS / (name + '.def'), work)
         shutil.copy(fixture, program)
         adapters.append(BINDINGS / 'search_adapter.c')
@@ -29,7 +29,7 @@ def exercise(args, target, fixture, expected, work):
         adapters = []
     image = work / 'program'
     env = os.environ | {'ACKDIR': str(args.ack)}
-    sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex', 'json', 'ini', 'q8', 'base64', 'base64_encode', 'crc8', 'calendar', 'gcd', 'hex_encode', 'popcount16')]
+    sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex', 'json', 'ini', 'q8', 'base64', 'base64_encode', 'crc8', 'calendar', 'gcd', 'hex_encode', 'popcount16', 'isqrt')]
     if ext in ('mod', 'bas'):
         adapters.append(BINDINGS / 'calendar_adapter.c')
         adapters.append(BINDINGS / 'gcd_adapter.c')
@@ -52,6 +52,7 @@ if __name__ == '__main__':
         ('tests/ack-modules/all.mod', b'M2 MODULES OK'),
         ('tests/ack-modules/all.bas', b'BASIC MODULES OK'),
         ('tests/popcount16-c/combined.c', b''),
+        ('tests/isqrt-c/combined.c', b''),
     )
     for target in targets:
         for path, expected in fixtures:

@@ -18,6 +18,7 @@ jobs:
       - run: python3 tools/check-catalog.py
       - run: python3 tools/test-crc8-core.py
       - run: python3 tools/test-calendar-core.py
+      - run: python3 tools/test-isqrt-core.py
       - run: python3 tools/test-popcount16-core.py
       - run: python3 tools/test-core.py
       - run: python3 tools/test-search-core.py
@@ -142,6 +143,32 @@ jobs:
             packages/scratch-gui/src/lib/crisplib-worker.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - name: Check out the folded population-count consumer head
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/brickwright
+          ref: 4b455a8d85b516722e978beac1ebc977b901eaec
+          path: checkouts/installed-folded
+          sparse-checkout: |
+            overlay/scratch-gui/src/lib/code-execution-workers.js
+            overlay/scratch-gui/src/lib/code-execution-session.js
+            overlay/scratch-gui/src/lib/crisplib-worker.js
+            packages/scratch-gui/src/lib/crisplib-worker.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check out the integer square root consumer head
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/brickwright
+          ref: a75b0bf5010eaecf9135e08965342f403f85076b
+          path: checkouts/installed-isqrt
+          sparse-checkout: |
+            overlay/scratch-gui/src/lib/code-execution-workers.js
+            overlay/scratch-gui/src/lib/code-execution-session.js
+            overlay/scratch-gui/src/lib/crisplib-worker.js
+            packages/scratch-gui/src/lib/crisplib-worker.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: emscripten-core/emsdk
@@ -172,27 +199,15 @@ jobs:
           replay_installed a3503e30ac9e6e0b6dfba0d3f3ff9c0b8f8301a0 checkouts/installed-gcd
           replay_installed 488224e1428fe86fe5ee6a336571e487302b2dbb checkouts/installed-hex-encode
           replay_installed f5ad1a4c9d37657fb34534deebe210f6d4150340 checkouts/installed-popcount16
-      - name: Check out the folded population-count consumer head
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          repository: CrispStrobe/brickwright
-          ref: 4b455a8d85b516722e978beac1ebc977b901eaec
-          path: checkouts/installed-folded
-          sparse-checkout: |
-            overlay/scratch-gui/src/lib/code-execution-workers.js
-            overlay/scratch-gui/src/lib/code-execution-session.js
-            overlay/scratch-gui/src/lib/crisplib-worker.js
-            packages/scratch-gui/src/lib/crisplib-worker.js
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-      - name: Rebuild and replay the complete folded worker in both offline console languages
+          replay_installed cce870d63ab725fbbbf9d819c8ec93677c646c9d checkouts/installed-folded
+      - name: Rebuild the integer square root worker and replay every module in both consoles
         run: |
           export CRISPLIB_EVIDENCE
           CRISPLIB_EVIDENCE=$(mktemp)
-          WASM_CC="$PWD/checkouts/emsdk/upstream/bin/clang"
-          python3 tools/build-worker-sdk.py --cc "$WASM_CC" "$RUNNER_TEMP/crisplib-folded.mjs"
-          node tools/test-brickwright.mjs --integrated --brickwright checkouts/installed-folded \
-            --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/crisplib-folded.mjs" \
+          export WASM_CC="$PWD/checkouts/emsdk/upstream/bin/clang"
+          python3 tools/build-worker-sdk.py --cc "$WASM_CC" "$RUNNER_TEMP/crisplib-isqrt.mjs"
+          node tools/test-brickwright.mjs --integrated --brickwright checkouts/installed-isqrt \
+            --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/crisplib-isqrt.mjs" \
             --playwright tests/brickwright/node_modules/playwright-core/index.mjs
           python3 tools/check-catalog.py --require brickwright-javascript brickwright-python
       - name: Require execution evidence for every catalog module

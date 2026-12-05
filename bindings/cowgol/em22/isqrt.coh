@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+sub ClISqrt(value: int32): (root: int32) is
+    if value < 0 or value > 32767 then
+        root := -1;
+        return;
+    end if;
+    var word := value as int16;
+    @asm "loe ", word;
+    @asm "cal $cl_isqrt";
+    @asm "asp 2";
+    @asm "lfr 2";
+    @asm "ste ", word;
+    root := word as int32;
+end sub;

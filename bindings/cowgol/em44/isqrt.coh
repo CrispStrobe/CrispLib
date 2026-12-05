@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+sub ClISqrt(value: int32): (root: int32) is
+    @asm "loe ", value;
+    @asm "cal $cl_isqrt";
+    @asm "asp 4";
+    @asm "lfr 4";
+    @asm "ste ", root;
+end sub;

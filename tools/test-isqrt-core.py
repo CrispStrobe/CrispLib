@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """Compare the C89 provider against Python's integer square root."""
+from isqrt_vectors import cases
+
 import ctypes
 import math
 import os
@@ -19,10 +21,16 @@ with tempfile.TemporaryDirectory(prefix='crisplib-isqrt-') as directory:
           '-Wall', '-Wextra', '-Werror', '-I' + str(ROOT / 'include')]
     subprocess.run([*cc, fixture, core, '-o', app], check=True)
     subprocess.run([app], check=True)
+    subprocess.run([*cc, ROOT / 'tests/isqrt-c/combined.c', core,
+                    ROOT / 'c/core/prng.c', '-o', app], check=True)
+    subprocess.run([app], check=True)
     subprocess.run([*cc, '-shared', '-fPIC', core, '-o', lib], check=True)
     isqrt = ctypes.CDLL(str(lib)).cl_isqrt
     isqrt.argtypes = [ctypes.c_int]
     isqrt.restype = ctypes.c_int
+    for n, expected in cases():
+        if isqrt(n) != expected:
+            raise AssertionError((n, isqrt(n), expected))
     for n in range(-32768, 32768):
         expected = math.isqrt(n) if n >= 0 else -1
         if isqrt(n) != expected:
