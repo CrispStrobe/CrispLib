@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+sub ClQ8MulSat(a: int16, b: int16): (result: int16) is
+    @asm result, " = cl_q8_mul_sat(", a, ", ", b, ");";
+end sub;

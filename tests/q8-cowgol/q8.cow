@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "q8.coh";
+
+sub Probe(a: int16, b: int16, expected: int16) is
+    if ClQ8MulSat(a, b) != expected then ExitWithError(); end if;
+end sub;
