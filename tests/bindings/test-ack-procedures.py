@@ -35,6 +35,12 @@ class Declarations(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Invalid ACK identifier'):
                     generator['render'](schema)
 
+    def test_pascal_declaration_names_share_one_scope(self):
+        schema = json.loads(generator['SCHEMA'].read_text())
+        schema['modules']['sort']['block'][0] = 'ClSearchData'
+        with self.assertRaisesRegex(ValueError, 'Duplicate Pascal declaration'):
+            generator['render'](schema)
+
     def test_compiled_adapter_signatures(self):
         bindings = ROOT / 'bindings/ack'
         for module, adapter in [('crc16', 'crc'), ('search', 'search'), ('sort', 'sort')]:

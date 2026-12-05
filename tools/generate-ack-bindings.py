@@ -37,7 +37,18 @@ def render(schema):
         raise ValueError('Expected a nonempty ACK v1 procedure schema')
     files = {}
     symbols = set()
-    for module, row in schema['modules'].items():
+    type_names = set()
+    layouts = {}
+    type_section = []
+    includes = []
+    notice = '{ ' + NOTICE + ' }'
+
+    def add(path, lines):
+        if path.lower() in {name.lower() for name in files}:
+            raise ValueError(f'Duplicate output {path}')
+        files[path] = '\n'.join(lines) + '\n'
+
+    for module, row in sorted(schema['modules'].items()):
         identifier(module)
         if set(row) != {'definition', 'block', 'procedures'}:
             raise ValueError(f'{module}: unsupported ACK v1 binding fields')
@@ -47,6 +58,17 @@ def render(schema):
         identifier(m_type)
         if element not in ('i16', 'octet'):
             raise ValueError(f'{module}: unsupported block element {element}')
+        if p_type.lower() in type_names or p_type.lower() in symbols:
+            raise ValueError(f'Duplicate Pascal declaration {p_type}')
+        type_names.add(p_type.lower())
+        # CRC uses Pascal's 1-based packed char block. Signed integer blocks
+        # start at 0 and must share one named type for VAR parameter identity.
+        layout = 'array[0..15] of integer' if element == 'i16' else 'packed array[1..16] of char'
+        add(f'pascal/core/{module}-type.p.inc', [notice, f'type {p_type} = {layout};'])
+        declaration = f'{p_type} = {layouts.get(layout, layout)};'
+        type_section.append(('type ' if not type_section else '     ') + declaration)
+        layouts.setdefault(layout, p_type)
+        includes.append(f'#include "{module}-external.p.inc"')
         m_element = 'INTEGER' if element == 'i16' else 'CHAR'
         pascal = ['{ ' + NOTICE + ' }']
         modula = ['(*$F*)', '(* ' + NOTICE + ' *)', f'DEFINITION MODULE {definition};',
@@ -56,7 +78,7 @@ def render(schema):
             raise ValueError(f'{module}: empty procedure list')
         for procedure, parameters in row['procedures'].items():
             identifier(procedure)
-            if procedure.lower() in symbols:
+            if procedure.lower() in type_names or procedure.lower() in symbols:
                 raise ValueError(f'Duplicate external symbol {procedure}')
             symbols.add(procedure.lower())
             p_args, m_args, c_args = [], [], []
@@ -80,11 +102,11 @@ def render(schema):
             modula.append(f'PROCEDURE {procedure}(' + ';\n    '.join(m_args) + ');')
             c.append(f'void {procedure}(' + ', '.join(c_args) + ');')
         modula.append(f'END {definition}.')
-        for path, lines in [(module + '-external.p.inc', pascal), (definition + '.def', modula),
-                            (module + '-abi.h', c)]:
-            if path.lower() in {name.lower() for name in files}:
-                raise ValueError(f'Duplicate output {path}')
-            files[path] = '\n'.join(lines) + '\n'
+        add(f'bindings/ack/{module}-external.p.inc', pascal)
+        add(f'bindings/ack/{definition}.def', modula)
+        add(f'bindings/ack/{module}-abi.h', c)
+    add('pascal/core/crisplib-types.p.inc', [notice, *type_section])
+    add('bindings/ack/crisplib-external.p.inc', [notice, *includes])
     return files
 
 
@@ -94,7 +116,7 @@ def main():
     args = parser.parse_args()
     files = render(json.loads(SCHEMA.read_text(), object_pairs_hook=unique_keys))
     for filename, contents in files.items():
-        path = ROOT / 'bindings/ack' / filename
+        path = ROOT / filename
         if args.check:
             if not path.is_file() or path.read_bytes() != contents.encode('utf-8'):
                 raise SystemExit(f'Stale binding: {path.relative_to(ROOT)}')

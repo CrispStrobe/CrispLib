@@ -38,6 +38,17 @@ With `SDK` set to the CrispLib checkout and `ACKDIR` to the ACK SDK, the followi
 "$ACKDIR/lib/ack/em_int" sort.out
 ```
 
+## Combining Pascal modules
+
+Include `crisplib-types.p.inc` once, before the program's variables. It declares both `clsortdata` and `clsearchdata` as names for the same Pascal array type, so an array passed by reference to sort can then be passed directly to search. It also declares the CRC block as a separate 1-based packed character array. Individual module type includes remain available to existing single-module programs.
+
+After declaring the variables, include `crisplib-external.p.inc` to call all three C providers. For a standalone program include the individual Pascal routine files instead. A program can also use a native Pascal sort alongside C-backed search and CRC by selecting the corresponding implementation or external include for each module. The [combined Pascal application](../tests/ack-pascal/modules.p) ran all three configurations on native EM22, EM44 and CP/M-80. Each application checks both CRC routines, all 49 ordered pairs from seven signed boundary values, and a search immediately after sorting the same array.
+
+```sh
+python3 tools/test-ack-pascal-modules.py --ack "$ACKDIR" --target em22 --target em44 \
+  --target cpm --cpm-runner "$ACK_CPM_EMU"
+```
+
 ## Cowgol
 
 Cowgol supplies naturally aligned, mutable `int16` elements and calls the C provider directly. Only the pointer and three scalar arguments cross the boundary. The caller guarantees that a non-null pointer addresses at least `count` live entries. A null pointer is accepted for a zero count. The upper bound on count is 32,767 elements, subject to available memory. A pointer to an interior element can be passed with a shorter count and relative bounds. The EM22 and EM44 bindings use two- and four-byte C argument slots respectively. The Cgen binding also runs as an application Wasm build. [Cowgol build examples and toolchain pins](cowgol.md#replay)
@@ -56,14 +67,16 @@ Four ACK callers and nine Cowgol routes each ran the [12 shared vectors](../test
 
 The Pascal/C and Cowgol fixtures detected an ACK CP/M-80 comparison bug. On the pinned compiler, a plain C function returning `left > right` emits EM `cmi 2; tgt`. The 8080 rule lowers the two-byte comparison to subtraction. With the signed extrema `(-32768, 32767)` the wrapped difference gives true, and reversing the arguments gives false. The C helper handles differing signs before comparing same-sign values. This keeps the full signed range available on the affected SDK. [Pinned 8080 lowering](https://github.com/CrispStrobe/ack/blob/734ac2999c30323dda7d699130ee4fa4abbd3ff5/mach/i80/ncg/table#L1733)
 
+The range tests also cover a negative exclusive limit of −32,768 with count and first both zero. On CP/M-80 a standalone Pascal implementation that checked only the relative order of the two bounds accepted this call. Each adapter now rejects negative counts and bounds individually. Both Pascal implementations passed a separate CP/M check over 1,000 triples from ten boundary values.
+
 The tables show complete linked image sizes in bytes. The first table includes the language runtime, validation logic and vector application. EM22 and EM44 ran under both the native and Wasm-hosted full interpreter. Linux i386 ran under QEMU, CP/M-80 in an 8080 emulator and DOS86 in Brickwright's 8086 emulator. Cowgol additionally ran on native Cgen and as a Node-hosted Wasm application.
 
 | Sort fixture | EM22 | EM44 | Linux i386 | CP/M-80 | DOS86 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Standalone Pascal | 3,991 | 4,495 | 9,061 | 9,169 | 6,760 |
-| Pascal with C | 4,271 | 4,859 | 9,178 | 9,424 | 6,870 |
-| Modula-2 with C | 12,455 | 13,137 | 30,757 | 30,746 | 21,748 |
-| ACK BASIC with C | 21,657 | 23,701 | 37,050 | 27,251 | 26,902 |
+| Standalone Pascal | 4,197 | 4,699 | 9,693 | 9,757 | 7,298 |
+| Pascal with C | 4,479 | 5,063 | 9,802 | 10,002 | 7,402 |
+| Modula-2 with C | 12,719 | 13,401 | 31,381 | 31,324 | 22,282 |
+| ACK BASIC with C | 22,721 | 24,781 | 38,950 | 29,047 | 28,264 |
 
 The second table measures a direct C program that prints seven signed 16-bit values as hex. The enabled version calls `cl_sort_i16` on the middle five elements, which include both signed extrema. The runner compares the entire printed array to the independent expected output. Each target executed three images. The first omits the archive. The second supplies it on the link line with no call. The first two images are byte-identical on each target. The third calls the archived provider. The delta includes the call site and status check as well as the extracted code. EM archives compile their members with `-O -LIB` so ACK can extract them selectively.
 

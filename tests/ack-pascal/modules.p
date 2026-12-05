@@ -1,0 +1,40 @@
+#
+{ SPDX-License-Identifier: MIT }
+program modules(output);
+#include "crisplib-types.p.inc"
+var values: clsortdata;
+    bytes: clcrcdata;
+    keys: array[0..6] of integer;
+    i, j, lowindex, highindex, pos, found, hi, lo, status: integer;
+    ok: boolean;
+#include "providers.p.inc"
+
+begin
+  hi := 255; lo := 255;
+  clcrcstep(hi, lo, 65, status);
+  ok := (status = 0) and (hi = 185) and (lo = 21);
+  for i := 1 to 9 do bytes[i] := chr(48 + i);
+  hi := 255; lo := 255;
+  clcrcblock(hi, lo, bytes, 9, status);
+  ok := ok and (status = 0) and (hi = 41) and (lo = 177);
+  keys[0] := -32767; keys[0] := keys[0] - 1;
+  keys[1] := -32767; keys[2] := -1; keys[3] := 0; keys[4] := 1;
+  keys[5] := 32766; keys[6] := 32767;
+  for i := 0 to 6 do
+    for j := 0 to 6 do
+    begin
+      values[0] := keys[i]; values[1] := keys[j];
+      clsearch(values, 1, keys[j], pos, found, status);
+      if (status <> 0) or (pos <> ord(i < j)) or (found <> ord(i = j)) then ok := false;
+
+      if i < j then begin lowindex := i; highindex := j end
+      else begin lowindex := j; highindex := i end;
+      clsort(values, 2, 0, 2, status);
+      if (status <> 0) or (values[0] <> keys[lowindex]) or
+         (values[1] <> keys[highindex]) then ok := false;
+
+      clsearch(values, 2, keys[highindex], pos, found, status);
+      if (status <> 0) or (found <> 1) or (pos <> ord(i <> j)) then ok := false
+    end;
+  if ok then writeln('PASCAL MODULES OK') else writeln('PASCAL MODULES FAILED')
+end.
