@@ -12,6 +12,14 @@ The sixth CrispLib module tokenizes short ASCII documents and exposes type, sour
 | CrispBASIC and CrispLogo | Per language, the interpreter, rich C99 and compact C89 executables, Node/WASI, ACK EM22, EM44, Linux i386, CP/M-80 and a Chromium worker execute the tokenizer. The restricted BASIC browser interpreter uses the statically linked provider. The CP/M applications use the existing per-application 4,096-byte stack setup. [Frontend replay](../../tools/test-json-basic-logo.py) |
 | Brickwright JavaScript and Python | The supplier SDK and installed SDK each ran 24 fresh offline Chromium sessions. The two installed SDK copies matched a fresh build byte for byte. The six-module SDK is 24,161 bytes, including JavaScript, Python bindings and notices. The tokenizer Wasm is 1,954 bytes and has zero imports and one fixed 64 KiB memory page. [Worker API and reproduction](../../docs/brickwright.md) · [Browser replay](../../tools/test-brickwright.mjs) |
 
+## Browser delivery and repeated runs
+
+CrispBASIC built the restricted Wasm interpreter with the C provider, then staged the normal release and made a single-file offline HTML bundle. Both contained the exact CrispLib and upstream jsmn notices. Three successive BASIC programs in one BBCSDL process checked that a new program could neither read the preceding program's tokens nor finish its partially staged text. The downstream release suite passed 22 tests.
+
+CrispLogo built and verified the offline archive, extracted it, verified the relocated directory and executed its worker in Chromium. The stock package contained 23 members. The JSON-only and six-module packages each contained 25, including the two additional MIT notices. Nineteen packaging tests passed on each of the three real builds. A JSON-plus-sort build also qualified. Four evaluations within one host session tested the staged-document reset. The native CTest suite passed 85 tests.
+
+For Brickwright, the installed Node console suite passed all three tests. The pinned worker integration also ran with the browser offline, in separate JavaScript and Skulpt sessions, and rebuilt the installed SDK from its C sources before comparing both copies byte for byte. [Installed frontend replay](../../tools/test-json-basic-logo.py) · [Installed worker replay](../../tools/test-brickwright.mjs)
+
 ## Resource measurements
 
 Each ACK direct C measurement executed a baseline, an unreferenced archive build and a build that counted tokens and inspected a field. The unreferenced archive left the entire image byte-identical to baseline. The deltas include the caller and linked provider along with any additional runtime code. The native and Wasm EM runners executed the same guest image for each of the two machine models.
