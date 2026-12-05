@@ -1,8 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
 MODULE all;
-IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex;
+IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex, CrispJSON;
 FROM InOut IMPORT WriteString, WriteLn;
-VAR values: CrispSort.Values; bytes: CrispCRC.Block;
+VAR values: CrispSort.Values; bytes: CrispCRC.Block; text: CrispJSON.Text;
     i: CARDINAL; hi, lo, status, position, found: INTEGER;
     ok: BOOLEAN;
 BEGIN
@@ -25,6 +25,9 @@ BEGIN
   bytes[0] := '0'; bytes[1] := '0'; bytes[2] := 'f'; bytes[3] := 'F';
   CrispHex.clhexdecode(bytes, 4, bytes, 2, position, status);
   ok := ok AND (status = 0) AND (position = 2) AND (ORD(bytes[0]) = 0) AND (ORD(bytes[1]) = 255);
+  text[0] := '['; text[1] := '1'; text[2] := ']';
+  CrispJSON.cljsontokens(text, 3, 2, status);
+  ok := ok AND (status = 2);
   IF ok THEN WriteString('M2 MODULES OK') ELSE WriteString('M2 MODULES FAILED') END;
   WriteLn
 END all.
