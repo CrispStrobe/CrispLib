@@ -30,11 +30,7 @@ class Module:
     output: bytes
 
 
-def run_target(module, target, args, work, count, env):
-    machine = target.removesuffix('-wasm')
-    ack = args.ack / 'bin/ack'
-    options = [ack, '-m' + machine, '-I' + str(ROOT / 'include'),
-               '-I' + str(BINDINGS), '-I' + str(ROOT / 'pascal/core')]
+def runner_for(args, target):
     runner = {
         'em44': [args.ack / 'lib/ack/em_int'], 'em22': [args.ack / 'lib/ack/em_int'],
         'cpm': [args.cpm_runner],
@@ -43,6 +39,15 @@ def run_target(module, target, args, work, count, env):
     }.get(target)
     if target.endswith('-wasm'):
         runner = ['node', ROOT / 'tests/ack/run-em.mjs', args.em_package]
+    return runner
+
+
+def run_target(module, target, args, work, count, env):
+    machine = target.removesuffix('-wasm')
+    ack = args.ack / 'bin/ack'
+    options = [ack, '-m' + machine, '-I' + str(ROOT / 'include'),
+               '-I' + str(BINDINGS), '-I' + str(ROOT / 'pascal/core')]
+    runner = runner_for(args, target)
     for route, ext in SUFFIX.items():
         directory = work / target / route
         directory.mkdir(parents=True)
@@ -69,8 +74,8 @@ def run_target(module, target, args, work, count, env):
         print(f'{target} {route}: {count} shared vectors + language controls; {program.stat().st_size} bytes')
 
 
-def replay(module, prepare_sources, entrypoint):
-    parser = argparse.ArgumentParser(description=__doc__)
+def arguments(description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--ack', type=Path, default=os.environ.get('ACKDIR'))
     parser.add_argument('--target', choices=TARGETS, action='append')
     parser.add_argument('--cpm-runner', type=Path, default=os.environ.get('ACK_CPM_EMU'))
@@ -86,6 +91,11 @@ def replay(module, prepare_sources, entrypoint):
     for field in ('ack', 'cpm_runner', 'qemu_i386', 'em_package', 'brickwright_gui'):
         if getattr(args, field):
             setattr(args, field, getattr(args, field).resolve())
+    return args, targets
+
+
+def replay(module, prepare_sources, entrypoint):
+    args, targets = arguments(__doc__)
     with tempfile.TemporaryDirectory(prefix='crisplib-ack-array-') as directory:
         work = Path(directory)
         count = prepare_sources(work)

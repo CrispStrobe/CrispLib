@@ -1,0 +1,86 @@
+# Sorting a signed 16-bit range in Pascal, Modula-2, ACK BASIC and Cowgol
+
+Each binding sorts the zero-based half-open range `[first, limit)` in the caller's array. Set `first` to 0 and `limit` to the element count to sort the entire array. Equal bounds select an empty range. Elements outside the range retain their original order and value. Status 0 means success and status 1 means invalid input. The adapter validates the call before writing the first element.
+
+## Pascal, Modula-2 and ACK BASIC
+
+The ACK adapters support a fixed block of 16 native-width integers. Pass the logical count of initialized elements, from 0 through 16, and keep the status variable separate from the array. Every element below the logical count must fit in signed 16 bits, including elements outside the selected range. This is checked on targets with wider integers. Unused slots at or beyond the logical count can be left uninitialized.
+
+| Caller | Declaration and call |
+| --- | --- |
+| Pascal with C provider | Include `sort-type.p.inc`, declare `a: clsortdata`, then include `sort-external.p.inc`. Call `clsort(a, count, first, limit, status)`. |
+| Standalone Pascal | Use the same type and call, and include `sort.p.inc` for the implementation. |
+| Modula-2 | `FROM CrispSort IMPORT Values, clsort;` declares the array type and procedure. Call `clsort(a, count, first, limit, status)`. |
+| ACK BASIC | With default base 0, declare `DIM A%(15)`. Set integer variables for the count and bounds. Use `CALL clbsort(A%(0),N%,L%,H%,S%)`. |
+
+The C-backed routes link `bindings/ack/sort_adapter.c` and `c/core/sort.c`. Pascal and Modula-2 pass the array by reference and the count and bounds by value. BASIC passes references to its first element and four integer variables. The adapter accounts for BASIC's argument order, validates the whole active input, copies it into a 32-byte local block, invokes the C heapsort and writes back only the selected elements. No caller supplies an integer containing a memory address. Standalone Pascal directly sorts its native array using selection sort, with constant workspace and at most 120 signed comparisons for a full block. [C adapter](../bindings/ack/sort_adapter.c) · [Pascal implementation](../pascal/core/sort.p.inc)
+
+For example, this program prints `90 -2 1 4` after sorting the final three elements.
+
+```pascal
+#
+program example(output);
+#include "sort-type.p.inc"
+var a: clsortdata; status: integer;
+#include "sort-external.p.inc"
+begin
+  a[0] := 90; a[1] := 4; a[2] := -2; a[3] := 1;
+  clsort(a, 4, 1, 4, status);
+  if status = 0 then writeln(a[0]:1, ' ', a[1]:1, ' ', a[2]:1, ' ', a[3]:1)
+end.
+```
+
+With `SDK` set to the CrispLib checkout and `ACKDIR` to the ACK SDK, the following commands build and run the example.
+
+```sh
+"$ACKDIR/bin/ack" -mem22 -.p -I"$SDK/include" -I"$SDK/bindings/ack" \
+  -I"$SDK/pascal/core" -o sort.out example.p "$SDK/bindings/ack/sort_adapter.c" "$SDK/c/core/sort.c"
+"$ACKDIR/lib/ack/em_int" sort.out
+```
+
+## Cowgol
+
+Cowgol supplies naturally aligned, mutable `int16` elements and calls the C provider directly. Only the pointer and three scalar arguments cross the boundary. The caller guarantees that a non-null pointer addresses at least `count` live entries. A null pointer is accepted for a zero count. The upper bound on count is 32,767 elements, subject to available memory. A pointer to an interior element can be passed with a shorter count and relative bounds. The EM22 and EM44 bindings use two- and four-byte C argument slots respectively. The Cgen binding also runs as an application Wasm build. [Cowgol build examples and toolchain pins](cowgol.md#replay)
+
+```cowgol
+include "cowgol.coh";
+include "sort.coh";
+var a: int16[] := {90, 4, -2, 1};
+var status := ClSortI16(&a[0], @sizeof a, 1, 4);
+if status != 0 then ExitWithError(); end if;
+```
+
+## Executed coverage
+
+Four ACK callers and nine Cowgol routes each ran the [12 shared vectors](../tests/vectors/sort.tsv). All four ACK callers also exercised invalid bounds, complete 16-element blocks and wide input refusal on the applicable models. Cowgol checked zero-count and invalid pointers, oversize count refusal, arrays inside records with adjacent byte guards, an interior pointer, and mutations across index 255. Native Cgen used alignment traps. Each of the nine Cowgol routes and the three C-backed ACK callers on EM22 rejected a missing C provider. A CP/M-80 regression involving opposite signed extrema was detected by the Pascal/C and Cowgol programs. The C comparison now checks opposite signs explicitly.
+
+The tables show complete linked image sizes in bytes. The first table includes the language runtime, validation logic and vector application. EM22 and EM44 ran under both the native and Wasm-hosted full interpreter. Linux i386 ran under QEMU, CP/M-80 in an 8080 emulator and DOS86 in Brickwright's 8086 emulator. Cowgol additionally ran on native Cgen and as a Node-hosted Wasm application.
+
+| Sort fixture | EM22 | EM44 | Linux i386 | CP/M-80 | DOS86 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standalone Pascal | 3,991 | 4,495 | 9,061 | 9,169 | 6,760 |
+| Pascal with C | 4,271 | 4,859 | 9,178 | 9,424 | 6,870 |
+| Modula-2 with C | 12,455 | 13,137 | 30,757 | 30,746 | 21,748 |
+| ACK BASIC with C | 21,657 | 23,701 | 37,050 | 27,251 | 26,902 |
+
+The second table measures a direct C program that prints seven signed 16-bit values as hex. The enabled version calls `cl_sort_i16` on the middle five elements, which include both signed extrema. The runner compares the entire printed array to the independent expected output. Each target executed three images. The first omits the archive. The second supplies it on the link line with no call. The first two images are byte-identical on each target. The third calls the archived provider. The delta includes the call site and status check as well as the extracted code. EM archives compile their members with `-O -LIB` so ACK can extract them selectively.
+
+| Direct C image | EM22 | EM44 | Linux i386 | CP/M-80 | DOS86 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 1,933 | 2,279 | 4,214 | 5,692 | 3,210 |
+| Unused archive | 1,933 | 2,279 | 4,214 | 5,692 | 3,210 |
+| Sorted range | 2,253 | 2,659 | 4,705 | 6,242 | 3,578 |
+| Added bytes | 320 | 380 | 491 | 550 | 368 |
+
+Use the pinned runners and SDK from the [ACK guide](ack-crc16.md#reproduction). The ACK programs accept the same target and runner options as search. The Cowgol programs accept the routes and SDK arguments from the [Cowgol guide](search-cowgol.md#replay).
+
+```sh
+for script in tools/test-sort-ack.py tools/measure-sort-ack.py; do
+  python3 "$script" --ack "$ACKDIR" --target em22 --target em44 \
+    --target linux386 --qemu-i386 "$(command -v qemu-i386)" \
+    --target cpm --cpm-runner "$ACK_CPM_EMU" \
+    --target msdos86 --brickwright-gui "$CRISP_BRICK_GUI" \
+    --target em22-wasm --target em44-wasm --em-package "$CRISP_EM_PACKAGE"
+done
+python3 tools/test-sort-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
+```
