@@ -10,7 +10,7 @@ From the repository root, check the starting revision before editing. The second
 
 ```sh
 python3 tools/generate-ack-bindings.py --check
-python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/base64_encode-ten-modules.jsonl
+python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/isqrt-sixteen-modules.jsonl
 ```
 
 ## Work already in review
@@ -19,16 +19,16 @@ python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/base6
 | --- | --- |
 | [Five-module PR #12](https://github.com/CrispStrobe/CrispLib/pull/12): CRC-8, Gregorian month length, GCD, hex encoder and population count, folded from #12, #17, #18, #20 and #21 | Rebuild the Brickwright worker once from this revision and fold the matching Brickwright and frontend PRs onto it. Rerun CI on the revisions that will merge. |
 | [Base64 decoder pin repair](https://github.com/CrispStrobe/CrispLib/pull/19) | Replay the installed Logo decoder at the corrected immutable pin and record the result on the existing draft. |
-| [Integer square root branch](https://github.com/CrispStrobe/CrispLib/tree/work/isqrt-consumers) | Before extending integer math, compare its C, Pascal and Logo sources with current main. Run its vectors and identify missing consumer bindings before opening a supplier PR. |
+| [Integer square root #23](https://github.com/CrispStrobe/CrispLib/pull/23) | Merge the [three frontend PRs and supplier](reports/2026-12-05/isqrt.md#installed-revisions) as their applicable CI passes. If a pin changes, replay that frontend and refresh the catalog snapshot. |
 
 ## Next deliverables
 
 | Task | Finish when |
 | --- | --- |
-| **Package the hex codecs offline** (CLIB02/03/13/15). After #20 lands, package both C providers, headers, Pascal sources, descriptors and notices. | Two clean builds produce identical contents. From a relocated unpacked SDK, C and Pascal each encode two bytes and decode them back. Removing a provider or changing a file yields a diagnostic naming the affected input. |
-| **Measure adapter workspace** (CLIB05/08/16). Start with the INI binding on EM22 and CP/M-80. After #18 lands, measure GCD and its division helper on zero and a longest remainder chain. | Record stack high-water marks for the baseline, direct C caller and language adapter separately. Report static workspace, exact capacity and the first rejected input. [Existing stack probes](tools/measure-ini-stack.py) |
+| **Package the hex codecs offline** (CLIB02/03/13/15). After the encoder in #12 lands, package both C providers, headers, Pascal sources, descriptors and notices. | Two clean builds produce identical contents. From a relocated unpacked SDK, C and Pascal each encode two bytes and decode them back. Removing a provider or changing a file yields a diagnostic naming the affected input. |
+| **Measure adapter workspace** (CLIB05/08/16). Start with the INI binding on EM22 and CP/M-80. After GCD in #12 lands, measure GCD and its division helper on zero and a longest remainder chain. | Record stack high-water marks for the baseline, direct C caller and language adapter separately. Report static workspace, exact capacity and the first rejected input. [Existing stack probes](tools/measure-ini-stack.py) |
 | **Verify signed comparison on 8080** (CLIB04/12). Run the [sort reproducer](docs/sort-ack-cowgol.md#executed-coverage) in ACK with −32768 and 32767 in both orders. | Branches and stored Boolean results agree on the 8080 runner. Rerun the CrispLib sort and search fixtures before retiring the sign guard. |
-| **Validate Gregorian dates** (CLIB02/03/05). After #17 lands, implement day validation using its month-length routine. | All nine callers agree on month ends, leap-century boundaries and invalid year, month and day values. |
+| **Validate Gregorian dates** (CLIB02/03/05). After the calendar in #12 lands, implement day validation using its month-length routine. | All nine callers agree on month ends, leap-century boundaries and invalid year, month and day values. |
 
 ## Pascal variant SDK for Brickwright
 

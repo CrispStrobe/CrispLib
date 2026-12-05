@@ -1,5 +1,7 @@
 # Execution records, 5 December 2026
 
+The [integer square root report](isqrt.md) covers the complete input domain, installed frontends, offline Pascal-P5 and the [16-module catalog snapshot](isqrt-sixteen-modules.jsonl).
+
 The [Gregorian calendar report](calendar.md) covers the nine consumer APIs, the measured ACK link costs and the installed browser worker packages.
 
 The [CRC-8 report](crc8.md) records a streaming checksum across all nine consumers, with [nine source-bound receipts](crc8-consumers.jsonl). The [Base64 report](base64.md) covers the decoder baseline. The [GCD qualification](gcd.md) covers all nine language interfaces, the merged JSON worker and the executed target sizes.
