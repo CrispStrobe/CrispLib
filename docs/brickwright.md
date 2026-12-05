@@ -1,17 +1,18 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-16 and signed search. The module is embedded in an ES module
-at build time. The first byte update instantiates it in the worker. Subsequent
-updates reuse that instance, and each new Code-tab session starts fresh.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-16 and signed search. Both Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
 console.log(crispLib.crc16([128, 255], prefix)); // 51700
+const hit = crispLib.lowerBoundI16([-9, -2, -2, 7], -2);
+console.log(hit.position, hit.found); // 1 true
 ```
 
 ```python
-from crisplib import crc16, crc16_byte
+from crisplib import crc16, crc16_byte, lower_bound_i16
 print(crc16([128, 255], crc16([0])))  # 51700
+print(lower_bound_i16([-9, -2, -2, 7], 3))  # (3, False)
 ```
 
 For a checksum over a whole sequence the optional second argument supplies
