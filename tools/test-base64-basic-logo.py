@@ -84,9 +84,9 @@ def source(language, caller, mode, combined):
     return caller
 
 
-def native(language, tree, opts, work, modules):
+def native(language, tree, opts, work, modules, fixtures, cases, prepare, missing_symbol):
     basic = language == "basic"
-    build, app, generated, exe = work / "build", work / FIXTURES[language].name, work / "app.c", work / "app"
+    build, app, generated, exe = work / "build", work / fixtures[language].name, work / "app.c", work / "app"
     core = [SDK / f"c/core/{m}.c" for m in modules]
     if basic:
         if opts.basic_native:
@@ -104,25 +104,25 @@ def native(language, tree, opts, work, modules):
         if basic:
             compact = ["--numeric-profile", "portable-integer"] if dialect == "c89" else []
             run(["node", tree / "bin/crispbasic.mjs", "compile", app, "--target", target, "--emit-c",
-                 "-o", generated, *compact, *[f"--allow-crisplib-{m}" for m in modules]], work)
+                 "-o", generated, *compact, *["--allow-crisplib-" + m.replace("_", "-") for m in modules]], work)
         else:
             run([build / "logoc", "--target", dialect, app, "-o", generated], work)
 
     ack = opts.ack_sdk
     cpm = shared["cpm_model"](ack, opts.ack_boot, work) if opts.cpm_runner else None
-    for name, caller, expected in programs(language, opts.combined):
-        label = f"{language} Base64 {name}"
+    for name, caller, expected in cases(language, opts.combined):
+        label = f"{language} {modules[0]} {name}"
         if basic and opts.basic_native:
-            app.write_text(source(language, caller, "interpreter", opts.combined))
+            app.write_text(prepare(language, caller, "interpreter", opts.combined))
             check(label + " BBCSDL", [opts.basic_native, app], expected, work, env=dict(os.environ, LD_PRELOAD=str(shim)))
-        app.write_text(source(language, caller, "compiled", opts.combined))
+        app.write_text(prepare(language, caller, "compiled", opts.combined))
         if not basic:
             check(label + " interpreter", [build / "logo", app], expected, work)
         for dialect in ["c99", "c89"]:
             emit(dialect)
             cc = [opts.cc, "-std=" + dialect, "-pedantic-errors", *INCLUDES, generated]
             if name == "example":
-                run([*cc, "-lm", "-o", exe], work, reject="cl_base64_decode")
+                run([*cc, "-lm", "-o", exe], work, reject=missing_symbol)
             run([*cc, *core, "-lm", "-o", exe], work)
             check(label + " host " + dialect, [exe], expected, work)
         if opts.emcc:
@@ -141,21 +141,19 @@ def native(language, tree, opts, work, modules):
                     run([ack / "bin/ack", "-m" + model, "-.c", *INCLUDES, "-o", image, generated, *core], work,
                         env=dict(os.environ, ACKDIR=str(ack)))
                     check(label + " ACK " + model, [runner, image], expected, work)
-    if not opts.combined:
-        success("crisp.base64", "crisp" + language, CORE, FIXTURES[language], __file__)
 
 
-def basic_browser(tree, opts, public, work):
+def basic_browser(tree, opts, public, work, fixture, module, receipt_key):
     shutil.copytree(tree / "src", public / "basic/src")
     release = work / "basic-release"
     run(["node", tree / "scripts/stage-release.mjs", "--from", opts.basic_wasm, "--out", release], work)
     receipt = json.loads((opts.basic_wasm / "build.json").read_text())
-    inputs = {item["path"]: item["sha256"] for item in receipt["crisplibBase64Inputs"]}
-    for path in ("include/crisp/types.h", "bindings/shared/base64-stage.h", "include/crisp/base64.h", "c/core/base64.c", "LICENSE"):
+    inputs = {item["path"]: item["sha256"] for item in receipt[receipt_key]}
+    for path in ("include/crisp/types.h", f"bindings/shared/{module}-stage.h", f"include/crisp/{module}.h", f"c/core/{module}.c", "LICENSE"):
         if inputs.get(path) != hashlib.sha256((SDK / path).read_bytes()).hexdigest():
             raise RuntimeError("incorrect BASIC browser input: " + path)
     html = work / "offline.html"
-    run(["node", tree / "bin/crispbasic.mjs", "bundle", FIXTURES["basic"], "--target", "web", "--profile", "headless",
+    run(["node", tree / "bin/crispbasic.mjs", "bundle", fixture, "--target", "web", "--profile", "headless",
          "--module", release / "crispbasic.mjs", "--output", html], work)
     notice = (SDK / "LICENSE").read_bytes()
     if (release / "CRISPLIB-LICENSE.txt").read_bytes() != notice or json.dumps(notice.decode())[1:-1] not in html.read_text():
@@ -189,7 +187,7 @@ def logo_browser(tree, opts, public, work, modules):
         p = tree / "core/crisplib" / dest
         p.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SDK / src, p)
-    run(["python3", "scripts/build_wasm.py", *["--with-crisplib-" + m for m in modules],
+    run(["python3", "scripts/build_wasm.py", *["--with-crisplib-" + m.replace("_", "-") for m in modules],
          "--emcc", opts.emcc, "--work-dir", work / "link", "--output", runtime], tree)
     inputs = {r["path"]: r["sha256"] for r in json.loads((runtime / "build.json").read_text())["inputs"]}
     for dest, src in files.items():
@@ -207,7 +205,9 @@ def logo_browser(tree, opts, public, work, modules):
          "BrowserPackageTests.test_optional_notices_match_selected_compilation_profile"], tree)
 
 
-def main():
+def main(module="base64", fixtures=FIXTURES, cases_for=programs, prepare=source,
+         dependencies=PREVIOUS, missing_symbol="cl_base64_decode", receipt_key="crisplibBase64Inputs",
+         put_name="clb64put", replay=__file__):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("basic", "logo", "basic-native", "emcc", "ack-sdk", "i386-runner", "cpm-runner",
                  "ack-boot", "chromium", "basic-wasm"):
@@ -223,8 +223,8 @@ def main():
         parser.error("BASIC browser needs --basic-wasm and Logo browser needs --emcc")
     if opts.cpm_runner and not (opts.ack_sdk and opts.ack_boot):
         parser.error("CP/M needs an ACK SDK and boot file")
-    modules = ["base64", *PREVIOUS] if opts.combined else ["base64"]
-    with tempfile.TemporaryDirectory(prefix="crisplib-base64-") as tmp:
+    modules = [module, *dependencies] if opts.combined else [module]
+    with tempfile.TemporaryDirectory(prefix="crisplib-" + module + "-") as tmp:
         work = Path(tmp)
         public = work / "public"
         cases = []
@@ -235,18 +235,20 @@ def main():
             local = work / language
             local.mkdir()
             if not opts.browser:
-                native(language, tree, opts, local, modules)
+                native(language, tree, opts, local, modules, fixtures, cases_for, prepare, missing_symbol)
+                if not opts.combined:
+                    success("crisp." + module, "crisp" + language, SDK / f"c/core/{module}.c", fixtures[language], replay)
                 continue
             if language == "basic":
-                basic_browser(tree, opts, public, local)
+                basic_browser(tree, opts, public, local, fixtures["basic"], module, receipt_key)
             else:
                 checkout = local / "source"
                 run(["git", "clone", "--local", "--shared", tree, checkout], local)
                 logo_browser(checkout, opts, public, local, modules)
-            cases.extend((language, source(language, caller, "standalone", opts.combined), expected, False)
-                         for _, caller, expected in programs(language, opts.combined))
+            cases.extend((language, prepare(language, caller, "standalone", opts.combined), expected, False)
+                         for _, caller, expected in cases_for(language, opts.combined))
         if cases and not opts.combined and opts.logo:
-            cases.append(("logo", 'print clb64put 0 "bad\n', [], True))
+            cases.append(("logo", f'print {put_name} 0 "bad\n', [], True))
         if cases:
             worker = runpy.run_path(str(Path(__file__).with_name("test-basic-logo-browser.py")))
             worker["run_workers"](public, cases, opts.chromium)

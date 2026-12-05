@@ -217,6 +217,26 @@ a final XOR of zero. Both arguments must be integers. A state or octet outside
 0–255 returns −1, including large integers. Booleans, strings and fractional
 values raise `TypeError`.
 
+## Encode bytes as Base64
+
+The JavaScript console takes a `Uint8Array`, including a view into a larger array. Python takes `bytes`, a list or a tuple of integers from 0 to 255. Each call returns a string in the standard Base64 alphabet. One trailing byte produces two padding characters, and two trailing bytes produce one. Empty input returns an empty string.
+
+```js
+const text = crispLib.base64Encode(Uint8Array.of(0, 255)); // "AP8="
+const bytes = new Uint8Array(2);
+console.log(crispLib.base64DecodeInto(text, bytes), bytes[1]); // 2 255
+```
+
+```python
+from crisplib import base64_encode, base64_decode_into
+text = base64_encode(bytes([0, 255]))
+output = [0, 0]
+assert text == "AP8=" and base64_decode_into(text, output) == 2
+assert output == [0, 255]
+```
+
+The worker accepts up to 49,149 source bytes, which produce 65,532 characters. It copies the input to the encoder's private Wasm memory and preserves the caller's data. Excess input raises `RangeError` in JavaScript and `ValueError` in Python. Python rejects noninteger elements (including booleans) with `TypeError` and out-of-range integers with `ValueError`.
+
 ## Build and replay
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
@@ -242,8 +262,9 @@ The Base64 decoder occupies 797 bytes, imports nothing and starts with a single 
 `0672285dddfafa85e8e60073372a46f87a86f08c92d4d2529db84b6a01f9cb84`.
 The CRC-8/SMBUS provider occupies 289 bytes, imports nothing and starts with zero memory pages. Its SHA-256 is
 `f7f8b653004f543b1cc254e4e5bdffe1ec033b1a76c0e79b83a3790c6cbae0e9`.
-The complete generated ES module is 36,168 bytes. It contains both MIT notices and the inih BSD-3-Clause notice. Its SHA-256 for this toolchain is
-`8283d59f652edeba8008ae8b4ef78cf45334b18978286b9de1baa8b94157afc8`.
+The Base64 encoder occupies 686 bytes and uses one initial 64 KiB page, with a maximum of two. Its Wasm module has zero imports and SHA-256
+`10e945a0b5af5fb912cac560dc6b4409d400134b176b73860fbe92ae308b2acd`.
+The generated ES module retains both MIT notices and the inih BSD-3-Clause notice.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -256,10 +277,10 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
-worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2317)
-to check the installed module byte-for-byte and exercise the downstream
-builders directly.
+worker builders. To replay an installed worker, use the matching
+CrispLib revision and pass `--integrated` with the corresponding Brickwright
+checkout. This checks both installed SDK copies byte for byte before running
+the console fixtures. [Base64 encoder integration](https://github.com/CrispStrobe/brickwright/pull/2315) · [CRC-8 integration](https://github.com/CrispStrobe/brickwright/pull/2317)
 
 For catalog execution evidence, start a fresh file and export its path in
 `CRISPLIB_EVIDENCE`. Set `WASM_CC` to the same Wasm compiler used to build
@@ -279,6 +300,7 @@ The INI fixture extracts a hexadecimal payload from a named section, decodes it,
 The Q8.8 fixtures run all 36 shared vectors, reject invalid inputs on both operand positions and pass the scaled JSON token count through sort, search, PRNG and CRC in the eight-module program.
 The CRC-8 fixtures check all 24 shared byte transitions, the published 0xF4 checksum and zero residue after Base64 decoding, wide integers and rejected types in either argument.
 The Base64 fixtures decode an INI value and checksum its bytes, run the shared canonical and malformed inputs, verify untouched destination suffixes, reject type and Unicode errors and fill 49,149 bytes on the maximum-size path.
+The encoder returned the expected strings for all 15 successful shared vectors, including empty input, canonical tails and binary data. It encoded 49,149 bytes, refused 49,150, and passed the encoded JSON to the decoder in a program that exercised all ten modules. The installed overlay and package matched the 37,444-byte SDK above. The independent source run used LLVM 19. The installed replay rebuilt both shipped copies byte-for-byte with the LLVM in Emscripten 4.0.23. Each run emitted 20 source-bound catalog records, one per module and worker language.
 The sort checks cover the common vectors, input aliases, untouched
 sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production

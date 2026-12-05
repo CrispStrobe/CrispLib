@@ -123,6 +123,17 @@ var $builtinmodule = function () {
             return new Sk.builtin.int_(self.crispLib.jsonTokenField(text.v, i, f));
         }),
         hex_decode_into: byteDecoder("hex_decode_into", self.crispLib.hexDecodeInto, 65534, 2, 1),
+        base64_encode: new Sk.builtin.func(function (source) {
+            Sk.builtin.pyCheckArgsLen("base64_encode", arguments.length, 1, 1);
+            if (!(source instanceof Sk.builtin.bytes) && !(source instanceof Sk.builtin.list) &&
+                !(source instanceof Sk.builtin.tuple)) {
+                throw new Sk.builtin.TypeError("base64_encode requires bytes, a list or a tuple");
+            }
+            if (source.v.length > 49149) throw new Sk.builtin.ValueError("source is too long");
+            var octets = source instanceof Sk.builtin.bytes ? source.v :
+                Uint8Array.from(source.v, function (v) { return argument(v, 255, "octet"); });
+            return new Sk.builtin.str(self.crispLib.base64Encode(octets));
+        }),
         base64_decode_into: byteDecoder("base64_decode_into", self.crispLib.base64DecodeInto, 65532, 4, 3),
         q8_mul_sat: new Sk.builtin.func(function (a, b) {
             Sk.builtin.pyCheckArgsLen("q8_mul_sat", arguments.length, 2, 2);

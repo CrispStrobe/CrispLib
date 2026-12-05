@@ -24,6 +24,7 @@ jobs:
       - run: python3 tools/test-json-core.py
       - run: python3 tools/test-hex-core.py
       - run: python3 tools/test-base64-core.py
+      - run: python3 tools/test-base64_encode-core.py
       - run: python3 tools/test-prng-core.py
       - run: python3 tools/test-q8-core.py
       - run: python3 tools/generate-ack-bindings.py --check
@@ -39,6 +40,9 @@ jobs:
       - name: Start a fresh execution record
         run: echo "CRISPLIB_EVIDENCE=$(mktemp "$RUNNER_TEMP/crisplib-evidence.XXXXXXXX")" >> "$GITHUB_ENV"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/brickwright
@@ -67,8 +71,21 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/brickwright
-          ref: f3d2082dd3290ff2fc1caa35c31a5a72706d27f0
+          ref: 25f4a8be75c6f19d2a3abe4f1da577d83598a4ab
           path: checkouts/installed-brickwright
+          sparse-checkout: |
+            overlay/scratch-gui/src/lib/code-execution-workers.js
+            overlay/scratch-gui/src/lib/code-execution-session.js
+            overlay/scratch-gui/src/lib/crisplib-worker.js
+            packages/scratch-gui/src/lib/crisplib-worker.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check out the deployed CRC-8 Code-tab worker
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/brickwright
+          ref: f3d2082dd3290ff2fc1caa35c31a5a72706d27f0
+          path: checkouts/installed-crc8
           sparse-checkout: |
             overlay/scratch-gui/src/lib/code-execution-workers.js
             overlay/scratch-gui/src/lib/code-execution-session.js
@@ -86,11 +103,21 @@ jobs:
         run: |
           checkouts/emsdk/emsdk install 4.0.23
           export WASM_CC="$PWD/checkouts/emsdk/upstream/bin/clang"
-          export CRISPLIB_EVIDENCE="$(mktemp)"
-          python3 tools/build-worker-sdk.py --cc "$WASM_CC" "$RUNNER_TEMP/installed.mjs"
-          node tools/test-brickwright.mjs --integrated --brickwright checkouts/installed-brickwright \
-            --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/installed.mjs" \
-            --playwright tests/brickwright/node_modules/playwright-core/index.mjs
-          python3 tools/check-catalog.py --require brickwright-javascript brickwright-python
+          replay_installed() (
+            set -eo pipefail
+            local revision="$1" checkout="$2"
+            local source
+            source=$(mktemp -d "$RUNNER_TEMP/crisplib-installed.XXXXXXXX")
+            git archive "$revision" | tar -xf - -C "$source"
+            export CRISPLIB_EVIDENCE
+            CRISPLIB_EVIDENCE=$(mktemp)
+            python3 "$source/tools/build-worker-sdk.py" --cc "$WASM_CC" "$source/installed.mjs"
+            node "$source/tools/test-brickwright.mjs" --integrated --brickwright "$checkout" \
+              --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$source/installed.mjs" \
+              --playwright tests/brickwright/node_modules/playwright-core/index.mjs
+            python3 "$source/tools/check-catalog.py" --require brickwright-javascript brickwright-python
+          )
+          replay_installed e3b8c33f41c8e4bcd49cbebf56c888c02f59c1d2 checkouts/installed-brickwright
+          replay_installed 806bdc0f6d93ec2c90388704b2d63997b3f5b0b1 checkouts/installed-crc8
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require brickwright-javascript brickwright-python
