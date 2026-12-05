@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Run the real Brickwright Code-tab session and worker builders in a browser.
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
@@ -73,6 +74,13 @@ try {
     for (const {language, result} of results) {
         assert.equal(result.status, 'completed', JSON.stringify(result));
         assert.equal(result.output, '65535 10673 51700\n51700 51074\n', language);
+    }
+    if (process.env.CRISPLIB_EVIDENCE) {
+        for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.crc16',
+                'brickwright-' + language, 'c/core/crc16.c', 'tests/brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+        }
     }
     console.log('Brickwright offline JavaScript and Skulpt passed in four fresh workers; Chromium ' + browser.version());
 } finally {

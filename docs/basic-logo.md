@@ -12,7 +12,10 @@ Start the state at 65535. Each `FNclcrc16(state,octet)` returns an integer
 in 0…65535. Numeric inputs must be integral and in range (0…65535 for the
 state, 0…255 for the byte). A value outside those bounds returns −1 on the
 qualified routes. The compact compiler admits whole numbers only. The
-interpreter and rich compiler also check fractional numeric arguments.
+interpreter and rich compiler also check fractional numeric arguments. String
+arguments raise BBC BASIC type mismatch (ERR 6). The first string argument
+raises the error before evaluating the next argument. Compact C89 rejects
+string expressions during compilation.
 
 ```basic
 crc%=65535
@@ -75,6 +78,9 @@ The output is 41 and 177 (hexadecimal 29 and B1). Each reporter calls the
 real byte-update routine once and selects the requested result octet.
 Each takes three integral byte values. Integer values outside 0…255 return −1.
 Nonnumeric values are handled by the Logo evaluator's numeric-input diagnostic.
+Each route converts all three inputs in order before returning −1 for a range
+failure. For instance, an earlier value of 256 followed by a nonnumeric word
+still produces the type diagnostic.
 Each compiler retains its own dialect rules for numeric words and fractions.
 
 Apply `bindings/logo/frontend.patch` to a clean CrispLogo checkout at

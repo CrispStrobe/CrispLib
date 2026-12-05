@@ -4,6 +4,7 @@
 import argparse
 import os
 from pathlib import Path
+from catalog_evidence import success
 import subprocess
 import sys
 import tempfile
@@ -109,6 +110,7 @@ def main():
         expected = EXPECTED.replace(b"\n", b"\r\n") if args.route in ("cpm", "msdos86") else EXPECTED
         if output != expected:
             raise SystemExit(f"{args.route}: expected {expected!r}, got {output!r}")
+    success("crisp.crc16", "cowgol", CORE, FIXTURE, __file__)
     print(f"Cowgol {args.route} CRC-16: {output.decode().splitlines()}")
 
 

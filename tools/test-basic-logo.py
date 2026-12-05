@@ -9,6 +9,7 @@ import platform
 import subprocess
 import tempfile
 from pathlib import Path
+from catalog_evidence import success
 
 SDK = Path(__file__).resolve().parents[1]
 CORE = SDK / "c/core/crc16.c"
@@ -94,18 +95,29 @@ def check(label, cmd, expected, work, env=None):
     print(f"PASS {label}", flush=True)
 
 
+def numbered_basic(program, directory):
+    source = program.read_text() + (SDK / "bindings/basic/interpreter.bas").read_text()
+    numbered = directory / "numbered.bas"
+    numbered.write_text("".join(f"{i} {s}\n" for i, s in enumerate(source.splitlines(), 1)))
+    return numbered
+
+
 def qualify(language, source, options, work):
     checkout_dir = checkout(language, source, work)
     directory = work / language
     directory.mkdir()
     app, expected = corpus(language, directory)
     cc = options.cc
+    basic_errors = SDK / "tests/basic/type-errors.bas"
+    logo_error = SDK / "tests/logo/type-error.lgo"
+    rich_logo_error = "doesn't like bad as input"
     if language == "logo":
         build = directory / "build"
         run(["cmake", "-S", checkout_dir, "-B", build, "-DBUILD_FOR_HOST=ON",
              f"-DCMAKE_C_COMPILER={cc}", f"-DCRISPLIB_ROOT={SDK}"], work)
         run(["cmake", "--build", build, "--target", "logo", "logoc", "--parallel", "4"], work)
         check("Logo native interpreter", [build / "logo", app], expected, directory)
+        run([build / "logo", logo_error], directory, reject=rich_logo_error)
     else:
         basic_cli = ["node", checkout_dir / "bin/crispbasic.mjs", "compile"]
         run([*basic_cli, app, "--emit-c", "-o", directory / "no-feature.c"],
@@ -115,19 +127,18 @@ def qualify(language, source, options, work):
             extra = ["-DCL_BBCSDL_CLANG_DISPATCH"] if options.clang_dispatch else []
             run([cc, "-std=c99", "-fPIC", "-shared", *extra, *INCLUDES,
                  SDK / "bindings/basic/interpreter.c", CORE, "-o", shim], directory)
-            interpreter_source = app.read_text() + (SDK / "bindings/basic/interpreter.bas").read_text()
-            numbered = directory / "numbered.bas"
-            numbered.write_text("".join(f"{i} {s}\n" for i, s in enumerate(interpreter_source.splitlines(), 1)))
-            check("BBCSDL native interpreter", [options.basic_native, numbered], expected,
-                  directory, env=dict(os.environ, LD_PRELOAD=str(shim)))
+            for program, wanted in [(app, expected), (basic_errors, [6, 6, -1, -1])]:
+                check("BBCSDL native interpreter " + program.name,
+                      [options.basic_native, numbered_basic(program, directory)], wanted,
+                      directory, env=dict(os.environ, LD_PRELOAD=str(shim)))
     generated = directory / "app.c"
 
-    def emit(dialect, target="native"):
+    def emit(dialect, target="native", program=app):
         if language == "logo":
-            run([build / "logoc", "--target", dialect, app, "-o", generated], directory)
+            run([build / "logoc", "--target", dialect, program, "-o", generated], directory)
         else:
             profile = ["--numeric-profile", "portable-integer"] if dialect == "c89" else []
-            run([*basic_cli, app, "--target", target, *profile, "--emit-c", "--allow-crisplib-crc16",
+            run([*basic_cli, program, "--target", target, *profile, "--emit-c", "--allow-crisplib-crc16",
                  "-o", generated], directory)
 
     for dialect in ("c99", "c89"):
@@ -137,6 +148,21 @@ def qualify(language, source, options, work):
         run([*flags, "-lm", "-o", binary], directory, reject="cl_crc16_byte")
         run([*flags, CORE, "-lm", "-o", binary], directory)
         check(f"{language} {dialect} native", [binary], expected, directory)
+        if language == "logo":
+            emit(dialect, program=logo_error)
+            run([*flags, CORE, "-lm", "-o", binary], directory)
+            error = rich_logo_error if dialect == "c99" else "expected a compact integer"
+            run([binary], directory, reject=error)
+        elif dialect == "c99":
+            emit(dialect, program=basic_errors)
+            run([*flags, CORE, "-lm", "-o", binary], directory)
+            check("BASIC rich type error and argument order", [binary], [6, 6, -1, -1], directory)
+        else:
+            bad = directory / "bad.bas"
+            bad.write_text('PRINT ;FNclcrc16("x",42)\n')
+            run([*basic_cli, bad, "--numeric-profile", "portable-integer",
+                 "--emit-c", "--allow-crisplib-crc16", "-o", generated],
+                directory, reject="outside the compact integer subset")
 
     if options.emcc:
         emit("c99", "wasm32-wasi")
@@ -183,6 +209,9 @@ def main():
             source = getattr(opts, language)
             if source:
                 qualify(language, source, opts, Path(temporary))
+                suffix = 'bas' if language == 'basic' else 'lgo'
+                fixture = SDK / 'tests' / language / ('crc16.' + suffix)
+                success('crisp.crc16', 'crisp' + language, CORE, fixture, __file__)
 
 
 if __name__ == "__main__":

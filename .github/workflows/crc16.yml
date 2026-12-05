@@ -12,13 +12,21 @@ jobs:
   core:
     runs-on: ubuntu-24.04
     steps:
+      - name: Start a fresh execution record
+        run: echo "CRISPLIB_EVIDENCE=$(mktemp "$RUNNER_TEMP/crisplib-evidence.XXXXXXXX")" >> "$GITHUB_ENV"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: python3 tools/check-catalog.py
       - run: python3 tools/test-core.py
       - run: python3 tools/measure-crc16.py
+      - run: python3 tests/catalog/test-coverage.py
+      - name: Require execution evidence for every catalog module
+        run: python3 tools/check-catalog.py --require c
+
   brickwright:
     runs-on: ubuntu-24.04
     steps:
+      - name: Start a fresh execution record
+        run: echo "CRISPLIB_EVIDENCE=$(mktemp "$RUNNER_TEMP/crisplib-evidence.XXXXXXXX")" >> "$GITHUB_ENV"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -42,3 +50,5 @@ jobs:
           node tools/test-brickwright.mjs --brickwright checkouts/brickwright \
             --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/crisplib.mjs" \
             --playwright tests/brickwright/node_modules/playwright-core/index.mjs
+      - name: Require execution evidence for every catalog module
+        run: python3 tools/check-catalog.py --require brickwright-javascript brickwright-python

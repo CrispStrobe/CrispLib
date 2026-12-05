@@ -5,6 +5,7 @@ import csv
 import ctypes
 import os
 from pathlib import Path
+from catalog_evidence import success
 import subprocess
 import tempfile
 
@@ -64,6 +65,7 @@ def main():
         library = dest / "crc16.so"
         build("-std=c89", "-fPIC", "-shared", source, "-o", library)
         check_library(library)
+    success("crisp.crc16", "c", source, ROOT / "tests/c/crc16.c", __file__)
     print("C89/C99/C11, argument errors, vectors, every split and all 65,536 states passed")
 
 

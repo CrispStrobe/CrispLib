@@ -58,8 +58,8 @@ def run_workers(public, programs, executable):
                 browser = pw.chromium.launch(executable_path=executable)
                 page = browser.new_page()
                 page.goto(f"http://127.0.0.1:{server.server_port}")
-                for language, (source, expected) in programs.items():
-                    result = page.evaluate("""async ({language, source}) => {
+                for language, source, expected, error_case in programs:
+                    result = page.evaluate("""async ({language, source, errorCase}) => {
                         if (language === 'basic') {
                             const {createWasmSession} = await import('/basic/src/wasm-session.mjs');
                             const host = createWasmSession({timeoutMs: 30000});
@@ -74,10 +74,14 @@ def run_workers(public, programs, executable):
                         const host = new LogoBrowserSession({onEvent: e => messages.push(e)});
                         try {
                             const result = await host.run(source);
-                            if (result.status !== 'ok') throw new Error(JSON.stringify({result, messages}));
+                            if (errorCase) {
+                                const diagnostic = messages.filter(e => e.kind === 'stderr').map(e => e.text).join('');
+                                if (result.status !== 'error' || !diagnostic.includes("doesn't like bad as input"))
+                                    throw new Error(JSON.stringify({result, messages}));
+                            } else if (result.status !== 'ok') throw new Error(JSON.stringify({result, messages}));
                             return messages.filter(e => e.kind === 'stdout').map(e => e.text).join('');
                         } finally { host.dispose(); }
-                    }""", {"language": language, "source": source})
+                    }""", {"language": language, "source": source, "errorCase": error_case})
                     if result.splitlines() != [str(value) for value in expected]:
                         raise RuntimeError(f"unexpected {language} worker output: {result!r}")
                     print(f"PASS {language} interpreted Chromium {browser.version}", flush=True)
@@ -104,13 +108,17 @@ def main():
         for name in ("crispbasic.mjs", "crispbasic.wasm"):
             shutil.copyfile(args.basic_wasm / name, wasm / name)
         stage_logo(logo, public / "logo", args.emcc, work)
-        programs = {}
+        programs = []
         for language in ("basic", "logo"):
             fixture, expected = shared["corpus"](language, work)
             source = fixture.read_text()
             if language == "basic":
                 source += (SDK / "bindings/basic/standalone.bas").read_text()
-            programs[language] = (source, expected)
+            programs.append((language, source, expected, False))
+        basic_errors = ((SDK / "tests/basic/type-errors.bas").read_text() +
+                        (SDK / "bindings/basic/standalone.bas").read_text())
+        programs.append(("basic", basic_errors, [6, 6, -1, -1], False))
+        programs.append(("logo", (SDK / "tests/logo/type-error.lgo").read_text(), [], True))
         run_workers(public, programs, args.chromium)
 
 

@@ -4,6 +4,7 @@
 import argparse
 import os
 from pathlib import Path
+from catalog_evidence import success
 import shutil
 import subprocess
 import tempfile
@@ -104,6 +105,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix='crisplib-ack-') as temporary:
         for target in args.target or ['em44', 'em22']:
             verify_target(args, Path(temporary), target, env)
+    for consumer, suffix in [('pascal', 'p'), ('modula2', 'mod'), ('ack-basic', 'bas')]:
+        success('crisp.crc16', consumer, CORE, FIXTURES / ('check.' + suffix), __file__)
 
 
 if __name__ == '__main__':

@@ -9,6 +9,8 @@ jobs:
   consumer:
     runs-on: ubuntu-24.04
     steps:
+      - name: Start a fresh execution record
+        run: echo "CRISPLIB_EVIDENCE=$(mktemp "$RUNNER_TEMP/crisplib-evidence.XXXXXXXX")" >> "$GITHUB_ENV"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
@@ -83,3 +85,5 @@ jobs:
           "$RUNNER_TEMP/browser-test/bin/python" tools/test-basic-logo-browser.py \
             --basic checkouts/crispbasic --logo checkouts/logo \
             --basic-wasm checkouts/crispbasic/.build/wasm --emcc "$(command -v emcc)"
+      - name: Require execution evidence for every catalog module
+        run: python3 tools/check-catalog.py --require crispbasic crisplogo

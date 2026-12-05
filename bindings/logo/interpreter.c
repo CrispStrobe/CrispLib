@@ -10,9 +10,9 @@ static Result crc16_part(Value *args, int high_part)
         float n;
         if (!value_to_number(args[i], &n))
             return result_error_arg(ERR_DOESNT_LIKE_INPUT, NULL, value_to_string(args[i]));
-        if (!(n >= 0 && n <= 255) || (float)(int)n != n)
-            return result_ok(value_number(-1));
-        octets[i] = (int)n;
+        /* Convert all inputs left to right before returning a range error.
+         * A later nonnumeric value must still report its Logo type error. */
+        octets[i] = n >= 0 && n <= 255 && (float)(int)n == n ? (int)n : -1;
     }
     return result_ok(value_number((float)cl_logo_crc16_part(octets[0], octets[1], octets[2], high_part)));
 }

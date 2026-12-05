@@ -1,3 +1,29 @@
+diff --git a/COMPILER.md b/COMPILER.md
+index 9452478..60c78b8 100644
+--- a/COMPILER.md
++++ b/COMPILER.md
+@@ -1280,3 +1280,21 @@ Passing a corpus is evidence about the tested behavior, not a claim that every
+ possible BBC BASIC program or every resource-constrained board program has
+ been proven equivalent. The supported syntax, explicit refusals, target
+ profiles and recorded execution evidence define the current contract.
++
++## Optional CrispLib CRC-16 library
++
++With a [CrispLib SDK checkout](https://github.com/CrispStrobe/CrispLib), the
++rich and compact code generators can call the same C89 checksum routine.
++Use `FNclcrc16(state,octet)` with an initial state of 65535 and one integer byte
++per call. The result is the next unsigned CRC-16/CCITT-FALSE state. Numeric
++inputs outside the state (0…65535) or byte (0…255) range return −1.
++
++```sh
++node bin/crispbasic.mjs compile example.bas --allow-crisplib-crc16 --emit-c -o example.c
++clang -std=c99 -I"$SDK" -I"$SDK/include" example.c "$SDK/c/core/crc16.c" -lm -o example
++```
++
++For compact host C89 add `--numeric-profile portable-integer` and use
++`-std=c89`. JavaScript consumers pass `allowCrispLibCRC16: true` to
++`compileSource`. The supplied function name is reserved only with this option.
++The SDK includes the native BBCSDL adapter and executable cross-target fixtures.
 diff --git a/src/compile-cli.mjs b/src/compile-cli.mjs
 index 8d4d351..ae7aa7a 100644
 --- a/src/compile-cli.mjs
@@ -176,3 +202,33 @@ index 0243d0c..4eae2d1 100644
              (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
              (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
              '\n' +
+diff --git a/tests/compiler-compact.test.mjs b/tests/compiler-compact.test.mjs
+index 425169a..1598556 100644
+--- a/tests/compiler-compact.test.mjs
++++ b/tests/compiler-compact.test.mjs
+@@ -6,7 +6,7 @@ import {mkdtemp, rm, writeFile} from 'node:fs/promises';
+ import os from 'node:os';
+ import path from 'node:path';
+ import test from 'node:test';
+-import {parseCompilerSource} from '../src/compiler/index.mjs';
++import {compileSource, parseCompilerSource} from '../src/compiler/index.mjs';
+ import {generateCompactC} from '../src/compiler/compact.mjs';
+ import {createNativeSession} from '../src/native-session.mjs';
+ 
+@@ -208,3 +208,16 @@ for (const [source, code] of [
+         Number.isInteger(error.line) && error.line >= 1 && Number.isInteger(error.column) && error.column >= 1 &&
+         error.diagnostics?.[0]?.code === code);
+ });
++
++test('CrispLib CRC emission is opt-in and only includes the used binding', () => {
++    const source = 'PRINT FNclcrc16(65535,49)\n';
++    for (const [target, header] of [['native', 'rich'], ['compact-host', 'arguments']]) {
++        assert.throws(() => compileSource(source, {target}), /undefined FNclcrc16|outside the compact/);
++        const options = {target, allowCrispLibCRC16: true};
++        assert.ok(compileSource(source, options).c.includes(`#include "bindings/basic/${header}.h"`));
++        assert.doesNotMatch(compileSource('PRINT 1\n', options).c, /bindings\/basic|cl_basic_crc16/);
++        assert.throws(() => compileSource('PRINT FNclcrc16(1)\n', options), /expects state and octet/);
++        assert.throws(() => compileSource('END\nDEF FNclcrc16(s,b)=s\n', options), /supplied by CrispLib/);
++    }
++    assert.doesNotThrow(() => compileSource('PRINT FNclcrc16(1,2)\nEND\nDEF FNclcrc16(s,b)=s+b\n'));
++});
