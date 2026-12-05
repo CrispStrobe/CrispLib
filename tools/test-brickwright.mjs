@@ -45,8 +45,18 @@ for (const [name, file] of Object.entries({
     core: path.join(args.skulpt, 'skulpt.min.js'),
     stdlib: path.join(args.skulpt, 'skulpt-stdlib.js'),
     javascript: path.join(root, 'tests/brickwright/check.js'),
-    python: path.join(root, 'tests/brickwright/check.py')
+    python: path.join(root, 'tests/brickwright/check.py'),
+    searchJs: path.join(root, 'tests/search-brickwright/check.js'),
+    searchPy: path.join(root, 'tests/search-brickwright/check.py')
 })) fixtures[name] = await fs.readFile(file, 'utf8');
+const vectorFile = await fs.readFile(path.join(root, 'tests/vectors/search.tsv'), 'utf8');
+const vectors = vectorFile.trimEnd().split('\n').slice(1).map(line => {
+    const [, items, key, position, found] = line.split('\t');
+    return [items ? items.split(',').map(Number) : [], Number(key), Number(position), Number(found)];
+});
+fixtures.searchJs = 'const vectors = ' +
+    JSON.stringify(vectors.map(([a, k, p, f]) => [a, k, p, Boolean(f)])) + ';\n' + fixtures.searchJs;
+fixtures.searchPy = 'vectors = ' + JSON.stringify(vectors) + '\n' + fixtures.searchPy;
 const {chromium} = await import(args.playwright ?
     pathToFileURL(path.resolve(args.playwright)).href : 'playwright');
 const browser = await chromium.launch({executablePath: args.browser, headless: true});
@@ -75,28 +85,34 @@ try {
         }
         const python = workers.createPythonWorkerSource({core: fixtures.core, stdlib});
         const results = [];
-        for (const [language, source] of [['javascript', javascript], ['python', python]]) {
+        for (const [name, source] of [
+            ['javascript', javascript], ['python', python], ['searchJs', javascript], ['searchPy', python]
+        ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
-                    workerSource: source, code: fixtures[language], timeoutMs: 15000
+                    workerSource: source, code: fixtures[name], timeoutMs: 15000
                 });
-                results.push({language, result: await session.promise});
+                results.push({name, result: await session.promise});
             }
         }
         return results;
     }, {fixtures, integrated: !!args.integrated});
-    for (const {language, result} of results) {
+    for (const {name, result} of results) {
         assert.equal(result.status, 'completed', JSON.stringify(result));
-        assert.equal(result.output, '65535 10673 51700\n51700 51074\n', language);
+        const expected = name.startsWith('search') ? 'search OK\n' : '65535 10673 51700\n51700 51074\n';
+        assert.equal(result.output, expected, name);
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.search',
+                'brickwright-' + language, 'c/core/search.c', 'tests/search-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.crc16',
                 'brickwright-' + language, 'c/core/crc16.c', 'tests/brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed in four fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed CRC and search in eight fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }

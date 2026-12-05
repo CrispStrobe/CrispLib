@@ -4,11 +4,6 @@ sub ClI16LowerBound(values: [int16], count: uint16, key: int16):
     var cStatus: int16;
     position := 0;
     found := 0;
-    # A 16-bit address space cannot hold 32768 signed 16-bit elements.
-    if count > 32767 then
-        status := 1;
-        return;
-    end if;
     # ACK EM22 uses two-byte pointers, int and size_t.
     @asm "lae ", found;
     @asm "lae ", position;

@@ -1,0 +1,22 @@
+to clsearchread :index
+  if :index = 0 [make "clsamplehi -128 make "clsamplelo 0 stop]
+  if :index < 3 [make "clsamplehi -1 make "clsamplelo 253 stop]
+  if :index = 3 [make "clsamplehi 0 make "clsamplelo 0 stop]
+  if :index = 4 [make "clsamplehi 0 make "clsamplelo 6 stop]
+  if :index = 5 [make "clsamplehi 127 make "clsamplelo 255 stop]
+  print "invalid.index
+end
+to query :length :hi :lo
+  cllowerbound :length 6 :hi :lo
+  print :clindex
+  print :clfound
+end
+query 6 -128 0
+query 6 -1 253
+query 6 0 1
+query 6 127 255
+query 0 127 255
+query 5 127 255
+query 7 127 255
+query -1 127 255
+query 1 128 0

@@ -3,12 +3,13 @@
 """Compile and execute a Cowgol consumer against the selected CrispLib provider."""
 import argparse
 import os
-from pathlib import Path
 from dataclasses import dataclass
-from catalog_evidence import success
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
+
+from catalog_evidence import success
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,7 @@ class Module:
     header: str
     symbol: str
     expected: bytes
+    extra_cases: str = ""
 
 
 def run(command, directory, env=None):
@@ -41,14 +43,15 @@ def check_missing_provider(command, work, symbol, env=None):
         raise SystemExit(f"Linking without the provider should report the missing {symbol}")
 
 
-def cgen(module, args, work):
+def cgen(module, args, work, application):
     generated = work / "main.c"
     run([sys.executable, args.cowgol / "bin/cowgol", "--emit", "c",
-         "-I", BINDINGS / "cgen", "-o", generated, module.fixture], work)
+         "-I", BINDINGS / "cgen", "-o", generated, application], work)
     wasm = args.route == "wasm"
     compiler = args.emcc if wasm else args.cc
     provider = work / "provider.o"
-    run([compiler, "-std=c89", "-pedantic-errors", "-I", ROOT / "include",
+    run([compiler, "-std=c89", "-pedantic-errors", "-O2", "-fno-strict-aliasing",
+         "-I", ROOT / "include",
          "-c", module.source, "-o", provider], work)
     binary = work / ("fixture.js" if wasm else "fixture")
     link = [compiler, *CGEN_FLAGS, "-I", ROOT / "include",
@@ -58,7 +61,7 @@ def cgen(module, args, work):
     return run([args.node, binary] if wasm else [binary], work)
 
 
-def em(module, args, work):
+def em(module, args, work, application):
     target = args.route.removesuffix("-wasm")
     model = "em22" if target in ("em22", "cpm", "msdos86") else "em44"
     ack = args.ack / "bin/ack"
@@ -71,8 +74,8 @@ def em(module, args, work):
     binary = work / "fixture"
     link = [sys.executable, args.cowgol / "scripts/build-em.py",
             "--model", model, "--target", target, "--ack", ack, "-I", BINDINGS / model]
-    check_missing_provider([*link, "-o", binary, module.fixture], work, module.symbol, env)
-    run([*link, "--link", provider, "-o", binary, module.fixture], work, env)
+    check_missing_provider([*link, "-o", binary, application], work, module.symbol, env)
+    run([*link, "--link", provider, "-o", binary, application], work, env)
     if args.route.endswith("-wasm"):
         return run([args.node, ROOT / "tests/ack/run-em.mjs", args.runner_package, binary], work)
     if args.route == "linux386":
@@ -114,7 +117,12 @@ def replay(module, entrypoint):
         args.brickwright_gui = args.brickwright_gui.resolve()
     with tempfile.TemporaryDirectory(prefix="crisplib-cowgol-") as temporary:
         work = Path(temporary)
-        output = em(module, args, work) if uses_em else cgen(module, args, work)
+        application = module.fixture
+        if module.extra_cases:
+            application = work / module.fixture.name
+            application.write_text(module.fixture.read_text() + "\n" + module.extra_cases)
+        execute = em if uses_em else cgen
+        output = execute(module, args, work, application)
         expected = module.expected.replace(b"\n", b"\r\n") if args.route in ("cpm", "msdos86") else module.expected
         if output != expected:
             raise SystemExit(f"{args.route}: expected {expected!r}, got {output!r}")
