@@ -28,6 +28,13 @@ class Module:
     extra_cases: str = ""
 
 
+@dataclass(frozen=True)
+class CombinedFixture:
+    fixture: Path
+    expected: bytes
+    companions: tuple[tuple[Path, str], ...]  # additional (C source, public header) pairs
+
+
 def run(command, directory, env=None):
     process = subprocess.run(command, cwd=directory, env=env, capture_output=True,
                              timeout=180)
@@ -43,40 +50,47 @@ def check_missing_provider(command, work, symbol, env=None):
         raise SystemExit(f"Linking without the provider should report the missing {symbol}")
 
 
-def cgen(module, args, work, application):
+def cgen(module, args, work, application, companions):
     generated = work / "main.c"
     run([sys.executable, args.cowgol / "bin/cowgol", "--emit", "c",
          "-I", BINDINGS / "cgen", "-o", generated, application], work)
     wasm = args.route == "wasm"
     compiler = args.emcc if wasm else args.cc
     alignment_flags = ["-fsanitize=alignment", "-fsanitize-trap=alignment"] if args.sanitize_alignment else []
-    provider = work / "provider.o"
-    run([compiler, *alignment_flags, "-std=c89", "-pedantic-errors", "-O2", "-fno-strict-aliasing",
-         "-I", ROOT / "include",
-         "-c", module.source, "-o", provider], work)
+    objects = []
+    link = [compiler, *alignment_flags, *CGEN_FLAGS, "-I", ROOT / "include"]
+    for source, header in ((module.source, module.header), *companions):
+        provider = work / (source.stem + ".o")
+        run([compiler, *alignment_flags, "-std=c89", "-pedantic-errors", "-O2", "-fno-strict-aliasing",
+             "-I", ROOT / "include", "-c", source, "-o", provider], work)
+        link.extend(["-include", header])
+        objects.append(provider)
     binary = work / ("fixture.js" if wasm else "fixture")
-    link = [compiler, *alignment_flags, *CGEN_FLAGS, "-I", ROOT / "include",
-            "-include", module.header, generated]
-    check_missing_provider([*link, "-o", binary], work, module.symbol)
-    run([*link, provider, "-o", binary], work)
+    check_missing_provider([*link, generated, *objects[1:], "-o", binary], work, module.symbol)
+    run([*link, generated, *objects, "-o", binary], work)
     return run([args.node, binary] if wasm else [binary], work)
 
 
-def em(module, args, work, application):
+def em(module, args, work, application, companions):
     target = args.route.removesuffix("-wasm")
     model = "em22" if target in ("em22", "cpm", "msdos86") else "em44"
     ack = args.ack / "bin/ack"
     env = {**os.environ, "ACKDIR": str(args.ack)}
     # Compile C separately so ACK resolves the real public headers and the
     # Cowgol driver consumes the exact compact module produced for its model.
-    provider = work / "provider.k"
-    run([ack, "-m" + target, "-c.k", "-I" + str(ROOT / "include"),
-         "-o", provider, module.source], work, env)
+    objects = []
+    for source, _ in ((module.source, module.header), *companions):
+        provider = work / (source.stem + ".k")
+        run([ack, "-m" + target, "-c.k", "-I" + str(ROOT / "include"),
+             "-o", provider, source], work, env)
+        objects.append(provider)
     binary = work / "fixture"
     link = [sys.executable, args.cowgol / "scripts/build-em.py",
             "--model", model, "--target", target, "--ack", ack, "-I", BINDINGS / model]
+    for provider in objects[1:]:
+        link.extend(["--link", provider])
     check_missing_provider([*link, "-o", binary, application], work, module.symbol, env)
-    run([*link, "--link", provider, "-o", binary, application], work, env)
+    run([*link, "--link", objects[0], "-o", binary, application], work, env)
     if args.route.endswith("-wasm"):
         return run([args.node, ROOT / "tests/ack/run-em.mjs", args.runner_package, binary], work)
     if args.route == "linux386":
@@ -89,7 +103,7 @@ def em(module, args, work, application):
     return run([args.ack / "lib/ack/em_int", binary], work, env)
 
 
-def replay(module, entrypoint):
+def replay(module, entrypoint, *, combined=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("route", choices=["cgen", "wasm", "em44", "em22", "linux386", "cpm", "msdos86",
                                           "em44-wasm", "em22-wasm"])
@@ -127,9 +141,14 @@ def replay(module, entrypoint):
             application = work / module.fixture.name
             application.write_text(module.fixture.read_text() + "\n" + module.extra_cases)
         execute = em if uses_em else cgen
-        output = execute(module, args, work, application)
-        expected = module.expected.replace(b"\n", b"\r\n") if args.route in ("cpm", "msdos86") else module.expected
-        if output != expected:
-            raise SystemExit(f"{args.route}: expected {expected!r}, got {output!r}")
+        fixtures = [(application, module.expected, ())]
+        if combined:
+            fixtures.append((combined.fixture, combined.expected, combined.companions))
+        for fixture, expected, companions in fixtures:
+            output = execute(module, args, work, fixture, companions)
+            if args.route in ("cpm", "msdos86"):
+                expected = expected.replace(b"\n", b"\r\n")
+            if output != expected:
+                raise SystemExit(f"{args.route}/{fixture.name}: expected {expected!r}, got {output!r}")
+            print(f"Cowgol {args.route} {fixture.name}: {output.decode().splitlines()}")
     success(module.name, "cowgol", module.source, module.fixture, entrypoint)
-    print(f"Cowgol {args.route} {module.name}: {output.decode().splitlines()}")

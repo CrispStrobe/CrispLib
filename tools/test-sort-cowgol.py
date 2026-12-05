@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 import csv
-from cowgol_replay import Module, ROOT, replay
+from cowgol_replay import CombinedFixture, Module, ROOT, replay
 
 
 def shared_cases():
@@ -26,6 +26,9 @@ def shared_cases():
 
 
 if __name__ == "__main__":
+    combined = CombinedFixture(ROOT / "tests/sort-cowgol/combined.cow", b"combined OK\n",
+                               ((ROOT / "c/core/crc16.c", "crisp/crc16.h"),
+                                (ROOT / "c/core/search.c", "crisp/search.h")))
     replay(Module("crisp.sort", ROOT / "c/core/sort.c", ROOT / "tests/sort-cowgol/sort.cow",
                   "crisp/sort.h", "cl_sort_i16", b"sort OK\nshared vectors OK\n",
-                  shared_cases()), __file__)
+                  shared_cases()), __file__, combined=combined)
