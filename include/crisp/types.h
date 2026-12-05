@@ -6,7 +6,7 @@
 #include <stddef.h>
 
 #if CHAR_BIT != 8 || UCHAR_MAX != 255
-#error CrispLib CRC16 requires 8-bit bytes
+#error CrispLib requires 8-bit bytes
 #endif
 
 typedef unsigned char cl_u8;
@@ -15,7 +15,7 @@ typedef unsigned short cl_u16;
 #elif UINT_MAX == 65535U
 typedef unsigned int cl_u16;
 #else
-#error CrispLib CRC16 requires an exact 16-bit unsigned type
+#error CrispLib requires an exact 16-bit unsigned type
 #endif
 
 /* Rule out padded 16-bit integer types in the public ABI. */

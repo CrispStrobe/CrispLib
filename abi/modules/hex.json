@@ -1,0 +1,84 @@
+{
+  "id": "crisp.hex",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/hex.c",
+  "header": "crisp/hex.h",
+  "includeDirectory": "include",
+  "encoding": "ASCII hexadecimal pairs",
+  "symbols": {
+    "decode": "cl_hex_decode",
+    "pair": "cl_hex_pair",
+    "digit": "cl_hex_digit"
+  },
+  "heapBytes": 0,
+  "qualificationInputs": "abi/qualification/crisp.hex.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/hex-c/check.c",
+      "replay": "tools/test-hex-core.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/hex-ack/check.p",
+      "replay": "tools/test-hex-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-buffer"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/hex-ack/check.mod",
+      "replay": "tools/test-hex-ack.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/hex-ack/check.bas",
+      "replay": "tools/test-hex-ack.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/hex-cowgol/hex.cow",
+      "replay": "tools/test-hex-cowgol.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/hex-basic/decode.bas",
+      "replay": "tools/test-hex-basic-logo.py",
+      "providers": [
+        "c-ascii-pair",
+        "standalone-basic"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/hex-logo/decode.lgo",
+      "replay": "tools/test-hex-basic-logo.py",
+      "providers": [
+        "c-ascii-pair"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/hex-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-buffer"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/hex-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-buffer"
+      ]
+    }
+  }
+}

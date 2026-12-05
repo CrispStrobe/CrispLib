@@ -25,11 +25,11 @@
     "clcrcblock"
   ],
   "template": "pascal/examples/crc16-em44.p.in",
-  "sourceSha256": "247d95ecddd595491d9038139f0f13cedf4ea8f9976f949ea44789234fecd567",
+  "sourceSha256": "b68d13820a3f9cdece1d81da42c7fe90ec6d5fbf7022ba005d163b86bec04666",
   "inputs": {
     "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14",
-    "pascal/core/crc16-type.p.inc": "2390c686a8af580a026a09f94532bfd31d6879926684f8eaeec4ad3430f355f0",
+    "pascal/core/crc16-type.p.inc": "0fffdad4d09f0d563c1221747b272e7d75d8f20fb5c278c1f280c4ca8e4e7d43",
     "pascal/core/crc16.p.inc": "939e461d87533444dadb571c58afc56e987d7b0b214fe1a9073f4ce4814d5184",
-    "pascal/examples/crc16-em44.p.in": "9d613d05e19db6f87be8003a06a147ebb31ebfd819d19cddc998401723642b90"
+    "pascal/examples/crc16-em44.p.in": "060ad1d7c99b04d0d997aba2952e37af61f89d2933aeeeb8a2cf895b889da1d6"
   }
 }

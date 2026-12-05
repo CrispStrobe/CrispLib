@@ -1,17 +1,77 @@
 /* SPDX-License-Identifier: MIT */
 /* Skulpt builtin module. Python raises ValueError before the Wasm call. */
 var $builtinmodule = function () {
-    function argument(value, maximum, name) {
+    function argument(value, maximum, name, minimum) {
+        if (minimum === undefined) minimum = 0;
         if (!Sk.builtin.checkInt(value) || value instanceof Sk.builtin.bool) {
             throw new Sk.builtin.TypeError(name + " must be an integer");
         }
         var number = Sk.builtin.asnum$(value);
-        if (!Number.isInteger(number) || number < 0 || number > maximum) {
+        if (!Number.isInteger(number) || number < minimum || number > maximum) {
             throw new Sk.builtin.ValueError(name + " is out of range");
         }
         return number;
     }
     return {
+        lower_bound_i16: new Sk.builtin.func(function (values, key) {
+            Sk.builtin.pyCheckArgsLen("lower_bound_i16", arguments.length, 2, 2);
+            var target = argument(key, 32767, "key", -32768);
+            if (!(values instanceof Sk.builtin.list) && !(values instanceof Sk.builtin.tuple)) {
+                throw new Sk.builtin.TypeError("values must be a list or tuple");
+            }
+            if (values.v.length > 32767) throw new Sk.builtin.ValueError("too many elements");
+            var numbers = values.v.map(function (v) { return argument(v, 32767, "element", -32768); });
+            var result = self.crispLib.lowerBoundI16(numbers, target);
+            return new Sk.builtin.tuple([new Sk.builtin.int_(result.position),
+                result.found ? Sk.builtin.bool.true$ : Sk.builtin.bool.false$]);
+        }),
+        sort_i16: new Sk.builtin.func(function (values, first, limit) {
+            Sk.builtin.pyCheckArgsLen("sort_i16", arguments.length, 3, 3);
+            if (!(values instanceof Sk.builtin.list)) {
+                throw new Sk.builtin.TypeError("values must be a list");
+            }
+            var length = values.v.length;
+            if (length > 32767) throw new Sk.builtin.ValueError("too many elements");
+            var start = argument(first, length, "first");
+            var end = argument(limit, length, "limit", start);
+            var numbers = new Int16Array(length);
+            for (var i = 0; i < length; ++i) {
+                numbers[i] = argument(values.v[i], 32767, "element", -32768);
+            }
+            self.crispLib.sortI16(numbers, start, end);
+            if (end - start > 1) {
+                for (var j = start; j < end; ++j) values.v[j] = new Sk.builtin.int_(numbers[j]);
+            }
+            return Sk.builtin.none.none$;
+        }),
+        hex_decode_into: new Sk.builtin.func(function (source, output) {
+            Sk.builtin.pyCheckArgsLen("hex_decode_into", arguments.length, 2, 2);
+            if (!(source instanceof Sk.builtin.str) || !(output instanceof Sk.builtin.list)) {
+                throw new Sk.builtin.TypeError("hex_decode_into requires a string and a mutable list");
+            }
+            if (source.v.length > 65534) throw new Sk.builtin.ValueError("source is too long");
+            var bytes = new Uint8Array(Math.min(output.v.length, Math.floor(source.v.length / 2)));
+            var written;
+            try {
+                written = self.crispLib.hexDecodeInto(source.v, bytes);
+            } catch (error) {
+                if (error instanceof SyntaxError || error instanceof RangeError) {
+                    throw new Sk.builtin.ValueError(error.message);
+                }
+                throw error;
+            }
+            for (var i = 0; i < written; ++i) output.v[i] = new Sk.builtin.int_(bytes[i]);
+            return new Sk.builtin.int_(written);
+        }),
+        prng_next: new Sk.builtin.func(function (state) {
+            Sk.builtin.pyCheckArgsLen("prng_next", arguments.length, 1, 1);
+            if (!Sk.builtin.checkInt(state) || state instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("state must be an integer");
+            }
+            // Skulpt returns a decimal string for integers beyond the safe Number range.
+            var value = Sk.builtin.asnum$(state);
+            return new Sk.builtin.int_(Number.isInteger(value) ? self.crispLib.prngNext(value) : 0);
+        }),
         crc16_byte: new Sk.builtin.func(function (state, octet) {
             Sk.builtin.pyCheckArgsLen("crc16_byte", arguments.length, 2, 2);
             return new Sk.builtin.int_(self.crispLib.crc16Byte(

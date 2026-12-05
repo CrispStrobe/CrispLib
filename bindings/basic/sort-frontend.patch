@@ -1,0 +1,244 @@
+diff --git a/COMPILER.md b/COMPILER.md
+index cf75381..8213c53 100644
+--- a/COMPILER.md
++++ b/COMPILER.md
+@@ -1310,3 +1310,15 @@ Append the SDK's `bindings/basic/search.bas` and `search-compiled.bas`
+ to your caller, then link the generated C with `c/core/search.c`. See
+ [CrispLib's BASIC and Logo search guide](https://github.com/CrispStrobe/CrispLib/blob/work/i16-search-consumers/docs/search-basic-logo.md)
+ for the array contract and a runnable example.
++
++## Bounded signed-16 sort
++
++Use `--allow-crisplib-sort` with `--emit-c` (or `allowCrispLibSort: true`
++through the compiler API). The SDK routine sorts the zero-based, half-open
++range `[clfirst%, cllimit%)` of `cldata%()` in place, after checking all
++`cln%` signed elements. It writes zero to `clstatus%` on success, one on
++invalid input. Append the SDK's `bindings/basic/sort.bas` and
++`bindings/basic/sort-compiled.bas` after the caller. The rich and compact
++builds both link `c/core/sort.c` with `-I"$SDK" -I"$SDK/include"`.
++
++[Supplier revision](https://github.com/CrispStrobe/CrispLib/tree/08c26a51778de3a2a2a24c6f5822eb4b8474a530).
+diff --git a/src/compile-cli.mjs b/src/compile-cli.mjs
+index c439f89..966822d 100644
+--- a/src/compile-cli.mjs
++++ b/src/compile-cli.mjs
+@@ -16,6 +16,7 @@ By default write program.c and build a native executable with GCC.
+   -o, --output PATH    Executable/firmware path; with --emit-c, the C file path
+   --emit-c            Write target C without invoking a toolchain
+   --emit-project      Export an Arduino SDK project ZIP without building firmware
++  --allow-crisplib-sort  Enable the signed ordering helper with --emit-c and the CrispLib provider
+   --allow-crisplib-search  Enable indexed lower-bound helpers with --emit-c and the CrispLib provider
+   --allow-crisplib-crc16  Enable FNclcrc16 with --emit-c and a separately linked CrispLib provider
+   --allow-file-io     Enable managed file byte streams for the native C99 target
+@@ -68,6 +69,7 @@ export async function runCompileCli(
+                 'emit-c': {type: 'boolean'},
+                 'emit-project': {type: 'boolean'},
+                 'allow-file-io': {type: 'boolean'},
++                'allow-crisplib-sort': {type: 'boolean'},
+                 'allow-crisplib-search': {type: 'boolean'},
+                 'allow-crisplib-crc16': {type: 'boolean'},
+                 cc: {type: 'string'},
+@@ -135,11 +137,14 @@ export async function runCompileCli(
+                 'invalid-source-type'
+             );
+         }
++        if (values['allow-crisplib-sort'] && !values['emit-c'])
++            throw new Error('--allow-crisplib-sort requires --emit-c to link the CrispLib provider');
+         if (values['allow-crisplib-search'] && !values['emit-c'])
+             throw new Error('--allow-crisplib-search requires --emit-c to link the CrispLib provider');
+         if (values['allow-crisplib-crc16'] && !values['emit-c'])
+             throw new Error('--allow-crisplib-crc16 requires --emit-c so the application can link its CrispLib provider');
+         const compiled = compileSource(source, {
++            allowCrispLibSort: values['allow-crisplib-sort'] ?? false,
+             allowCrispLibSearch: values['allow-crisplib-search'] ?? false,
+             allowCrispLibCRC16: values['allow-crisplib-crc16'] ?? false,
+             filename,
+diff --git a/src/compiler/compact.mjs b/src/compiler/compact.mjs
+index e21615b..547223a 100644
+--- a/src/compiler/compact.mjs
++++ b/src/compiler/compact.mjs
+@@ -331,9 +331,10 @@ class CompactGenerator {
+         } else if (node.kind === 'binary') {
+             const left = this.expression(node.left), right = this.expression(node.right);
+             value = this.binary(node.op, left, right, node);
+-        } else if (node.kind === 'search-scalar') {
++        } else if (node.kind === 'search-scalar' || node.kind === 'sort-scalar') {
+             const args = node.args.map(arg => this.expression(arg));
+-            const name = node.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
++            const name = node.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
++                node.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
+             value = `(cb_int)${name}(${args.join(', ')})`;
+         } else if (node.kind === 'crc16-byte') {
+             const state = this.expression(node.args[0]), octet = this.expression(node.args[1]);
+@@ -349,7 +350,7 @@ class CompactGenerator {
+                     node.name === 'SGN' ? `(${argument} < 0 ? (cb_int)-1 : ${argument} > 0 ? (cb_int)1 : (cb_int)0)` : argument;
+             } else this.error(`function ${node.name} is outside the compact integer subset`, node);
+         } else this.error(`${node.name || node.value || node.kind} is outside the compact integer subset`, node);
+-        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'search-scalar') && this.parser.hasContinuations)
++        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'search-scalar' || node.kind === 'sort-scalar') && this.parser.hasContinuations)
+             this.emit(`cb_line = ${node.endLine}UL;`);
+         this.emit(`${output} = ${value};`);
+         return output;
+@@ -568,6 +569,7 @@ class CompactGenerator {
+         }
+         return {c: `/* Generated by CrispBASIC's independent compact C89 compiler.\n * Profile: portable-integer, checked signed32; no heap, floating point or interpreter.\n * Source: ${this.prepared.filename.replace(/[\r\n*\/]/g, '_')}\n */\n` +
+             prelude(this.target, this.prepared.lines.at(-1)?.line ?? 1) + compactPlatform(this.target) + runtime +
++            (this.parser.hasCrispLibSort ? '\n#include "bindings/basic/sort-arguments.h"\n' : '') +
+             (this.parser.hasCrispLibSearch ? '\n#include "bindings/basic/search-arguments.h"\n' : '') +
+             (this.parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/arguments.h"\n' : '') +
+             '\n' + declarations.join('\n') + '\nstatic void cb_program(void) {\n' +
+diff --git a/src/compiler/index.mjs b/src/compiler/index.mjs
+index de9f019..973ee5b 100644
+--- a/src/compiler/index.mjs
++++ b/src/compiler/index.mjs
+@@ -412,7 +412,7 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
+ // bottom (no result established), not a guess that an FN returns a number.
+ function expressionTypes(node, functionTypes = null) {
+     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
+-    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'search-scalar', 'graphics-width', 'file-open', 'file-query'].includes(node.kind)) return NUMBER_RESULT;
++    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'search-scalar', 'sort-scalar', 'graphics-width', 'file-open', 'file-query'].includes(node.kind)) return NUMBER_RESULT;
+     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
+     if (node.kind === 'array-reduce')
+         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
+@@ -480,7 +480,7 @@ const relops = {
+ };
+ 
+ class Parser {
+-    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false} = {}) {
++    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibSort = false} = {}) {
+         this.tokens = tokenize(prepared, {dataExpression});
+         this.hasContinuations = this.tokens.some(t => t.continued);
+         this.dataExpression = dataExpression;
+@@ -488,6 +488,7 @@ class Parser {
+         this.allowFileIO = allowFileIO;
+         this.allowCrispLibCRC16 = allowCrispLibCRC16;
+         this.allowCrispLibSearch = allowCrispLibSearch;
++        this.allowCrispLibSort = allowCrispLibSort;
+         this.prepared = prepared;
+         this.i = 0;
+         this.filename = prepared.filename;
+@@ -906,6 +907,14 @@ class Parser {
+             else if (t.value !== 'RND') args = [this.primary()];
+             return {kind: 'builtin', name: t.value, args, hex, endLine: this.tokens[this.i - 1].line, t};
+         }
++        if (t.kind === 'name' && this.allowCrispLibSort && !this.dataExpression && t.value === 'FNclsortafter') {
++            this.i++;
++            this.expect('(');
++            const args = this.list(')', () => this.expression());
++            if (args.length !== 2) this.error('FNclsortafter expects two arguments', t, 'arity');
++            this.hasCrispLibSort = true;
++            return {kind: 'sort-scalar', args, endLine: this.tokens[this.i - 1].line, t};
++        }
+         if (t.kind === 'name' && this.allowCrispLibSearch && !this.dataExpression &&
+             (t.value === 'FNclsearchmid' || t.value === 'FNclsearchstep')) {
+             this.i++;
+@@ -2434,15 +2443,18 @@ class Generator {
+                 this.consumedExpressionValues(expressionOwner);
+                 return result;
+             }
++            case 'sort-scalar':
+             case 'search-scalar': {
++                const module = e.kind === 'sort-scalar' ? 'sort' : 'search';
+                 const args = e.args.map(argument => {
+                     const value = this.expression(argument);
+-                    const checked = this.fresh('search_argument');
+-                    this.emit(`long ${checked} = cl_basic_search_integer(${value});`);
++                    const checked = this.fresh(module + '_argument');
++                    this.emit(`long ${checked} = cl_basic_${module}_integer(${value});`);
+                     return checked;
+                 });
+                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+-                const name = e.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
++                const name = e.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
++                    e.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
+                 return this.temp(`cb_integer_value(${name}(${args.join(', ')}))`);
+             }
+             case 'crc16-byte': {
+@@ -3892,23 +3904,28 @@ class Generator {
+ }
+ 
+ /** Parse once for CrispBASIC's independent target code generators. */
+-export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false} = {}) {
++export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibSort = false} = {}) {
+     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
+     const prepared = prepareSource(source, {filename});
+     if (typeof allowCrispLibCRC16 !== 'boolean') throw new TypeError('allowCrispLibCRC16 must be a boolean');
++    if (typeof allowCrispLibSort !== 'boolean') throw new TypeError('allowCrispLibSort must be a boolean');
+     if (typeof allowCrispLibSearch !== 'boolean') throw new TypeError('allowCrispLibSearch must be a boolean');
+-    const discovery = new Parser(prepared, {allowFileIO, allowCrispLibCRC16, allowCrispLibSearch});
++    const discovery = new Parser(prepared, {allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort});
+     discovery.sequence();
+     const functionTypes = inferFunctionTypes(discovery.definitions);
+     if (allowCrispLibCRC16) {
+         const duplicate = discovery.definitions.find(d => d.name === 'FNclcrc16');
+         if (duplicate) discovery.error('FNclcrc16 is supplied by CrispLib', duplicate.t, 'duplicate-definition');
+     }
++    if (allowCrispLibSort) {
++        const duplicate = discovery.definitions.find(d => d.name === 'FNclsortafter');
++        if (duplicate) discovery.error('FNclsortafter is supplied by CrispLib', duplicate.t, 'duplicate-definition');
++    }
+     if (allowCrispLibSearch) {
+         const duplicate = discovery.definitions.find(d => d.name === 'FNclsearchmid' || d.name === 'FNclsearchstep');
+         if (duplicate) discovery.error(`${duplicate.name} is supplied by CrispLib`, duplicate.t, 'duplicate-definition');
+     }
+-    const parser = new Parser(prepared, {functionTypes, allowFileIO, allowCrispLibCRC16, allowCrispLibSearch}),
++    const parser = new Parser(prepared, {functionTypes, allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort}),
+         main = parser.sequence();
+     if (parser.pendingNext?.length)
+         parser.error(
+@@ -3937,6 +3954,7 @@ export function compileSource(
+         allowNativeGraphics = false,
+         allowCrispLibCRC16 = false,
+         allowCrispLibSearch = false,
++        allowCrispLibSort = false,
+         debug = false
+     } = {}
+ ) {
+@@ -3955,7 +3973,7 @@ export function compileSource(
+         throw new TypeError('debug and native graphics require separate pipe hosts and cannot be combined');
+     const enableNativeGraphics = allowNativeGraphics;
+     if (numericProfile === 'portable-integer') {
+-        const parsed = parseCompilerSource(source, {filename, allowFileIO: false, allowCrispLibCRC16, allowCrispLibSearch});
++        const parsed = parseCompilerSource(source, {filename, allowFileIO: false, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort});
+         if (parsed.parser.graphicsToken)
+             parsed.parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
+                 parsed.parser.graphicsToken, 'unsupported-graphics-target');
+@@ -3967,7 +3985,7 @@ export function compileSource(
+         throw new TypeError(`unknown numeric profile ${numericProfile}`);
+     if (target !== 'native' && numericProfile !== 'binary64')
+         throw new TypeError('board targets require the binary64 numeric profile');
+-    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO, allowCrispLibCRC16, allowCrispLibSearch});
++    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort});
+     if (parser.timeStringToken && target !== 'native')
+         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');
+     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
+@@ -4017,6 +4035,7 @@ typedef long double cb_real;
+             platform +
+             '\n' +
+             runtime.replace(/\blong double\b/g, 'cb_real') +
++            (parser.hasCrispLibSort ? '\n#include "bindings/basic/sort-rich.h"\n' : '') +
+             (parser.hasCrispLibSearch ? '\n#include "bindings/basic/search-rich.h"\n' : '') +
+             (parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/rich.h"\n' : '') +
+             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+diff --git a/tests/compiler-compact.test.mjs b/tests/compiler-compact.test.mjs
+index 0ed2626..a217a47 100644
+--- a/tests/compiler-compact.test.mjs
++++ b/tests/compiler-compact.test.mjs
+@@ -234,3 +234,17 @@ test('indexed CrispLib search requires an explicit numeric binding', () => {
+         assert.throws(() => compileSource('PRINT FNclsearchstep(1,2)\n', options), /expects 4 arguments/);
+     }
+ });
++
++test('CrispLib sort validates opt-in, scalar arity and duplicate definitions', () => {
++    const source = 'PRINT FNclsortafter(32767,-32768)\n';
++    for (const [target, header] of [['native', 'sort-rich'], ['compact-host', 'sort-arguments']]) {
++        const options = {target, allowCrispLibSort: true};
++        assert.throws(() => compileSource(source, {target}), /undefined FNclsortafter|outside the compact/);
++        const emitted = compileSource(source, options).c;
++        assert.ok(emitted.includes(`#include "bindings/basic/${header}.h"`));
++        assert.ok(emitted.includes('cl_basic_sort_after('));
++        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic/);
++        assert.throws(() => compileSource('PRINT FNclsortafter(1)\n', options), /expects two arguments/);
++        assert.throws(() => compileSource('END\nDEF FNclsortafter(a,b)=a>b\n', options), /supplied by CrispLib/);
++    }
++});

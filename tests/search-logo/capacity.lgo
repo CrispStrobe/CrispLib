@@ -1,0 +1,14 @@
+; A virtual sequence of 32767 zeroes checks the full scalar index range.
+to clsearchread :index
+  make "clsamplehi 0
+  make "clsamplelo 0
+end
+cllowerbound 32767 32767 0 1
+print :clindex
+print :clfound
+cllowerbound 32767 32767 0 0
+print :clindex
+print :clfound
+cllowerbound 0 -1 0 0
+print :clindex
+print :clfound

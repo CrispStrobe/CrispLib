@@ -1,0 +1,12 @@
+make "original [[1 0] [0 254] [-128 0] [1 255]]
+clsortlist :original 1 3
+print :clstatus
+print :clsorted
+print :original
+clsortlist [[0 2] [0 1] [0 256]] 0 2
+print :clstatus
+print :clsorted
+clsortlist [[0 2] []] 0 1
+print :clstatus
+clsortlist [[0 2] [0 1]] 0 1.5
+print :clstatus

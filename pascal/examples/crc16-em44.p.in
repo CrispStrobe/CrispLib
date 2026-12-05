@@ -20,6 +20,6 @@ begin
 end.
 
 { CrispLib routines from https://github.com/CrispStrobe/CrispLib
-  at c01a533da25b42ab70c35d2cbcabfff32e487dd2.
+  at 505ecb6803dff500fe5f908851c3946592f7439c.
 #include "LICENSE"
 }

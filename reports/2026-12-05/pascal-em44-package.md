@@ -29,15 +29,17 @@ The compiler reported the unused block procedure because the editable example ca
 the byte-step procedure. Both the native ACK interpreter and the Wasm-hosted full EM
 interpreter exited successfully and printed exactly `10673\n`. Changing the input
 from `123456789` to `123456788` produced `14736\n` on both. Each execution had
-empty stderr. The public [Brickwright source](https://github.com/CrispStrobe/brickwright/blob/2cd98bad239ad31d0ede5d369ed962dc59c865e4/overlay/scratch-gui/src/lib/code-example-pascal-crc.js)
-at [PR #2318](https://github.com/CrispStrobe/brickwright/pull/2318) has the same composed source SHA-256.
-Its public Wasm compiler and Code controls have separate downstream tests.
+empty stderr. The table below uses the type declaration generated on
+[CrispLib main at 505ecb6](https://github.com/CrispStrobe/CrispLib/commit/505ecb6803dff500fe5f908851c3946592f7439c).
+The [first package](https://github.com/CrispStrobe/CrispLib/tree/964aa570a409224e462f99c8a6d04af8251daaf9)
+was 4,658 bytes and supplied the original example on [Brickwright #2318](https://github.com/CrispStrobe/brickwright/pull/2318).
+The generated declaration adds a provenance comment. The linked image is byte-identical across the two source revisions.
 
 | Measured item | Bytes | SHA-256 |
 | --- | ---: | --- |
-| ZIP with original inputs, map and composed source | 4,658 | `e7a027cb7e31ebad43a652f61d7553931f0dfe8ddde744fb866934ad4bb833d8` |
-| Uncompressed ZIP members in total | 7,923 | See the route for individual input hashes |
-| Editable checksum.p | 2,871 | `247d95ecddd595491d9038139f0f13cedf4ea8f9976f949ea44789234fecd567` |
+| ZIP with original inputs, map and composed source | 4,725 | `d3a58633abc8dd4ed989a812daea15fca85fdabdad652741ed49dacd9682c687` |
+| Uncompressed ZIP members in total | 8,005 | See the route for individual input hashes |
+| Editable checksum.p | 2,912 | `b68d13820a3f9cdece1d81da42c7fe90ec6d5fbf7022ba005d163b86bec04666` |
 | Source map | 1,008 | Generated with one-based inclusive spans |
 | Linked EM44 checksum.out | 3,661 | `31b1f59bb251b6aecdc9d23ee2448edf927184f3ab071b7d6e009d6d1b6699ba` |
 
@@ -47,10 +49,8 @@ ZIP compression can differ across zlib versions. Stack, heap and whole-runtime d
 cost are unmeasured for this example.
 
 In the reported local replay the native SDK was Linux x86-64 from ACK
-`734ac2999c30323dda7d699130ee4fa4abbd3ff5`. The Wasm EM runner came from
-Brickwright `9be69617f8b3f5c13084b0915552bebccb3a0d48`, packaging ACK
-`d4a11b4828d5b6a0f500d9d63bfef38641b0eb4f`. The runner's `stage-em-int.wasm`
-had SHA-256 `1a8b424d065090cb4aa0d45a74516a6dcaeef0da5f069092d081601856793e6a`.
+`734ac2999c30323dda7d699130ee4fa4abbd3ff5`. The refreshed replay used the Wasm package from that same ACK revision.
+Its `stage-em-int.wasm` SHA-256 was `0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab`.
 The ongoing ACK workflow uses its own pinned runner checkout and checks both transcripts.
 
 The test compiles after removing the source tree used for the build. It also damages

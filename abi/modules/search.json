@@ -1,0 +1,61 @@
+{
+  "id": "crisp.search",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/search.c",
+  "header": "crisp/search.h",
+  "includeDirectory": "include",
+  "algorithm": "lower_bound",
+  "elementType": "signed-i16",
+  "order": "nondecreasing",
+  "indexBase": 0,
+  "symbols": {
+    "buffer": "cl_i16_lower_bound",
+    "midpoint": "cl_search_midpoint",
+    "step": "cl_i16_search_step"
+  },
+  "status": {
+    "ok": 0,
+    "invalidArgument": 1
+  },
+  "heapBytes": 0,
+  "consumers": {
+    "c": {
+      "fixture": "tests/search-c/check.c",
+      "replay": "tools/test-search-core.py"
+    },
+    "pascal": {
+      "fixture": "tests/search-ack/check.p",
+      "replay": "tools/test-search-ack.py"
+    },
+    "modula2": {
+      "fixture": "tests/search-ack/check.mod",
+      "replay": "tools/test-search-ack.py"
+    },
+    "ack-basic": {
+      "fixture": "tests/search-ack/check.bas",
+      "replay": "tools/test-search-ack.py"
+    },
+    "cowgol": {
+      "fixture": "tests/search-cowgol/lower-bound.cow",
+      "replay": "tools/test-search-cowgol.py"
+    },
+    "crispbasic": {
+      "fixture": "tests/search-basic/lower-bound.bas",
+      "replay": "tools/test-search-basic-logo.py"
+    },
+    "crisplogo": {
+      "fixture": "tests/search-logo/lower-bound.lgo",
+      "replay": "tools/test-search-basic-logo.py"
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/search-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs"
+    },
+    "brickwright-python": {
+      "fixture": "tests/search-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs"
+    }
+  }
+}
