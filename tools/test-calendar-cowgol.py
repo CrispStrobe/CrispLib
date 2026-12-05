@@ -5,8 +5,8 @@ from calendar_vectors import calendar_cases, date_cases
 from cowgol_replay import CombinedFixture, Module, ROOT, replay
 
 if __name__ == '__main__':
-    probes = [f'Probe({y}, {m}, {d});' for y, m, d in calendar_cases()]
-    probes.extend(f'DateProbe({y}, {m}, {d}, {valid});' for y, m, d, valid in date_cases())
+    probes = [f'DateProbe({y}, {m}, {d}, {valid});' for y, m, d, valid in date_cases()]
+    probes.extend(f'Probe({y}, {m}, {d});' for y, m, d in calendar_cases())
     probes.append('print("calendar OK"); print_nl();')
     composed = CombinedFixture(ROOT / 'tests/calendar-cowgol/combined.cow', b'combined OK\n',
                                ((ROOT / 'c/core/prng.c', 'crisp/prng.h'),))

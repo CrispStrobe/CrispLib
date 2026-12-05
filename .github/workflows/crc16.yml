@@ -169,6 +169,19 @@ jobs:
             packages/scratch-gui/src/lib/crisplib-worker.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - name: Check out the Gregorian date validation worker
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/brickwright
+          ref: 59cf7f5db0f8b1b2d12e569a50acd96862b6eb60
+          path: checkouts/installed-dates
+          sparse-checkout: |
+            overlay/scratch-gui/src/lib/code-execution-workers.js
+            overlay/scratch-gui/src/lib/code-execution-session.js
+            overlay/scratch-gui/src/lib/crisplib-worker.js
+            packages/scratch-gui/src/lib/crisplib-worker.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: emscripten-core/emsdk
@@ -200,14 +213,15 @@ jobs:
           replay_installed 488224e1428fe86fe5ee6a336571e487302b2dbb checkouts/installed-hex-encode
           replay_installed f5ad1a4c9d37657fb34534deebe210f6d4150340 checkouts/installed-popcount16
           replay_installed cce870d63ab725fbbbf9d819c8ec93677c646c9d checkouts/installed-folded
-      - name: Rebuild the integer square root worker and replay every module in both consoles
+          replay_installed 093fb537841fefd66fe58b9d9674f1342b703fd0 checkouts/installed-isqrt
+      - name: Rebuild the calendar 1.1 worker and replay every module in both consoles
         run: |
           export CRISPLIB_EVIDENCE
           CRISPLIB_EVIDENCE=$(mktemp)
           export WASM_CC="$PWD/checkouts/emsdk/upstream/bin/clang"
-          python3 tools/build-worker-sdk.py --cc "$WASM_CC" "$RUNNER_TEMP/crisplib-isqrt.mjs"
-          node tools/test-brickwright.mjs --integrated --brickwright checkouts/installed-isqrt \
-            --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/crisplib-isqrt.mjs" \
+          python3 tools/build-worker-sdk.py --cc "$WASM_CC" "$RUNNER_TEMP/crisplib-dates.mjs"
+          node tools/test-brickwright.mjs --integrated --brickwright checkouts/installed-dates \
+            --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/crisplib-dates.mjs" \
             --playwright tests/brickwright/node_modules/playwright-core/index.mjs
           python3 tools/check-catalog.py --require brickwright-javascript brickwright-python
       - name: Require execution evidence for every catalog module
