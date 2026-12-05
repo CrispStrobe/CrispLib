@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Replay FNclceildiv through CrispBASIC's compiler and interpreter entry points."""
 import argparse
-import csv
 import os
 from pathlib import Path
 import runpy
@@ -10,6 +9,7 @@ import shutil
 import tempfile
 
 from catalog_evidence import success
+from ceildiv_vectors import cases
 
 tools = Path(__file__).resolve().parent
 shared = runpy.run_path(str(tools / "test-basic-logo.py"))
@@ -23,13 +23,12 @@ error_source = '10 ON ERROR PRINT ;ERR:END\n20 PRINT ;FNclceildiv(1,"bad")\n'
 def programs():
     yield 'example', fixture.read_text(), [0, 2, 3, 32767, -1]
     yield 'combined', fixture.with_name('combined.bas').read_text(), [256, 16]
-    with (SDK / 'tests/vectors/ceildiv.tsv').open() as file:
-        rows = list(csv.DictReader(file, delimiter='\t'))
+    rows = cases()
     # Small batches also fit the compact CP/M stack.
     for offset in range(0, len(rows), 10):
         batch = rows[offset:offset + 10]
-        source = ''.join(f"{10*i} PRINT ;FNclceildiv({r['n']},{r['d']})\n" for i, r in enumerate(batch, 1))
-        yield f'vectors-{offset}', source + '900 END\n', [int(r['expected']) for r in batch]
+        source = ''.join(f"{10*i} PRINT ;FNclceildiv({n},{d})\n" for i, (n, d, _) in enumerate(batch, 1))
+        yield f'vectors-{offset}', source + '900 END\n', [expected for _, _, expected in batch]
     source = ''.join(f'{10*i} PRINT ;FNclceildiv({s},1):PRINT ;FNclceildiv(1,{s})\n'
                      for i, s in enumerate(arguments, 1))
     yield 'rich', source + '900 END\n', [-1] * (2 * len(arguments))

@@ -376,5 +376,34 @@ jobs:
             --clang-dispatch --basic-wasm checkouts/isqrt-basic/.build/wasm
           "$RUNNER_TEMP/browser-test/bin/python" tools/test-isqrt-logo.py "${common[@]}" \
             --logo checkouts/isqrt-logo --browser
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: a31e707f3351828e9a8288e890aa339b1d9a4ba4
+          path: checkouts/ceildiv-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: c2e3dd0e9dabc8c835a2408f1f65968094fd0a11
+          path: checkouts/ceildiv-logo
+          persist-credentials: false
+      - name: Run ceildiv through both installed compilers, interpreters and browser packages
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_CEILDIV_ROOT: ${{ github.workspace }}
+        run: |
+          node checkouts/ceildiv-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/ceildiv-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          common=(--emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s"
+                  --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU")
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-ceildiv-basic.py "${common[@]}" \
+            --basic checkouts/ceildiv-basic --basic-native checkouts/ceildiv-basic/.build/crispbasic-native \
+            --clang-dispatch --basic-wasm checkouts/ceildiv-basic/.build/wasm
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-ceildiv-logo.py "${common[@]}" \
+            --logo checkouts/ceildiv-logo --browser
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require crispbasic crisplogo

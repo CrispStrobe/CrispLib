@@ -72,7 +72,9 @@
       "tests/ceildiv-basic/combined.bas",
       "tools/test-basic-logo-browser.py",
       "tools/test-basic-logo.py",
-      "tools/test-search-basic-logo.py"
+      "tools/test-search-basic-logo.py",
+      "LICENSE",
+      "tools/ceildiv_vectors.py"
     ],
     "crisplogo": [
       "bindings/logo/ceildiv-interpreter.c",
@@ -81,7 +83,16 @@
       "tests/ceildiv-logo/combined.lgo",
       "tools/test-basic-logo-browser.py",
       "tools/test-basic-logo.py",
-      "tools/test-search-basic-logo.py"
+      "tools/test-search-basic-logo.py",
+      "LICENSE",
+      "tools/ceildiv_vectors.py",
+      "bindings/logo/compact.h",
+      "bindings/logo/rich.h",
+      "bindings/logo/parts.h",
+      "bindings/logo/interpreter.c",
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "include/crisp/types.h"
     ],
     "brickwright-javascript": [
       "LICENSE",
