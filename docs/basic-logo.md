@@ -46,7 +46,10 @@ that interpreter process only. The BASIC wrapper checks the inputs and invokes
 the adapter by name through BBCSDL's native SYS dispatcher. For an interpreter
 built with Clang, build the adapter with `-DCL_BBCSDL_CLANG_DISPATCH` to match
 the extra floating-point slots in that dispatcher. See the replay command below.
-The restricted browser interpreter has a different syscall interface.
+For the restricted browser interpreter, append `bindings/basic/standalone.bas`
+after the program's `END` instead. It supplies the same function in portable
+BBC BASIC and needs no external call. This route computes the checksum in
+the interpreter; its results are checked independently against the shared vectors.
 
 ## Logo
 
@@ -91,6 +94,25 @@ For rich generated C, use `--target c99` and `-std=c99`. The host configuration
 registers the two interpreter primitives. The compiler includes the matching
 SDK adapter in generated C only if a reporter occurs in the source.
 
+## Browser interpreter build
+
+The Logo browser uses its own Emscripten source inventory. Apply the host
+frontend patch and `bindings/logo/browser.patch` to the pinned checkout.
+Stage these SDK files in its source tree (the replay uses a temporary checkout):
+
+| CrispLib source | Staged path in CrispLogo |
+| --- | --- |
+| `c/core/crc16.c` | `core/crisplib/crc16.c` |
+| `bindings/logo/interpreter.c` | `core/crisplib/interpreter.c` |
+| `bindings/logo/parts.h` | `core/crisplib/parts.h` |
+| `include/crisp/{crc16.h,types.h}` | `core/crisplib/include/crisp/{crc16.h,types.h}` |
+
+Run `python3 scripts/build_wasm.py --with-crisplib-crc16` with Emscripten
+4.0.23 activated. The builder tracks the added C translation units and
+transitive headers in its source-hash inventory and retains the existing
+worker exports and fixed-memory profile. The end-to-end replay verifies
+these five hashes against the SDK and loads the resulting runtime in Chromium.
+
 ## Replay and execution coverage
 
 The replay clones the two pinned commits from local Git checkouts into a
@@ -118,6 +140,7 @@ add `--emcc /path/to/emcc` for the standalone rich application Wasm route.
 | Linux i386, QEMU | Compact, static executable | Compact, static executable |
 | CP/M-80, 8080 emulator | Compact, direct BDOS console | Compact, integer runtime |
 | Node/WASI Preview 1 | Standalone compiled rich application | Standalone compiled rich application |
+| Chromium interpreter worker | Restricted BBCSDL Wasm, native BASIC source provider | Compiled-in C provider, native Logo reporters |
 
 The local replay used Clang 19.1.7, the Linux ACK SDK at
 `734ac2999c30323dda7d699130ee4fa4abbd3ff5`, BBCSDL sources at
@@ -127,9 +150,18 @@ one unoptimized top-level body corrupted the CP/M output with ACK's stock
 512-byte stack. The procedure-based suite runs on the stock configuration.
 Actual stack and heap high-water measurements for these callers remain open.
 
-The CI workflow replays the six Linux host routes. Optional cross runs require
-the named local tools. Browser interpreter bindings, physical boards, Windows
-and macOS need their own execution receipts. Context in the BASIC patch is
+The CI workflow configures the named native, emulated, WASI and Chromium
+runs on pull requests and pushes to main. For local Chromium replay, install
+Python Playwright, provide the stock CrispBASIC Wasm package, and run:
+
+```sh
+python3 tools/test-basic-logo-browser.py --basic /path/to/crispbasic --logo /path/to/CrispLogo \
+  --basic-wasm /path/to/crispbasic/.build/wasm --emcc /path/to/emscripten-4.0.23/emcc
+```
+
+The local replay used real Chromium 151.0.7922.34 workers. The BASIC Wasm
+package used its project-pinned BBCSDL revision and Emscripten 3.1.64.
+Physical boards, Windows and macOS need their own execution receipts. Context in the BASIC patch is
 BSD-3-Clause and context in the Logo patch is MIT. Their upstream license texts
 are included alongside each patch as `LICENSE.frontend`. The executable compiler,
 the interpreter source tree and the linked test applications are external

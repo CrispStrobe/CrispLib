@@ -52,7 +52,7 @@ table, no dynamic allocation and no mutable global state.
 | Modula-2 | Import typed procedures and the fixed buffer type from `CrispCRC`. | [ACK guide](ack-crc16.md) |
 | ACK BASIC | The language's external `CALL` convention passes the variables for the two state octets, input octet and status. | [Runnable BASIC program](../tests/ack/check.bas) |
 | Cowgol | Include `crc16.coh` for the selected backend, then use `ClCrc16Byte(state, octet)`. | [Cowgol guide](cowgol.md) |
-| CrispBASIC | `FNclcrc16(state, octet)` in compiled and interpreted programs. | [BBC BASIC guide](basic-logo.md#bbc-basic) |
+| CrispBASIC | `FNclcrc16(state, octet)` in compiled and interpreted programs. The restricted browser interpreter uses the BASIC provider. | [BBC BASIC guide](basic-logo.md#bbc-basic) |
 | CrispLogo | `clcrc16hi hi lo octet` and `clcrc16lo hi lo octet`, usable on the compact integer profile. | [Logo guide](basic-logo.md#logo) |
 | Brickwright JavaScript | `crispLib.crc16(bytes[, state])` and `crispLib.crc16Byte(state, octet)` in a console worker with the generated SDK. | [Worker guide](brickwright.md) |
 | Brickwright Python | `from crisplib import crc16, crc16_byte` in the Skulpt console worker with the generated SDK. | [Worker guide](brickwright.md) |

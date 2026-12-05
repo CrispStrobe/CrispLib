@@ -13,7 +13,7 @@ CrispLib is designed to work with [ACK](https://github.com/CrispStrobe/ack), [Co
 
 ## Status
 
-The first module is **CRC-16/CCITT-FALSE**. Its C89 implementation has been called by C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright's JavaScript and Python workers. A second implementation runs entirely in classical Pascal. Both return `0x29b1` for the ASCII bytes of `123456789`.
+The first module is **CRC-16/CCITT-FALSE**. Its C89 implementation has been called by C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright's JavaScript and Python workers. The standalone Pascal library implements the same checksum independently. The restricted BBC BASIC browser interpreter uses a small BASIC routine with the same interface. Both return `0x29b1` for the ASCII bytes of `123456789`.
 
 | Start here | What you can run |
 | --- | --- |
