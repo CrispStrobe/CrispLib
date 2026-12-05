@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: MIT
 sub ClPrngNext(state: int32): (result: int32) is
-    # Cgen stores integer slots in unsigned temporaries. Restore the
-    # signed parameter before calling the C implementation.
-    @asm result, " = cl_prng_next((int32_t)", state, ");";
+    # A generated application may have a narrower C int than Cowgol int32.
+    if state < 1 or state > 30268 then
+        result := 0;
+        return;
+    end if;
+    @asm result, " = cl_prng_next((int)", state, ");";
 end sub;

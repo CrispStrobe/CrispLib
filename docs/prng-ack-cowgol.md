@@ -52,7 +52,7 @@ state := ClPrngNext(state);
 if state != 29241 then ExitWithError(); end if;
 ```
 
-The Cgen binding calls the C provider with an explicitly signed 32-bit argument. Direct EM44 uses a four-byte C integer argument and result. Direct EM22 validates the full Cowgol value before passing a two-byte C integer and widens the returned result. This preserves zero for out-of-range inputs such as 65,537 on each route. The native Cgen executable, Node-hosted application Wasm and all seven direct ACK routes executed the same program. [Cowgol test driver](../tools/test-prng-cowgol.py) · [Compiler and runner setup](cowgol.md#replay)
+The Cgen binding checks the full Cowgol integer before converting to the C provider's native `int`. Direct EM44 uses a four-byte C integer argument and result. Direct EM22 validates the full Cowgol value before passing a two-byte C integer and widens the returned result. This preserves zero for out-of-range inputs such as 65,537 on each route. The native Cgen executable, Node-hosted application Wasm and all seven direct ACK routes executed the same program. [Cowgol test driver](../tools/test-prng-cowgol.py) · [Compiler and runner setup](cowgol.md#replay)
 
 ## Execution and reproduction
 
