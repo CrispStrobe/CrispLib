@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "hex.coh";
+var source: uint8[16];
+var dest: uint8[16];
+var expected: uint8[16];
+var status: uint8;
+var written: uint16;
+sub Probe(length: uint16, capacity: uint16, wantStatus: uint8, count: uint16) is
+    var i: uint16 := 0;
+    while i < @sizeof dest loop
+        dest[i] := 210;
+        i := i + 1;
+    end loop;
+    (status, written) := ClHexDecode(&source[0], length, &dest[0], capacity);
+    if status != wantStatus or written != count then ExitWithError(); end if;
+    i := 0;
+    while i < @sizeof dest loop
+        var want: uint8 := 210;
+        if i < count then want := expected[i]; end if;
+        if dest[i] != want then ExitWithError(); end if;
+        i := i + 1;
+    end loop;
+end sub;
+
+source[0] := 'a'; source[1] := '0'; source[2] := '0'; source[3] := 'f';
+(status, written) := ClHexDecode(&source[0], 4, &source[1], 2);
+if status != 1 or written != 0 or source[1] != '0' then ExitWithError(); end if;
+(status, written) := ClHexDecode(&source[0], 4, &source[0], 2);
+if status != 0 or written != 2 or source[0] != 160 or source[1] != 15 or
+   source[2] != '0' or source[3] != 'f' then ExitWithError(); end if;
