@@ -41,6 +41,8 @@ def main():
                                         "--max-memory=131072,-z,stack-size=1024")
         base64_encoder = compile_module("base64_encode", "--export=cl_base64_encode,--export=__heap_base,"
                                         "--max-memory=131072,-z,stack-size=1024")
+        hex_encoder = compile_module("hex_encode", "--export=cl_hex_encode,--export=__heap_base,"
+                                     "--max-memory=131072,-z,stack-size=1024")
         hex_decoder = compile_module("hex", "--export=cl_hex_decode,--export=__heap_base,"
                                      "--max-memory=131072,-z,stack-size=1024")
         sort = compile_module("sort", "--export=cl_sort_i16,--export=__heap_base,"
@@ -54,6 +56,8 @@ def main():
     worker = worker.replace("@SORT_BINDING@", sort_binding)
     hex_binding = (BINDINGS / "hex.js.in").read_text().replace("@HEX_WASM@", hex_decoder)
     worker = worker.replace("@HEX_BINDING@", hex_binding)
+    hex_encode_binding = (BINDINGS / "hex_encode.js.in").read_text().replace("@HEX_ENCODE_WASM@", hex_encoder)
+    worker = worker.replace("@HEX_ENCODE_BINDING@", hex_encode_binding)
     base64_binding = (BINDINGS / "base64.js.in").read_text().replace("@BASE64_WASM@", base64_decoder)
     worker = worker.replace("@BASE64_BINDING@", base64_binding)
     encode_binding = (BINDINGS / "base64_encode.js.in").read_text().replace("@BASE64_ENCODE_WASM@", base64_encoder)

@@ -59,6 +59,8 @@ for (const [name, file] of Object.entries({
     sortPy: path.join(root, 'tests/sort-brickwright/check.py'),
     prngJs: path.join(root, 'tests/prng-brickwright/check.js'),
     prngPy: path.join(root, 'tests/prng-brickwright/check.py'),
+    hex_encodeJs: path.join(root, 'tests/hex_encode-brickwright/check.js'),
+    hex_encodePy: path.join(root, 'tests/hex_encode-brickwright/check.py'),
     base64_encodeJs: path.join(root, 'tests/base64_encode-brickwright/check.js'),
     base64_encodePy: path.join(root, 'tests/base64_encode-brickwright/check.py'),
     base64Js: path.join(root, 'tests/base64-brickwright/check.js'),
@@ -108,12 +110,14 @@ for (const decoder of ['hex', 'base64']) {
     fixtures[decoder + 'Py'] = decoder + '_vectors = ' + JSON.stringify(rows) + '\n' + fixtures[decoder + 'Py'];
 }
 // The worker encoder allocates its result. Capacity failures belong to the caller-buffer ABI.
-const encodeFile = await fs.readFile(path.join(root, 'tests/vectors/base64_encode.tsv'), 'utf8');
-const encodeVectors = encodeFile.split('\n').slice(1).map(line => line.split('\t'))
-    .filter(([, , , status]) => Number(status) === 0)
-    .map(([name, input, , , output]) => [name, [...Buffer.from(input, 'hex')], Buffer.from(output, 'hex').toString('ascii')]);
-fixtures.base64_encodeJs = 'const vectors = ' + JSON.stringify(encodeVectors) + ';\n' + fixtures.base64_encodeJs;
-fixtures.base64_encodePy = 'vectors = ' + JSON.stringify(encodeVectors) + '\n' + fixtures.base64_encodePy;
+for (const encoder of ['base64_encode', 'hex_encode']) {
+    const file = await fs.readFile(path.join(root, 'tests/vectors', encoder + '.tsv'), 'utf8');
+    const cases = file.split('\n').slice(1).filter(Boolean).map(line => line.split('\t'))
+        .filter(([, , , status]) => Number(status) === 0)
+        .map(([name, input, , , output]) => [name, [...Buffer.from(input, 'hex')], Buffer.from(output, 'hex').toString('ascii')]);
+    fixtures[encoder + 'Js'] = 'const vectors = ' + JSON.stringify(cases) + ';\n' + fixtures[encoder + 'Js'];
+    fixtures[encoder + 'Py'] = 'vectors = ' + JSON.stringify(cases) + '\n' + fixtures[encoder + 'Py'];
+}
 const jsonFile = await fs.readFile(path.join(root, 'tests/vectors/json.tsv'), 'utf8');
 const jsonVectors = jsonFile.trimEnd().split('\n').slice(1).map(line => {
     const [name, source, capacity, result] = line.split('\t');
@@ -168,6 +172,7 @@ try {
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
             ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python],
             ['iniJs', javascript], ['iniPy', python], ['q8Js', javascript], ['q8Py', python],
+            ['hex_encodeJs', javascript], ['hex_encodePy', python],
             ['base64Js', javascript], ['base64Py', python],
             ['base64_encodeJs', javascript], ['base64_encodePy', python]
         ]) {
@@ -188,6 +193,9 @@ try {
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.hex_encode',
+                'brickwright-' + language, 'c/core/hex_encode.c', 'tests/hex_encode-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.base64_encode',
                 'brickwright-' + language, 'c/core/base64_encode.c', 'tests/base64_encode-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
@@ -220,7 +228,8 @@ try {
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex, JSON, INI, Q8.8 multiplication and Base64 decoding and encoding in 40 fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed all module fixtures in ' +
+        results.length + ' fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }
