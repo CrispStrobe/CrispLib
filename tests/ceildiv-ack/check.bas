@@ -1,0 +1,17 @@
+10 REM MIT license
+20 GOSUB 10000
+30 A% = 48
+40 B% = 18
+50 CALL clbceildiv(A%,B%,A%)
+60 IF A% <> 3 THEN 900
+61 A% = 32767
+62 B% = 128
+63 CALL clbceildiv(A%,B%,A%)
+64 B% = 16
+65 CALL clbceildiv(A%,B%,B%)
+66 IF B% <> 16 THEN 900
+70 GOSUB 6000
+80 PRINT "CEILDIV OK"
+90 END
+900 PRINT "CEILDIV FAILED"
+910 END

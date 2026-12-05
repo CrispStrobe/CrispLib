@@ -1,0 +1,3 @@
+make "blocks clceildiv 32767 128
+print :blocks
+print clceildiv :blocks 16

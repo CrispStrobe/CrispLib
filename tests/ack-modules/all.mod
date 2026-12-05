@@ -1,6 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 MODULE all;
 IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex, CrispJSON, CrispINI, CrispQ8, CrispBase64, CrispB64Enc, CrispCRC8, CrispCalendar, CrispGCD, CrispHexEnc;
+FROM CrispCeilDiv IMPORT clceildiv;
 FROM CrispISqrt IMPORT clisqrt;
 FROM CrispPop16 IMPORT clpopcount16;
 FROM InOut IMPORT WriteString, WriteLn;
@@ -52,6 +53,7 @@ BEGIN
   CrispCRC.clcrcblock(hi, lo, bytes, position, status);
   ok := ok AND (status = 0) AND (hi = 3) AND (lo = 255);
   ok := ok AND (CrispCRC8.clcrc8(CrispCRC8.clcrc8(0, ORD(bytes[0])), ORD(bytes[1])) = 243);
+  ok := ok AND (clceildiv(CrispPRNG.clprngnext(1), 16) = 11);
   ok := ok AND (clisqrt(CrispPRNG.clprngnext(1)) = 13);
   ok := ok AND (clpopcount16(hi, lo) = 10);
   IF ok THEN WriteString('M2 MODULES OK') ELSE WriteString('M2 MODULES FAILED') END;
