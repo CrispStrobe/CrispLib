@@ -27,6 +27,7 @@ def main():
                             str(ROOT / "c/core" / (name + ".c")), "-o", str(wasm)], check=True)
             return base64.b64encode(wasm.read_bytes()).decode("ascii")
 
+        bcd = compile_module("bcd_decode", "--export=crisp_bcd_decode,-z,stack-size=0")
         crc = compile_module("crc16", "--export=cl_crc16_byte,-z,stack-size=0")
         q8 = compile_module("q8", "--export=cl_q8_mul_sat,-z,stack-size=0")
         prng = compile_module("prng", "--export=cl_prng_next,-z,stack-size=0")
@@ -47,6 +48,7 @@ def main():
                               "--max-memory=131072,-z,stack-size=1024")
 
     worker = (BINDINGS / "worker.js.in").read_text().replace("@CRC16_WASM@", crc)
+    worker = worker.replace("@BCD_DECODE_WASM@", bcd)
     worker = worker.replace("@PRNG_WASM@", prng).replace("@Q8_WASM@", q8)
     search_binding = (BINDINGS / "search.js.in").read_text().replace("@SEARCH_WASM@", search)
     worker = worker.replace("@SEARCH_BINDING@", search_binding)

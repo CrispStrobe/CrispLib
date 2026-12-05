@@ -1,0 +1,3 @@
+make "hours clbcddecode 35
+make "minutes clbcddecode 89
+print (:hours * 60 + :minutes)
