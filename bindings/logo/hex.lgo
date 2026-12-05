@@ -1,0 +1,29 @@
+; SPDX-License-Identifier: MIT
+; clhexread(index) reports an ASCII code. clhexwrite(index,byte) stores it.
+to clhexdecode :length :capacity
+  make "clstatus 1
+  make "clwritten 0
+  if (clhexcount :length) < 0 [stop]
+  if (clhexcount :capacity) < 0 [stop]
+  localmake "pairs :length / 2
+  if (clhexcount :pairs) < 0 [stop]
+  if (:pairs * 2) < :length [stop]
+  localmake "hi 0
+  localmake "lo 0
+  localmake "offset 0
+  repeat :pairs [
+    make "offset (repcount - 1) * 2
+    make "hi clhexread :offset
+    make "lo clhexread (:offset + 1)
+    if (clhexpair :hi :lo) < 0 [stop]
+  ]
+  if :pairs > :capacity [make "clstatus 2 stop]
+  repeat :pairs [
+    make "offset (repcount - 1) * 2
+    make "hi clhexread :offset
+    make "lo clhexread (:offset + 1)
+    clhexwrite (repcount - 1) (clhexpair :hi :lo)
+  ]
+  make "clwritten :pairs
+  make "clstatus 0
+end
