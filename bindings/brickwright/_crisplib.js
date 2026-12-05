@@ -44,6 +44,18 @@ var $builtinmodule = function () {
     crc16.$defaults = [new Sk.builtin.int_(65535)];
     crc16.co_docstring = new Sk.builtin.str("Return CRC-16/CCITT-FALSE for an iterable of octets.");
     return {
+        crc8_update: new Sk.builtin.func(function (state, octet) {
+            Sk.builtin.pyCheckArgsLen("crc8_update", arguments.length, 2, 2);
+            if (!Sk.builtin.checkInt(state) || state instanceof Sk.builtin.bool ||
+                !Sk.builtin.checkInt(octet) || octet instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("state and octet must be integers");
+            }
+            var previous = Sk.builtin.asnum$(state);
+            var byte = Sk.builtin.asnum$(octet);
+            // Skulpt renders large Python integers as decimal strings.
+            if (!Number.isInteger(previous) || !Number.isInteger(byte)) return new Sk.builtin.int_(-1);
+            return new Sk.builtin.int_(self.crispLib.crc8Update(previous, byte));
+        }),
         crc16: new Sk.builtin.func(crc16),
         lower_bound_i16: new Sk.builtin.func(function (values, key) {
             Sk.builtin.pyCheckArgsLen("lower_bound_i16", arguments.length, 2, 2);

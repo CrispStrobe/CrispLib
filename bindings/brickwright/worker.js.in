@@ -20,6 +20,21 @@
         }
         return step(state, octet);
     }
+    var crc8Step;
+    function crc8Update(state, octet) {
+        if (!Number.isInteger(state) || !Number.isInteger(octet)) {
+            throw new TypeError("state and octet must be integers");
+        }
+        // Reject wide values before Wasm's conversion to i32.
+        if (state < 0 || state > 255 || octet < 0 || octet > 255) return -1;
+        if (!crc8Step) {
+            var bytes = Uint8Array.from(atob("@CRC8_WASM@"), function (c) {
+                return c.charCodeAt(0);
+            });
+            crc8Step = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.crisp_crc8_update;
+        }
+        return crc8Step(state, octet);
+    }
     function crc16(bytes, state) {
         if (state === undefined) state = 65535;
         integer(state, 65535, "state");
@@ -59,6 +74,6 @@
     @JSON_BINDING@
     @INI_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, base64DecodeInto: base64DecodeInto, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat})
+        value: Object.freeze({abiMajor: 1, crc8Update: crc8Update, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, base64DecodeInto: base64DecodeInto, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat})
     });
 })();

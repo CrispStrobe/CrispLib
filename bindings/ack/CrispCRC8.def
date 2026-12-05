@@ -1,0 +1,5 @@
+(*$F*)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispCRC8;
+PROCEDURE clcrc8(state, octet: INTEGER): INTEGER;
+END CrispCRC8.

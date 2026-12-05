@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 MODULE all;
-IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex, CrispJSON, CrispINI, CrispQ8, CrispBase64;
+IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex, CrispJSON, CrispINI, CrispQ8, CrispBase64, CrispCRC8;
 FROM InOut IMPORT WriteString, WriteLn;
 VAR values: CrispSort.Values; bytes: CrispCRC.Block; text: CrispJSON.Text;
     i: CARDINAL; hi, lo, status, position, found: INTEGER;
@@ -39,6 +39,7 @@ BEGIN
   hi := 255; lo := 255;
   CrispCRC.clcrcblock(hi, lo, bytes, position, status);
   ok := ok AND (status = 0) AND (hi = 3) AND (lo = 255);
+  ok := ok AND (CrispCRC8.clcrc8(CrispCRC8.clcrc8(0, ORD(bytes[0])), ORD(bytes[1])) = 243);
   IF ok THEN WriteString('M2 MODULES OK') ELSE WriteString('M2 MODULES FAILED') END;
   WriteLn
 END all.

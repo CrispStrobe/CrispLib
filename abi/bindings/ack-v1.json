@@ -16,6 +16,12 @@
         "clcrcblock": [["hi", "octet", "inout"], ["lo", "octet", "inout"], ["bytes", "block", "in"], ["length", "index", "in"], ["status", "status", "out"]]
       }
     },
+    "crc8": {
+      "definition": "CrispCRC8",
+      "functions": {
+        "clcrc8": {"parameters": ["state", "octet"], "type": "integer", "returns": "integer"}
+      }
+    },
     "hex": {
       "definition": "CrispHex",
       "block": ["clhexdata", "Block", "octet"],
