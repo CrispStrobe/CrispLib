@@ -61,6 +61,22 @@ var status := ClSortI16(&a[0], @sizeof a, 1, 4);
 if status != 0 then ExitWithError(); end if;
 ```
 
+The [combined Cowgol program](../tests/sort-cowgol/combined.cow) sorts the middle of an array, searches that slice for the first duplicate and verifies CRC-16 over `123456789`. Its native Cgen build uses the installed Cowgol SDK and the three separately compiled providers.
+
+```sh
+python3 "$COWGOL_SDK/bin/cowgol" --emit c -I "$SDK/bindings/cowgol/cgen" \
+  -o combined.c "$SDK/tests/sort-cowgol/combined.cow"
+for module in crc16 search sort; do
+  clang -std=c89 -pedantic-errors -O2 -fno-strict-aliasing -I"$SDK/include" \
+    -c "$SDK/c/core/$module.c" -o "$module.o"
+done
+clang -std=gnu99 -O1 -fwrapv -fno-strict-aliasing -I"$SDK/include" \
+  -include crisp/crc16.h -include crisp/sort.h combined.c crc16.o search.o sort.o -o combined
+./combined
+```
+
+For direct EM, compile each provider to a model-specific `.k` file and pass each to the Cowgol build driver using a separate `--link` option. The combined program printed `combined OK` on all nine Cowgol routes.
+
 ## Executed coverage
 
 Four ACK callers and nine Cowgol routes each ran the [12 shared vectors](../tests/vectors/sort.tsv). All four ACK callers also exercised invalid bounds, complete 16-element blocks and wide input refusal on the applicable models. Cowgol checked a null pointer with both zero and nonzero counts, oversize count refusal, arrays inside records with adjacent byte guards, an interior pointer, and mutations across index 255. Native Cgen used alignment traps. Each of the nine Cowgol routes and the three C-backed ACK callers on EM22 rejected a missing C provider.
