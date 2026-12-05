@@ -1,8 +1,37 @@
 # Execution records, 5 December 2026
 
+## Explicit-state PRNG and four-module integration
+
+All **36 module/consumer pairs** passed. The [saved execution record](prng-sort-search-crc16.jsonl) contains one row per pair for CRC-16, lower-bound search, range sort and the PRNG. Each row identifies the C source, language fixture and replay by SHA-256. The nine PRNG rows also bind their public header, vectors and the per-consumer provider inputs listed in the [qualification inventory](../../abi/qualification/crisp.prng.json). Editing the standalone Pascal or BASIC provider invalidates the affected PRNG row. The route counts below come from the executions, with the JSONL records deduplicated by module and consumer.
+
+```sh
+python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/prng-sort-search-crc16.jsonl
+python3 tools/generate-ack-bindings.py --check
+python3 tests/catalog/test-coverage.py
+```
+
+| Executed route | Result |
+| --- | --- |
+| Host C | Clang 19.1.7 built the single- and four-module applications as strict C89, C99 and C11. All 65,536 signed 16-bit inputs matched Python integer arithmetic. One cycle reached every valid state. The earlier CRC, search and sort host oracle suites also passed. [Host test](../../tools/test-prng-core.py) |
+| Standalone Pascal and C-backed Pascal | Each provider matched an addition-only Pascal oracle for **all 65,536 inputs** on EM22, EM44, Linux i386 in QEMU and emulated CP/M-80. This adds eight exhaustive target executions. [Oracle](../../tests/prng-domain/domain.p) · [Replay](../../tools/test-prng-domain.py) |
+| ACK C, Pascal, Modula-2 and BASIC | Four PRNG-only language/provider configurations ran on seven routes, for 28 guest applications. Six four-module configurations ran on each route, for 42 more. The routes cover native and Wasm-hosted EM22 and EM44, Linux i386, CP/M-80 and DOS86. Each direct C archive test ran baseline, unreferenced and used variants. [Calls, image costs and commands](../../docs/prng-ack-cowgol.md) |
+| Cowgol | Single- and four-module applications passed on native Cgen, application Wasm and the seven ACK routes. Every route refused the omitted PRNG provider and passed its own four-module catalog check. |
+| CrispBASIC and CrispLogo | Each passed nine routes through the native interpreter, host C89/C99, rich Node/WASI, compact EM22, EM44, i386 and CP/M-80, and a Chromium interpreter worker. Seventeen of the 18 paths used C. The restricted browser BBCSDL ran the BASIC implementation. PRNG-only CP/M examples used the stock 512-byte startup stack. The four-module examples used 4096 bytes. [Commands and provider selection](../../docs/prng-basic-logo.md) |
+| Brickwright JavaScript and Python | Sixteen fresh offline Chromium workers ran against the installed SDK, and another sixteen ran against the supplier build. Both modes produced identical eight-row records. The installed assets matched a fresh build, including its 279-byte, import-free PRNG Wasm module. [Worker guide and hashes](../../docs/brickwright.md) |
+
+The four-module C example generates values, sorts them, finds the middle value with lower-bound search and checks the CRC of the sorted low bytes. The BASIC and Logo examples compute the CRC of `123456789` and use its value as a PRNG seed. All nine frontend APIs are listed in the [PRNG guide](../../docs/prng.md).
+
+| Downstream change | Tested revision and local result |
+| --- | --- |
+| [CrispBASIC #96](https://github.com/CrispStrobe/crispbasic/pull/96) | [8a7ffc8](https://github.com/CrispStrobe/crispbasic/commit/8a7ffc812e1946479ee406682df23cd43a1a14be) passed both PRNG application suites on all nine routes and 34/34 compact compiler tests. |
+| [CrispLogo #39](https://github.com/CrispStrobe/CrispLogo/pull/39) | [eb69de4](https://github.com/CrispStrobe/CrispLogo/commit/eb69de4e863418855f8e6365f6adf92ee561f7ac) passed both suites on all nine routes, four focused opted-in compiler tests, and 84/84 native tests in a serial replay. A parallel run crossed a throughput benchmark's timing threshold. |
+| [Brickwright #2297](https://github.com/CrispStrobe/brickwright/pull/2297) | [04cf4ce](https://github.com/CrispStrobe/brickwright/commit/04cf4cee97fa163f8d1fe469dbd07fdbb6123e18) passed the installed worker replay and all three downstream console-runtime tests. |
+
+The [supplier PR](https://github.com/CrispStrobe/CrispLib/pull/4) builds on sort PR #3. The checks above were run locally against the published source trees. Each PR's Checks tab tracks its hosted runs. Physical board execution and interactive Brickwright package installation remain separate roadmap items.
+
 ## Bounded sort, search and CRC-16
 
-The [three-module execution record](sort-search-crc16.jsonl) contains one fresh passing row for each of the 27 module/consumer pairs. Each row identifies the primary C source, consumer fixture and replay script by SHA-256. The rows are deduplicated across target runs. The table lists the separately exercised routes.
+At [sort revision c105f99](https://github.com/CrispStrobe/CrispLib/tree/c105f9939b699a1f02a3dc4b83c05c824cdc3fb6), the [three-module execution record](sort-search-crc16.jsonl) contains one fresh passing row for each of the 27 module/consumer pairs. Each row identifies the primary C source, consumer fixture and replay script by SHA-256. The rows are deduplicated across target runs. The table lists the separately exercised routes.
 
 ```sh
 python3 tools/check-catalog.py --evidence reports/2026-12-05/sort-search-crc16.jsonl --require-all
