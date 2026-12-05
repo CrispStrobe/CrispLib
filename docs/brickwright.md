@@ -1,6 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting and deterministic pseudorandom sequences. The four Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences and hexadecimal decoding. The five Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
@@ -69,6 +69,36 @@ seed. JavaScript requires integer `Number` values. Python accepts
 `int` and rejects booleans. Invalid types raise `TypeError`. See the
 [sequence definition and period](prng.md).
 
+## Decode hexadecimal text into an existing buffer
+
+Each pair of ASCII digits represents one byte. Both upper- and lowercase
+A–F are accepted. Supply a string of up to 65,534 characters and a
+destination with space for half as many bytes. The return value counts the
+bytes written. Empty input returns zero. The suffix of the destination
+keeps its previous contents.
+
+```js
+const out = new Uint8Array([7, 7, 7, 7]);
+const written = crispLib.hexDecodeInto("00ff80", out);
+// written === 3, out contains [0, 255, 128, 7]
+```
+
+```python
+from crisplib import hex_decode_into
+out = [7, 7, 7, 7]
+written = hex_decode_into("00ff80", out)
+# written == 3, out == [0, 255, 128, 7]
+```
+
+Input must contain an even number of hexadecimal digits. A prefix,
+whitespace, or any other character raises JavaScript `SyntaxError`.
+A short output buffer or an input beyond the worker limit raises
+`RangeError`. Python raises `ValueError` for each of these cases.
+Both workers raise `TypeError` for incompatible container types and
+preserve the caller's output on failure.
+
+The Wasm binding validates and decodes in place in private linear memory before copying the decoded prefix into caller storage. The source and destination have different language types. Python uses a temporary byte array and writes ordinary Python integers to the destination list.
+
 ## Build and replay
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
@@ -80,9 +110,12 @@ one initial 64 KiB page and a two-page maximum. Sorting 32,767 integers
 uses both pages. The PRNG uses 279 bytes of Wasm, zero imports and zero
 initial memory pages. Its SHA-256 is
 `cec089b8547f6a4cd616db16c95137c2e07f9a80b7b1a7ef70091038cc3a923a`.
+The hexadecimal decoder is a 554-byte import-free Wasm module (SHA-256
+`befe3af863a159ee75fca5bcc19805719fafdccb4e45e57ba9019adc9227d8d9`).
+It starts with one 64 KiB page and can grow to two.
 The generated ES module including all bindings and the MIT notice is
-13,539 bytes. Its SHA-256 for this toolchain is
-`d22e19a0c6804f77379251e5b92ef556129e6f1013b5208cffaa62a702773c0b`.
+17,285 bytes. Its SHA-256 for this toolchain is
+`347211d7872b38a556e51188ed3af0f40995a5167f9ba2103f2637019370c645`.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -96,7 +129,7 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
 worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2297)
+[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2301)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
 
@@ -108,10 +141,11 @@ equality before executing any workers. It records each language only after
 the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
-network access was disabled before launching the workers. Each path ran sixteen fresh workers, with two executions per
+network access was disabled before launching the workers. Each path ran twenty fresh workers, with two executions per
 module and language. The PRNG examples restarted a seeded sequence,
 tested all shared vectors and wide integers, then sorted, searched and
 checksummed the four generated values in one program.
+The decoder ran the shared positive and negative vectors, a 32,767-byte output, type and Unicode errors, and all five modules in one program.
 The sort checks cover the common vectors, input aliases, untouched
 sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production
