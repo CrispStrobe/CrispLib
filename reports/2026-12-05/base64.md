@@ -40,7 +40,7 @@ The Brickwright Base64 Wasm module occupies 797 bytes, imports no functions, and
 
 ## Reproduction
 
-Run these commands from the supplier repository. The [81 qualification records](base64-nine-modules.jsonl) contain one source-bound success record per module and consumer. The per-language workflows run the compilers, target programs and workers and collect their own records.
+Run these commands from the supplier repository. The [81 qualification records](base64-nine-modules.jsonl) contain one source-bound success record per module and consumer. All nine Base64 rows were produced by fresh executions. For the earlier eight modules, the C, ACK, Cowgol and Brickwright replays ran again. Sixteen BASIC and Logo rows retain the previous executions after their complete recorded fingerprints were checked against this revision. The per-language workflows run the compilers, target programs and workers and collect fresh records.
 
 ```sh
 CC=clang python3 tools/test-base64-core.py
