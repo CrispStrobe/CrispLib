@@ -64,11 +64,14 @@
 396 X%=-192
 397 CALL clbq8(R%,X%,R%)
 398 IF R% <> -2 THEN 900
-400 CLV%(0)=65
-410 CLV%(1)=80
-420 CLV%(2)=56
-430 CLV%(3)=61
-440 N%=4
+400 CLV%(0)=0
+405 CLV%(1)=255
+410 N%=2
+415 C%=4
+420 CALL clbben(CLV%(0),N%,CLV%(0),C%,W%,S%)
+425 IF (S% <> 0) OR (W% <> 4) OR (CLV%(0) <> 65) OR (CLV%(1) <> 80) THEN 900
+430 IF (CLV%(2) <> 56) OR (CLV%(3) <> 61) THEN 900
+440 N%=W%
 450 C%=2
 460 CALL clbb64(CLV%(0),N%,CLV%(0),C%,W%,S%)
 470 IF (S% <> 0) OR (W% <> 2) THEN 900

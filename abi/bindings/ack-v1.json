@@ -8,6 +8,13 @@
         "clb64decode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
       }
     },
+    "base64encode": {
+      "definition": "CrispB64Enc",
+      "block": ["clb64encdata", "Block", "octet"],
+      "procedures": {
+        "clb64encode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
+      }
+    },
     "crc16": {
       "definition": "CrispCRC",
       "block": ["clcrcdata", "Block", "octet"],

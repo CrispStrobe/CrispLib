@@ -53,8 +53,11 @@ begin
   ok := ok and (status = 2);
 #endif
   ok := ok and (clq8mul(ord(bytes[2]), -128) = -128);
-  bytes[1] := 'A'; bytes[2] := 'P'; bytes[3] := '8'; bytes[4] := '=';
-  clb64decode(bytes, 4, bytes, 2, pos, status);
+  bytes[1] := chr(0); bytes[2] := chr(255);
+  clb64encode(bytes, 2, bytes, 4, pos, status);
+  ok := ok and (status = 0) and (pos = 4) and (bytes[1] = 'A') and
+        (bytes[2] = 'P') and (bytes[3] = '8') and (bytes[4] = '=');
+  clb64decode(bytes, pos, bytes, 2, pos, status);
   ok := ok and (status = 0) and (pos = 2);
   hi := 255; lo := 255;
   clcrcblock(hi, lo, bytes, pos, status);
