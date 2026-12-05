@@ -15,3 +15,9 @@ begin
     end;
   clmonthdays := length
 end;
+
+function cldatevalid(year, month, day: integer): integer;
+begin
+  if (day >= 1) and (day <= clmonthdays(year, month)) then cldatevalid := 1
+  else cldatevalid := 0
+end;

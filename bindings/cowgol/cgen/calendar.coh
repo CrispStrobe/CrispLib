@@ -6,3 +6,11 @@ sub ClDaysInMonth(year: int32, month: int32): (days: int32) is
     end if;
     @asm days, " = cl_calendar_days((int)", year, ", (int)", month, ");";
 end sub;
+
+sub ClDateValid(year: int32, month: int32, day: int32): (valid: int32) is
+    if year < 1 or year > 9999 or month < 1 or month > 12 or day < 1 or day > 31 then
+        valid := 0;
+        return;
+    end if;
+    @asm valid, " = cl_date_valid((int)", year, ", (int)", month, ", (int)", day, ");";
+end sub;

@@ -12,3 +12,13 @@ void clbmonthdays(int *result, const int *month, const int *year)
 {
     *result = cl_calendar_days(*year, *month);
 }
+
+int cldatevalid(int year, int month, int day)
+{
+    return cl_date_valid(year, month, day);
+}
+
+void clbdatevalid(int *result, const int *day, const int *month, const int *year)
+{
+    *result = cl_date_valid(*year, *month, *day);
+}

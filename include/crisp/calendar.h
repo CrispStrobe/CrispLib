@@ -11,4 +11,7 @@ cl_status cl_days_in_month(cl_u16 year, cl_u16 month, cl_u8 *days);
 /* Native-int convenience for scalar foreign calls. Zero signals invalid input. */
 int cl_calendar_days(int year, int month);
 
+/* Return 1 for a date in civil years 1..9999, or 0 for an invalid triple. */
+int cl_date_valid(int year, int month, int day);
+
 #endif

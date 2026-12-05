@@ -2,4 +2,5 @@
 (* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
 DEFINITION MODULE CrispCalendar;
 PROCEDURE clmonthdays(year, month: INTEGER): INTEGER;
+PROCEDURE cldatevalid(year, month, day: INTEGER): INTEGER;
 END CrispCalendar.
