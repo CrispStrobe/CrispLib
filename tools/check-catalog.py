@@ -6,20 +6,11 @@ import json
 import os
 from pathlib import Path
 
-from catalog_evidence import ROOT, file_record
+from catalog_evidence import ROOT, file_record, unique_keys
 
 
 CONSUMERS = {'c', 'pascal', 'modula2', 'ack-basic', 'cowgol', 'crispbasic',
              'crisplogo', 'brickwright-javascript', 'brickwright-python'}
-
-
-def unique_keys(items):
-    result = {}
-    for key, value in items:
-        if key in result:
-            raise ValueError(f'Duplicate JSON key: {key}')
-        result[key] = value
-    return result
 
 
 def catalog(root):

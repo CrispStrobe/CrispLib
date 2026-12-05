@@ -10,6 +10,15 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def unique_keys(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError(f'Duplicate JSON key: {key}')
+        result[key] = value
+    return result
+
+
 def file_record(root, path):
     path = (root / path).resolve()
     if not path.is_file() or not path.is_relative_to(root):

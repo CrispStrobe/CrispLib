@@ -3,30 +3,44 @@
 """Emit the ACK v1 Pascal and Modula-2 declarations used by the linked fixtures."""
 import argparse
 import json
-from pathlib import Path
 import re
 
-from catalog_evidence import ROOT
+from catalog_evidence import ROOT, unique_keys
 
 SCHEMA = ROOT / 'abi/bindings/ack-v1.json'
 NOTICE = 'Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT'
 DIRECTIONS = {'index': {'in', 'out'}, 'octet': {'in', 'inout'}, 'i16': {'in'},
               'block': {'in', 'inout'}, 'flag': {'out'}, 'status': {'out'}}
 
+# A schema name must be usable in all three output languages.
+KEYWORDS = frozenset("""
+    and array asm auto begin break by case char const continue definition
+    div do double downto else elsif end enum exit export extern file float
+    for forward from function goto if implementation import in int integer
+    label long loop mod module not of or packed pointer procedure program
+    qualified record register repeat return set short signed sizeof static
+    struct switch then to type typedef union unsigned until var void volatile
+    while with
+""".split())
+
 
 def identifier(value):
-    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9]*', value):
+    if (not isinstance(value, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9]*', value)
+            or value.lower() in KEYWORDS):
         raise ValueError(f'Invalid ACK identifier: {value!r}')
     return value
 
 
 def render(schema):
-    if schema['version'] != 1 or not schema['modules']:
+    if (set(schema) != {'version', 'modules'} or type(schema['version']) is not int
+            or schema['version'] != 1 or not schema['modules']):
         raise ValueError('Expected a nonempty ACK v1 procedure schema')
     files = {}
     symbols = set()
     for module, row in schema['modules'].items():
         identifier(module)
+        if set(row) != {'definition', 'block', 'procedures'}:
+            raise ValueError(f'{module}: unsupported ACK v1 binding fields')
         definition = identifier(row['definition'])
         p_type, m_type, element = row['block']
         identifier(p_type)
@@ -68,7 +82,7 @@ def render(schema):
         modula.append(f'END {definition}.')
         for path, lines in [(module + '-external.p.inc', pascal), (definition + '.def', modula),
                             (module + '-abi.h', c)]:
-            if path in files:
+            if path.lower() in {name.lower() for name in files}:
                 raise ValueError(f'Duplicate output {path}')
             files[path] = '\n'.join(lines) + '\n'
     return files
@@ -78,7 +92,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='verify checked-in output')
     args = parser.parse_args()
-    files = render(json.loads(SCHEMA.read_text()))
+    files = render(json.loads(SCHEMA.read_text(), object_pairs_hook=unique_keys))
     for filename, contents in files.items():
         path = ROOT / 'bindings/ack' / filename
         if args.check:

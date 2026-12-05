@@ -25,6 +25,16 @@ class Declarations(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'invalid parameter'):
                     generator['render'](modified)
 
+    def test_duplicate_keys_and_reserved_names(self):
+        with self.assertRaisesRegex(ValueError, 'Duplicate JSON key'):
+            json.loads('{"clsort": [], "clsort": []}', object_pairs_hook=generator['unique_keys'])
+        schema = json.loads(generator['SCHEMA'].read_text())
+        for name in ('var', 'int', 'MODULE'):
+            with self.subTest(name=name):
+                schema['modules']['sort']['procedures']['clsort'][0][0] = name
+                with self.assertRaisesRegex(ValueError, 'Invalid ACK identifier'):
+                    generator['render'](schema)
+
     def test_compiled_adapter_signatures(self):
         bindings = ROOT / 'bindings/ack'
         for module, adapter in [('crc16', 'crc'), ('search', 'search'), ('sort', 'sort')]:
