@@ -1,0 +1,37 @@
+; SPDX-License-Identifier: MIT
+; clsortread sets clhigh and cllow. clsortwrite stores a checked pair.
+to clsort :capacity :lo :hi
+  make "clstatus 1
+  if (clsortindex :capacity) < 0 [stop]
+  if (clsortindex :lo) < 0 [stop]
+  if (clsortindex :hi) < 0 [stop]
+  if :lo > :hi [stop]
+  if :hi > :capacity [stop]
+  localmake "clhigh 0
+  localmake "cllow 0
+  localmake "j 0
+  repeat :capacity [
+    clsortread :j
+    if (clsortafter :clhigh :cllow :clhigh :cllow) < 0 [stop]
+    make "j :j + 1
+  ]
+  make "j :lo
+  repeat (:hi - :lo) [
+    clsortinsert :lo :j
+    make "j :j + 1
+  ]
+  make "clstatus 0
+end
+
+to clsortinsert :lo :i
+  clsortread :i
+  localmake "high :clhigh
+  localmake "low :cllow
+  repeat (:i - :lo) [
+    clsortread (:i - 1)
+    if (clsortafter :clhigh :cllow :high :low) = 0 [clsortwrite :i :high :low stop]
+    clsortwrite :i :clhigh :cllow
+    make "i :i - 1
+  ]
+  clsortwrite :i :high :low
+end

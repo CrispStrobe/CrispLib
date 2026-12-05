@@ -1,0 +1,12 @@
+(*$F*)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispHex;
+IMPORT CrispTypes;
+TYPE Block = CrispTypes.ByteBlock;
+PROCEDURE clhexdecode(VAR source: Block;
+    length: INTEGER;
+    VAR dest: Block;
+    capacity: INTEGER;
+    VAR written: INTEGER;
+    VAR status: INTEGER);
+END CrispHex.

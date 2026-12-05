@@ -1,0 +1,37 @@
+; SPDX-License-Identifier: MIT
+to clsortread :i
+  if :i = 0 [make "clhigh :left.h make "cllow :left.l stop]
+  make "clhigh :right.h make "cllow :right.l
+end
+to clsortwrite :i :h :l
+  if :i = 0 [make "left.h :h make "left.l :l stop]
+  make "right.h :h make "right.l :l
+end
+to clsearchread :i
+  clsortread :i
+  make "clsamplehi :clhigh
+  make "clsamplelo :cllow
+end
+to feed :octet
+  localmake "next.hi clcrc16hi :crc.hi :crc.lo :octet
+  make "crc.lo clcrc16lo :crc.hi :crc.lo :octet
+  make "crc.hi :next.hi
+end
+make "left.h 127
+make "left.l 255
+make "right.h -128
+make "right.l 0
+clsort 2 0 2
+print :clstatus
+print :left.h
+print :left.l
+print :right.h
+print :right.l
+cllowerbound 2 2 -128 0
+print :clindex
+print :clfound
+make "crc.hi 255
+make "crc.lo 255
+repeat 9 [feed 48 + repcount]
+print :crc.hi
+print :crc.lo

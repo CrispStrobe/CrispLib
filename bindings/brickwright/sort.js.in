@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: MIT */
+var sortInstance;
+function sortI16(values, first, limit) {
+    var typed = values instanceof Int16Array;
+    if (!typed && !Array.isArray(values)) {
+        throw new TypeError("values must be an Array or Int16Array");
+    }
+    var length = integer(values.length, 32767, "length");
+    integer(first, length, "first");
+    integer(limit, length, "limit", first);
+
+    // Validate ordinary array slots and finish reading user data before using
+    // shared Wasm memory. Frozen sentinels outside the range are fine.
+    var snapshot = new Int16Array(length);
+    for (var index = 0; index < length; ++index) {
+        if (typed) {
+            snapshot[index] = values[index];
+        } else {
+            var slot = Object.getOwnPropertyDescriptor(values, index);
+            if (!slot || !Object.prototype.hasOwnProperty.call(slot, "value")) {
+                throw new TypeError("values must have dense data elements");
+            }
+            if (limit - first > 1 && index >= first && index < limit && !slot.writable) {
+                throw new TypeError("selected elements must be writable");
+            }
+            snapshot[index] = integer(slot.value, 32767, "element", -32768);
+        }
+    }
+    if (!sortInstance) {
+        var binary = Uint8Array.from(atob("@SORT_WASM@"), function (c) { return c.charCodeAt(0); });
+        sortInstance = new WebAssembly.Instance(new WebAssembly.Module(binary)).exports;
+    }
+    var memory = sortInstance.memory;
+    var dataPtr = sortInstance.__heap_base.value;
+    var required = dataPtr + length * 2;
+    if (required > memory.buffer.byteLength) {
+        memory.grow(Math.ceil((required - memory.buffer.byteLength) / 65536));
+    }
+    var view = new DataView(memory.buffer);
+    for (var i = 0; i < length; ++i) view.setInt16(dataPtr + 2 * i, snapshot[i], true);
+    if (sortInstance.cl_sort_i16(dataPtr, length, first, limit) !== 0) {
+        throw new Error("CrispLib rejected the sort buffer");
+    }
+    if (limit - first > 1) {
+        // Take the result out of the module before writing to caller storage.
+        for (var j = first; j < limit; ++j) snapshot[j] = view.getInt16(dataPtr + 2 * j, true);
+        for (var k = first; k < limit; ++k) values[k] = snapshot[k];
+    }
+}

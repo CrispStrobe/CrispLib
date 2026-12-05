@@ -1,0 +1,28 @@
+; Ordinary Logo list access in the rich and interpreted dialects.
+cllowerboundlist [[-128 0] [-1 253] [-1 253] [127 255]] -1 253
+print :clindex
+print :clfound
+cllowerboundlist [] -128 0
+print :clindex
+print :clfound
+cllowerboundlist [[-128 0] [128 0]] 0 0
+print :clindex
+print :clfound
+cllowerboundlist [[-128 0] [0 0]] 0 0.5
+print :clindex
+print :clfound
+cllowerboundlist "ab 0 0
+print :clindex
+print :clfound
+cllowerboundlist [[0]] 0 0
+print :clindex
+print :clfound
+cllowerboundlist [[0 apple]] 0 0
+print :clindex
+print :clfound
+cllowerbound 32768 32768 0 0
+print :clindex
+print :clfound
+cllowerbound 0.5 1 0 0
+print :clindex
+print :clfound

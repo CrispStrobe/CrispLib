@@ -32,6 +32,7 @@ runs:
           +compiler +em-interpreter plat/cpm/emu/+emu
         cp -a .obj/staging ../ack
         install -m 755 .obj/plat/cpm/emu/+emu/emu ../ack/bin/cpmemu
+        install -m 644 plat/cpm/boot.s ../ack/share/ack/cpm/boot.s
     - name: Expose ACK to consumer tests
       shell: bash
       run: |
@@ -39,5 +40,6 @@ runs:
         test -x "$ack_dir/bin/ack"
         test -x "$ack_dir/lib/ack/em_int"
         test -x "$ack_dir/bin/cpmemu"
+        test -s "$ack_dir/share/ack/cpm/boot.s"
         echo "ACKDIR=$ack_dir" >> "$GITHUB_ENV"
         echo "ACK_CPM_EMU=$ack_dir/bin/cpmemu" >> "$GITHUB_ENV"

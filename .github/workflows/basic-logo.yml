@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   pull_request:
+concurrency:
+  group: basic-logo-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -61,6 +64,21 @@ jobs:
             --basic-native checkouts/crispbasic/.build/crispbasic-native --clang-dispatch \
             --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" \
             --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+      - name: Run array, PRNG and hex modules on native, WASI, EM22, EM44, Linux i386 and CP/M
+        run: |
+          source checkouts/emsdk-logo/emsdk_env.sh
+          for module in search sort prng hex; do
+            python3 "tools/test-${module}-basic-logo.py" --basic checkouts/crispbasic --logo checkouts/logo \
+              --basic-native checkouts/crispbasic/.build/crispbasic-native --clang-dispatch \
+              --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+              --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+          done
+          for module in sort prng hex; do
+            python3 "tools/test-${module}-basic-logo.py" --combined --basic checkouts/crispbasic --logo checkouts/logo \
+              --basic-native checkouts/crispbasic/.build/crispbasic-native --clang-dispatch \
+              --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+              --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+          done
       - name: Check out the restricted BASIC interpreter's pinned installer
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -85,5 +103,49 @@ jobs:
           "$RUNNER_TEMP/browser-test/bin/python" tools/test-basic-logo-browser.py \
             --basic checkouts/crispbasic --logo checkouts/logo \
             --basic-wasm checkouts/crispbasic/.build/wasm --emcc "$(command -v emcc)"
+          for module in search sort prng hex; do
+            "$RUNNER_TEMP/browser-test/bin/python" "tools/test-${module}-basic-logo.py" --browser \
+              --basic checkouts/crispbasic --logo checkouts/logo \
+              --basic-wasm checkouts/crispbasic/.build/wasm --emcc "$(command -v emcc)"
+          done
+          for module in sort prng hex; do
+            "$RUNNER_TEMP/browser-test/bin/python" "tools/test-${module}-basic-logo.py" --combined --browser \
+              --basic checkouts/crispbasic --logo checkouts/logo \
+              --basic-wasm checkouts/crispbasic/.build/wasm --emcc "$(command -v emcc)"
+          done
+      - name: Check out the frontend revisions offered to users
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 7133729307837882e072a1a5130239d6bc156d82
+          path: checkouts/installed-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 202f241fe5fbfb675b0c892d21457aa42a71abe2
+          path: checkouts/installed-logo
+          persist-credentials: false
+      - name: Run the decoder through the installed frontends
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+        run: |
+          node checkouts/installed-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/installed-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          args=(--installed --basic checkouts/installed-basic --logo checkouts/installed-logo
+                --emcc "$(command -v emcc)")
+          for mode in solo combined; do
+            extra=()
+            if [[ "$mode" == combined ]]; then extra=(--combined); fi
+            python3 tools/test-hex-basic-logo.py "${args[@]}" "${extra[@]}" \
+              --basic-native checkouts/installed-basic/.build/crispbasic-native --clang-dispatch \
+              --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+              --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+            "$RUNNER_TEMP/browser-test/bin/python" tools/test-hex-basic-logo.py "${args[@]}" "${extra[@]}" \
+              --browser --basic-wasm checkouts/installed-basic/.build/wasm
+          done
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require crispbasic crisplogo

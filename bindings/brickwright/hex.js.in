@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: MIT */
+var hexInstance;
+function hexDecodeInto(source, output) {
+    if (typeof source !== "string" || !(output instanceof Uint8Array)) {
+        throw new TypeError("hexDecodeInto requires a string and a Uint8Array");
+    }
+    var length = integer(source.length, 65534, "source length");
+    // Read the caller's capacity before borrowing the module's memory.
+    var capacity = Math.min(output.length, Math.floor(length / 2));
+    if (!hexInstance) {
+        var binary = Uint8Array.from(atob("@HEX_WASM@"), function (c) { return c.charCodeAt(0); });
+        hexInstance = new WebAssembly.Instance(new WebAssembly.Module(binary)).exports;
+    }
+    var memory = hexInstance.memory;
+    var writtenPtr = hexInstance.__heap_base.value;
+    var dataPtr = writtenPtr + 4;
+    var required = dataPtr + length;
+    if (required > memory.buffer.byteLength) {
+        memory.grow(Math.ceil((required - memory.buffer.byteLength) / 65536));
+    }
+    var data = new Uint8Array(memory.buffer, dataPtr, length);
+    for (var i = 0; i < length; ++i) {
+        var code = source.charCodeAt(i);
+        // Reject non-ASCII before its high bits could be lost on conversion.
+        if (code > 127) throw new SyntaxError("invalid hexadecimal text");
+        data[i] = code;
+    }
+    var status = hexInstance.cl_hex_decode(dataPtr, length, dataPtr, capacity, writtenPtr);
+    if (status === 1) throw new SyntaxError("invalid hexadecimal text");
+    if (status === 2) throw new RangeError("output is too short");
+    if (status !== 0) throw new Error("unexpected hexadecimal decoder status " + status);
+    var written = new DataView(memory.buffer).getUint32(writtenPtr, true);
+    Uint8Array.prototype.set.call(output, data.subarray(0, written));
+    return written;
+}

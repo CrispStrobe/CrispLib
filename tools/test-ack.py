@@ -41,6 +41,7 @@ def verify_target(args, work, target, env):
         # The Modula-2 frontend looks for definition modules in its working directory.
         if suffix == 'mod':
             shutil.copy(BINDINGS / 'CrispCRC.def', directory)
+            shutil.copy(BINDINGS / 'CrispTypes.def', directory)
         extra = ['-DCRISP_PASCAL_ONLY'] if route == 'pascal-only' else []
         source = FIXTURES / ('check.' + suffix)
         image = directory / 'program'

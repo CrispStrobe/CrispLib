@@ -1,0 +1,13 @@
+name	values	key	position	found
+empty		0	0	0
+single-before	0	-1	0	0
+single-match	0	0	0	1
+single-after	0	1	1	0
+minimum	-32768,-32768,-2,0,32767	-32768	0	1
+maximum	-32768,-32768,-2,0,32767	32767	4	1
+duplicates	-9,-2,-2,-2,0,6,6,12	-2	1	1
+between	-9,-2,-2,0,6,6,12	5	4	0
+end	-7,0,21	32767	3	0
+all-equal	42,42,42,42,42,42,42,42	42	0	1
+first-above	-1,0,12	-32768	0	0
+byte-order	-257,-256,-255,-1,0,255,256,257	256	6	1

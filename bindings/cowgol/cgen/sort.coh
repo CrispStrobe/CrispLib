@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+sub ClSortI16(values: [int16], count: uint16, first: uint16, limit: uint16): (status: uint8) is
+    @asm status, " = cl_sort_i16((cl_i16 *)(uintptr_t)", values, ", ", count, ", ", first, ", ", limit, ");";
+end sub;
