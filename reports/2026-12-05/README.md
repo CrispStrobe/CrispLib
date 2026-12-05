@@ -1,5 +1,7 @@
 # Execution records, 5 December 2026
 
+The latest [five-module qualification report](hex.md) covers hexadecimal decoding in all nine consumers and links the 45 source-bound records. The four-module results below preserve the earlier PRNG baseline.
+
 ## Explicit-state PRNG and four-module integration
 
 All **36 module/consumer pairs** passed. The [saved execution record](prng-sort-search-crc16.jsonl) contains one row per pair for CRC-16, lower-bound search, range sort and the PRNG. Each row identifies the C source, language fixture and replay by SHA-256. The nine PRNG rows also bind their public header, vectors and the per-consumer provider inputs listed in the [qualification inventory](../../abi/qualification/crisp.prng.json). Editing the standalone Pascal or BASIC provider invalidates the affected PRNG row. The route counts below come from the executions, with the JSONL records deduplicated by module and consumer.
