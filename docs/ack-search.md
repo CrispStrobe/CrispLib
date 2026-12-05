@@ -32,7 +32,7 @@ With `SDK` set to the absolute CrispLib checkout and `ACKDIR` to the ACK install
 
 For **standalone Pascal**, include `search.p.inc` in place of `search-external.p.inc` and compile the Pascal source with `-I"$SDK/pascal/core"`. Its independent implementation searches the caller's array directly. It requires neither a C provider nor a modern Pascal runtime. [Pascal core](../pascal/core/search.p.inc)
 
-For **Modula-2**, import `Values` and `clsearch` from `CrispSearch`, provide both `CrispSearch.def` and [CrispTypes.def](../bindings/ack/CrispTypes.def) to ACK and link with `-.mod`. The shared Pascal/Modula-2 adapter checks the caller's native-width integers and converts the active prefix to a local 32-byte array of exact-width C elements. This matters on EM44, where each language INTEGER occupies four bytes. [Definition module](../bindings/ack/CrispSearch.def) · [C adapter](../bindings/ack/search_adapter.c)
+For **Modula-2**, import `Values` and `clsearch` from `CrispSearch`, make both `CrispSearch.def` and its shared `CrispTypes.def` available to ACK and link with `-.mod`. The shared Pascal/Modula-2 adapter checks the caller's native-width integers and converts the active prefix to a local 32-byte array of exact-width C elements. This matters on EM44, where each language INTEGER occupies four bytes. [Definition module](../bindings/ack/CrispSearch.def) · [C adapter](../bindings/ack/search_adapter.c)
 
 ## ACK BASIC
 

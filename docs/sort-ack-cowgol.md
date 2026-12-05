@@ -38,6 +38,19 @@ With `SDK` set to the CrispLib checkout and `ACKDIR` to the ACK SDK, the followi
 "$ACKDIR/lib/ack/em_int" sort.out
 ```
 
+## Combining Modula-2 and ACK BASIC modules
+
+In Modula-2, import `CrispSort` and `CrispSearch` and qualify each procedure. Both exported `Values` names alias `CrispTypes.I16Block`, so the compiler accepts the same variable as a `VAR` argument for both procedures. The foreign definition modules and `CrispTypes.def` must be available to the frontend. Single-module callers can keep their existing imports. The shared definition also supplies `CrispCRC.Block` as a separate character-array type.
+
+```modula2
+VAR values: CrispSort.Values; status, position, found: INTEGER;
+(* With six initialized values: *)
+CrispSort.clsort(values, 6, 0, 6, status);
+CrispSearch.clsearch(values, 6, 8, position, found, status);
+```
+
+The [Modula-2 program](../tests/ack-modules/all.mod) calls CRC, sorts a subrange, checks both neighboring elements, sorts the complete block and locates the first duplicate. The [ACK BASIC program](../tests/ack-modules/all.bas) performs the same operations on its `CLV%` array. BASIC supplies the first element by reference to `clbsort` and uses the numbered [search routine](../bindings/ack/lower_bound.bas). Both applications use the original caller-owned array throughout. They ran on all seven ACK routes. On CP/M-80 the complete combined applications measured 29,675 bytes for Modula-2 and 23,833 bytes for BASIC. Run `tools/test-ack-modules.py` with the same target and runner arguments as the standalone tests below.
+
 ## Combining Pascal modules
 
 Include `crisplib-types.p.inc` once, before the program's variables. It declares both `clsortdata` and `clsearchdata` as names for the same Pascal array type, so an array passed by reference to sort can then be passed directly to search. It also declares the CRC block as a separate 1-based packed character array. Individual module type includes remain available to existing single-module programs.
@@ -91,7 +104,7 @@ The tables show complete linked image sizes in bytes. The first table includes t
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Standalone Pascal | 4,197 | 4,699 | 9,693 | 9,757 | 7,298 |
 | Pascal with C | 4,479 | 5,063 | 9,802 | 10,002 | 7,402 |
-| Modula-2 with C | 12,719 | 13,401 | 31,381 | 31,324 | 22,282 |
+| Modula-2 with C | 12,725 | 13,413 | 31,393 | 31,330 | 22,288 |
 | ACK BASIC with C | 22,721 | 24,781 | 38,950 | 29,047 | 28,264 |
 
 The second table measures a direct C program that prints seven signed 16-bit values as hex. The enabled version calls `cl_sort_i16` on the middle five elements, which include both signed extrema. The runner compares the entire printed array to the independent expected output. Each target executed three images. The first omits the archive. The second supplies it on the link line with no call. The first two images are byte-identical on each target. The third calls the archived provider. The delta includes the call site and status check as well as the extracted code. EM archives compile their members with `-O -LIB` so ACK can extract them selectively.
