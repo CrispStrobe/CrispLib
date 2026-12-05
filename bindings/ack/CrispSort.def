@@ -1,7 +1,8 @@
 (*$F*)
 (* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
 DEFINITION MODULE CrispSort;
-TYPE Values = ARRAY [0..15] OF INTEGER;
+IMPORT CrispTypes;
+TYPE Values = CrispTypes.I16Block;
 PROCEDURE clsort(VAR values: Values;
     count: INTEGER;
     first: INTEGER;

@@ -53,6 +53,7 @@ def run_target(module, target, args, work, count, env):
         directory.mkdir(parents=True)
         if ext == 'mod':
             shutil.copy(BINDINGS / module.definition, directory)
+            shutil.copy(BINDINGS / 'CrispTypes.def', directory)
         program = directory / 'program'
         main = work / ('check.' + ext)
         if ext == 'bas' and machine in ('em44', 'linux386'):

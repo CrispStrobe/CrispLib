@@ -42,6 +42,8 @@ def render(schema):
     type_section = []
     includes = []
     notice = '{ ' + NOTICE + ' }'
+    m_types = {'i16': ('I16Block', 'INTEGER'), 'octet': ('ByteBlock', 'CHAR')}
+    used_elements = set()
 
     def add(path, lines):
         if path.lower() in {name.lower() for name in files}:
@@ -69,10 +71,11 @@ def render(schema):
         type_section.append(('type ' if not type_section else '     ') + declaration)
         layouts.setdefault(layout, p_type)
         includes.append(f'#include "{module}-external.p.inc"')
-        m_element = 'INTEGER' if element == 'i16' else 'CHAR'
+        used_elements.add(element)
+        canonical, _ = m_types[element]
         pascal = ['{ ' + NOTICE + ' }']
         modula = ['(*$F*)', '(* ' + NOTICE + ' *)', f'DEFINITION MODULE {definition};',
-                  f'TYPE {m_type} = ARRAY [0..15] OF {m_element};']
+                  'IMPORT CrispTypes;', f'TYPE {m_type} = CrispTypes.{canonical};']
         c = ['/* ' + NOTICE + ' */', '#include <crisp/types.h>']
         if not row['procedures']:
             raise ValueError(f'{module}: empty procedure list')
@@ -105,6 +108,11 @@ def render(schema):
         add(f'bindings/ack/{module}-external.p.inc', pascal)
         add(f'bindings/ack/{definition}.def', modula)
         add(f'bindings/ack/{module}-abi.h', c)
+    definitions = [f'    {name} = ARRAY [0..15] OF {element};'
+                   for kind, (name, element) in m_types.items() if kind in used_elements]
+    add('bindings/ack/CrispTypes.def',
+        ['(*$F*)', '(* ' + NOTICE + ' *)', 'DEFINITION MODULE CrispTypes;',
+         'TYPE', *definitions, 'END CrispTypes.'])
     add('pascal/core/crisplib-types.p.inc', [notice, *type_section])
     add('bindings/ack/crisplib-external.p.inc', [notice, *includes])
     return files

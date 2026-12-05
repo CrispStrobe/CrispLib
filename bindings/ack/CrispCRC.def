@@ -1,7 +1,8 @@
 (*$F*)
 (* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
 DEFINITION MODULE CrispCRC;
-TYPE Block = ARRAY [0..15] OF CHAR;
+IMPORT CrispTypes;
+TYPE Block = CrispTypes.ByteBlock;
 PROCEDURE clcrcstep(VAR hi: INTEGER;
     VAR lo: INTEGER;
     octet: INTEGER;
