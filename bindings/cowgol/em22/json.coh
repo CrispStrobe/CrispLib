@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+sub ClJsonTokens(source: [uint8], length: uint16, capacity: int16): (result: int16) is
+    @asm "loe ", capacity;
+    @asm "loe ", length;
+    @asm "loe ", source;
+    @asm "cal $cl_json_tokens";
+    @asm "asp 6";
+    @asm "lfr 2";
+    @asm "ste ", result;
+end sub;
