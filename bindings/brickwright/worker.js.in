@@ -82,20 +82,33 @@
         }
         return prngStep(state);
     }
-    var calendarDays;
+    var calendar;
+    function calendarExports() {
+        if (!calendar) {
+            var bytes = Uint8Array.from(atob("@CALENDAR_WASM@"), function (c) {
+                return c.charCodeAt(0);
+            });
+            calendar = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+        }
+        return calendar;
+    }
+    function calendarMonthInRange(year, month) {
+        return year >= 1 && year <= 9999 && month >= 1 && month <= 12;
+    }
     function daysInMonth(year, month) {
         if (!Number.isInteger(year) || !Number.isInteger(month)) {
             throw new TypeError("year and month must be integers");
         }
         // Range-check before WebAssembly narrows the inputs to signed i32.
-        if (year < 1 || year > 9999 || month < 1 || month > 12) return 0;
-        if (!calendarDays) {
-            var bytes = Uint8Array.from(atob("@CALENDAR_WASM@"), function (c) {
-                return c.charCodeAt(0);
-            });
-            calendarDays = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.cl_calendar_days;
+        if (!calendarMonthInRange(year, month)) return 0;
+        return calendarExports().cl_calendar_days(year, month);
+    }
+    function dateValid(year, month, day) {
+        if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+            throw new TypeError("year, month and day must be integers");
         }
-        return calendarDays(year, month);
+        if (!calendarMonthInRange(year, month) || day < 1 || day > 31) return 0;
+        return calendarExports().cl_date_valid(year, month, day);
     }
     var squareRoot;
     function isqrt(value) {
@@ -153,6 +166,6 @@
     @JSON_BINDING@
     @INI_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, crc8Update: crc8Update, gcd: gcd, isqrt: isqrt, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, hexEncode: hexEncode, base64DecodeInto: base64DecodeInto, base64Encode: base64Encode, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat, daysInMonth: daysInMonth, popcount16: popcount16})
+        value: Object.freeze({abiMajor: 1, crc8Update: crc8Update, gcd: gcd, isqrt: isqrt, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, hexEncode: hexEncode, base64DecodeInto: base64DecodeInto, base64Encode: base64Encode, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat, daysInMonth: daysInMonth, dateValid: dateValid, popcount16: popcount16})
     });
 })();

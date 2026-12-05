@@ -12,6 +12,14 @@ var $builtinmodule = function () {
         }
         return number;
     }
+    function dateInteger(value) {
+        if (!Sk.builtin.checkInt(value) || value instanceof Sk.builtin.bool) {
+            throw new Sk.builtin.TypeError("calendar arguments must be integers");
+        }
+        // Large Skulpt integers are returned as decimal strings. Zero is outside every date field.
+        var number = Sk.builtin.asnum$(value);
+        return Number.isInteger(number) ? number : 0;
+    }
     function byteDecoder(name, decode, maximum, groupChars, groupBytes) {
         return new Sk.builtin.func(function (source, output) {
             Sk.builtin.pyCheckArgsLen(name, arguments.length, 2, 2);
@@ -71,15 +79,11 @@ var $builtinmodule = function () {
         }),
         days_in_month: new Sk.builtin.func(function (year, month) {
             Sk.builtin.pyCheckArgsLen("days_in_month", arguments.length, 2, 2);
-            function dateInteger(value) {
-                if (!Sk.builtin.checkInt(value) || value instanceof Sk.builtin.bool) {
-                    throw new Sk.builtin.TypeError("year and month must be integers");
-                }
-                // Large Skulpt integers are returned as decimal strings.
-                var number = Sk.builtin.asnum$(value);
-                return Number.isInteger(number) ? number : 0;
-            }
             return new Sk.builtin.int_(self.crispLib.daysInMonth(dateInteger(year), dateInteger(month)));
+        }),
+        date_valid: new Sk.builtin.func(function (year, month, day) {
+            Sk.builtin.pyCheckArgsLen("date_valid", arguments.length, 3, 3);
+            return new Sk.builtin.int_(self.crispLib.dateValid(dateInteger(year), dateInteger(month), dateInteger(day)));
         }),
         crc16: new Sk.builtin.func(crc16),
         lower_bound_i16: new Sk.builtin.func(function (values, key) {

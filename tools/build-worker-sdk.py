@@ -29,7 +29,7 @@ def main():
 
         crc = compile_module("crc16", "--export=cl_crc16_byte,-z,stack-size=0")
         crc8 = compile_module("crc8", "--export=crisp_crc8_update,-z,stack-size=0")
-        calendar = compile_module("calendar", "--export=cl_calendar_days,-z,stack-size=0")
+        calendar = compile_module("calendar", "--export=cl_calendar_days,--export=cl_date_valid,-z,stack-size=0")
         isqrt = compile_module("isqrt", "--export=cl_isqrt,-z,stack-size=0")
         gcd = compile_module("gcd", "--export=crisp_gcd,-z,stack-size=0")
         popcount16 = compile_module("popcount16", "--export=crisp_popcount16,-z,stack-size=0")
