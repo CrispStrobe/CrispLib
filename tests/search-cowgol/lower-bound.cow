@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "search.coh";
+
+var sorted: int16[] := {-32768, -3, -3, 0, 42, 32767};
+var misses: int16[] := {-5, 12};
+
+sub Check(values: [int16], count: uint16, key: int16,
+          expectedStatus: uint8, expectedPosition: uint16, expectedFound: uint8) is
+    var status: uint8;
+    var position: uint16;
+    var found: uint8;
+    (status, position, found) := ClI16LowerBound(values, count, key);
+    if status != expectedStatus or position != expectedPosition or found != expectedFound then
+        print("unexpected status, position, found: ");
+        print_hex_i8(status); print_char(' ');
+        print_hex_i16(position); print_char(' '); print_hex_i8(found); print_nl();
+        ExitWithError();
+    end if;
+end sub;
+
+Check(&sorted[0], @sizeof sorted, -32768, 0, 0, 1);
+Check(&sorted[0], @sizeof sorted, -3, 0, 1, 1);
+Check(&sorted[0], @sizeof sorted, -2, 0, 3, 0);
+Check(&sorted[0], @sizeof sorted, 0, 0, 3, 1);
+Check(&sorted[0], @sizeof sorted, 32767, 0, 5, 1);
+Check(&misses[0], @sizeof misses, -32768, 0, 0, 0);
+Check(&misses[0], @sizeof misses, 32767, 0, 2, 0);
+Check(0 as [int16], 0, 1, 0, 0, 0);
+Check(0 as [int16], 1, 1, 1, 0, 0);
+# A position greater than 255 exercises the full index width on every route.
+var ascending: int16[260];
+var i: uint16 := 0;
+while i < @sizeof ascending loop
+    ascending[i] := i as int16;
+    i := i + 1;
+end loop;
+Check(&ascending[0], @sizeof ascending, 257, 0, 257, 1);
+Check(&ascending[0], @sizeof ascending, 300, 0, 260, 0);
+Check(&ascending[200], 60, 257, 0, 57, 1);
+if ascending[257] != 257 then ExitWithError(); end if;
+print("lower_bound OK"); print_nl();
