@@ -1,0 +1,87 @@
+{
+  "id": "crisp.json",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/json.c",
+  "header": "crisp/json.h",
+  "includeDirectory": "include",
+  "symbols": {
+    "tokens": "cl_json_tokens",
+    "tokenField": "cl_json_token_field",
+    "parse": "cl_json_parse"
+  },
+  "heapBytes": 0,
+  "qualificationInputs": "abi/qualification/crisp.json.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/json-c/check.c",
+      "replay": "tools/test-json-core.py",
+      "providers": [
+        "c-jsmn"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/json-ack/check.p",
+      "replay": "tools/test-json-ack.py",
+      "providers": [
+        "c-jsmn"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/json-ack/check.mod",
+      "replay": "tools/test-json-ack.py",
+      "providers": [
+        "c-jsmn"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/json-ack/check.bas",
+      "replay": "tools/test-json-ack.py",
+      "providers": [
+        "c-jsmn"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/json-cowgol/json.cow",
+      "replay": "tools/test-json-cowgol.py",
+      "providers": [
+        "c-jsmn"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/json-basic/count.bas",
+      "replay": "tools/test-json-basic-logo.py",
+      "providers": [
+        "c-jsmn",
+        "wasm-c-jsmn"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/json-logo/count.lgo",
+      "replay": "tools/test-json-basic-logo.py",
+      "providers": [
+        "c-jsmn",
+        "wasm-c-jsmn"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/json-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-jsmn"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/json-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-jsmn"
+      ]
+    }
+  },
+  "inputEncoding": "ASCII: 9, 10, 13 and 32..126",
+  "maxBytes": 127,
+  "maxTokens": 12,
+  "dependency": "vendor/jsmn/provenance.json"
+}
