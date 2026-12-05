@@ -19,6 +19,7 @@ jobs:
       - run: python3 tools/test-core.py
       - run: python3 tools/test-search-core.py
       - run: python3 tools/test-sort-core.py
+      - run: python3 tools/test-hex-core.py
       - run: python3 tools/test-prng-core.py
       - run: python3 tools/generate-ack-bindings.py --check
       - run: python3 tests/bindings/test-ack-procedures.py

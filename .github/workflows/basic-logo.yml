@@ -61,16 +61,16 @@ jobs:
             --basic-native checkouts/crispbasic/.build/crispbasic-native --clang-dispatch \
             --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" \
             --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
-      - name: Run array and PRNG modules on native, WASI, EM22, EM44, Linux i386 and CP/M
+      - name: Run array, PRNG and hex modules on native, WASI, EM22, EM44, Linux i386 and CP/M
         run: |
           source checkouts/emsdk-logo/emsdk_env.sh
-          for module in search sort prng; do
+          for module in search sort prng hex; do
             python3 "tools/test-${module}-basic-logo.py" --basic checkouts/crispbasic --logo checkouts/logo \
               --basic-native checkouts/crispbasic/.build/crispbasic-native --clang-dispatch \
               --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
               --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
           done
-          for module in sort prng; do
+          for module in sort prng hex; do
             python3 "tools/test-${module}-basic-logo.py" --combined --basic checkouts/crispbasic --logo checkouts/logo \
               --basic-native checkouts/crispbasic/.build/crispbasic-native --clang-dispatch \
               --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
@@ -100,12 +100,12 @@ jobs:
           "$RUNNER_TEMP/browser-test/bin/python" tools/test-basic-logo-browser.py \
             --basic checkouts/crispbasic --logo checkouts/logo \
             --basic-wasm checkouts/crispbasic/.build/wasm --emcc "$(command -v emcc)"
-          for module in search sort prng; do
+          for module in search sort prng hex; do
             "$RUNNER_TEMP/browser-test/bin/python" "tools/test-${module}-basic-logo.py" --browser \
               --basic checkouts/crispbasic --logo checkouts/logo \
               --basic-wasm checkouts/crispbasic/.build/wasm --emcc "$(command -v emcc)"
           done
-          for module in sort prng; do
+          for module in sort prng hex; do
             "$RUNNER_TEMP/browser-test/bin/python" "tools/test-${module}-basic-logo.py" --combined --browser \
               --basic checkouts/crispbasic --logo checkouts/logo \
               --basic-wasm checkouts/crispbasic/.build/wasm --emcc "$(command -v emcc)"
