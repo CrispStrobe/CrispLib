@@ -121,32 +121,32 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/crispbasic
-          ref: 3a84c78753621e7b6ca5b36b6c3b765df701661e
+          ref: 7ca60aaa5bf0ae04d8dd93367c6d33f2a657352c
           path: checkouts/installed-basic
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: 72b024514a4e7f489b3adeb8b9e43121f34939bd
+          ref: 8bdcfcfb100add84c939ed7317291dfa3c011359
           path: checkouts/installed-logo
           persist-credentials: false
-      - name: Run hex, JSON, INI, Q8.8 and Base64 through the installed frontends and browser packages
+      - name: Run hex, JSON, INI, Q8.8 and both Base64 modules through the installed frontends and browser packages
         shell: bash
         env:
           CC: clang
           CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
         run: |
-          git -C checkouts/installed-basic apply --reverse --check "$GITHUB_WORKSPACE/bindings/basic/base64-frontend.patch"
-          git -C checkouts/installed-logo apply --reverse --check "$GITHUB_WORKSPACE/bindings/logo/base64-frontend.patch"
+          git -C checkouts/installed-basic apply --reverse --check "$GITHUB_WORKSPACE/bindings/basic/base64_encode-frontend.patch"
+          git -C checkouts/installed-logo apply --reverse --check "$GITHUB_WORKSPACE/bindings/logo/base64_encode-frontend.patch"
           node checkouts/installed-basic/scripts/build-native.mjs
-          (source checkouts/emsdk-basic/emsdk_env.sh && CRISPLIB_JSON_ROOT="$GITHUB_WORKSPACE" CRISPLIB_INI_ROOT="$GITHUB_WORKSPACE" CRISPLIB_Q8_ROOT="$GITHUB_WORKSPACE" CRISPLIB_BASE64_ROOT="$GITHUB_WORKSPACE" node checkouts/installed-basic/scripts/build-wasm.mjs)
+          (source checkouts/emsdk-basic/emsdk_env.sh && CRISPLIB_JSON_ROOT="$GITHUB_WORKSPACE" CRISPLIB_INI_ROOT="$GITHUB_WORKSPACE" CRISPLIB_Q8_ROOT="$GITHUB_WORKSPACE" CRISPLIB_BASE64_ROOT="$GITHUB_WORKSPACE" CRISPLIB_BASE64_ENCODE_ROOT="$GITHUB_WORKSPACE" node checkouts/installed-basic/scripts/build-wasm.mjs)
           source checkouts/emsdk-logo/emsdk_env.sh
           args=(--installed --basic checkouts/installed-basic --logo checkouts/installed-logo
                 --emcc "$(command -v emcc)")
           for mode in solo combined; do
             extra=()
             if [[ "$mode" == combined ]]; then extra=(--combined); fi
-            for module in hex json ini q8 base64; do
+            for module in hex json ini q8 base64 base64_encode; do
               python3 "tools/test-${module}-basic-logo.py" "${args[@]}" "${extra[@]}" \
                 --basic-native checkouts/installed-basic/.build/crispbasic-native --clang-dispatch \
                 --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
