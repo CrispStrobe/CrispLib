@@ -26,6 +26,21 @@
         for (var octet of bytes) state = crc16Byte(state, octet);
         return state;
     }
+    var countBits;
+    function popcount16(high, low) {
+        if (!Number.isInteger(high) || !Number.isInteger(low)) {
+            throw new TypeError("popcount16 requires two integer octets");
+        }
+        // Check before Wasm coerces a wide Number to i32.
+        if (high < 0 || high > 255 || low < 0 || low > 255) return -1;
+        if (!countBits) {
+            var bytes = Uint8Array.from(atob("@POPCOUNT16_WASM@"), function (c) {
+                return c.charCodeAt(0);
+            });
+            countBits = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.crisp_popcount16;
+        }
+        return countBits(high, low);
+    }
     var multiplyQ8;
     function q8MulSat(a, b) {
         if (!Number.isInteger(a) || !Number.isInteger(b)) throw new TypeError("Q8 operands must be integers");
@@ -60,6 +75,6 @@
     @JSON_BINDING@
     @INI_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, base64DecodeInto: base64DecodeInto, base64Encode: base64Encode, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat})
+        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, base64DecodeInto: base64DecodeInto, base64Encode: base64Encode, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat, popcount16: popcount16})
     });
 })();

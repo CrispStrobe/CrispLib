@@ -57,6 +57,8 @@ for (const [name, file] of Object.entries({
     searchPy: path.join(root, 'tests/search-brickwright/check.py'),
     sortJs: path.join(root, 'tests/sort-brickwright/check.js'),
     sortPy: path.join(root, 'tests/sort-brickwright/check.py'),
+    popcount16Js: path.join(root, 'tests/popcount16-brickwright/check.js'),
+    popcount16Py: path.join(root, 'tests/popcount16-brickwright/check.py'),
     prngJs: path.join(root, 'tests/prng-brickwright/check.js'),
     prngPy: path.join(root, 'tests/prng-brickwright/check.py'),
     base64_encodeJs: path.join(root, 'tests/base64_encode-brickwright/check.js'),
@@ -92,6 +94,10 @@ const prngFile = await fs.readFile(path.join(root, 'tests/vectors/prng.tsv'), 'u
 const prngVectors = prngFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.prngJs = 'const vectors = ' + JSON.stringify(prngVectors) + ';\n' + fixtures.prngJs;
 fixtures.prngPy = 'vectors = ' + JSON.stringify(prngVectors) + '\n' + fixtures.prngPy;
+const popcountFile = await fs.readFile(path.join(root, 'tests/vectors/popcount16.tsv'), 'utf8');
+const popcountVectors = popcountFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.popcount16Js = 'const vectors = ' + JSON.stringify(popcountVectors) + ';\n' + fixtures.popcount16Js;
+fixtures.popcount16Py = 'vectors = ' + JSON.stringify(popcountVectors) + '\n' + fixtures.popcount16Py;
 const q8File = await fs.readFile(path.join(root, 'tests/vectors/q8.tsv'), 'utf8');
 const q8Vectors = q8File.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.q8Js = 'const q8Vectors = ' + JSON.stringify(q8Vectors) + ';\n' + fixtures.q8Js;
@@ -168,6 +174,7 @@ try {
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
             ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python],
             ['iniJs', javascript], ['iniPy', python], ['q8Js', javascript], ['q8Py', python],
+            ['popcount16Js', javascript], ['popcount16Py', python],
             ['base64Js', javascript], ['base64Py', python],
             ['base64_encodeJs', javascript], ['base64_encodePy', python]
         ]) {
@@ -193,6 +200,9 @@ try {
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.base64',
                 'brickwright-' + language, 'c/core/base64.c', 'tests/base64-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.popcount16',
+                'brickwright-' + language, 'c/core/popcount16.c', 'tests/popcount16-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.q8',
                 'brickwright-' + language, 'c/core/q8.c', 'tests/q8-brickwright/' + fixture,
@@ -220,7 +230,7 @@ try {
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex, JSON, INI, Q8.8 multiplication and Base64 decoding and encoding in 40 fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex, JSON, INI, Q8.8 multiplication Base64 decoding and encoding, and popcount16 in 44 fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }
