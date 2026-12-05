@@ -80,7 +80,8 @@
       "tools/test-q8-basic-logo.py",
       "bindings/logo/base64-frontend.patch",
       "bindings/logo/base64-number.h",
-      "bindings/logo/base64-interpreter.c"
+      "bindings/logo/base64-interpreter.c",
+      "tests/base64-logo/combined.lgo"
     ],
     "brickwright-javascript": [
       "bindings/brickwright/base64.js.in",

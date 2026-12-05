@@ -1,0 +1,21 @@
+; SPDX-License-Identifier: MIT
+; Use the scalar search/sort entry points so the complete application fits CP/M.
+print clsortafter 0 5 0 4
+print clsearchmid 0 6
+print clcrc16lo 255 255 65
+print clprngnext 1
+make "r cljsonput 0 91
+make "r cljsonput 1 93
+print cljsontokens 2 1
+make "r cliniput 0 10
+make "r cliniput 1 120
+make "r cliniput 2 10
+make "r cliniput 3 120
+make "r cliniput 4 61
+make "r cliniput 5 65
+print clq8mul (clinifield 1 0) 128
+make "r clb64put 0 81
+make "r clb64put 1 81
+make "r clb64put 2 61
+make "r clb64put 3 61
+print clhexpair (clb64read 1 0) 70

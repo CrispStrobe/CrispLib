@@ -24,20 +24,32 @@ CORE = SDK / "c/core/base64.c"
 def programs(language, combined):
     basic = language == "basic"
     if combined:
+        if not basic:
+            yield "combined", (SDK / "tests/base64-logo/combined.lgo").read_text(), [1, 3, 21, 171, 1, 33, 175]
+            return
         _, prior, expected = next(previous["programs"](language, True))
         # Decode "QQ==" and pass the resulting ASCII 'A' to the hex module.
-        if basic:
-            program = prior.replace(":END\n", "\n") + (
-                "210 r%=FNclb64put(0,81):r%=FNclb64put(1,81)\n"
-                "220 r%=FNclb64put(2,61):r%=FNclb64put(3,61)\n"
-                "230 PRINT ;FNclhexpair(FNclb64read(1,0),70):END\n")
-        else:
-            program = prior + ("make \"r clb64put 0 81\nmake \"r clb64put 1 81\n"
-                               "make \"r clb64put 2 61\nmake \"r clb64put 3 61\n"
-                               "print clhexpair (clb64read 1 0) 70\n")
+        program = prior.replace(":END\n", "\n") + (
+            "210 r%=FNclb64put(0,81):r%=FNclb64put(1,81)\n"
+            "220 r%=FNclb64put(2,61):r%=FNclb64put(3,61)\n"
+            "230 PRINT ;FNclhexpair(FNclb64read(1,0),70):END\n")
         yield "combined", program, [*expected, 175]
         return
     yield "example", FIXTURES[language].read_text(), [0, 0, 0, 0, 0, 0, -2, 3, 0, 255, 128, -3, -2, -4, -4]
+
+    if basic:
+        limits = ("10 FOR i%=0 TO 123:r%=FNclb64put(i%,47):NEXT\n"
+                  "20 PRINT ;FNclb64read(92,-1):PRINT ;FNclb64read(93,-1):PRINT ;FNclb64read(93,92)\n"
+                  "30 FOR i%=0 TO 123:r%=FNclb64put(i%,47):NEXT\n"
+                  "40 PRINT ;FNclb64put(124,47):PRINT ;FNclb64read(93,-1)\n"
+                  "50 PRINT ;FNclb64put(0,256):PRINT ;FNclb64put(-1,0):PRINT ;FNclb64read(0,-1):END\n")
+    else:
+        limits = ('repeat 124 [make "r clb64put (repcount - 1) 47]\n'
+                  'print clb64read 92 (0 - 1)\nprint clb64read 93 (0 - 1)\nprint clb64read 93 92\n'
+                  'repeat 124 [make "r clb64put (repcount - 1) 47]\n'
+                  'print clb64put 124 47\nprint clb64read 93 (0 - 1)\n'
+                  'print clb64put 0 256\nprint clb64put (0 - 1) 0\nprint clb64read 0 (0 - 1)\n')
+    yield "limits", limits, [-2, 93, 255, -4, -4, -1, 0, 0]
 
     def call(name, a, b):
         if basic:
@@ -64,7 +76,7 @@ def programs(language, combined):
 
 
 def source(language, caller, mode, combined):
-    if combined:
+    if combined and language == "basic":
         caller = previous["source"](language, caller, mode, True)
     if language == "basic" and mode == "interpreter":
         lines = (caller + (SDK / "bindings/basic/base64-interpreter.bas").read_text()).splitlines(True)
