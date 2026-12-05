@@ -25,6 +25,12 @@ class Declarations(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'invalid parameter'):
                     generator['render'](modified)
 
+    def test_scalar_function_uses_native_integer_abi(self):
+        schema = json.loads(generator['SCHEMA'].read_text())
+        schema['modules']['prng']['functions']['clprngnext']['type'] = 'unsigned'
+        with self.assertRaisesRegex(ValueError, 'unsupported scalar function signature'):
+            generator['render'](schema)
+
     def test_duplicate_keys_and_reserved_names(self):
         with self.assertRaisesRegex(ValueError, 'Duplicate JSON key'):
             json.loads('{"clsort": [], "clsort": []}', object_pairs_hook=generator['unique_keys'])
@@ -43,7 +49,7 @@ class Declarations(unittest.TestCase):
 
     def test_compiled_adapter_signatures(self):
         bindings = ROOT / 'bindings/ack'
-        for module, adapter in [('crc16', 'crc'), ('search', 'search'), ('sort', 'sort')]:
+        for module, adapter in [('crc16', 'crc'), ('search', 'search'), ('sort', 'sort'), ('prng', 'prng')]:
             with self.subTest(module=module):
                 subprocess.run([os.environ.get('CC', 'clang'), '-std=c89', '-pedantic-errors',
                                 '-Wall', '-Werror', '-I', str(ROOT / 'include'), '-include',

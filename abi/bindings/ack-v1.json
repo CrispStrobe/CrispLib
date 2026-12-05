@@ -9,6 +9,12 @@
         "clcrcblock": [["hi", "octet", "inout"], ["lo", "octet", "inout"], ["bytes", "block", "in"], ["length", "index", "in"], ["status", "status", "out"]]
       }
     },
+    "prng": {
+      "definition": "CrispPRNG",
+      "functions": {
+        "clprngnext": {"parameter": "state", "type": "integer", "returns": "integer"}
+      }
+    },
     "search": {
       "definition": "CrispSearch",
       "block": ["clsearchdata", "Values", "i16"],

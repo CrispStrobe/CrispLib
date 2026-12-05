@@ -52,6 +52,33 @@ def render(schema):
 
     for module, row in sorted(schema['modules'].items()):
         identifier(module)
+        # The micro PRNG takes and returns one native ACK integer. No array
+        # type or out-parameter is needed to represent this ABI.
+        if set(row) == {'definition', 'functions'}:
+            definition = identifier(row['definition'])
+            pascal = [notice]
+            modula = ['(*$F*)', '(* ' + NOTICE + ' *)', f'DEFINITION MODULE {definition};']
+            c = ['/* ' + NOTICE + ' */']
+            if not row['functions']:
+                raise ValueError(f'{module}: empty function list')
+            for name, signature in row['functions'].items():
+                identifier(name)
+                if name.lower() in type_names or name.lower() in symbols:
+                    raise ValueError(f'Duplicate external symbol {name}')
+                symbols.add(name.lower())
+                if (set(signature) != {'parameter', 'type', 'returns'} or
+                        (signature['type'], signature['returns']) != ('integer', 'integer')):
+                    raise ValueError(f'{name}: unsupported scalar function signature')
+                param = identifier(signature['parameter'])
+                pascal.append(f'function {name}({param}: integer): integer; extern;')
+                modula.append(f'PROCEDURE {name}({param}: INTEGER): INTEGER;')
+                c.append(f'int {name}(int {param});')
+            modula.append(f'END {definition}.')
+            add(f'bindings/ack/{module}-external.p.inc', pascal)
+            add(f'bindings/ack/{definition}.def', modula)
+            add(f'bindings/ack/{module}-abi.h', c)
+            includes.append(f'#include "{module}-external.p.inc"')
+            continue
         if set(row) != {'definition', 'block', 'procedures'}:
             raise ValueError(f'{module}: unsupported ACK v1 binding fields')
         definition = identifier(row['definition'])
@@ -110,7 +137,8 @@ def render(schema):
         add(f'bindings/ack/{module}-abi.h', c)
     definitions = [f'    {name} = ARRAY [0..15] OF {element};'
                    for kind, (name, element) in m_types.items() if kind in used_elements]
-    add('bindings/ack/CrispTypes.def',
+    if definitions:
+        add('bindings/ack/CrispTypes.def',
         ['(*$F*)', '(* ' + NOTICE + ' *)', 'DEFINITION MODULE CrispTypes;',
          'TYPE', *definitions, 'END CrispTypes.'])
     add('pascal/core/crisplib-types.p.inc', [notice, *type_section])
