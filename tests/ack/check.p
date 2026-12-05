@@ -4,6 +4,7 @@ program checksum(output);
 #include "crc16-type.p.inc"
 var hi, lo, status, i: integer;
     passed: boolean;
+    words: array[1..7] of integer;
     bytes: clcrcdata;
 
 #ifdef CRISP_PASCAL_ONLY
@@ -41,5 +42,14 @@ begin
   hi := 255; lo := 255;
   for i := 1 to 16 do bytes[i] := chr(i-1);
   clcrcblock(hi, lo, bytes, 16, status); expect(59, 55, 0);
+  hi := 255; lo := 255;
+  for i := 0 to 255 do clcrcstep(hi, lo, i, status);
+  expect(63, 189, 0);
+  for i := 1 to 7 do words[i] := 12345;
+  words[2] := 255; words[4] := 255;
+  clcrcblock(words[2], words[4], bytes, 16, words[6]);
+  if (words[2] <> 59) or (words[4] <> 55) or (words[6] <> 0) or
+     (words[1] <> 12345) or (words[3] <> 12345) or
+     (words[5] <> 12345) or (words[7] <> 12345) then passed := false;
   if passed then writeln('CRC16 OK') else writeln('CRC16 FAILED')
 end.

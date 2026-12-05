@@ -29,6 +29,9 @@ BEGIN
   hi := 255; lo := 255;
   bytes[0] := 0C; bytes[1] := 200C; bytes[2] := 377C;
   clcrcblock(hi, lo, bytes, 3, status); Expect(201, 244, 0);
+  hi := 255; lo := 255;
+  FOR i := 0 TO 255 DO clcrcstep(hi, lo, i, status) END;
+  Expect(63, 189, 0);
   IF passed THEN WriteString('CRC16 OK') ELSE WriteString('CRC16 FAILED') END;
   WriteLn
 END check.

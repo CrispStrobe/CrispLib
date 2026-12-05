@@ -1,6 +1,6 @@
 # CrispLib — shared portable libraries and Pascal SDK
 
-**Status:** first implementation in progress, 2026-12-05. CRC-16/CCITT-FALSE is the first vertical slice of CLIB01–06 and CLIB16. The broader milestones remain open. Existing capabilities in the related compiler repositories are foundations, not evidence that CrispLib has been implemented or qualified. The former CrispLib project is now CrispLibCat; its history, files and releases are separate from this project.
+**Status:** first cross-language module implemented and exercised, 2026-12-05. CRC-16/CCITT-FALSE is the first vertical slice of CLIB01–06 and CLIB16. The broader milestones remain open. Existing capabilities in the related compiler repositories are foundations, not evidence that CrispLib has been implemented or qualified. The former CrispLib project is now CrispLibCat; its history, files and releases are separate from this project.
 
 ## 1. Purpose and scope
 
@@ -36,8 +36,8 @@ Read current plans and reconcile recent branches/PRs before each implementation 
 | [ACK](https://github.com/CrispStrobe/ack/blob/main/PLAN.md) | ANSI C / Pascal / Modula-2 / ACK BASIC; EM backends and model work; native and Wasm compiler packaging | Frontend features, EM/object/linker contracts, startup and ABI, Pascal module support, C89 and incremental C99 support |
 | [Shared ACK roadmap](https://github.com/CrispStrobe/ack/blob/main/doc/SHARED-TOOLCHAIN-ROADMAP.md) | SC01 data models, SC02 shared services, EM01/EM06 external and mixed-language interoperation, W64 tasks | Canonical cross-toolchain coordination; link CrispLib milestones rather than independently redefine these contracts |
 | [CrispBASIC](https://github.com/CrispStrobe/crispbasic/blob/main/docs/ack-em-roadmap.md) | Rich C99, compact C89 bridge, EM44 and EM22 pilots; board and application routes | BBC BASIC parser/compiler/interpreter semantics, generated wrappers, runtime and platform qualification |
-| [CrispLogo / pico-logo](https://github.com/CrispStrobe/pico-logo/blob/main/PLAN.md) | C11 host interpreter, C99 compiled route, CL12 compact C89 route | Logo primitives and compiled/interpreted adapter parity, bounded strings/lists, turtle and board services |
-| [CrispLogo compact qualification](https://github.com/CrispStrobe/pico-logo/blob/main/docs/qualification/2026-12-04-compact.md) | Measured EM22, EM44, Linux i386 and CP/M-80 executions | Reuse the qualified external-EM route and capacity methodology |
+| [CrispLogo / pico-logo](https://github.com/CrispStrobe/CrispLogo/blob/main/PLAN.md) | C11 host interpreter, C99 compiled route, CL12 compact C89 route | Logo primitives and compiled/interpreted adapter parity, bounded strings/lists, turtle and board services |
+| [CrispLogo compact qualification](https://github.com/CrispStrobe/CrispLogo/blob/main/docs/qualification/2026-12-04-compact.md) | Measured EM22, EM44, Linux i386 and CP/M-80 executions | Reuse the qualified external-EM route and capacity methodology |
 | [Cowgol](https://github.com/CrispStrobe/cowgol/blob/master/doc/ack-em-roadmap.md) | Direct EM22/EM44, native backends, Cgen, C-call wrappers | Native and EM adapters, workspace calling conventions, reachability and ABI proof |
 | [Brickwright](https://github.com/CrispStrobe/brickwright) | Multi-language Code/IDE and board simulation | Consumer integration, offline package manager, simulation/HAL adapters, source-level debugging |
 
@@ -355,6 +355,22 @@ Track each consumer route against a named frontend revision, provider, test prog
 | CLIB17 | CrispLib + native/EM/Wasm owners; CLIB04/09/13 | **Native and browser interoperability.** Independently qualify rich C99/native/LLVM, standalone Wasm (freestanding/WASI/browser distinction) and Wasm-hosted EM routes; imports, worker lifecycle, offline execution, state reset, debug metadata and ABI refusal. Separate target/host/runtime closures. |
 | CLIB18 | CrispLib; CLIB01/06/13 | **API stability and docs.** Document module usage per language and provider, version/deprecation policy, explicit capability queries, errors, resource limits, stable IDs, migration and example test coverage. Generated docs and actual signatures agree. |
 
+### CRC-16 implementation and acceptance for the next module
+
+[Supplier PR #1](https://github.com/CrispStrobe/CrispLib/pull/1) implements the first module. The [catalog entry](abi/modules/crc16.json) identifies the source, ABI, algorithm parameters and one real-language fixture/replay for each consumer. The [module guide](docs/crc16.md) gives the usage, a host size measurement and the individual execution reports. C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and both Brickwright console languages have executed the checksum. The standalone Pascal provider is independently useful on targets without a mixed-language linker.
+
+| Work item | Evidence delivered for CRC-16 | Next acceptance condition |
+| --- | --- | --- |
+| CLIB01/02/03 | C89 byte/stream/buffer calls, exact octet and state checks, empty/binary/error vectors, independent Pascal implementation and Clang size delta | Qualify the next micro algorithm and measure separate tiny-target RAM and stack reservations. |
+| CLIB04/05 | Native and Wasm-hosted EM22/EM44, i386, CP/M and DOS replays with real language startups. Pascal guard words and wrong-model link refusal are covered. | Exercise a second foreign ABI shape and the reverse-call subset required by a real consumer. |
+| CLIB06/16 | Machine-readable module entry, required consumer coverage, pinned compilers, replay scripts, known answers, missing-provider controls and CI definitions | Generate more declarations from the semantic schema and demonstrate rejection of incompatible SDK packages. |
+| CLIB14/17 | Brickwright Code-tab JavaScript/Skulpt console workers execute the freestanding C provider offline. Its CP/M, DOS and EM runners also execute compiled guest programs. | Qualify the library selector, offline install and source stepping in the interactive IDE. |
+| CLIB15 | Original MIT license and retained notices for the two frontend patches | Apply file- and dependency-level admission to the first third-party library import. |
+
+For each subsequent integrated module, add its descriptor to `abi/modules`, identify all nine consumers in `tools/check-catalog.py`, and exercise the actual provider through each applicable language entry point. Add independently known results, boundary/error cases and, where linking is used, a deliberately missing-provider check. Record the frontend, target, provider, command and measured result. Keep a module with an outstanding consumer in the implementation plan until the missing row can be exercised. Target-specific APIs can have an explicitly tested unsupported-capability result on machines lacking the service.
+
+The next bounded algorithm is **search in a sorted collection of signed 16-bit integers** (CLIB02/03/05). Specify empty input, duplicates, first-match behavior, insertion position and invalid lengths. Run one independent vector set in native Pascal and C, then through each frontend before enabling the catalog entry. This tests signed elements and array/buffer layout beyond the CRC byte interface.
+
 ### Execution order and first vertical slice
 
 - **M0 — foundation:** CLIB15/01/16/06 (schema and minimal probes), repository structure, build fixtures, documented upstream review queue. Link the canonical ACK shared roadmap with no unproved claims.
@@ -370,8 +386,8 @@ Suggested first PRs: (1) MIT license/provenance policy, skeleton and generated p
 - [x] Repository identity confirmed as new CrispLib, distinct from CrispLibCat; no former-project overwrite.
 - [ ] Original MIT license and third-party admission policy established; zero unreviewed production dependencies.
 - [ ] Strict C89 public headers compile with actual ACK and modern C89/C99/C11 modes, capability guards tested.
-- [ ] Native Pascal-only first module executes with actual ACK Pascal, no C implementation dependency.
-- [ ] Shared C first module links and executes via Pascal with independent known-answer and negative tests in EM44 and EM22.
+- [x] Native Pascal-only first module executes with actual ACK Pascal, no C implementation dependency.
+- [x] Shared C first module links and executes via Pascal with independent known-answer and negative tests in EM44 and EM22.
 - [ ] One language-independent schema generates reproducible bindings and docs; unrepresentable types refused.
 - [ ] Per-module image, data, BSS, stack and heap evidence; unused modules excluded and constrained failures predictable.
 - [ ] Each published target/route has evidence, source/tool/runtime identities, notices, reproducible/offline sample and version/ABI refusal tests.

@@ -62,6 +62,7 @@ the result. CP/M and DOS have an exact CRLF output expectation.
 | `wasm` | same SDK → C, Emscripten 4.0.23 | generated application Wasm and JS loader in Node 24.22.3 |
 | `em44` | Cowgol EM44 and ACK C | ACK full EM interpreter |
 | `em22` | Cowgol EM22 and ACK C | ACK full EM interpreter |
+| `em44-wasm`, `em22-wasm` | Cowgol EM44 / EM22 and ACK C | Brickwright's packaged full EM interpreter compiled to Wasm, isolated worker in Node |
 | `linux386` | Cowgol EM44 and ACK C → static Linux i386 ELF | QEMU user mode 10.0.13 |
 | `cpm` | Cowgol EM22 and ACK C → CP/M .COM | Brickwright's packaged ACK 8080 emulator through its worker API in Node |
 | `msdos86` | Cowgol EM22 and ACK C → MS-DOS .COM | Brickwright's DOS debug bench in Node, 8086 mode, normal exit 0 |
@@ -71,6 +72,9 @@ whose archive SHA-256 is `44c51aa85db8c1b27f0a56e9d44f857a1eaf15faa02d5e0df11021
 The EM stages came from [Cowgol b84c89c2](https://github.com/CrispStrobe/cowgol/tree/b84c89c26694bdb34fba1f37517949404ff2f1ff).
 The ACK tools came from [734ac299](https://github.com/CrispStrobe/ack/tree/734ac2999c30323dda7d699130ee4fa4abbd3ff5),
 Linux Actions artifact `15860094022`, SHA-256 `1f3e0901753d0369ea7d49a612a2481bbcf364022eb8ea7c944433eebb9cac1a`.
+All seven ACK-backed Cowgol routes also passed with an independently built and
+relocated compiler, full EM interpreter and target libraries from that same
+revision using Clang 19.1.7.
 Brickwright's [f0db9860 checkout](https://github.com/CrispStrobe/brickwright/tree/f0db9860741b5e24f65a94802cdb37a703de16b0)
 supplied both emulator entry points. Its CP/M runner verifies the package
 assets against its manifest (SHA-256 `9f1dfd52c60370381ce4e70827e2d4cfb372578dff0e95234cfe20cef4fca1d9`).
@@ -82,6 +86,8 @@ UI execution and physical boards need separate evidence.
 
 The test harness takes local tool paths. For EM routes, build these stages
 in the pinned Cowgol checkout using the prerequisites in its build guide.
+The [consumer workflow](../.github/workflows/cowgol.yml) runs all nine routes
+and builds the ACK toolchain from pinned source.
 
 ```sh
 python3 scripts/build-native.py \
@@ -99,9 +105,13 @@ python3 tools/test-cowgol.py cgen --cowgol "$COWGOL_SDK"
 python3 tools/test-cowgol.py wasm --cowgol "$COWGOL_SDK" --emcc emcc
 python3 tools/test-cowgol.py em44 --cowgol "$COWGOL" --ack "$ACKDIR"
 python3 tools/test-cowgol.py em22 --cowgol "$COWGOL" --ack "$ACKDIR"
+python3 tools/test-cowgol.py em44-wasm --cowgol "$COWGOL" --ack "$ACKDIR" \
+  --runner-package "$BRICKWRIGHT/overlay/scratch-gui/static/ack-wasm-cpm"
+python3 tools/test-cowgol.py em22-wasm --cowgol "$COWGOL" --ack "$ACKDIR" \
+  --runner-package "$BRICKWRIGHT/overlay/scratch-gui/static/ack-wasm-cpm"
 python3 tools/test-cowgol.py linux386 --cowgol "$COWGOL" --ack "$ACKDIR" --qemu-i386 qemu-i386
 python3 tools/test-cowgol.py cpm --cowgol "$COWGOL" --ack "$ACKDIR" \
-  --cpm-package "$BRICKWRIGHT/overlay/scratch-gui/static/ack-wasm-cpm"
+  --runner-package "$BRICKWRIGHT/overlay/scratch-gui/static/ack-wasm-cpm"
 python3 tools/test-cowgol.py msdos86 --cowgol "$COWGOL" --ack "$ACKDIR" \
   --brickwright-gui "$BRICKWRIGHT/overlay/scratch-gui"
 ```

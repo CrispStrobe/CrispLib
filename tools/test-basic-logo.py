@@ -138,6 +138,15 @@ def qualify(language, source, options, work):
         run([*flags, CORE, "-lm", "-o", binary], directory)
         check(f"{language} {dialect} native", [binary], expected, directory)
 
+    if options.emcc:
+        emit("c99", "wasm32-wasi")
+        wasm = directory / "application.wasm"
+        run([options.emcc, "-std=c99", "-O2", "-sSTANDALONE_WASM=1", "-sSUPPORT_LONGJMP=wasm",
+             "-sALLOW_MEMORY_GROWTH=0", "-sINITIAL_MEMORY=2097152", "-sSTACK_SIZE=262144",
+             *INCLUDES, generated, CORE, "-lm", "-o", wasm], directory)
+        check(f"{language} rich application Node/WASI",
+              ["node", "--no-warnings", SDK / "tests/basic/run-wasi.mjs", wasm], expected, directory)
+
     if options.ack_sdk:
         ack = options.ack_sdk
         for model, runner, target in [
@@ -157,7 +166,7 @@ def qualify(language, source, options, work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for flag in ("basic", "logo", "basic-native", "ack-sdk", "i386-runner", "cpm-runner"):
+    for flag in ("basic", "logo", "basic-native", "ack-sdk", "i386-runner", "cpm-runner", "emcc"):
         parser.add_argument(f"--{flag}", type=lambda value: Path(value).resolve())
     parser.add_argument("--cc", default=os.environ.get("CC", "clang"))
     parser.add_argument("--clang-dispatch", action="store_true",

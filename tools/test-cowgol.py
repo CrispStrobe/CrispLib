@@ -50,37 +50,41 @@ def cgen(args, work):
 
 
 def em(args, work):
-    model = "em22" if args.route in ("em22", "cpm", "msdos86") else "em44"
+    target = args.route.removesuffix("-wasm")
+    model = "em22" if target in ("em22", "cpm", "msdos86") else "em44"
     ack = args.ack / "bin/ack"
     env = {**os.environ, "ACKDIR": str(args.ack)}
     # Compile C separately so ACK resolves the real public headers and the
     # Cowgol driver consumes the exact compact module produced for its model.
     provider = work / "crc16.k"
-    run([ack, "-m" + args.route, "-c.k", "-I" + str(ROOT / "include"),
+    run([ack, "-m" + target, "-c.k", "-I" + str(ROOT / "include"),
          "-o", provider, CORE], work, env)
     binary = work / "fixture"
     link = [sys.executable, args.cowgol / "scripts/build-em.py",
-            "--model", model, "--target", args.route, "--ack", ack, "-I", BINDINGS / model]
+            "--model", model, "--target", target, "--ack", ack, "-I", BINDINGS / model]
     check_missing_provider([*link, "-o", binary, FIXTURE], work, env)
     run([*link, "--link", provider, "-o", binary, FIXTURE], work, env)
+    if args.route.endswith("-wasm"):
+        return run([args.node, ROOT / "tests/ack/run-em.mjs", args.runner_package, binary], work)
     if args.route == "linux386":
         command = [args.qemu_i386, binary] if args.qemu_i386 else [binary]
         return run(command, work, env)
     if args.route == "msdos86":
         return run([args.node, ROOT / "tests/cowgol/run-dos.mjs", args.brickwright_gui, binary], work)
     if args.route == "cpm":
-        return run([args.node, ROOT / "tests/cowgol/run-cpm.mjs", args.cpm_package, binary], work)
+        return run([args.node, ROOT / "tests/cowgol/run-cpm.mjs", args.runner_package, binary], work)
     return run([args.ack / "lib/ack/em_int", binary], work, env)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("route", choices=["cgen", "wasm", "em44", "em22", "linux386", "cpm", "msdos86"])
+    parser.add_argument("route", choices=["cgen", "wasm", "em44", "em22", "linux386", "cpm", "msdos86",
+                                          "em44-wasm", "em22-wasm"])
     parser.add_argument("--cowgol", type=Path, required=True, help="extracted Cowgol desktop SDK for cgen/wasm, source checkout for EM")
     parser.add_argument("--cc", default="clang", help="host C compiler for Cowgol Cgen")
     parser.add_argument("--ack", type=Path, help="ACK installation with bin/ack")
     parser.add_argument("--qemu-i386", help="user-mode runner when i386 ELF execution is unavailable")
-    parser.add_argument("--cpm-package", type=Path, help="Brickwright static/ack-wasm-cpm directory")
+    parser.add_argument("--runner-package", "--cpm-package", type=Path, help="Brickwright static/ack-wasm-cpm directory")
     parser.add_argument("--brickwright-gui", type=Path, help="Brickwright overlay/scratch-gui with bw-board installed")
     parser.add_argument("--emcc", default="emcc")
     parser.add_argument("--node", default="node")
@@ -91,10 +95,10 @@ def main():
         if args.ack is None:
             parser.error("EM routes require --ack")
         args.ack = args.ack.resolve()
-    if args.route == "cpm":
-        if args.cpm_package is None:
-            parser.error("cpm needs --cpm-package")
-        args.cpm_package = args.cpm_package.resolve()
+    if args.route == "cpm" or args.route.endswith("-wasm"):
+        if args.runner_package is None:
+            parser.error(f"{args.route} needs --runner-package")
+        args.runner_package = args.runner_package.resolve()
     if args.route == "msdos86":
         if args.brickwright_gui is None:
             parser.error("msdos86 needs --brickwright-gui")

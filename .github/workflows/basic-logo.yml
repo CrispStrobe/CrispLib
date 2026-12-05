@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/pico-logo
+          repository: CrispStrobe/CrispLogo
           ref: df8f7d521f8d43fb8a05ca278546bf44097bc55d
           path: checkouts/logo
           persist-credentials: false
