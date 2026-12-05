@@ -5,6 +5,7 @@ var ok: boolean; i, state: integer;
 #ifdef CRISP_PASCAL_ONLY
 #include "crc8.p.inc"
 #else
+{ Select the linked C provider. }
 #include "crc8-external.p.inc"
 #endif
 procedure Probe(a, b, expected: integer);

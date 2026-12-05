@@ -1,6 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication and strict Base64 decoding. The nine Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-8/SMBUS, CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication and strict Base64 decoding. The ten Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
@@ -17,7 +17,7 @@ print(lower_bound_i16([-9, -2, -2, 7], 3))  # (3, False)
 
 For a checksum over a whole sequence the optional second argument supplies
 the starting state (default 65535). The byte primitives take state first.
-For CRC and search, invalid scalar inputs raise errors at the language boundary, including
+For CRC-16 and search, invalid scalar inputs raise errors at the language boundary, including
 out-of-range integers, booleans and fractional values.
 
 ## Sorting in place
@@ -191,11 +191,37 @@ print(crc16(payload[:n]))  # 51700
 
 The limit is 65,532 input characters and 49,149 decoded bytes. Empty input returns zero. The function writes only the decoded prefix. Malformed input raises JavaScript `SyntaxError`. Exceeding the input limit or passing a short destination raises `RangeError`. Python reports these cases with `ValueError`. Incompatible argument types raise `TypeError` in both languages. On failure the caller's entire destination retains its original contents.
 
+## Calculate CRC-8/SMBUS
+
+Start with state zero. Pass each byte and the previous result to the byte
+step, with the state as the first argument. The result for the ASCII bytes
+of `123456789` is 244 (0xF4). Feeding that byte into the same state gives
+the zero residue.
+
+```js
+const packet = new Uint8Array([49, 50, 51, 52, 53, 54, 55, 56, 57]);
+const checksum = packet.reduce(crispLib.crc8Update, 0);
+console.log(checksum); // 244
+```
+
+```python
+from crisplib import crc8_update
+state = 0
+for byte in [49, 50, 51, 52, 53, 54, 55, 56, 57]:
+    state = crc8_update(state, byte)
+print(state)  # 244
+```
+
+The provider uses polynomial 0x07, processes the high bit first and applies
+a final XOR of zero. Both arguments must be integers. A state or octet outside
+0–255 returns −1, including large integers. Booleans, strings and fractional
+values raise `TypeError`.
+
 ## Build and replay
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
 qualified downstream snapshot uses the LLVM installation in Emscripten
-4.0.23. CRC uses a 274-byte import-free module with zero initial memory
+4.0.23. CRC-16 uses a 274-byte import-free module with zero initial memory
 pages. [Signed search](search.md#browser-memory-and-cost) uses a separate
 394-byte import-free module. The sort Wasm is 617 bytes with no imports,
 one initial 64 KiB page and a two-page maximum. Sorting 32,767 integers
@@ -214,8 +240,10 @@ The Q8.8 provider occupies 291 bytes, has no imports and starts with zero memory
 `4736a0cc98a95f524c7829971d9894240cdc1e4f212415247204b0099a0a4a93`.
 The Base64 decoder occupies 797 bytes, imports nothing and starts with a single 64 KiB page. Its maximum is two pages. Its SHA-256 is
 `0672285dddfafa85e8e60073372a46f87a86f08c92d4d2529db84b6a01f9cb84`.
-The complete generated ES module is 34,255 bytes. It contains both MIT notices and the inih BSD-3-Clause notice. Its SHA-256 for this toolchain is
-`974422aa3d16223e1bb4bc364a80ce8fb309c5db41c3311987dd4746b6578c00`.
+The CRC-8/SMBUS provider occupies 289 bytes, imports nothing and starts with zero memory pages. Its SHA-256 is
+`f7f8b653004f543b1cc254e4e5bdffe1ec033b1a76c0e79b83a3790c6cbae0e9`.
+The complete generated ES module is 36,168 bytes. It contains both MIT notices and the inih BSD-3-Clause notice. Its SHA-256 for this toolchain is
+`8283d59f652edeba8008ae8b4ef78cf45334b18978286b9de1baa8b94157afc8`.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -229,7 +257,7 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
 worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2313)
+[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2317)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
 
@@ -241,7 +269,7 @@ equality before executing any workers. It records each language only after
 the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
-network access was disabled before launching the workers. Each path ran 36 fresh workers, with two executions per
+network access was disabled before launching the workers. Each path ran 40 fresh workers, with two executions per
 module and language. The PRNG examples restarted a seeded sequence,
 tested all shared vectors and wide integers, then sorted, searched and
 checksummed the four generated values in one program.
@@ -249,6 +277,7 @@ The decoder ran the shared positive and negative vectors, a 32,767-byte output, 
 The tokenizer ran all 27 shared vectors, inspected every field in a nested object, extracted a string using its offsets and composed all six modules in one program.
 The INI fixture extracts a hexadecimal payload from a named section, decodes it, tokenizes the resulting JSON array and passes its count through sort, search, PRNG and CRC. It also checks duplicate assignments, a malformed later line, optional and exact capacity, empty strings and the 127-byte boundary.
 The Q8.8 fixtures run all 36 shared vectors, reject invalid inputs on both operand positions and pass the scaled JSON token count through sort, search, PRNG and CRC in the eight-module program.
+The CRC-8 fixtures check all 24 shared byte transitions, the published 0xF4 checksum and zero residue after Base64 decoding, wide integers and rejected types in either argument.
 The Base64 fixtures decode an INI value and checksum its bytes, run the shared canonical and malformed inputs, verify untouched destination suffixes, reject type and Unicode errors and fill 49,149 bytes on the maximum-size path.
 The sort checks cover the common vectors, input aliases, untouched
 sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.

@@ -1,4 +1,4 @@
-10 REM SPDX-License-Identifier: MIT
+10 REM MIT license
 20 GOSUB 1000
 30 S%=0
 40 FOR I%=49 TO 57
