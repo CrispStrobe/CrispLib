@@ -29,7 +29,7 @@ String spans exclude the opening and closing quotes. Escapes remain in their ori
 
 Field selectors are 0 for kind, 1 for start, 2 for end and 3 for direct children. A field lookup on an explicit input reparses it with the full 12-token budget. C callers reading several fields can call `cl_json_parse(data, length, output, capacity)` once and read the resulting `cl_json_token` records directly. Give it room for `capacity` records in storage disjoint from the source. A failure preserves all output, and success preserves slots past the returned count. A null source is accepted with length zero. The output pointer may be null with zero capacity.
 
-CrispBASIC and CrispLogo stage bytes before counting them. Supply sequential indices starting at zero with `FNcljsonput(index, byte)` or `cljsonput index byte`. A successful count makes that document available for successive field reads. Starting a new write or count invalidates the previous document. For a Pascal packed array indexed from one, add one to a byte offset when indexing the original array. [ACK and Cowgol examples](json-ack-cowgol.md) · [BASIC fixture](../tests/json-basic/count.bas) · [Logo fixture](../tests/json-logo/count.lgo)
+CrispBASIC and CrispLogo stage bytes before counting them. Supply sequential indices starting at zero with `FNcljsonput(index, byte)` or `cljsonput index byte`. A successful count makes that document available for successive field reads. Starting a new write or count invalidates the previous document. For a Pascal packed array indexed from one, add one to a byte offset when indexing the original array. [ACK and Cowgol examples](json-ack-cowgol.md) · [BASIC and Logo installation, staging and browser packages](json-basic-logo.md)
 
 ## Limits and error handling
 
