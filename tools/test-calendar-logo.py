@@ -12,6 +12,7 @@ import shutil
 import tarfile
 import tempfile
 
+from calendar_vectors import date_cases
 from catalog_evidence import success
 
 shared = runpy.run_path(str(Path(__file__).with_name("test-basic-logo.py")))
@@ -21,7 +22,7 @@ CORE = SDK / "c/core/calendar.c"
 
 
 def programs():
-    yield "fixture", FIXTURE.read_text(), [28, 29, 28, 29, 31, 31, 30, 0, 0, 0, 0, 0]
+    yield "fixture", FIXTURE.read_text(), [28, 29, 28, 29, 31, 31, 30, 0, 0, 0, 0, 0, 1, 0]
     with (SDK / "tests/vectors/calendar.tsv").open() as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
 
@@ -35,6 +36,12 @@ def programs():
         source = "".join(f'print crispdaysinmonth {number(row["year"])} {number(row["month"])}\n'
                          for row in chunk)
         yield f"vectors-{offset}", source, [int(row["days"]) for row in chunk]
+
+    dates = date_cases()
+    for offset in range(0, len(dates), 8):
+        chunk = dates[offset:offset + 8]
+        source = "".join(f"print crispdatevalid {number(y)} {number(m)} {number(d)}\n" for y, m, d, _ in chunk)
+        yield f"date-{offset}", source, [row[3] for row in chunk]
 
 
 def execute(opts, work):
@@ -59,8 +66,10 @@ def execute(opts, work):
     # Feed the leap day count as a byte to the shipped CRC-16/CCITT-FALSE reporter.
     composition = ('calendar-crc16', 'make "days crispdaysinmonth 2000 2\n'
                    'print clcrc16hi 255 255 :days\nprint clcrc16lo 255 255 :days\n', [34, 108])
-    for name, source, expected in (*programs(), composition):
-        providers = [CORE, SDK / "c/core/crc16.c"] if name == "calendar-crc16" else [CORE]
+    valid_crc = ('date-crc16', 'make "valid crispdatevalid 2000 2 29\n'
+                 'print clcrc16hi 255 255 :valid\nprint clcrc16lo 255 255 :valid\n', [241, 209])
+    for name, source, expected in (*programs(), composition, valid_crc):
+        providers = [CORE, SDK / "c/core/crc16.c"] if name in ("calendar-crc16", "date-crc16") else [CORE]
         app.write_text(source)
         check(name + " interpreter", [build / "logo", app], expected, work)
         for dialect in ("c99", "c89"):
@@ -84,21 +93,26 @@ def execute(opts, work):
                         work, env=dict(os.environ, ACKDIR=str(opts.ack_sdk)))
                     check(name + " " + model, [runner, image], expected, work)
 
-    app.write_text("print crispdaysinmonth 2024 2.5\nprint crispdaysinmonth 67560 2\n")
-    check("out-of-domain and fractional inputs", [build / "logo", app], [0, 0], work)
+    app.write_text("print crispdaysinmonth 2024 2.5\nprint crispdaysinmonth 67560 2\n"
+                   "print crispdatevalid 2000 2 29.5\nprint crispdatevalid 2000 2 65565\n")
+    check("out-of-domain and fractional inputs", [build / "logo", app], [0]*4, work)
     emit("c99")
     run([opts.cc, "-std=c99", *INCLUDES, generated, CORE, "-lm", "-o", exe], work)
-    check("rich numeric bounds", [exe], [0, 0], work)
+    check("rich numeric bounds", [exe], [0]*4, work)
     run([build / "logoc", "--target", "c89", app, "-o", generated], work, reject="exact integer")
-    app.write_text('print crispdaysinmonth "bad 2\n')
-    run([build / "logo", app], work, reject="bad")
-    for dialect in ("c99", "c89"):
-        emit(dialect)
-        run([opts.cc, "-std=" + dialect, *INCLUDES, generated, CORE, "-lm", "-o", exe], work)
-        run([exe], work, reject="expected a compact integer" if dialect == "c89" else "bad")
-        app.write_text("print (crispdaysinmonth 2024 2 1)\n")
-        run([build / "logoc", "--target", dialect, app, "-o", generated], work, reject="expects two inputs")
-        app.write_text('print crispdaysinmonth "bad 2\n')
+    for expression, wrong_arity, diagnostic in (
+        ('crispdaysinmonth "bad 2', '(crispdaysinmonth 2024 2 1)', 'expects two inputs'),
+        ('crispdatevalid 0 2 "bad', '(crispdatevalid 2000 2)', 'expects three inputs'),
+    ):
+        app.write_text(f"print {expression}\n")
+        run([build / "logo", app], work, reject="bad")
+        for dialect in ("c99", "c89"):
+            app.write_text(f"print {expression}\n")
+            emit(dialect)
+            run([opts.cc, "-std=" + dialect, *INCLUDES, generated, CORE, "-lm", "-o", exe], work)
+            run([exe], work, reject="expected a compact integer" if dialect == "c89" else "bad")
+            app.write_text(f"print {wrong_arity}\n")
+            run([build / "logoc", "--target", dialect, app, "-o", generated], work, reject=diagnostic)
 
 
 def browser(opts, work):
@@ -128,6 +142,7 @@ def browser(opts, work):
         raise RuntimeError("calendar package is missing the CrispLib license")
     cases = [("logo", source, expected, False) for _, source, expected in programs()]
     cases.append(("logo", 'print crispdaysinmonth "bad 2\n', [], True))
+    cases.append(("logo", 'print crispdatevalid 0 2 "bad\n', [], True))
     runpy.run_path(str(SDK / "tools/test-basic-logo-browser.py"))["run_workers"](public, cases, opts.chromium)
 
 

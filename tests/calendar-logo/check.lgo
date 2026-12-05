@@ -13,3 +13,6 @@ print crispdaysinmonth 10000 1
 print crispdaysinmonth 2024 0
 print crispdaysinmonth 2024 13
 print crispdaysinmonth (0 - 1) 2
+make "day feb 2000
+print (crispdatevalid 2000 2 :day)
+print crispdatevalid 1900 2 :day
