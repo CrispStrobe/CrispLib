@@ -19,7 +19,7 @@ SDK, run, check, shared, INCLUDES = (json_replay[key] for key in ("SDK", "run", 
 FIXTURES = {"basic": SDK / "tests/ini-basic/lookup.bas", "logo": SDK / "tests/ini-logo/lookup.lgo"}
 CORE = SDK / "c/core/ini.c"
 
-def packet_lines(language, data):
+def packet_lines(language, data, procedures=None):
     """Encode repeated input compactly enough for the CP/M transient area."""
     basic = language == "basic"
     lines = []
@@ -40,7 +40,13 @@ def packet_lines(language, data):
             index = str(i+k) if count == 1 else (f"{i+k}+j%*{stride}" if basic else f"({i+k} + ((repcount - 1) * {stride}))")
             body.append(f"r%=FNcliniput({index},{byte})" if basic else f'make "r cliniput {index} {byte}')
         if count > 1 and not basic:
-            lines.append(f"repeat {count} [" + " ".join(body) + "]")
+            # One instruction per line respects the Logo interpreter's line
+            # limit even when an entire INI comment repeats across the packet.
+            proc = "clpacket" + hashlib.sha256(data).hexdigest()[:12] + "at" + str(i)
+            procedures.append(f"to {proc} :offset")
+            procedures.extend(f'make "r cliniput (:offset + {k}) {byte}' for k, byte in enumerate(data[i:i+stride]))
+            procedures.append("end")
+            lines.append(f"repeat {count} [{proc} ({i} + ((repcount - 1) * {stride}))]")
         else:
             lines.extend(body)
         if count > 1 and basic:
@@ -73,12 +79,12 @@ def programs(language, combined):
     with (SDK / "tests/vectors/ini-lookup.tsv").open() as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     for batch in range(0, len(rows), 3):
-        lines, expected = [], []
+        procedures, lines, expected = [], [], []
         last = None
         for row in rows[batch:batch+3]:
             data = bytes.fromhex(row["request_hex"])
             if data != last:
-                lines.extend(packet_lines(language, data))
+                lines.extend(packet_lines(language, data, procedures))
                 last = data
             cap, field = row["capacity"], row["field"]
             if basic:
@@ -90,7 +96,7 @@ def programs(language, combined):
         if basic:
             lines.append("END")
             lines = [f"{i*10} {line}" for i, line in enumerate(lines, 1)]
-        yield f"vectors-{batch//3+1}", "\n".join(lines) + "\n", expected
+        yield f"vectors-{batch//3+1}", "\n".join(procedures + lines) + "\n", expected
 
 
 def source(language, caller, provider, combined):
@@ -240,9 +246,9 @@ def browser(trees, opts, work, modules):
              "--emcc", opts.emcc, "--work-dir", work / "link", "--output", runtime], tree)
         receipt = json.loads((runtime / "build.json").read_text())
         digests = {item["path"]: item["sha256"] for item in receipt["inputs"]}
+        notices = {"LICENSE": "CRISPLIB-LICENSE.txt", "vendor/jsmn/LICENSE": "JSMN-LICENSE.txt",
+                   "vendor/inih/LICENSE.txt": "INIH-LICENSE.txt"}
         for name, supplier in inputs.items():
-            notices = {"LICENSE": "CRISPLIB-LICENSE.txt", "vendor/jsmn/LICENSE": "JSMN-LICENSE.txt",
-                       "vendor/inih/LICENSE.txt": "INIH-LICENSE.txt"}
             if name in notices:
                 output = notices[name]
                 if (runtime / output).read_bytes() != supplier.read_bytes():
@@ -260,8 +266,16 @@ def browser(trees, opts, work, modules):
         with tarfile.open(archive, "r:gz") as package:
             package.extractall(web, filter="data")
         run([*packager, "verify", web], tree)
+        run(["python3", "tests/test_package_browser.py", "--runtime", runtime,
+             "BrowserPackageTests.test_exact_inventory_hashes_modes_notices_and_build_binding",
+             "BrowserPackageTests.test_optional_notices_match_selected_compilation_profile"], tree)
     cases = [(lang, source(lang, caller, "standalone", opts.combined), expected, False)
              for lang in trees for _, caller, expected in programs(lang, opts.combined)]
+    if "basic" in trees:
+        cases += [("basic", "10 IF A%=1 THEN PRINT ;FNcliniput(1,107):END\n"
+                   "20 PRINT ;FNcliniput(0,10):A%=1:RUN\n", [0, -4], False),
+                  ("basic", "10 PRINT ;FNcliniput(0,10):CLEAR:PRINT ;FNcliniput(1,107):END\n",
+                   [0, -4], False)]
     worker["run_workers"](public, cases, opts.chromium)
 
 

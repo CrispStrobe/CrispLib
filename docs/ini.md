@@ -64,4 +64,4 @@ The C provider declares a 128-byte line array and a 33-byte section array. The e
 
 Run `python3 tools/test-ini-core.py` to check the release-file inventory, reverse the portability patch, run strict C89/C99/C11 fixtures, check the freestanding object for external dependencies and exercise independently constructed documents, errors and guarded output buffers. The [shared vectors](../tests/vectors/ini-lookup.tsv) use hex-encoded request bytes so that CRLF, embedded NUL and non-ASCII cases remain unambiguous. [C test](../tests/ini-c/check.c) · [Seven-module C application](../tests/ini-c/combined.c)
 
-[ACK and Cowgol call examples, linked images and measured stack](ini-ack-cowgol.md) · [Brickwright console examples and Wasm size](brickwright.md#look-up-an-ini-setting)
+[BASIC and Logo installation and browser builds](ini-basic-logo.md) · [ACK and Cowgol call examples, linked images and measured stack](ini-ack-cowgol.md) · [Brickwright console examples and Wasm size](brickwright.md#look-up-an-ini-setting)

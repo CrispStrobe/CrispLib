@@ -404,13 +404,13 @@ index 3bc34bc..9aafca7 100644
 +    return [...new Map(notices.map(notice => [notice.name, notice])).values()];
 +}
 diff --git a/tests/compiler-compact.test.mjs b/tests/compiler-compact.test.mjs
-index 3a32368..3c753f7 100644
+index c9c4335..64fd351 100644
 --- a/tests/compiler-compact.test.mjs
 +++ b/tests/compiler-compact.test.mjs
-@@ -320,3 +320,17 @@ test('SDCC links a Spectrum reset ROM for compact BASIC',
-         assert.equal(result.bytes, 0x4000);
-         assert.equal(result.loadAddress, 0);
-     });
+@@ -286,3 +286,17 @@ test('CrispLib tokenization emits checked calls only for opted-in applications',
+         assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*json/);
+     }
+ });
 +
 +test('CrispLib INI lookup emits checked calls only for opted-in applications', () => {
 +    for (const target of ['native', 'compact-host']) {
@@ -552,3 +552,51 @@ index dc8b727..a0ee87c 100644
  #ifdef CRISPLIB_JSON
      CL_FRONT_JSON_RESET();
  #endif
+diff --git a/wasm/crispbasic.c b/wasm/crispbasic.c
+index a0ee87c..8600723 100644
+--- a/wasm/crispbasic.c
++++ b/wasm/crispbasic.c
+@@ -494,19 +494,23 @@ static int load_source(const unsigned char *source, unsigned int size,
+     return 1;
+ }
+ 
+-int crisp_run(const unsigned char *source, unsigned int length, int enable_simulation)
++void crisp_clear_library_state(void)
+ {
+-    if (started) {
+-        crisp_host_error(255, "A fresh WASM instance is required for every run", 0);
+-        return 1;
+-    }
+-    started = 1;
+ #ifdef CRISPLIB_INI
+     cl_front_ini_used = 0;
+ #endif
+ #ifdef CRISPLIB_JSON
+     CL_FRONT_JSON_RESET();
+ #endif
++}
++
++int crisp_run(const unsigned char *source, unsigned int length, int enable_simulation)
++{
++    if (started) {
++        crisp_host_error(255, "A fresh WASM instance is required for every run", 0);
++        return 1;
++    }
++    started = 1;
+     if (enable_simulation != 0 && enable_simulation != 1) {
+         source_error(255, "Invalid simulation capability flag", 0);
+         return 1;
+diff --git a/wasm/patch-upstream.mjs b/wasm/patch-upstream.mjs
+index f8f6af3..081a539 100644
+--- a/wasm/patch-upstream.mjs
++++ b/wasm/patch-upstream.mjs
+@@ -19,6 +19,9 @@ export function patchWasmUpstream(path, original) {
+     };
+ 
+     if (path === 'src/bbmain.c') {
++        // RUN and CLEAR discard ordinary language variables. Give optional
++        // staged providers that same lifetime, including restarts inside a run.
++        replace('void clear (void)\n{', 'void crisp_clear_library_state(void);\nvoid clear (void)\n{\n\tcrisp_clear_library_state();');
+         // getdef() accepts FN(address) and PROC(address) as well as names.
+         replace("if (al == '(')\n\t    {\n\t\tvoid *n = (void *) (size_t) itemi () ;",
+             "if (al == '(')\n\t    {\n\t\terror (255, \"Indirect FN/PROC is not available in the CrispBASIC WASM backend\");\n\t\tvoid *n = (void *) (size_t) itemi () ;");
