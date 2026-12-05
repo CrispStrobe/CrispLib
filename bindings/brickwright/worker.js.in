@@ -39,10 +39,25 @@
         }
         return prngStep(state);
     }
+    var calendarDays;
+    function daysInMonth(year, month) {
+        if (!Number.isInteger(year) || !Number.isInteger(month)) {
+            throw new TypeError("year and month must be integers");
+        }
+        // Range-check before WebAssembly narrows the inputs to signed i32.
+        if (year < 1 || year > 9999 || month < 1 || month > 12) return 0;
+        if (!calendarDays) {
+            var bytes = Uint8Array.from(atob("@CALENDAR_WASM@"), function (c) {
+                return c.charCodeAt(0);
+            });
+            calendarDays = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.cl_calendar_days;
+        }
+        return calendarDays(year, month);
+    }
     @SEARCH_BINDING@
     @SORT_BINDING@
     @HEX_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto})
+        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, daysInMonth: daysInMonth})
     });
 })();

@@ -55,6 +55,8 @@ for (const [name, file] of Object.entries({
     sortPy: path.join(root, 'tests/sort-brickwright/check.py'),
     prngJs: path.join(root, 'tests/prng-brickwright/check.js'),
     prngPy: path.join(root, 'tests/prng-brickwright/check.py'),
+    calendarJs: path.join(root, 'tests/calendar-brickwright/check.js'),
+    calendarPy: path.join(root, 'tests/calendar-brickwright/check.py'),
     hexJs: path.join(root, 'tests/hex-brickwright/check.js'),
     hexPy: path.join(root, 'tests/hex-brickwright/check.py')
 })) fixtures[name] = await fs.readFile(file, 'utf8');
@@ -78,6 +80,10 @@ const prngFile = await fs.readFile(path.join(root, 'tests/vectors/prng.tsv'), 'u
 const prngVectors = prngFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.prngJs = 'const vectors = ' + JSON.stringify(prngVectors) + ';\n' + fixtures.prngJs;
 fixtures.prngPy = 'vectors = ' + JSON.stringify(prngVectors) + '\n' + fixtures.prngPy;
+const calendarFile = await fs.readFile(path.join(root, 'tests/vectors/calendar.tsv'), 'utf8');
+const calendarVectors = calendarFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.calendarJs = 'const calendarVectors = ' + JSON.stringify(calendarVectors) + ';\n' + fixtures.calendarJs;
+fixtures.calendarPy = 'calendar_vectors = ' + JSON.stringify(calendarVectors) + '\n' + fixtures.calendarPy;
 const hexFile = await fs.readFile(path.join(root, 'tests/vectors/hex.tsv'), 'utf8');
 const hexVectors = hexFile.split('\n').slice(1).filter(Boolean).map(line => {
     const [name, input, capacity, status, output] = line.split('\t');
@@ -118,7 +124,7 @@ try {
         for (const [name, source] of [
             ['javascript', javascript], ['python', python], ['searchJs', javascript], ['searchPy', python],
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
-            ['hexJs', javascript], ['hexPy', python]
+            ['hexJs', javascript], ['hexPy', python], ['calendarJs', javascript], ['calendarPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
@@ -131,12 +137,15 @@ try {
     }, {fixtures, integrated: !!args.integrated});
     for (const {name, result} of results) {
         assert.equal(result.status, 'completed', JSON.stringify(result));
-        const expected = name.startsWith('hex') ? 'hex OK\n' : name.startsWith('prng') ? 'prng OK\n' : name.startsWith('sort') ? 'sort OK\n' :
+        const expected = name.startsWith('calendar') ? 'calendar OK\n' : name.startsWith('hex') ? 'hex OK\n' : name.startsWith('prng') ? 'prng OK\n' : name.startsWith('sort') ? 'sort OK\n' :
             name.startsWith('search') ? 'search OK\n' : '65535 10673 51700\n51700 51074\n';
         assert.equal(result.output, expected, name);
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.calendar',
+                'brickwright-' + language, 'c/core/calendar.c', 'tests/calendar-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.hex',
                 'brickwright-' + language, 'c/core/hex.c', 'tests/hex-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
@@ -154,7 +163,7 @@ try {
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG and hex in twenty fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex and calendar in twenty-four fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }
