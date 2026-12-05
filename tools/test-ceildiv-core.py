@@ -33,7 +33,7 @@ def probes():
 def main():
     with tempfile.TemporaryDirectory() as directory:
         image = Path(directory) / 'check'
-        cc = [os.environ.get('CC', 'cc'), '-std=c89', '-pedantic-errors', '-Wall', '-Wextra',
+        cc = [os.environ.get('CC', 'cc'), '-std=c89', '-O2', '-pedantic-errors', '-Wall', '-Wextra',
               '-Werror', '-I' + str(ROOT / 'include')]
         subprocess.run([*cc, fixture, core, '-o', image], check=True)
         subprocess.run([image], check=True)
