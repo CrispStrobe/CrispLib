@@ -116,6 +116,28 @@ def native(language, tree, opts, work, modules):
                         env=dict(os.environ, ACKDIR=str(ack)))
                     check(label + " ACK " + model, [runner, image], expected, work)
     if not opts.combined:
+        for arg in ["0.5", "32768", "-32769"]:
+            if basic:
+                caller = f"10 PRINT ;FNclq8mul(256,{arg})\n20 END\n"
+                if opts.basic_native:
+                    trap = '5 ON ERROR PRINT ;ERR:END\n' + caller
+                    app.write_text(source(language, trap, "interpreter", False))
+                    check(f"BASIC native rejects {arg}", [opts.basic_native, app], [20], work,
+                          env=dict(os.environ, LD_PRELOAD=str(shim)))
+            else:
+                caller = f"print (clq8mul 256 ({arg}))\n"
+                app.write_text(caller)
+                run([build / "logo", app], work, reject="doesn't like")
+                run([build / "logoc", "--target", "c89", app, "-o", generated], work,
+                    reject="compact C89 requires an exact integer")
+            app.write_text(caller)
+            emit("c99")
+            run([opts.cc, "-std=c99", *INCLUDES, generated, *core, "-lm", "-o", exe], work)
+            run([exe], work, reject="requires signed 16-bit integers")
+            if basic and arg != "0.5":
+                emit("c89")
+                run([opts.cc, "-std=c89", *INCLUDES, generated, *core, "-lm", "-o", exe], work)
+                run([exe], work, reject="requires signed 16-bit integers")
         success("crisp.q8", "crisp" + language, CORE, FIXTURES[language], __file__)
 
 
@@ -186,6 +208,7 @@ def main():
     for name in ("basic", "logo", "basic-native", "emcc", "ack-sdk", "i386-runner", "cpm-runner",
                  "ack-boot", "chromium", "basic-wasm"):
         parser.add_argument("--" + name, type=lambda arg: Path(arg).resolve())
+    parser.add_argument("--installed", action="store_true", help="use the supplied frontend trees (default)")
     parser.add_argument("--cc", default=os.environ.get("CC", "clang"))
     for name in ("combined", "browser", "clang-dispatch"):
         parser.add_argument("--" + name, action="store_true")
@@ -218,6 +241,14 @@ def main():
                 logo_browser(checkout, opts, public, local, modules)
             cases.extend((language, source(language, caller, "standalone", opts.combined), expected, False)
                          for _, caller, expected in programs(language, opts.combined))
+        if cases and not opts.combined:
+            if opts.basic:
+                for arg in ["0.5", "32768", "-32769"]:
+                    cases.append(("basic", f"10 ON ERROR PRINT ;ERR:END\n20 PRINT ;FNclq8mul(256,{arg})\n", [20], False))
+            if opts.logo:
+                for arg in ["0.5", "32768", "-32769"]:
+                    cases.append(("logo", f'catch "error [print (clq8mul 256 ({arg}))]\nprint 17\n', [17], False))
+                cases.append(("logo", 'print clq8mul 256 "bad\n', [], True))
         if cases:
             worker = runpy.run_path(str(Path(__file__).with_name("test-basic-logo-browser.py")))
             worker["run_workers"](public, cases, opts.chromium)
