@@ -21,7 +21,7 @@ The modules in the [SDK catalog](abi/modules) cover C, Pascal, Modula-2, ACK BAS
 | Signed 16-bit lower-bound search | In `[-9, -2, -2, 7]`, searching for `-2` returns position 1 and a hit. Searching for `3` returns position 3 and a miss. Positions start at zero. | [Search API and frontend examples](docs/search.md) |
 | Signed 16-bit range sort | Sorting indices `[1, 5)` in `[90, 4, -2, 4, 1, -90]` gives `[90, -2, 1, 4, 4, -90]`. | [Sort API and resource costs](docs/sort.md) |
 | Explicit-state pseudorandom generator | Starting at 1 yields 171, 29241, 5826 and 27638. The caller can save and restore any position in the 30,268-state cycle. | [PRNG API and all nine language calls](docs/prng.md) |
-| Gregorian month length | February has 28 days in 1900 and 29 in 2000. Civil years 1–9999 are supported. | [Calendar API in all nine consumers](docs/calendar.md) |
+| Gregorian month length and date validation | For civil years 1–9999, get a month’s length or check a date. The predicate returns 0 for 1900-02-29 and 1 for 2000-02-29. | [Calendar API in all nine consumers](docs/calendar.md) |
 | Hexadecimal byte decoding | Decode `00aFff` into three bytes (0, 175 and 255) in caller-owned storage. Malformed text or insufficient capacity preserves the destination. | [Hex API and calls in all nine consumers](docs/hex.md) |
 | Integer square root | 32,760 gives 180. The next integer, 32,761, gives 181. | [All nine calls](docs/isqrt.md) · [Executed routes and size measurements](reports/2026-12-05/isqrt.md) |
 | Greatest common divisor | `gcd(84,30)` gives 6. `gcd(0,32767)` gives 32767. | [GCD calls in all nine consumers](docs/gcd.md) |

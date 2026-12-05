@@ -1,6 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-8/SMBUS, CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding and encoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication, strict Base64 decoding and encoding, Gregorian month lengths, greatest common divisors, 16-bit population counts and [integer square roots](isqrt.md). Each provider is its own Wasm module, and all of them ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-8/SMBUS, CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding and encoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication, strict Base64 decoding and encoding, Gregorian month lengths and date validation, greatest common divisors, 16-bit population counts and [integer square roots](isqrt.md). Each provider is its own Wasm module, and all of them ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
@@ -253,7 +253,7 @@ assert output == [0, 255]
 
 The worker accepts up to 49,149 source bytes, which produce 65,532 characters. It copies the input to the encoder's private Wasm memory and preserves the caller's data. Excess input raises `RangeError` in JavaScript and `ValueError` in Python. Python rejects noninteger elements (including booleans) with `TypeError` and out-of-range integers with `ValueError`.
 
-## Gregorian month length
+## Gregorian month length and date validation
 
 Use `crispLib.daysInMonth(year, month)` in JavaScript or import
 `days_in_month` from `crisplib` in Python. Both return 28 through 31
@@ -262,11 +262,13 @@ through 12. February has 28 days in 1900 and 29 days in 2000.
 
 ```js
 console.log(crispLib.daysInMonth(2000, 2)); // 29
+console.log(crispLib.dateValid(2000, 2, 29)); // 1
 ```
 
 ```python
-from crisplib import days_in_month
+from crisplib import date_valid, days_in_month
 print(days_in_month(1900, 2))  # 28
+print(date_valid(1900, 2, 29))  # 0
 ```
 
 Out-of-range integers return zero, including integers whose low 32 bits
@@ -302,7 +304,7 @@ The CRC-8/SMBUS provider occupies 289 bytes, imports nothing and starts with zer
 `f7f8b653004f543b1cc254e4e5bdffe1ec033b1a76c0e79b83a3790c6cbae0e9`.
 The Base64 encoder occupies 686 bytes and uses one initial 64 KiB page, with a maximum of two. Its Wasm module has zero imports and SHA-256
 `10e945a0b5af5fb912cac560dc6b4409d400134b176b73860fbe92ae308b2acd`.
-The calendar provider uses 318 bytes of Wasm with zero imports and zero initial memory pages. The generated ES module retains both MIT notices and the inih BSD-3-Clause notice.
+The calendar 1.1 provider exports both operations in 377 bytes of Wasm with zero imports and zero initial memory pages. Its SHA-256 is `1be4a357319d755df6b3255311a7ee45c228a6cdd229670d16de88c15c16be00`. The generated ES module retains both MIT notices and the inih BSD-3-Clause notice.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -340,8 +342,7 @@ The Q8.8 fixtures run all 36 shared vectors, reject invalid inputs on both opera
 The CRC-8 fixtures check all 24 shared byte transitions, the published 0xF4 checksum and zero residue after Base64 decoding, wide integers and rejected types in either argument.
 The Base64 fixtures decode an INI value and checksum its bytes, run the shared canonical and malformed inputs, verify untouched destination suffixes, reject type and Unicode errors and fill 49,149 bytes on the maximum-size path.
 The encoder returned the expected strings for all 15 successful shared vectors, including empty input, canonical tails and binary data. It encoded 49,149 bytes, refused 49,150, and passed the encoded JSON to the decoder in a program that exercised all ten modules. The installed overlay and package matched the Base64 encoder SDK. The independent source run used LLVM 19. The installed replay rebuilt both shipped copies byte-for-byte with the LLVM in Emscripten 4.0.23. Each run emitted 20 source-bound catalog records, one per module and worker language.
-The calendar fixtures ran every shared month vector, century exceptions, wide
-integer arguments and type errors in each language.
+The calendar fixtures run the month and date vectors, reject wide integers before Wasm conversion and check type errors in each language. [Installed worker qualification](../reports/2026-12-05/date-validation.md)
 The sort checks cover the common vectors, input aliases, untouched
 sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production
