@@ -12,7 +12,18 @@ var $builtinmodule = function () {
         }
         return number;
     }
+    function crc16(data, state) {
+        argument(state, 65535, "state");
+        return Sk.misceval.iterFor(Sk.abstr.iter(data), function (octet, previous) {
+            return new Sk.builtin.int_(self.crispLib.crc16Byte(
+                Sk.builtin.asnum$(previous), argument(octet, 255, "octet")));
+        }, state);
+    }
+    crc16.co_varnames = ["data", "state"];
+    crc16.$defaults = [new Sk.builtin.int_(65535)];
+    crc16.co_docstring = new Sk.builtin.str("Return CRC-16/CCITT-FALSE for an iterable of octets.");
     return {
+        crc16: new Sk.builtin.func(crc16),
         lower_bound_i16: new Sk.builtin.func(function (values, key) {
             Sk.builtin.pyCheckArgsLen("lower_bound_i16", arguments.length, 2, 2);
             var target = argument(key, 32767, "key", -32768);
