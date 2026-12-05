@@ -9,7 +9,8 @@
     "c": [
       "c/core/prng.c",
       "include/crisp/prng.h",
-      "tests/calendar-c/combined.c"
+      "tests/calendar-c/combined.c",
+      "tools/calendar_vectors.py"
     ],
     "pascal": [
       "abi/bindings/ack-v1.json",

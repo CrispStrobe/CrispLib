@@ -42,6 +42,7 @@ begin
     end;
   ok := ok and (clprngnext(clprngnext(2)) = 28213);
   ok := ok and (clprngnext(clmonthdays(2000, 2)) = 4959);
+  ok := ok and (clprngnext(cldatevalid(2000, 2, 29)) = 171);
   ok := ok and (clisqrt(clprngnext(1)) = 13);
   ok := ok and (clgcd(clprngnext(1), 72) = 9);
   bytes[1] := '0'; bytes[2] := '0'; bytes[3] := 'f'; bytes[4] := 'F';

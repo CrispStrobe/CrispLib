@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Check both C89 interfaces against Python's Gregorian calendar on the whole domain."""
+"""Check month lengths and date validation against Python's Gregorian calendar on the whole domain."""
 import calendar
 import os
 from pathlib import Path
@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 
 from catalog_evidence import ROOT, success
+from calendar_vectors import date_cases
 
 source = ROOT / 'c/core/calendar.c'
 fixture = ROOT / 'tests/calendar-c/check.c'
@@ -20,10 +21,12 @@ with tempfile.TemporaryDirectory() as directory:
     subprocess.run([os.environ.get('CC', 'cc'), '-std=c89', '-pedantic-errors', '-Wall',
                     '-Wextra', '-Werror', '-I', ROOT / 'include', fixture, source, '-o',
                     program], check=True)
+    dates = [' '.join(map(str, row)) for row in date_cases()]
+    subprocess.run([program, '--dates'], input='\n'.join(dates) + '\n', text=True, check=True)
     subprocess.run([program], input='\n'.join(rows) + '\n', text=True, check=True)
     subprocess.run([os.environ.get('CC', 'cc'), '-std=c89', '-pedantic-errors', '-I',
                     ROOT / 'include', fixture.with_name('combined.c'), source,
                     ROOT / 'c/core/prng.c', '-o', program], check=True)
     subprocess.run([program], check=True)
-print('Checked both C interfaces for all 119,988 valid months and invalid-input controls')
+print('Checked month lengths and days 0..32 for all 119,988 months, plus invalid-input controls')
 success('crisp.calendar', 'c', source, fixture, __file__)
