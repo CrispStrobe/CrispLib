@@ -156,6 +156,15 @@ var $builtinmodule = function () {
             return new Sk.builtin.int_(self.crispLib.q8MulSat(
                 argument(a, 32767, "a", -32768), argument(b, 32767, "b", -32768)));
         }),
+        isqrt: new Sk.builtin.func(function (value) {
+            Sk.builtin.pyCheckArgsLen("isqrt", arguments.length, 1, 1);
+            if (!Sk.builtin.checkInt(value) || value instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("isqrt requires an integer");
+            }
+            // Skulpt returns a decimal string for integers beyond the safe Number range.
+            var number = Sk.builtin.asnum$(value);
+            return new Sk.builtin.int_(Number.isInteger(number) ? self.crispLib.isqrt(number) : -1);
+        }),
         gcd: new Sk.builtin.func(function (a, b) {
             Sk.builtin.pyCheckArgsLen("gcd", arguments.length, 2, 2);
             if (!Sk.builtin.checkInt(a) || a instanceof Sk.builtin.bool ||
