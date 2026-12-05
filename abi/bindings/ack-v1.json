@@ -1,6 +1,12 @@
 {
   "version": 1,
   "modules": {
+    "calendar": {
+      "definition": "CrispCalendar",
+      "functions": {
+        "clmonthdays": {"parameters": ["year", "month"], "type": "integer", "returns": "integer"}
+      }
+    },
     "crc16": {
       "definition": "CrispCRC",
       "block": ["clcrcdata", "Block", "octet"],
