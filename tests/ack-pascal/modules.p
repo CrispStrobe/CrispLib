@@ -40,6 +40,11 @@ begin
       if (status <> 0) or (found <> 1) or (pos <> ord(i <> j)) then ok := false
     end;
   ok := ok and (clprngnext(clprngnext(2)) = 28213);
+#ifdef CRISP_BCD_PASCAL
+  ok := ok and (clprngnext(CrispBCDDecode(18)) = 2052);
+#else
+  ok := ok and (clprngnext(clbcddecode(18)) = 2052);
+#endif
   bytes[1] := '0'; bytes[2] := '0'; bytes[3] := 'f'; bytes[4] := 'F';
   clhexdecode(bytes, 4, bytes, 2, pos, status);
   ok := ok and (status = 0) and (pos = 2) and (ord(bytes[1]) = 0) and (ord(bytes[2]) = 255);
