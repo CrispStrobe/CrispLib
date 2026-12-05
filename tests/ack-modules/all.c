@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/base64_encode.h>
 #include <crisp/calendar.h>
+#include <crisp/gcd.h>
 #include <crisp/base64.h>
 #include <string.h>
 #include <crisp/crc16.h>
@@ -54,6 +55,8 @@ int main(void)
     if (crisp_crc8_update(crisp_crc8_update(0, bytes[0]), bytes[1]) != 7)
         return 1;
     if (cl_prng_next(cl_calendar_days(2000, 2)) != 4959)
+        return 1;
+    if (crisp_gcd(cl_prng_next(1), 72) != 9)
         return 1;
     state = bytes[0] * 256 + bytes[1];
     for (i = 0; i < 3; ++i) {

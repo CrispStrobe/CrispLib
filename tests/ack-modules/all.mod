@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 MODULE all;
-IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex, CrispJSON, CrispINI, CrispQ8, CrispBase64, CrispB64Enc, CrispCRC8, CrispCalendar;
+IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex, CrispJSON, CrispINI, CrispQ8, CrispBase64, CrispB64Enc, CrispCRC8, CrispCalendar, CrispGCD;
 FROM InOut IMPORT WriteString, WriteLn;
 VAR values: CrispSort.Values; bytes: CrispCRC.Block; text: CrispJSON.Text;
     i: CARDINAL; hi, lo, status, position, found: INTEGER;
@@ -33,6 +33,7 @@ BEGIN
   text[0] := '['; text[1] := '1'; text[2] := ']';
   CrispJSON.cljsontokens(text, 3, position-48, status);
   ok := ok AND (status = 2);
+  ok := ok AND (CrispGCD.clgcd(CrispPRNG.clprngnext(1), 72) = 9);
   ok := ok AND (CrispQ8.clq8mul(status, -192) = -2);
   bytes[0] := CHR(0); bytes[1] := CHR(255);
   CrispB64Enc.clb64encode(bytes, 2, bytes, 4, position, status);

@@ -4,6 +4,7 @@
 #include "calendar-external.p.inc"
 #include "crc16-external.p.inc"
 #include "crc8-external.p.inc"
+#include "gcd-external.p.inc"
 #include "hex-external.p.inc"
 #include "ini-external.p.inc"
 #include "json-external.p.inc"

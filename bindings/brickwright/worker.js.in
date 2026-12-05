@@ -82,6 +82,16 @@
         }
         return calendarDays(year, month);
     }
+    var gcdStep;
+    function gcd(a, b) {
+        if (!Number.isInteger(a) || !Number.isInteger(b)) throw new TypeError("gcd requires two integers");
+        if (a < 0 || a > 32767 || b < 0 || b > 32767) return -1;
+        if (!gcdStep) {
+            var bytes = Uint8Array.from(atob("@GCD_WASM@"), function (c) { return c.charCodeAt(0); });
+            gcdStep = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.crisp_gcd;
+        }
+        return gcdStep(a, b);
+    }
     @SEARCH_BINDING@
     @SORT_BINDING@
     @HEX_BINDING@
@@ -90,6 +100,6 @@
     @JSON_BINDING@
     @INI_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, crc8Update: crc8Update, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, base64DecodeInto: base64DecodeInto, base64Encode: base64Encode, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat, daysInMonth: daysInMonth})
+        value: Object.freeze({abiMajor: 1, crc8Update: crc8Update, gcd: gcd, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, base64DecodeInto: base64DecodeInto, base64Encode: base64Encode, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat, daysInMonth: daysInMonth})
     });
 })();

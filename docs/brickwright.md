@@ -1,6 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-8/SMBUS, CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication, strict Base64 decoding and encoding, and Gregorian month lengths. The twelve Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-8/SMBUS, CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication, strict Base64 decoding and encoding, Gregorian month lengths and greatest common divisors. The thirteen Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
@@ -98,6 +98,22 @@ Both workers raise `TypeError` for incompatible container types and
 preserve the caller's output on failure.
 
 The Wasm binding validates and decodes in place in private linear memory before copying the decoded prefix into caller storage. The source and destination have different language types. Python uses a temporary byte array and writes ordinary Python integers to the destination list.
+
+## Greatest common divisor
+
+Use `crispLib.gcd(a, b)` in JavaScript or import `gcd` in Python. Both
+operands range from 0 to 32,767. A zero operand returns the other operand,
+and two zeros return zero. An integer outside the range returns −1.
+Booleans, strings and fractional operands raise a type error.
+
+```js
+console.log(crispLib.gcd(84, 30)); // 6
+```
+
+```python
+from crisplib import gcd
+print(gcd(0, 32767))  # 32767
+```
 
 ## Count tokens and read their source spans
 
@@ -272,6 +288,7 @@ initial memory pages. Its SHA-256 is
 The hexadecimal decoder is a 554-byte import-free Wasm module (SHA-256
 `befe3af863a159ee75fca5bcc19805719fafdccb4e45e57ba9019adc9227d8d9`).
 It starts with one 64 KiB page and can grow to two.
+The GCD provider is a 267-byte Wasm module with zero imports and zero initial memory pages.
 The tokenizer with its count and field accessors is 1,954 bytes, imports
 no functions or memory, and uses one fixed 64 KiB page. Its SHA-256 is
 `ad52152345ebf615b38063160970b8b82cd75d56a9b26dd03d483b612091d17b`.
@@ -301,7 +318,7 @@ the fixture supplies the generated module to the production session and
 worker builders. To replay an installed worker, use the matching
 CrispLib revision and pass `--integrated` with the corresponding Brickwright
 checkout. This checks both installed SDK copies byte for byte before running
-the console fixtures. [Base64 encoder integration](https://github.com/CrispStrobe/brickwright/pull/2315) · [CRC-8 integration](https://github.com/CrispStrobe/brickwright/pull/2317) · [calendar integration](https://github.com/CrispStrobe/brickwright/commit/ff5f02df969a9171248174f7dbd84fcfe94f9b9b)
+the console fixtures. [Base64 encoder integration](https://github.com/CrispStrobe/brickwright/pull/2315) · [CRC-8 integration](https://github.com/CrispStrobe/brickwright/pull/2317) · [calendar integration](https://github.com/CrispStrobe/brickwright/commit/ff5f02df969a9171248174f7dbd84fcfe94f9b9b) · [GCD integration](https://github.com/CrispStrobe/brickwright/pull/2334)
 
 For catalog execution evidence, start a fresh file and export its path in
 `CRISPLIB_EVIDENCE`. Set `WASM_CC` to the same Wasm compiler used to build
@@ -315,6 +332,7 @@ network access was disabled before launching the workers. The original Base64 en
 module and language. The PRNG examples restarted a seeded sequence,
 tested all shared vectors and wide integers, then sorted, searched and
 checksummed the four generated values in one program.
+Both GCD bindings ran the 20 shared vectors in both operand orders, probed the upper limit and wide integer handling, and checked type errors in either argument. Both composed the PRNG and GCD providers, obtaining 9 from the first seeded value, 171, and 72.
 The decoder ran the shared positive and negative vectors, a 32,767-byte output, type and Unicode errors, and all five modules in one program.
 The tokenizer ran all 27 shared vectors, inspected every field in a nested object, extracted a string using its offsets and composed all six modules in one program.
 The INI fixture extracts a hexadecimal payload from a named section, decodes it, tokenizes the resulting JSON array and passes its count through sort, search, PRNG and CRC. It also checks duplicate assignments, a malformed later line, optional and exact capacity, empty strings and the 127-byte boundary.

@@ -35,6 +35,12 @@
         "clcrc8": {"parameters": ["state", "octet"], "type": "integer", "returns": "integer"}
       }
     },
+    "gcd": {
+      "definition": "CrispGCD",
+      "functions": {
+        "clgcd": {"parameters": ["a", "b"], "type": "integer", "returns": "integer"}
+      }
+    },
     "hex": {
       "definition": "CrispHex",
       "block": ["clhexdata", "Block", "octet"],

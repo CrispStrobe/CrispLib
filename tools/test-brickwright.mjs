@@ -63,6 +63,8 @@ for (const [name, file] of Object.entries({
     crc8Py: path.join(root, 'tests/crc8-brickwright/check.py'),
     calendarJs: path.join(root, 'tests/calendar-brickwright/check.js'),
     calendarPy: path.join(root, 'tests/calendar-brickwright/check.py'),
+    gcdJs: path.join(root, 'tests/gcd-brickwright/check.js'),
+    gcdPy: path.join(root, 'tests/gcd-brickwright/check.py'),
     base64_encodeJs: path.join(root, 'tests/base64_encode-brickwright/check.js'),
     base64_encodePy: path.join(root, 'tests/base64_encode-brickwright/check.py'),
     base64Js: path.join(root, 'tests/base64-brickwright/check.js'),
@@ -104,6 +106,10 @@ const calendarFile = await fs.readFile(path.join(root, 'tests/vectors/calendar.t
 const calendarVectors = calendarFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.calendarJs = 'const calendarVectors = ' + JSON.stringify(calendarVectors) + ';\n' + fixtures.calendarJs;
 fixtures.calendarPy = 'calendar_vectors = ' + JSON.stringify(calendarVectors) + '\n' + fixtures.calendarPy;
+const gcdFile = await fs.readFile(path.join(root, 'tests/vectors/gcd.tsv'), 'utf8');
+const gcdVectors = gcdFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').slice(1).map(Number));
+fixtures.gcdJs = 'const vectors = ' + JSON.stringify(gcdVectors) + ';\n' + fixtures.gcdJs;
+fixtures.gcdPy = 'vectors = ' + JSON.stringify(gcdVectors) + '\n' + fixtures.gcdPy;
 const q8File = await fs.readFile(path.join(root, 'tests/vectors/q8.tsv'), 'utf8');
 const q8Vectors = q8File.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.q8Js = 'const q8Vectors = ' + JSON.stringify(q8Vectors) + ';\n' + fixtures.q8Js;
@@ -183,7 +189,8 @@ try {
             ['base64Js', javascript], ['base64Py', python],
             ['base64_encodeJs', javascript], ['base64_encodePy', python],
             ['crc8Js', javascript], ['crc8Py', python],
-            ['calendarJs', javascript], ['calendarPy', python]
+            ['calendarJs', javascript], ['calendarPy', python],
+            ['gcdJs', javascript], ['gcdPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
@@ -207,6 +214,9 @@ try {
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.calendar',
                 'brickwright-' + language, 'c/core/calendar.c', 'tests/calendar-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.gcd',
+                'brickwright-' + language, 'c/core/gcd.c', 'tests/gcd-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.base64_encode',
                 'brickwright-' + language, 'c/core/base64_encode.c', 'tests/base64_encode-brickwright/' + fixture,

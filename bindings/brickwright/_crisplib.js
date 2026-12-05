@@ -152,6 +152,18 @@ var $builtinmodule = function () {
             return new Sk.builtin.int_(self.crispLib.q8MulSat(
                 argument(a, 32767, "a", -32768), argument(b, 32767, "b", -32768)));
         }),
+        gcd: new Sk.builtin.func(function (a, b) {
+            Sk.builtin.pyCheckArgsLen("gcd", arguments.length, 2, 2);
+            if (!Sk.builtin.checkInt(a) || a instanceof Sk.builtin.bool ||
+                !Sk.builtin.checkInt(b) || b instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("gcd requires two integers");
+            }
+            // Skulpt represents very large integers as decimal strings here.
+            var left = Sk.builtin.asnum$(a);
+            var right = Sk.builtin.asnum$(b);
+            if (!Number.isInteger(left) || !Number.isInteger(right)) return new Sk.builtin.int_(-1);
+            return new Sk.builtin.int_(self.crispLib.gcd(left, right));
+        }),
         prng_next: new Sk.builtin.func(function (state) {
             Sk.builtin.pyCheckArgsLen("prng_next", arguments.length, 1, 1);
             if (!Sk.builtin.checkInt(state) || state instanceof Sk.builtin.bool) {
