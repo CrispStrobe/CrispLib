@@ -57,5 +57,34 @@ jobs:
           node tools/test-brickwright.mjs --brickwright checkouts/brickwright \
             --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/crisplib.mjs" \
             --playwright tests/brickwright/node_modules/playwright-core/index.mjs
+      - name: Check out the deployed Code-tab worker and both SDK copies
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/brickwright
+          ref: 04cf4cee97fa163f8d1fe469dbd07fdbb6123e18
+          path: checkouts/installed-brickwright
+          sparse-checkout: |
+            overlay/scratch-gui/src/lib/code-execution-workers.js
+            overlay/scratch-gui/src/lib/code-execution-session.js
+            overlay/scratch-gui/src/lib/crisplib-worker.js
+            packages/scratch-gui/src/lib/crisplib-worker.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: emscripten-core/emsdk
+          ref: 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+          path: checkouts/emsdk
+          persist-credentials: false
+      - name: Rebuild the deployed bytes and run both installed console languages offline
+        run: |
+          checkouts/emsdk/emsdk install 4.0.23
+          export WASM_CC="$PWD/checkouts/emsdk/upstream/bin/clang"
+          export CRISPLIB_EVIDENCE="$(mktemp)"
+          python3 tools/build-worker-sdk.py --cc "$WASM_CC" "$RUNNER_TEMP/installed.mjs"
+          node tools/test-brickwright.mjs --integrated --brickwright checkouts/installed-brickwright \
+            --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/installed.mjs" \
+            --playwright tests/brickwright/node_modules/playwright-core/index.mjs
+          python3 tools/check-catalog.py --require brickwright-javascript brickwright-python
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require brickwright-javascript brickwright-python
