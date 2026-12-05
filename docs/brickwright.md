@@ -251,7 +251,7 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
 worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2313)
+[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2315)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
 
@@ -263,7 +263,7 @@ equality before executing any workers. It records each language only after
 the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
-network access was disabled before launching the workers. Each path ran 36 fresh workers, with two executions per
+network access was disabled before launching the workers. Each path ran 40 fresh workers, with two executions per
 module and language. The PRNG examples restarted a seeded sequence,
 tested all shared vectors and wide integers, then sorted, searched and
 checksummed the four generated values in one program.
@@ -272,6 +272,7 @@ The tokenizer ran all 27 shared vectors, inspected every field in a nested objec
 The INI fixture extracts a hexadecimal payload from a named section, decodes it, tokenizes the resulting JSON array and passes its count through sort, search, PRNG and CRC. It also checks duplicate assignments, a malformed later line, optional and exact capacity, empty strings and the 127-byte boundary.
 The Q8.8 fixtures run all 36 shared vectors, reject invalid inputs on both operand positions and pass the scaled JSON token count through sort, search, PRNG and CRC in the eight-module program.
 The Base64 fixtures decode an INI value and checksum its bytes, run the shared canonical and malformed inputs, verify untouched destination suffixes, reject type and Unicode errors and fill 49,149 bytes on the maximum-size path.
+The encoder returned the expected strings for all 15 successful shared vectors, including empty input, canonical tails and binary data. It encoded 49,149 bytes, refused 49,150, and passed the encoded JSON to the decoder in a program that exercised all ten modules. The installed overlay and package matched the 37,444-byte SDK above. The independent source run used LLVM 19 and emitted 20 catalog records.
 The sort checks cover the common vectors, input aliases, untouched
 sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production
