@@ -1,0 +1,94 @@
+{
+  "common": [
+    "include/crisp/prng.h",
+    "tests/vectors/prng.tsv"
+  ],
+  "consumers": {
+    "c": [
+      "tests/prng-c/combined.c"
+    ],
+    "pascal": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/prng-abi.h",
+      "bindings/ack/prng-external.p.inc",
+      "bindings/ack/prng_adapter.c",
+      "pascal/core/prng.p.inc",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py"
+    ],
+    "modula2": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/CrispPRNG.def",
+      "bindings/ack/prng-abi.h",
+      "bindings/ack/prng_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py"
+    ],
+    "ack-basic": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/prng-abi.h",
+      "bindings/ack/prng_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/prng.coh",
+      "bindings/cowgol/em22/prng.coh",
+      "bindings/cowgol/em44/prng.coh",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/prng-cowgol/combined.cow",
+      "tools/cowgol_replay.py"
+    ],
+    "crispbasic": [
+      "bindings/basic/frontend.patch",
+      "bindings/basic/prng-arguments.h",
+      "bindings/basic/prng-frontend.patch",
+      "bindings/basic/prng-interpreter.bas",
+      "bindings/basic/prng-interpreter.c",
+      "bindings/basic/prng-rich.h",
+      "bindings/basic/prng-standalone.bas",
+      "bindings/basic/search-frontend.patch",
+      "bindings/basic/sort-frontend.patch",
+      "tests/basic/run-wasi.mjs",
+      "tests/sort-basic/combined.bas",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-search-basic-logo.py",
+      "tools/test-sort-basic-logo.py"
+    ],
+    "crisplogo": [
+      "bindings/logo/browser.patch",
+      "bindings/logo/frontend.patch",
+      "bindings/logo/prng-frontend.patch",
+      "bindings/logo/prng-interpreter.c",
+      "bindings/logo/prng-number.h",
+      "bindings/logo/search-frontend.patch",
+      "bindings/logo/sort-frontend.patch",
+      "tests/basic/run-wasi.mjs",
+      "tests/sort-logo/combined.lgo",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-search-basic-logo.py",
+      "tools/test-sort-basic-logo.py"
+    ],
+    "brickwright-javascript": [
+      "bindings/brickwright/search.js.in",
+      "bindings/brickwright/sort.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py"
+    ],
+    "brickwright-python": [
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py",
+      "bindings/brickwright/search.js.in",
+      "bindings/brickwright/sort.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py"
+    ]
+  }
+}

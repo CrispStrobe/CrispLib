@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 
-from catalog_evidence import ROOT, file_record, unique_keys
+from catalog_evidence import ROOT, file_record, qualification_inputs, unique_keys
 
 
 CONSUMERS = {'c', 'pascal', 'modula2', 'ack-basic', 'cowgol', 'crispbasic',
@@ -34,6 +34,8 @@ def catalog(root):
             expected[name][consumer] = {'module': name, 'consumer': consumer, 'source': source,
                                         'fixture': file_record(root, binding['fixture']),
                                         'replay': file_record(root, binding['replay'])}
+            if 'qualificationInputs' in module:
+                expected[name][consumer]['inputs'] = qualification_inputs(root, module['qualificationInputs'], consumer)
     return expected
 
 

@@ -61,6 +61,35 @@ class CoverageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stale replay'):
             self.verify()
 
+    def test_delegated_provider_and_vector_changes_invalidate_evidence(self):
+        dependency = self.root / 'bindings/standalone.p'
+        dependency.parent.mkdir(exist_ok=True)
+        dependency.write_text('original')
+        vectors = self.root / 'vectors.tsv'
+        vectors.write_text('1\t171')
+        manifest = self.root / 'abi/qualification/crisp.crc16.json'
+        manifest.parent.mkdir()
+        manifest.write_text(json.dumps({'common': ['vectors.tsv'], 'consumers': {
+            name: ['bindings/standalone.p'] if name == 'pascal' else []
+            for name in self.module['consumers']}}))
+        self.module['qualificationInputs'] = manifest.relative_to(self.root).as_posix()
+        self.file.write_text(json.dumps(self.module))
+        records = checker['catalog'](self.root)
+        self.evidence.write_text(json.dumps(records['crisp.crc16']['pascal']))
+        checker['verify'](records, self.evidence, {'pascal'})
+        for path in (dependency, vectors):
+            original = path.read_text()
+            path.write_text('changed')
+            with self.assertRaisesRegex(ValueError, 'stale replay'):
+                checker['verify'](checker['catalog'](self.root), self.evidence, {'pascal'})
+            path.write_text(original)
+        # Removing a dependency from the manifest also invalidates its old receipt.
+        meta = json.loads(manifest.read_text())
+        meta['consumers']['pascal'] = []
+        manifest.write_text(json.dumps(meta))
+        with self.assertRaisesRegex(ValueError, 'stale replay'):
+            checker['verify'](checker['catalog'](self.root), self.evidence, {'pascal'})
+
     def test_changed_provider_invalidates_evidence(self):
         with (self.root / self.module['source']).open('a') as out:
             out.write('\n')
