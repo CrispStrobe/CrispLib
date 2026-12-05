@@ -386,6 +386,8 @@ The PRNG revisions add a single explicit-state call to [CrispBASIC #96](https://
 **Decoder follow-up (CLIB08/16).** Compare the 4,096-byte CP/M stack reservation used by the BASIC and Logo decoder fixtures against observed peak usage. Separately measure the decoder, language adapters and application startup. Include the maximal accepted input for the chosen profile and a controlled over-capacity refusal. Report the toolchain revision, image size, stack method and margins before changing a default.
 
 
+**INI acceptance fixture.** Each language must read a named value from an ASCII INI document and distinguish a missing key, a malformed later line and an undersized destination. The shared request carries the section, key and document in at most 127 bytes. The first matching assignment supplies the value. A lookup must finish checking the document before exposing any output. Use the same request through interpreted, compiled and offline worker entry points and measure both a linked application and an unused archive on EM22 and CP/M-80.
+
 ### Execution order and first vertical slice
 
 - **M0 — foundation:** CLIB15/01/16/06 (schema and minimal probes), repository structure, build fixtures, documented upstream review queue. Link the canonical ACK shared roadmap with no unproved claims.
