@@ -151,7 +151,7 @@ diff --git a/compiler/frontend.c b/compiler/frontend.c
 diff --git a/core/help.c b/core/help.c
 --- a/core/help.c
 +++ b/core/help.c
-@@ -43,6 +43,16 @@ bool help_contains_nocase(const char *haystack, const char *needle)
+@@ -43,5 +43,15 @@ bool help_contains_nocase(const char *haystack, const char *needle)
  
  const char *help_lookup(const char *name)
  {
