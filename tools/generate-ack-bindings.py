@@ -66,13 +66,20 @@ def render(schema):
                 if name.lower() in type_names or name.lower() in symbols:
                     raise ValueError(f'Duplicate external symbol {name}')
                 symbols.add(name.lower())
-                if (set(signature) != {'parameter', 'type', 'returns'} or
+                if (set(signature) not in ({'parameter', 'type', 'returns'}, {'parameters', 'type', 'returns'}) or
                         (signature['type'], signature['returns']) != ('integer', 'integer')):
                     raise ValueError(f'{name}: unsupported scalar function signature')
-                param = identifier(signature['parameter'])
-                pascal.append(f'function {name}({param}: integer): integer; extern;')
-                modula.append(f'PROCEDURE {name}({param}: INTEGER): INTEGER;')
-                c.append(f'int {name}(int {param});')
+                params = signature.get('parameters', [signature.get('parameter')])
+                if not isinstance(params, list) or not params:
+                    raise ValueError(f'{name}: expected scalar parameters')
+                params = [identifier(param) for param in params]
+                if len({param.lower() for param in params}) != len(params):
+                    raise ValueError(f'{name}: duplicate scalar parameter')
+                p_args = ', '.join(params)
+                c_args = ', '.join('int ' + param for param in params)
+                pascal.append(f'function {name}({p_args}: integer): integer; extern;')
+                modula.append(f'PROCEDURE {name}({p_args}: INTEGER): INTEGER;')
+                c.append(f'int {name}({c_args});')
             modula.append(f'END {definition}.')
             add(f'bindings/ack/{module}-external.p.inc', pascal)
             add(f'bindings/ack/{definition}.def', modula)

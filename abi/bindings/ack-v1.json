@@ -9,6 +9,12 @@
         "clcrcblock": [["hi", "octet", "inout"], ["lo", "octet", "inout"], ["bytes", "block", "in"], ["length", "index", "in"], ["status", "status", "out"]]
       }
     },
+    "gcd": {
+      "definition": "CrispGCD",
+      "functions": {
+        "clgcd": {"parameters": ["a", "b"], "type": "integer", "returns": "integer"}
+      }
+    },
     "hex": {
       "definition": "CrispHex",
       "block": ["clhexdata", "Block", "octet"],

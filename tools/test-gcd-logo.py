@@ -96,7 +96,7 @@ def native(options, work):
 
 def browser(options, work):
     consumer = work / "source"
-    run(["git", "clone", "--quiet", "--local", options.logo, consumer], work)
+    run(["git", "clone", "--quiet", "--no-hardlinks", options.logo, consumer], work)
     inputs = ("bindings/logo/gcd-interpreter.c", "bindings/logo/gcd-number.h", "c/core/gcd.c",
               "include/crisp/gcd.h")
     for path in (*inputs, "LICENSE"):

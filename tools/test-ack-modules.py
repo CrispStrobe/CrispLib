@@ -16,7 +16,7 @@ def exercise(args, target, ext, work):
     adapters = [BINDINGS / 'crc_adapter.c', BINDINGS / 'sort_adapter.c', BINDINGS / 'prng_adapter.c',
                 BINDINGS / 'hex_adapter.c']
     if ext == 'mod':
-        for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex'):
+        for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex', 'CrispGCD'):
             shutil.copy(BINDINGS / (name + '.def'), work)
         shutil.copy(fixture, program)
         adapters.append(BINDINGS / 'search_adapter.c')
@@ -32,6 +32,9 @@ def exercise(args, target, ext, work):
     image = work / 'program'
     env = os.environ | {'ACKDIR': str(args.ack)}
     sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex')]
+    if ext in ('mod', 'bas'):
+        adapters.append(BINDINGS / 'gcd_adapter.c')
+        sources.append(ROOT / 'c/core/gcd.c')
     command = [args.ack / 'bin/ack', '-m' + target.removesuffix('-wasm'), '-.' + ext,
                '-I' + str(ROOT / 'include'), '-I' + str(BINDINGS), '-o', image,
                program, *adapters, *sources]
