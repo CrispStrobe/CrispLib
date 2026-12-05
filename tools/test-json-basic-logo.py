@@ -104,10 +104,17 @@ def native(language, tree, opts, work, modules):
     if not basic:
         build = work / "build"
         roots = ["CRISPLIB_ROOT" if m == "crc16" else f"CRISPLIB_{m.upper()}_ROOT" for m in modules]
-        run(["cmake", "-S", tree, "-B", build, "-DBUILD_FOR_HOST=ON", "-DBUILD_TESTING=ON", f"-DCMAKE_C_COMPILER={opts.cc}",
+        run(["cmake", "-S", tree, "-B", build, "-DBUILD_FOR_HOST=ON", f"-DCMAKE_C_COMPILER={opts.cc}",
              *[f"-D{root}={SDK}" for root in roots]], work)
-        run(["cmake", "--build", build, "--target", "logo", "logoc", "test_host_session", "--parallel", "3"], work)
-        run(["ctest", "--test-dir", build, "--output-on-failure", "-R", "^test_host_session$"], work)
+        run(["cmake", "--build", build, "--target", "logo", "logoc", "--parallel", "3"], work)
+        if not opts.combined:
+            session = work / "session-tests"
+            run(["cmake", "-S", tree, "-B", session, "-DBUILD_TESTING=ON", f"-DCRISPLIB_JSON_ROOT={SDK}",
+                 f"-DCMAKE_C_COMPILER={opts.cc}"], work)
+            run(["cmake", "--build", session, "--target", "test_host_session", "--parallel", "3"], work)
+            result = run(["ctest", "--test-dir", session, "-V", "-R", "^test_host_session$"], work)
+            if b"test_json_staging_and_tokens_are_scoped_to_one_program:PASS" not in result:
+                raise RuntimeError("the same-session JSON reset fixture did not execute")
 
     def emit(dialect, target="native"):
         if not basic:

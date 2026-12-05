@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index e8a36e5..3da8cb8 100644
+index e8a36e5..7cf3260 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -789,3 +789,10 @@ if(BUILD_FOR_HOST AND CRISPLIB_HEX_ROOT)
@@ -7,7 +7,7 @@ index e8a36e5..3da8cb8 100644
      target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_HEX=1)
  endif()
 +
-+if(BUILD_FOR_HOST AND CRISPLIB_JSON_ROOT)
++if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_JSON_ROOT)
 +    target_sources(logo_core PRIVATE
 +        "${CRISPLIB_JSON_ROOT}/bindings/logo/json-interpreter.c" "${CRISPLIB_JSON_ROOT}/c/core/json.c")
 +    target_include_directories(logo_core PRIVATE "${CRISPLIB_JSON_ROOT}" "${CRISPLIB_JSON_ROOT}/include")
