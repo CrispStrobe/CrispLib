@@ -164,7 +164,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: c0ffb947414f2701abafeccce66336aec025c894
+          ref: 4a4659f4fe8836b417ede8feab867022baed8f33
           path: checkouts/hex-encode-logo
           persist-credentials: false
       - name: Exercise the installed hexadecimal encoder and decoder round trip
@@ -175,7 +175,7 @@ jobs:
           CRISPLIB_HEX_ENCODE_ROOT: ${{ github.workspace }}
         run: |
           git -C checkouts/hex-encode-basic apply --reverse --check "$GITHUB_WORKSPACE/bindings/basic/hex_encode-frontend.patch"
-          git -C checkouts/hex-encode-logo apply --reverse --check "$GITHUB_WORKSPACE/bindings/logo/hex_encode-frontend.patch"
+          git -C checkouts/hex-encode-logo apply --reverse --check "$GITHUB_WORKSPACE/bindings/logo/hex_encode-installed-frontend.patch"
           node checkouts/hex-encode-basic/scripts/build-native.mjs
           (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/hex-encode-basic/scripts/build-wasm.mjs)
           source checkouts/emsdk-logo/emsdk_env.sh

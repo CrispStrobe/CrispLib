@@ -67,3 +67,7 @@ python3 tools/check-catalog.py --require-all \
 ```
 
 The [99 catalog records](hex-encode-eleven-modules.jsonl) cover eleven modules and nine consumers. All nine hexadecimal encoder records come from current runs. The assembled catalog reuses earlier successful records only when their recorded inputs still match. Changes to shared ACK declarations and composition fixtures triggered new executions of the affected prior modules. The CI workflows require fresh execution records in each job. [ACK](../../.github/workflows/ack.yml) · [Cowgol](../../.github/workflows/cowgol.yml) · [BASIC and Logo](../../.github/workflows/basic-logo.yml) · [C and Brickwright](../../.github/workflows/crc16.yml)
+
+### Updated installed Logo CI pin
+
+The original execution results above retain their original source pins. After CrispLogo reconciled the merged Q8.8 module, the installed hexadecimal qualification now checks out [4a4659f4](https://github.com/CrispStrobe/CrispLogo/commit/4a4659f4fe8836b417ede8feab867022baed8f33). The separate `bindings/logo/hex_encode-installed-frontend.patch` records the encoder changes against the intervening Q8.8 base for the reverse-apply check; the original patch remains unchanged. The BASIC and Logo workflow reruns the installed native, compiled and Chromium encoder qualification on this new pin. Its results are pending.
