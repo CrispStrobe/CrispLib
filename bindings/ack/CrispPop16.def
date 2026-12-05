@@ -1,0 +1,5 @@
+(*$F*)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispPop16;
+PROCEDURE clpopcount16(high, low: INTEGER): INTEGER;
+END CrispPop16.

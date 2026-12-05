@@ -47,6 +47,12 @@
         "cljsontokenfield": [["source", "block", "in"], ["length", "index", "in"], ["tokenindex", "index", "in"], ["field", "index", "in"], ["result", "status", "out"]]
       }
     },
+    "popcount16": {
+      "definition": "CrispPop16",
+      "functions": {
+        "clpopcount16": {"parameters": ["high", "low"], "type": "integer", "returns": "integer"}
+      }
+    },
     "prng": {
       "definition": "CrispPRNG",
       "functions": {
