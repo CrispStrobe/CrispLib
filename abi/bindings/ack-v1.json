@@ -1,6 +1,13 @@
 {
   "version": 1,
   "modules": {
+    "base64": {
+      "definition": "CrispBase64",
+      "block": ["clb64data", "Block", "octet"],
+      "procedures": {
+        "clb64decode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
+      }
+    },
     "crc16": {
       "definition": "CrispCRC",
       "block": ["clcrcdata", "Block", "octet"],
