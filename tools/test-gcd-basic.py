@@ -19,6 +19,7 @@ core = SDK / "c/core/gcd.c"
 
 def programs():
     yield "example", fixture.read_text(), [6, 3, 0, 32767, -1]
+    yield "combined", (SDK / "tests/gcd-basic/combined.bas").read_text(), [3, 513]
     rows = gcd_cases()
     for start in range(0, len(rows), 8):
         group = rows[start:start + 8]
@@ -27,6 +28,11 @@ def programs():
         yield f"vectors-{start//8+1}", "\n".join([*lines, "900 END", ""]), [expected for _, _, expected in group]
     yield "rich", ("10 PRINT ;FNclgcd(0.5,2):PRINT ;FNclgcd(2,0.5)\n"
                    "20 PRINT ;FNclgcd(65538,2):PRINT ;FNclgcd(2,65538)\n30 END\n"), [-1]*4
+
+
+def prng_definition(kind):
+    lines = (SDK / f"bindings/basic/prng-{kind}.bas").read_text().splitlines()
+    return "".join(f"{61000 + 10*i} {line}\n" for i, line in enumerate(lines))
 
 
 def browser(opts, work):
@@ -40,7 +46,8 @@ def browser(opts, work):
         shutil.copyfile(release / name, runtime / name)
     if (release / "CRISPLIB-LICENSE.txt").read_bytes() != (SDK / "LICENSE").read_bytes():
         raise RuntimeError("GCD release license differs from the supplier")
-    cases = [("basic", source, expected, False) for _, source, expected in programs()]
+    cases = [("basic", source + (prng_definition("standalone") if name == "combined" else ""), expected, False)
+             for name, source, expected in programs()]
     cases.append(("basic", '10 ON ERROR PRINT ;ERR:END\n20 PRINT ;FNclgcd(0,"bad")\n', [6], False))
     worker = runpy.run_path(str(Path(__file__).with_name("test-basic-logo-browser.py")))
     worker["run_workers"](public, cases, opts.chromium)
@@ -49,38 +56,43 @@ def browser(opts, work):
 def replay(opts, work):
     app, generated, exe = work / "check.bas", work / "check.c", work / "check"
     cli = ["node", opts.basic / "bin/crispbasic.mjs", "compile", app, "--emit-c", "-o", generated]
-    def emit(compact=False, target="native"):
+    def emit(compact=False, target="native", combined=False):
         flags = ["--numeric-profile", "portable-integer"] if compact else []
+        if combined:
+            flags.append("--allow-crisplib-prng")
         run([*cli, "--allow-crisplib-gcd", "--target", target, *flags], work)
     if opts.basic_native:
         shim = work / "gcd.so"
         flags = ["-DCL_BBCSDL_CLANG_DISPATCH"] if opts.clang_dispatch else []
         run([opts.cc, "-std=c99", "-shared", "-fPIC", *flags, *includes,
-             SDK / "bindings/basic/gcd-interpreter.c", core, "-o", shim], work)
+             SDK / "bindings/basic/gcd-interpreter.c", SDK / "bindings/basic/prng-interpreter.c",
+             core, SDK / "c/core/prng.c", "-o", shim], work)
         definition = (SDK / "bindings/basic/gcd-interpreter.bas").read_text()
     ack = opts.ack_sdk
     if opts.cpm_runner:
         setup = runpy.run_path(str(Path(__file__).with_name("test-search-basic-logo.py")))
         cpm = setup["cpm_model"](ack, opts.ack_boot, work)
     for name, source, expected in programs():
+        combined = name == "combined"
+        cores = [core, SDK / "c/core/prng.c"] if combined else [core]
         if opts.basic_native:
-            app.write_text(source + definition)
+            app.write_text(source + definition + (prng_definition("interpreter") if combined else ""))
             check(name + " BBCSDL", [opts.basic_native, app], expected, work,
                   env=dict(os.environ, LD_PRELOAD=str(shim)))
         app.write_text(source)
         for compact in ([False] if name == "rich" else [False, True]):
-            emit(compact)
+            emit(compact, combined=combined)
             dialect = "c89" if compact else "c99"
             cc = [opts.cc, "-std=" + dialect, "-pedantic-errors", *includes, generated]
             if name == "example":
                 run([*cc, "-lm", "-o", exe], work, reject="crisp_gcd")
-            run([*cc, core, "-lm", "-o", exe], work)
+            run([*cc, *cores, "-lm", "-o", exe], work)
             check(name + " " + dialect, [exe], expected, work)
         if opts.emcc:
-            emit(target="wasm32-wasi")
+            emit(target="wasm32-wasi", combined=combined)
             wasm = work / "app.wasm"
             run([opts.emcc, "-O2", "-sSTANDALONE_WASM=1", "-sSUPPORT_LONGJMP=wasm",
-                 *includes, generated, core, "-lm", "-o", wasm], work)
+                 *includes, generated, *cores, "-lm", "-o", wasm], work)
             check(name + " WASI", ["node", "--no-warnings", SDK / "tests/basic/run-wasi.mjs", wasm], expected, work)
         if ack and name != "rich":
             models = [(m, m, ack / "lib/ack/em_int") for m in ("em22", "em44")]
@@ -89,9 +101,9 @@ def replay(opts, work):
             if opts.cpm_runner:
                 models.append((cpm, "cpm8080", opts.cpm_runner))
             for model, target, runner in models:
-                emit(True, target)
+                emit(True, target, combined=combined)
                 image = work / ("check.com" if target == "cpm8080" else "check.out")
-                run([ack / "bin/ack", "-m" + model, "-.c", *includes, "-o", image, generated, core],
+                run([ack / "bin/ack", "-m" + model, "-.c", *includes, "-o", image, generated, *cores],
                     work, env=dict(os.environ, ACKDIR=str(ack)))
                 check(name + " " + model, [runner, image], expected, work)
     if opts.basic_native:
