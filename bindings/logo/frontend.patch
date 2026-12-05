@@ -113,7 +113,7 @@ index 149c4ae..c8da593 100644
      fputs("\n/* Logo program */\n", out);
      for (int i = 0; i < program->proc_count; i++) {
 diff --git a/compiler/frontend.c b/compiler/frontend.c
-index 22c7328..168862e 100644
+index 22c7328..97df2c9 100644
 --- a/compiler/frontend.c
 +++ b/compiler/frontend.c
 @@ -145,6 +145,9 @@ typedef struct {
@@ -126,6 +126,25 @@ index 22c7328..168862e 100644
      {"sum", LC_ADD, 2, false}, {"difference", LC_SUB, 2, false},
      {"product", LC_MUL, 2, false}, {"quotient", LC_DIV, 2, false},
      {"repcount", LC_REPCOUNT, 0, false},
+@@ -260,6 +263,8 @@ static int call(Parser *p, CallForm form, unsigned depth, bool tail)
+         *next = input;
+         next = &p->program->nodes[input].next;
+     }
++    if ((op == LC_CRC16_HI || op == LC_CRC16_LO) && i != 3)
++        fail_at(p, token, "CRC reporter needs three inputs");
+     if (op == LC_RANDOM && i == 0)
+         fail_at(p, token, "RANDOM needs one input");
+     if (op == LC_IF || op == LC_IFELSE || op == LC_REPEAT) {
+@@ -331,7 +336,8 @@ static int primary(Parser *p, unsigned depth, bool tail)
+             const Primitive *prim = primitive_find_n(p->token.start, p->token.length);
+             LcOp op;
+             if (builtin && (builtin->op == LC_MAKE_LIST || builtin->op == LC_SENTENCE ||
+-                            builtin->op == LC_RANDOM))
++                            builtin->op == LC_RANDOM || builtin->op == LC_CRC16_HI ||
++                            builtin->op == LC_CRC16_LO))
+                 inner = call(p, PAREN_REPORTER, depth + 1, false);
+             else if (prim && (prim->default_args != 0 ||
+                               !infix(lexer_peek_token(&p->lexer).type, &op)))
 diff --git a/core/primitives.c b/core/primitives.c
 index 97b6f96..192ccb5 100644
 --- a/core/primitives.c

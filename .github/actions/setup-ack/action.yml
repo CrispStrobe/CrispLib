@@ -1,0 +1,43 @@
+name: Build the ACK test toolchain
+description: Install the pinned compiler, EM interpreter and CP/M emulator on Ubuntu 24.04.
+runs:
+  using: composite
+  steps:
+    - name: Install build and test dependencies
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends \
+          clang bison flex libfl-dev libconfig-dev lua5.3 ninja-build pkg-config qemu-user
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      id: cache
+      with:
+        path: .tools/ack
+        key: ack-734ac299-ubuntu-24.04-${{ runner.arch }}-${{ hashFiles('.github/actions/setup-ack/action.yml') }}
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      if: steps.cache.outputs.cache-hit != 'true'
+      with:
+        repository: CrispStrobe/ack
+        ref: 734ac2999c30323dda7d699130ee4fa4abbd3ff5
+        path: .tools/ack-source
+        persist-credentials: false
+    - name: Build and stage the compiler and runners
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: .tools/ack-source
+      run: |
+        sed -i 's/^PLATS = all$/PLATS = em22 em44 linux386 cpm msdos86/' Makefile
+        grep -qx 'PLATS = em22 em44 linux386 cpm msdos86' Makefile
+        make CC=clang HOSTCC=clang LUA=lua5.3 'NINJA=ninja -j4' AB_SANDBOX=no \
+          +compiler +em-interpreter plat/cpm/emu/+emu
+        cp -a .obj/staging ../ack
+        install -m 755 .obj/plat/cpm/emu/+emu/emu ../ack/bin/cpmemu
+    - name: Expose ACK to consumer tests
+      shell: bash
+      run: |
+        ack_dir="$GITHUB_WORKSPACE/.tools/ack"
+        test -x "$ack_dir/bin/ack"
+        test -x "$ack_dir/lib/ack/em_int"
+        test -x "$ack_dir/bin/cpmemu"
+        echo "ACKDIR=$ack_dir" >> "$GITHUB_ENV"
+        echo "ACK_CPM_EMU=$ack_dir/bin/cpmemu" >> "$GITHUB_ENV"

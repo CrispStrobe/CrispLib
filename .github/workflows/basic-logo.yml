@@ -1,0 +1,43 @@
+name: BASIC and Logo consumers
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 607e95dde7c47a33eaa050f81e917cf92b1635ff
+          path: checkouts/crispbasic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/pico-logo
+          ref: df8f7d521f8d43fb8a05ca278546bf44097bc55d
+          path: checkouts/logo
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: rtrussell/BBCSDL
+          ref: 6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f
+          path: checkouts/BBCSDL
+          persist-credentials: false
+      - name: Build the native BASIC interpreter
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+        run: |
+          if ! command -v nasm >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y nasm
+          fi
+          node checkouts/crispbasic/scripts/build-native.mjs
+      - name: Run both language fixtures through the six host routes
+        run: |
+          python3 tools/test-basic-logo.py --basic checkouts/crispbasic --logo checkouts/logo \
+            --basic-native checkouts/crispbasic/.build/crispbasic-native --clang-dispatch

@@ -1,0 +1,21 @@
+name: ACK CRC consumers
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checksum:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-ack
+      - uses: ./.github/actions/setup-crc-runners
+      - name: Execute C, native Pascal and the three foreign bindings
+        run: |
+          python3 tools/test-ack.py --ack "$ACKDIR" \
+            --target em44 --target em22 --target linux386 --qemu-i386 "$(command -v qemu-i386)" \
+            --target cpm --cpm-runner "$ACK_CPM_EMU" \
+            --target msdos86 --brickwright-gui "$CRISP_BRICK_GUI" \
+            --target em44-wasm --target em22-wasm --em-package "$CRISP_EM_PACKAGE"

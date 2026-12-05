@@ -1,0 +1,40 @@
+name: Set up Brickwright CRC test runners
+description: Check out the 8086 bench and the CP/M and EM Wasm workers for offline replay.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '24'
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      with:
+        repository: CrispStrobe/brickwright
+        ref: f0db9860741b5e24f65a94802cdb37a703de16b0
+        path: .tools/brickwright
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /overlay/scratch-gui/src/lib/bw-i8086*.js
+          /overlay/scratch-gui/src/lib/bw-debug/i8086-dos-bench.js
+          /overlay/scratch-gui/static/ack-wasm-cpm/em*.mjs
+          /overlay/scratch-gui/static/ack-wasm-cpm/stage-em-int.*
+          /overlay/scratch-gui/static/ack-wasm-cpm/cpm*.mjs
+          /overlay/scratch-gui/static/ack-wasm-cpm/cpmemu.wasm
+          /overlay/scratch-gui/static/ack-wasm-cpm/manifest.json
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      with:
+        repository: CrispStrobe/bw-board
+        ref: b63701e58f47b949503a0779eb8453bab3262c91
+        path: .tools/bw-board
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /package.json
+          /src/
+    - shell: bash
+      run: |
+        gui="$GITHUB_WORKSPACE/.tools/brickwright/overlay/scratch-gui"
+        mkdir -p "$gui/node_modules"
+        ln -s "$GITHUB_WORKSPACE/.tools/bw-board" "$gui/node_modules/bw-board"
+        echo "CRISP_BRICK_GUI=$gui" >> "$GITHUB_ENV"
+        echo "CRISP_EM_PACKAGE=$gui/static/ack-wasm-cpm" >> "$GITHUB_ENV"

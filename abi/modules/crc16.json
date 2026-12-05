@@ -19,6 +19,47 @@
     "update": "cl_crc16_update",
     "buffer": "cl_crc16"
   },
-  "status": {"ok": 0, "invalidArgument": 1},
-  "heapBytes": 0
+  "status": {
+    "ok": 0,
+    "invalidArgument": 1
+  },
+  "heapBytes": 0,
+  "consumers": {
+    "c": {
+      "fixture": "tests/c/crc16.c",
+      "replay": "tools/test-core.py"
+    },
+    "pascal": {
+      "fixture": "tests/ack/check.p",
+      "replay": "tools/test-ack.py"
+    },
+    "modula2": {
+      "fixture": "tests/ack/check.mod",
+      "replay": "tools/test-ack.py"
+    },
+    "ack-basic": {
+      "fixture": "tests/ack/check.bas",
+      "replay": "tools/test-ack.py"
+    },
+    "cowgol": {
+      "fixture": "tests/cowgol/crc16.cow",
+      "replay": "tools/test-cowgol.py"
+    },
+    "crispbasic": {
+      "fixture": "tests/basic/crc16.bas",
+      "replay": "tools/test-basic-logo.py"
+    },
+    "crisplogo": {
+      "fixture": "tests/logo/crc16.lgo",
+      "replay": "tools/test-basic-logo.py"
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs"
+    },
+    "brickwright-python": {
+      "fixture": "tests/brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs"
+    }
+  }
 }

@@ -1,11 +1,17 @@
+#
 { SPDX-License-Identifier: MIT }
 program checksum(output);
-{CRISP_TYPES}
+#include "crc16-type.p.inc"
 var hi, lo, status, i: integer;
     passed: boolean;
     bytes: clcrcdata;
 
-{CRISP_ROUTINES}
+#ifdef CRISP_PASCAL_ONLY
+#include "crc16.p.inc"
+#else
+{ Use the ACK foreign routine declarations. }
+#include "crc16-external.p.inc"
+#endif
 
 procedure expect(wantHi, wantLo, wantStatus: integer);
 begin
@@ -29,6 +35,9 @@ begin
   clcrcstep(hi, lo, 0, status);
   clcrcstep(hi, lo, 128, status);
   clcrcstep(hi, lo, 255, status); expect(201, 244, 0);
+  hi := 255; lo := 255;
+  bytes[1] := chr(0); bytes[2] := chr(128); bytes[3] := chr(255);
+  clcrcblock(hi, lo, bytes, 3, status); expect(201, 244, 0);
   hi := 255; lo := 255;
   for i := 1 to 16 do bytes[i] := chr(i-1);
   clcrcblock(hi, lo, bytes, 16, status); expect(59, 55, 0);
