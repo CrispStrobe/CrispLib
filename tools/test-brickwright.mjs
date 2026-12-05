@@ -61,6 +61,8 @@ for (const [name, file] of Object.entries({
     prngPy: path.join(root, 'tests/prng-brickwright/check.py'),
     crc8Js: path.join(root, 'tests/crc8-brickwright/check.js'),
     crc8Py: path.join(root, 'tests/crc8-brickwright/check.py'),
+    calendarJs: path.join(root, 'tests/calendar-brickwright/check.js'),
+    calendarPy: path.join(root, 'tests/calendar-brickwright/check.py'),
     base64_encodeJs: path.join(root, 'tests/base64_encode-brickwright/check.js'),
     base64_encodePy: path.join(root, 'tests/base64_encode-brickwright/check.py'),
     base64Js: path.join(root, 'tests/base64-brickwright/check.js'),
@@ -98,6 +100,10 @@ const crc8File = await fs.readFile(path.join(root, 'tests/vectors/crc8.tsv'), 'u
 const crc8Vectors = crc8File.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.crc8Js = 'const vectors = ' + JSON.stringify(crc8Vectors) + ';\n' + fixtures.crc8Js;
 fixtures.crc8Py = 'vectors = ' + JSON.stringify(crc8Vectors) + '\n' + fixtures.crc8Py;
+const calendarFile = await fs.readFile(path.join(root, 'tests/vectors/calendar.tsv'), 'utf8');
+const calendarVectors = calendarFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.calendarJs = 'const calendarVectors = ' + JSON.stringify(calendarVectors) + ';\n' + fixtures.calendarJs;
+fixtures.calendarPy = 'calendar_vectors = ' + JSON.stringify(calendarVectors) + '\n' + fixtures.calendarPy;
 const q8File = await fs.readFile(path.join(root, 'tests/vectors/q8.tsv'), 'utf8');
 const q8Vectors = q8File.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.q8Js = 'const q8Vectors = ' + JSON.stringify(q8Vectors) + ';\n' + fixtures.q8Js;
@@ -176,7 +182,8 @@ try {
             ['iniJs', javascript], ['iniPy', python], ['q8Js', javascript], ['q8Py', python],
             ['base64Js', javascript], ['base64Py', python],
             ['base64_encodeJs', javascript], ['base64_encodePy', python],
-            ['crc8Js', javascript], ['crc8Py', python]
+            ['crc8Js', javascript], ['crc8Py', python],
+            ['calendarJs', javascript], ['calendarPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
@@ -197,6 +204,9 @@ try {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.crc8',
                 'brickwright-' + language, 'c/core/crc8.c', 'tests/crc8-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.calendar',
+                'brickwright-' + language, 'c/core/calendar.c', 'tests/calendar-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.base64_encode',
                 'brickwright-' + language, 'c/core/base64_encode.c', 'tests/base64_encode-brickwright/' + fixture,

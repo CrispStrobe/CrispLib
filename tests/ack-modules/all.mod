@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 MODULE all;
-IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex, CrispJSON, CrispINI, CrispQ8, CrispBase64, CrispB64Enc, CrispCRC8;
+IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex, CrispJSON, CrispINI, CrispQ8, CrispBase64, CrispB64Enc, CrispCRC8, CrispCalendar;
 FROM InOut IMPORT WriteString, WriteLn;
 VAR values: CrispSort.Values; bytes: CrispCRC.Block; text: CrispJSON.Text;
     i: CARDINAL; hi, lo, status, position, found: INTEGER;
@@ -25,6 +25,7 @@ BEGIN
   bytes[0] := '0'; bytes[1] := '0'; bytes[2] := 'f'; bytes[3] := 'F';
   CrispHex.clhexdecode(bytes, 4, bytes, 2, position, status);
   ok := ok AND (status = 0) AND (position = 2) AND (ORD(bytes[0]) = 0) AND (ORD(bytes[1]) = 255);
+  ok := ok AND (CrispPRNG.clprngnext(CrispCalendar.clmonthdays(2000, 2)) = 4959);
   text[0] := CHR(10); text[1] := 'n'; text[2] := CHR(10);
   text[3] := 'n'; text[4] := '='; text[5] := '2';
   CrispINI.clinifield(text, 6, 1, 0, position);

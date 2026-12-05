@@ -56,6 +56,18 @@ var $builtinmodule = function () {
             if (!Number.isInteger(previous) || !Number.isInteger(byte)) return new Sk.builtin.int_(-1);
             return new Sk.builtin.int_(self.crispLib.crc8Update(previous, byte));
         }),
+        days_in_month: new Sk.builtin.func(function (year, month) {
+            Sk.builtin.pyCheckArgsLen("days_in_month", arguments.length, 2, 2);
+            function dateInteger(value) {
+                if (!Sk.builtin.checkInt(value) || value instanceof Sk.builtin.bool) {
+                    throw new Sk.builtin.TypeError("year and month must be integers");
+                }
+                // Large Skulpt integers are returned as decimal strings.
+                var number = Sk.builtin.asnum$(value);
+                return Number.isInteger(number) ? number : 0;
+            }
+            return new Sk.builtin.int_(self.crispLib.daysInMonth(dateInteger(year), dateInteger(month)));
+        }),
         crc16: new Sk.builtin.func(crc16),
         lower_bound_i16: new Sk.builtin.func(function (values, key) {
             Sk.builtin.pyCheckArgsLen("lower_bound_i16", arguments.length, 2, 2);

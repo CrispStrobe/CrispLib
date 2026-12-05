@@ -1,6 +1,6 @@
 # CrispLib — shared portable libraries and Pascal SDK
 
-**Status, 5 December 2026.** The catalog contains eleven modules and nine standalone Pascal providers. The execution reports cover all nine consumers, the exhaustive CRC-8 transitions, the Base64 encoder overflow boundary and measured stack costs on CP/M. SDK release and physical-hardware milestones remain open. [CRC-8](reports/2026-12-05/crc8.md) · [Base64 encoding](reports/2026-12-05/base64_encode.md)
+**Status, 5 December 2026.** The catalog contains twelve modules and ten standalone Pascal providers. The execution reports cover all nine consumers, the exhaustive CRC-8 transitions, the Base64 encoder overflow boundary, measured stack costs on CP/M and the legacy link costs and resource limits. SDK release and physical-hardware milestones remain open. [CRC-8](reports/2026-12-05/crc8.md) · [Calendar](reports/2026-12-05/calendar.md) · [Base64 encoding](reports/2026-12-05/base64_encode.md)
 
 ## 1. Purpose and scope
 
@@ -448,6 +448,8 @@ Track each consumer route against a named frontend revision, provider, test prog
 ### Implemented modules and acceptance for the next increment
 
 The [decoder PR](https://github.com/CrispStrobe/CrispLib/pull/5) carries the five original modules. The [tokenizer PR](https://github.com/CrispStrobe/CrispLib/pull/6) builds on that revision and targets `main`. Each of the nine consumers has a JSON program and a program composing JSON with the original five. The [INI PR](https://github.com/CrispStrobe/CrispLib/pull/7) adds the seventh module. The [Q8.8 PR](https://github.com/CrispStrobe/CrispLib/pull/9) adds the eighth and brings standalone Pascal coverage to six modules. The [Base64 PR](https://github.com/CrispStrobe/CrispLib/pull/10) adds the ninth module and a seventh native Pascal implementation. [Encoder PR #11](https://github.com/CrispStrobe/CrispLib/pull/11) adds the tenth module and eighth native Pascal implementation.
+
+**Next DateTime increment.** Implement Gregorian date validation for the existing civil-year domain. Use the qualified month-length routine in C and Pascal. Cover the first and last day of each month, day zero, one past month end, leap centuries and out-of-range years. Exercise all nine consumer calls and at least one combined program per language. Compare the full accepted domain against an independent calendar oracle, and measure archive extraction on EM22 and CP/M-80 before marking the operation complete.
 
 | Work item | Evidence delivered | Remaining acceptance condition |
 | --- | --- | --- |
