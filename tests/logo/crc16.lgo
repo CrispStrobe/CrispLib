@@ -18,5 +18,5 @@ feed 255
 print :hi
 print :lo
 print clcrc16hi 256 0 0
-print clcrc16lo 0 -1 0
+print (clcrc16lo 0 -1 0)
 print clcrc16hi 0 0 256
