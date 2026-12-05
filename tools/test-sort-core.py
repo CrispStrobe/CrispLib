@@ -24,6 +24,9 @@ def main():
         for standard in ('c89', 'c99', 'c11'):
             subprocess.run([*cc, '-std=' + standard, SOURCE, FIXTURE, '-o', exe], check=True)
             subprocess.run([exe], check=True)
+            subprocess.run([*cc, '-std=' + standard, SOURCE, ROOT / 'c/core/search.c',
+                            ROOT / 'c/core/crc16.c', FIXTURE.with_name('combined.c'), '-o', exe], check=True)
+            subprocess.run([exe], check=True)
         lib = Path(tmp) / 'sort.so'
         subprocess.run([*cc, '-std=c89', '-O2', '-fPIC', '-shared', SOURCE, '-o', lib], check=True)
         sort = ct.CDLL(str(lib)).cl_sort_i16
