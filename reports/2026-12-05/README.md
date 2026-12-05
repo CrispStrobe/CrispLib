@@ -21,6 +21,10 @@ The CP/M-80 extrema case initially failed in both Pascal/C and Cowgol. A direct 
 
 The [CrispLib PR](https://github.com/CrispStrobe/CrispLib/pull/3) targets the search branch. Frontend changes are in [CrispBASIC #95](https://github.com/CrispStrobe/crispbasic/pull/95), [CrispLogo #38](https://github.com/CrispStrobe/CrispLogo/pull/38) and [Brickwright #2295](https://github.com/CrispStrobe/brickwright/pull/2295). The records describe local executions on the listed hosts, interpreters and emulators.
 
+### Using all three modules together
+
+At [CrispBASIC revision c987de7](https://github.com/CrispStrobe/crispbasic/pull/95) and [CrispLogo revision 5b15d24](https://github.com/CrispStrobe/CrispLogo/pull/38), combined programs used CRC, sort and search in a single application. They passed in both native interpreters, both rich C99 and compact C89 generated applications for each language, and the Chromium interpreter workers. The combined Logo browser build matched the expected hashes for all 14 provider inputs. The updated BASIC compact compiler passed its 33 tests, including its BBCSDL oracle. Logo passed all 84 tests with the project's `tests` preset. [Brickwright revision 3a01ae2](https://github.com/CrispStrobe/brickwright/pull/2295) passed its three normal console-runtime tests covering Python, JavaScript and the 8086 examples.
+
 ## Earlier CRC-16 and signed lower-bound search checkpoint
 
 At [search revision 942ab904](https://github.com/CrispStrobe/CrispLib/tree/942ab904cd0d10dc0ec537fba107e38b28bbd953), the [combined execution record](search-and-crc16.jsonl) covers two modules and nine consumers per module. Each entry comes from an actual replay and identifies the primary C source, language fixture and replay script by SHA-256. The target combinations exercised by those replays are listed below.
