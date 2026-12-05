@@ -1,0 +1,38 @@
+/* SPDX-License-Identifier: MIT */
+/* Included inside the worker binding. Only a search call loads this module. */
+var searchInstance;
+function lowerBoundI16(values, key) {
+    integer(key, 32767, "key", -32768);
+    if (!Array.isArray(values) && !(values instanceof Int16Array)) {
+        throw new TypeError("values must be an Array or Int16Array");
+    }
+    var length = integer(values.length, 32767, "length");
+    // Array accessors can call this function again. Finish reading user data
+    // before borrowing the worker's Wasm memory.
+    var snapshot = new Int16Array(length);
+    for (var i = 0; i < length; ++i) {
+        snapshot[i] = integer(values[i], 32767, "element", -32768);
+    }
+    if (!searchInstance) {
+        var binary = Uint8Array.from(atob("@SEARCH_WASM@"), function (c) {
+            return c.charCodeAt(0);
+        });
+        searchInstance = new WebAssembly.Instance(new WebAssembly.Module(binary)).exports;
+    }
+    var memory = searchInstance.memory;
+    var positionPtr = searchInstance.__heap_base.value;
+    var foundPtr = positionPtr + 4;
+    var dataPtr = positionPtr + 8;
+    var required = dataPtr + length * 2;
+    if (required > memory.buffer.byteLength) {
+        memory.grow(Math.ceil((required - memory.buffer.byteLength) / 65536));
+    }
+    var view = new DataView(memory.buffer);
+    for (var j = 0; j < length; ++j) {
+        view.setInt16(dataPtr + j * 2, snapshot[j], true);
+    }
+    if (searchInstance.cl_i16_lower_bound(dataPtr, length, key, positionPtr, foundPtr) !== 0) {
+        throw new Error("CrispLib rejected the search buffer");
+    }
+    return {position: view.getUint32(positionPtr, true), found: view.getUint8(foundPtr) !== 0};
+}

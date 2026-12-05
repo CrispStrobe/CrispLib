@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+sub ClHexDecode(source: [uint8], length: uint16, dest: [uint8], capacity: uint16):
+        (status: uint8, written: uint16) is
+    var cStatus: int16;
+    @asm "lae ", written;
+    @asm "loe ", capacity;
+    @asm "loe ", dest;
+    @asm "loe ", length;
+    @asm "loe ", source;
+    @asm "cal $cl_hex_decode";
+    @asm "asp 10";
+    @asm "lfr 2";
+    @asm "ste ", cStatus;
+    status := cStatus as uint8;
+end sub;

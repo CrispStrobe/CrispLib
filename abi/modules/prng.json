@@ -1,0 +1,88 @@
+{
+  "id": "crisp.prng",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/prng.c",
+  "header": "crisp/prng.h",
+  "includeDirectory": "include",
+  "algorithm": "multiplicative-congruential",
+  "multiplier": 171,
+  "modulus": 30269,
+  "minState": 1,
+  "maxState": 30268,
+  "period": 30268,
+  "invalidStateResult": 0,
+  "symbols": {
+    "next": "cl_prng_next"
+  },
+  "heapBytes": 0,
+  "qualificationInputs": "abi/qualification/crisp.prng.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/prng-c/check.c",
+      "replay": "tools/test-prng-core.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/prng-ack/check.p",
+      "replay": "tools/test-prng-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-scalar"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/prng-ack/check.mod",
+      "replay": "tools/test-prng-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/prng-ack/check.bas",
+      "replay": "tools/test-prng-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/prng-cowgol/prng.cow",
+      "replay": "tools/test-prng-cowgol.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/prng-basic/next.bas",
+      "replay": "tools/test-prng-basic-logo.py",
+      "providers": [
+        "c-scalar",
+        "standalone-basic"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/prng-logo/next.lgo",
+      "replay": "tools/test-prng-basic-logo.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/prng-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/prng-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    }
+  }
+}

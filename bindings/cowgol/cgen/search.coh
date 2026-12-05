@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# count is an element count. Supply an ascending int16 array.
+sub ClI16LowerBound(values: [int16], count: uint16, key: int16):
+        (status: uint8, position: uint16, found: uint8) is
+    # C size_t can differ from Cowgol's workspace pointer type (Cgen/Wasm).
+    @asm "{ cl_size cl_position = 0; cl_u8 cl_found = 0;";
+    @asm status, " = cl_i16_lower_bound((const cl_i16 *)(uintptr_t)", values,
+         ", ", count, ", (cl_i16)", key, ", &cl_position, &cl_found);";
+    @asm position, " = cl_position;";
+    @asm found, " = cl_found; }";
+end sub;

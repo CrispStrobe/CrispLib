@@ -1,34 +1,121 @@
 # Brickwright console workers
 
-The JavaScript and Python workers can use the same freestanding Wasm export
-compiled from CrispLib's C89 source. The module is embedded in an ES module
-at build time. The first byte update instantiates it in the worker. Subsequent
-updates reuse that instance, and each new Code-tab session starts fresh.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences and hexadecimal decoding. The five Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
 console.log(crispLib.crc16([128, 255], prefix)); // 51700
+const hit = crispLib.lowerBoundI16([-9, -2, -2, 7], -2);
+console.log(hit.position, hit.found); // 1 true
 ```
 
 ```python
-from crisplib import crc16, crc16_byte
+from crisplib import crc16, crc16_byte, lower_bound_i16
 print(crc16([128, 255], crc16([0])))  # 51700
+print(lower_bound_i16([-9, -2, -2, 7], 3))  # (3, False)
 ```
 
 For a checksum over a whole sequence the optional second argument supplies
 the starting state (default 65535). The byte primitives take state first.
-Invalid scalar inputs raise errors at the language boundary, including
+For CRC and search, invalid scalar inputs raise errors at the language boundary, including
 out-of-range integers, booleans and fractional values.
+
+## Sorting in place
+
+Both workers call the C89 sort with a private linear-memory copy and
+write its sorted range back to the same container. The indices satisfy
+`0 <= first <= limit <= length <= 32767`. Sorting an empty range or a
+singleton succeeds. Each slot must contain an integer from −32768 to 32767.
+
+```js
+const values = new Int16Array([90, 4, -2, 4, 1, -90]);
+crispLib.sortI16(values, 1, 5); // values now holds [90, -2, 1, 4, 4, -90]
+```
+
+```python
+from crisplib import sort_i16
+values = [90, 4, -2, 4, 1, -90]
+sort_i16(values, 1, 5)  # values now holds [90, -2, 1, 4, 4, -90]
+```
+
+JavaScript accepts ordinary dense arrays with data elements and
+`Int16Array` views. Sparse arrays and accessor properties raise
+`TypeError`. The slots in a range of at least two elements must be
+writable. Python accepts mutable lists. Bounds and all elements are
+validated before mutation. The bindings return JavaScript `undefined`
+and Python `None`. Both scan and copy the input in O(length) time.
+Their temporary buffers are separate from the core's constant workspace.
+
+## Repeatable pseudorandom sequences
+
+Choose an integer seed from 1 to 30,268. Pass the previous output into
+each successive call. Both workers use the C89 first Wichmann–Hill
+component. Each sequence keeps its state in an ordinary program variable.
+
+```js
+let state = crispLib.prngNext(1); // 171
+state = crispLib.prngNext(state); // 29241
+```
+
+```python
+from crisplib import prng_next
+state = prng_next(1)  # 171
+state = prng_next(state)  # 29241
+```
+
+Integers outside the seed range return zero, including large Python
+integers and JavaScript numbers whose low 32 bits would form a valid
+seed. JavaScript requires integer `Number` values. Python accepts
+`int` and rejects booleans. Invalid types raise `TypeError`. See the
+[sequence definition and period](prng.md).
+
+## Decode hexadecimal text into an existing buffer
+
+Each pair of ASCII digits represents one byte. Both upper- and lowercase
+A–F are accepted. Supply a string of up to 65,534 characters and a
+destination with space for half as many bytes. The return value counts the
+bytes written. Empty input returns zero. The suffix of the destination
+keeps its previous contents.
+
+```js
+const out = new Uint8Array([7, 7, 7, 7]);
+const written = crispLib.hexDecodeInto("00ff80", out);
+// written === 3, out contains [0, 255, 128, 7]
+```
+
+```python
+from crisplib import hex_decode_into
+out = [7, 7, 7, 7]
+written = hex_decode_into("00ff80", out)
+# written == 3, out == [0, 255, 128, 7]
+```
+
+Input must contain an even number of hexadecimal digits. A prefix,
+whitespace, or any other character raises JavaScript `SyntaxError`.
+A short output buffer or an input beyond the worker limit raises
+`RangeError`. Python raises `ValueError` for each of these cases.
+Both workers raise `TypeError` for incompatible container types and
+preserve the caller's output on failure.
+
+The Wasm binding validates and decodes in place in private linear memory before copying the decoded prefix into caller storage. The source and destination have different language types. Python uses a temporary byte array and writes ordinary Python integers to the destination list.
 
 ## Build and replay
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
 qualified downstream snapshot uses the LLVM installation in Emscripten
-4.0.23. The verified Wasm binary is 274 bytes and has zero imports. It exports the
-byte-update function and a memory with zero initial pages. The complete
-generated ES module, including both language adapters and the MIT notice,
-is 4,340 bytes. Its SHA-256 for the pinned toolchain is
-`13d45e21b7cba9ee1b0cf3333799ed119aa5cb297ac6510745bc3545884ded2f`.
+4.0.23. CRC uses a 274-byte import-free module with zero initial memory
+pages. [Signed search](search.md#browser-memory-and-cost) uses a separate
+394-byte import-free module. The sort Wasm is 617 bytes with no imports,
+one initial 64 KiB page and a two-page maximum. Sorting 32,767 integers
+uses both pages. The PRNG uses 279 bytes of Wasm, zero imports and zero
+initial memory pages. Its SHA-256 is
+`cec089b8547f6a4cd616db16c95137c2e07f9a80b7b1a7ef70091038cc3a923a`.
+The hexadecimal decoder is a 554-byte import-free Wasm module (SHA-256
+`befe3af863a159ee75fca5bcc19805719fafdccb4e45e57ba9019adc9227d8d9`).
+It starts with one 64 KiB page and can grow to two.
+The generated ES module including all bindings and the MIT notice is
+17,285 bytes. Its SHA-256 for this toolchain is
+`347211d7872b38a556e51188ed3af0f40995a5167f9ba2103f2637019370c645`.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -42,7 +129,7 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
 worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2288)
+[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2301)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
 
@@ -54,8 +141,13 @@ equality before executing any workers. It records each language only after
 the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
-network access was disabled before launching the workers. Two new workers
-per language checked the standard input, a binary sequence with a NUL,
-streaming and rejected arguments. The tests use the production execution
+network access was disabled before launching the workers. Each path ran twenty fresh workers, with two executions per
+module and language. The PRNG examples restarted a seeded sequence,
+tested all shared vectors and wide integers, then sorted, searched and
+checksummed the four generated values in one program.
+The decoder ran the shared positive and negative vectors, a 32,767-byte output, type and Unicode errors, and all five modules in one program.
+The sort checks cover the common vectors, input aliases, untouched
+sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
+CRC and search replay their existing fixtures in the same production
 session and worker builders. Interactive IDE package selection, source
 stepping and physical board execution remain open in CLIB14 and CLIB08.

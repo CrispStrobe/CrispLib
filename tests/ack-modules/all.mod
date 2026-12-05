@@ -1,0 +1,30 @@
+(* SPDX-License-Identifier: MIT *)
+MODULE all;
+IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex;
+FROM InOut IMPORT WriteString, WriteLn;
+VAR values: CrispSort.Values; bytes: CrispCRC.Block;
+    i: CARDINAL; hi, lo, status, position, found: INTEGER;
+    ok: BOOLEAN;
+BEGIN
+  FOR i := 0 TO 8 DO bytes[i] := CHR(49 + i) END;
+  hi := 255; lo := 255;
+  CrispCRC.clcrcblock(hi, lo, bytes, 9, status);
+  ok := (status = 0) AND (hi = 41) AND (lo = 177);
+
+  values[0] := 32767; values[1] := 8; values[2] := -3; values[3] := 8;
+  values[4] := 0; values[5] := -32767;
+  CrispSort.clsort(values, 6, 1, 5, status);
+  ok := ok AND (status = 0) AND (values[0] = 32767) AND (values[1] = -3)
+           AND (values[2] = 0) AND (values[3] = 8) AND (values[4] = 8)
+           AND (values[5] = -32767);
+  CrispSort.clsort(values, 6, 0, 6, status);
+  ok := ok AND (status = 0);
+  CrispSearch.clsearch(values, 6, 8, position, found, status);
+  ok := ok AND (status = 0) AND (position = 3) AND (found = 1);
+  ok := ok AND (CrispPRNG.clprngnext(CrispPRNG.clprngnext(values[3])) = 22045);
+  bytes[0] := '0'; bytes[1] := '0'; bytes[2] := 'f'; bytes[3] := 'F';
+  CrispHex.clhexdecode(bytes, 4, bytes, 2, position, status);
+  ok := ok AND (status = 0) AND (position = 2) AND (ORD(bytes[0]) = 0) AND (ORD(bytes[1]) = 255);
+  IF ok THEN WriteString('M2 MODULES OK') ELSE WriteString('M2 MODULES FAILED') END;
+  WriteLn
+END all.

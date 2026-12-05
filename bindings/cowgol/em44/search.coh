@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+sub ClI16LowerBound(values: [int16], count: uint16, key: int16):
+        (status: uint8, position: uint16, found: uint8) is
+    var cLength: uint32 := count as uint32;
+    var cKey: int32 := key as int32;
+    var cPosition: uint32 := 0;
+    var cStatus: int32;
+    found := 0;
+    # ACK EM44 pushes the pointer and integer arguments in four-byte slots.
+    @asm "lae ", found;
+    @asm "lae ", cPosition;
+    @asm "loe ", cKey;
+    @asm "loe ", cLength;
+    @asm "loe ", values;
+    @asm "cal $cl_i16_lower_bound";
+    @asm "asp 20";
+    @asm "lfr 4";
+    @asm "ste ", cStatus;
+    status := cStatus as uint8;
+    position := cPosition as uint16;
+end sub;

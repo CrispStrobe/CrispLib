@@ -1,0 +1,100 @@
+{
+  "id": "crisp.sort",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/sort.c",
+  "header": "crisp/sort.h",
+  "includeDirectory": "include",
+  "algorithm": "heapsort",
+  "elementType": "signed-i16",
+  "order": "nondecreasing",
+  "range": "half-open",
+  "indexBase": 0,
+  "maxCount": 32767,
+  "symbols": {
+    "buffer": "cl_sort_i16",
+    "after": "cl_sort_i16_after"
+  },
+  "status": {
+    "ok": 0,
+    "invalidArgument": 1
+  },
+  "heapBytes": 0,
+  "consumers": {
+    "c": {
+      "fixture": "tests/sort-c/check.c",
+      "replay": "tools/test-sort-core.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/sort-ack/check.p",
+      "replay": "tools/test-sort-ack.py",
+      "maxCount": 16,
+      "providers": [
+        "native-selection-sort",
+        "c-buffer"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/sort-ack/check.mod",
+      "replay": "tools/test-sort-ack.py",
+      "maxCount": 16,
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/sort-ack/check.bas",
+      "replay": "tools/test-sort-ack.py",
+      "maxCount": 16,
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/sort-cowgol/sort.cow",
+      "replay": "tools/test-sort-cowgol.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/sort-basic/range.bas",
+      "replay": "tools/test-sort-basic-logo.py",
+      "providers": [
+        "indexed-insertion-sort-with-c-comparison",
+        "standalone-basic-insertion-sort"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/sort-logo/range.lgo",
+      "replay": "tools/test-sort-basic-logo.py",
+      "providers": [
+        "indexed-insertion-sort-with-c-comparison"
+      ],
+      "storage": [
+        "reader-writer",
+        "immutable-list-result"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/sort-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-buffer"
+      ],
+      "maxCount": 32767
+    },
+    "brickwright-python": {
+      "fixture": "tests/sort-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-buffer"
+      ],
+      "maxCount": 32767
+    }
+  }
+}

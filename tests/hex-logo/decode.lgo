@@ -1,0 +1,39 @@
+; SPDX-License-Identifier: MIT
+to clhexread :i
+  if :i = 0 [output 48]
+  if :i = 1 [output :second]
+  if :i = 2 [output 97]
+  if :i = 3 [output 70]
+  if :i = 4 [output 102]
+  output :last
+end
+to clhexwrite :i :byte
+  if :i = 0 [make "a :byte stop]
+  if :i = 1 [make "b :byte stop]
+  if :i = 2 [make "c :byte stop]
+  make "guard :byte
+end
+make "guard 77
+make "second 48
+make "last 102
+clhexdecode 6 3
+print :clstatus
+print :clwritten
+print :a
+print :b
+print :c
+print :guard
+clhexdecode 6 2
+print :clstatus
+print :clwritten
+make "second 49
+make "last 103
+clhexdecode 6 2
+print :clstatus
+print :clwritten
+print :a
+print :guard
+clhexdecode -1 2
+print :clstatus
+clhexdecode 0 -1
+print :clstatus

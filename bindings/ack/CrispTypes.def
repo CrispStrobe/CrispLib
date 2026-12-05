@@ -1,0 +1,7 @@
+(*$F*)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispTypes;
+TYPE
+    I16Block = ARRAY [0..15] OF INTEGER;
+    ByteBlock = ARRAY [0..15] OF CHAR;
+END CrispTypes.
