@@ -57,7 +57,9 @@ class Declarations(unittest.TestCase):
 
     def test_compiled_adapter_signatures(self):
         bindings = ROOT / 'bindings/ack'
-        for module, adapter in [('crc16', 'crc'), ('hex', 'hex'), ('json', 'json'), ('ini', 'ini'), ('search', 'search'), ('sort', 'sort'), ('prng', 'prng'), ('q8', 'q8')]:
+        modules = json.loads(generator['SCHEMA'].read_text())['modules']
+        for module in modules:
+            adapter = 'crc' if module == 'crc16' else module
             with self.subTest(module=module):
                 subprocess.run([os.environ.get('CC', 'clang'), '-std=c89', '-pedantic-errors',
                                 '-Wall', '-Werror', '-I', str(ROOT / 'include'), '-include',
