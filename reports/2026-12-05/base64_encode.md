@@ -25,7 +25,7 @@ The C host replay checked all 65,792 one- and two-byte inputs against Python’s
 | CP/M-80 | 1,061 bytes | 22 → 60 bytes |
 | DOS86 | 584 bytes | |
 
-The unused encoder archive produced a byte-identical baseline on all seven guest routes. The direct stack fixture stores its input/output buffer in static storage and exercises short capacity, partial overlap and a successful in-place call. A separate EM22 program supplies a valid 49,150-byte input object and a guarded one-byte destination. At lengths 49,149 and 49,150 it returns the expected capacity failure, zero count and intact guard. The host and Brickwright fixtures exercise successful full-size output. [ACK measurements and commands](../../docs/base64_encode-ack-cowgol.md)
+The unused encoder archive produced a byte-identical baseline on all seven guest routes. Putting both codecs in one archive also produced byte-identical decoder-only and encoder-only applications compared with their corresponding single-member archives. The direct stack fixture stores its input/output buffer in static storage and exercises short capacity, partial overlap and a successful in-place call. A separate EM22 program supplies a valid 49,150-byte input object and a guarded one-byte destination. At lengths 49,149 and 49,150 it returns the expected capacity failure, zero count and intact guard. The host and Brickwright fixtures exercise successful full-size output. [ACK measurements and commands](../../docs/base64_encode-ack-cowgol.md)
 
 The dedicated Brickwright encoder occupies 686 bytes of freestanding Wasm and has no imports. The entire ten-module SDK, including JavaScript and Skulpt bindings, is 37,444 bytes. The two installed copies match the Emscripten 4.0.23 build, SHA-256 `9c64b0c9946d3b87d3c09a4f20d8d03e1a0d3e953799aa79c59d1a6c45380f01`. [Offline worker tests and build details](../../docs/brickwright.md)
 
@@ -34,7 +34,7 @@ The dedicated Brickwright encoder occupies 686 bytes of freestanding Wasm and ha
 | Repository | Pull request | Qualified revision |
 | --- | --- | --- |
 | CrispLib | [#11](https://github.com/CrispStrobe/CrispLib/pull/11) | Builds on the [decoder](https://github.com/CrispStrobe/CrispLib/commit/984a363143b37ca5b3e2d7c8deb73117e5cd98b2). |
-| CrispBASIC | [#104](https://github.com/CrispStrobe/crispbasic/pull/104) | [3f7b319e](https://github.com/CrispStrobe/crispbasic/commit/3f7b319e096553bc22d61fea674a416c0cc24c49) |
+| CrispBASIC | [#104](https://github.com/CrispStrobe/crispbasic/pull/104) | [7ca60aaa](https://github.com/CrispStrobe/crispbasic/commit/7ca60aaa5bf0ae04d8dd93367c6d33f2a657352c) |
 | CrispLogo | [#47](https://github.com/CrispStrobe/CrispLogo/pull/47) | [8bdcfcfb](https://github.com/CrispStrobe/CrispLogo/commit/8bdcfcfb100add84c939ed7317291dfa3c011359) |
 | Brickwright | [#2315](https://github.com/CrispStrobe/brickwright/pull/2315) | [25f4a8be](https://github.com/CrispStrobe/brickwright/commit/25f4a8be75c6f19d2a3abe4f1da577d83598a4ab) |
 

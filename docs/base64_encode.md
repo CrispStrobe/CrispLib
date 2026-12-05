@@ -7,11 +7,14 @@
 ```c
 #include <crisp/base64_encode.h>
 
-/* Eight writable bytes. Encode the first four in place. */
-cl_u8 data[8] = {0, 255, 128, 102};
-cl_size written;
-cl_status status = cl_base64_encode(data, 4, data, sizeof(data), &written);
-/* CL_OK, written == 8, data now contains the eight bytes of "AP+AZg==". */
+int main(void)
+{
+    cl_u8 data[8] = {0, 255, 128, 102};
+    cl_size written;
+    cl_status status = cl_base64_encode(data, 4, data, sizeof(data), &written);
+    /* On success, written == 8 and data holds the eight bytes of "AP+AZg==". */
+    return status;
+}
 ```
 
 Compile `c/core/base64_encode.c` and add `include` to the include path. Pass a separate writable `cl_size` object for `written`. All lengths and capacities are byte counts. The function writes exactly four ASCII bytes for each group of up to three source bytes, including the required final padding. Output has no line breaks or trailing NUL. A full group needs no padding.
@@ -44,4 +47,4 @@ The provider checks whether the required group count fits in `capacity / 4` befo
 
 The 16-byte ACK block holds the encoding of up to 12 input bytes. The two Brickwright workers accept up to 49,149 input bytes. The staged BASIC and Logo interfaces use field −1 to read the length and fields starting at zero to read the ASCII output. A short capacity returns −2, and a retry can use the staged input. Start a new nonempty request at index zero. Pass `(-1, 0)` to start an empty request.
 
-[ACK and Cowgol guide](base64_encode-ack-cowgol.md) · [BASIC fixture](../tests/base64_encode-basic/encode.bas) · [Logo fixture](../tests/base64_encode-logo/encode.lgo) · [Brickwright worker API](brickwright.md) · [Qualification report and target costs](../reports/2026-12-05/base64_encode.md)
+[ACK and Cowgol guide](base64_encode-ack-cowgol.md) · [BASIC and Logo build options, status codes and examples](base64_encode-basic-logo.md) · [Brickwright worker API](brickwright.md) · [Qualification report and target costs](../reports/2026-12-05/base64_encode.md)

@@ -121,7 +121,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/crispbasic
-          ref: 3f7b319e096553bc22d61fea674a416c0cc24c49
+          ref: 7ca60aaa5bf0ae04d8dd93367c6d33f2a657352c
           path: checkouts/installed-basic
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
