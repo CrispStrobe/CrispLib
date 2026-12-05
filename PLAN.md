@@ -10,7 +10,7 @@ From the repository root, check the starting revision before editing. The second
 
 ```sh
 python3 tools/generate-ack-bindings.py --check
-python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/isqrt-sixteen-modules.jsonl
+python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/date-validation-sixteen-modules.jsonl
 ```
 
 ## Work already in review

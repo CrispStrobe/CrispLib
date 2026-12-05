@@ -2,6 +2,14 @@
 
 Calendar 1.1 adds an integer predicate to the existing Gregorian module. It accepts civil years 1–9999. The C89 and standalone Pascal implementations reuse their respective month-length functions. The [public API](../../docs/calendar.md) lists the calls for all nine consumers. The [28 date vectors](../../tests/vectors/date-valid.tsv) exercise year bounds, leap centuries, month ends, and invalid values in each argument. The [37 month-length cases](../../tests/vectors/calendar.tsv) still exercise the original entry points.
 
+The [catalog snapshot](date-validation-sixteen-modules.jsonl) validates all 144 pairs across 16 modules and nine consumers. This integration generated 114 distinct records, including every calendar row. The remaining 30 are the matching CrispBASIC and CrispLogo records for the other 15 modules from the [previous snapshot](isqrt-sixteen-modules.jsonl). The snapshot records local executions. Each PR reports its hosted CI separately.
+
+| Installed consumer | Revision used in supplier CI and local replay | Review |
+| --- | --- | --- |
+| CrispBASIC | [1611b705](https://github.com/CrispStrobe/crispbasic/commit/1611b705067437df9b32f3b5753df5a969cacbc9) | [#119](https://github.com/CrispStrobe/crispbasic/pull/119) |
+| CrispLogo | [002a467b](https://github.com/CrispStrobe/CrispLogo/commit/002a467bc74aea4fda5f2b45a8b7ebaab7778950) | [#75](https://github.com/CrispStrobe/CrispLogo/pull/75) |
+| Brickwright | [59cf7f5d](https://github.com/CrispStrobe/brickwright/commit/59cf7f5db0f8b1b2d12e569a50acd96862b6eb60) | [#2381](https://github.com/CrispStrobe/brickwright/pull/2381) |
+
 ## Executed programs
 
 | Consumer | Result |
@@ -9,6 +17,8 @@ Calendar 1.1 adds an integer predicate to the existing Gregorian module. It acce
 | C89 | For every one of the 119,988 valid year/month combinations, Python supplied the independent expected month length. C checked each day from 0 through 32, covering 3,959,604 triples. The fixture also exercised native integer extremes, invalid years and months, null output and the checked month-length API’s unchanged output on error. |
 | Pascal, Modula-2, ACK BASIC | Native and Wasm-hosted EM22/EM44, Linux i386, CP/M-80 and DOS 8086 each ran the vectors and a composed program. Pascal ran with both the standalone and C-backed providers. BASIC also passed an input variable as the output. The foreign-link tests on EM22 and CP/M required the missing date symbol when the provider was omitted. |
 | Cowgol | The calendar-only and calendar-plus-PRNG programs ran on native Cgen, application Wasm and all seven ACK routes. Every route required a link diagnostic naming the missing provider when it was omitted. |
+| CrispBASIC | 98 checks passed across BBCSDL, rich C99, compact C89, WASI, EM22, EM44, Linux i386, CP/M-80 and the packaged browser interpreter. Thirteen checks ran in fresh Chromium sessions. A native BBCSDL program loaded calendar, GCD and integer square root together. Its three printed values were 29, 1 and 0. The library definitions occupy distinct line numbers. |
+| CrispLogo | 101 checks passed across the interpreter, generated C99/C89, WASI, EM22, EM44, Linux i386, CP/M-80 and the packaged browser interpreter. Eleven checks ran in fresh Chromium sessions. Passing the result of validating 2000-02-29 into CRC-16 produced bytes 241 and 209. |
 | Brickwright JavaScript and Python | The installed and separately injected worker SDKs each passed 64 fresh offline Chromium sessions, covering both languages and all 16 modules. Both console languages accepted 2000-02-29 and rejected 1900-02-29. Invalid types raised a type error and out-of-range integers returned zero, including values that would wrap to valid Wasm arguments. The normal console suite also passed its 36 lessons. |
 
 ### Pascal-P5
@@ -39,6 +49,7 @@ The Brickwright calendar module grew from 318 to 377 bytes and has zero imports 
 
 ```sh
 python3 tools/generate-ack-bindings.py --check
+python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/date-validation-sixteen-modules.jsonl
 python3 tools/test-calendar-core.py
 python3 tools/test-calendar-ack.py --ack "$ACKDIR" --target em22 --target em44
 python3 tools/test-calendar-cowgol.py cgen --cowgol "$COWGOL_SDK"
