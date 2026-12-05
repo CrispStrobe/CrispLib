@@ -4,4 +4,5 @@ DEFINITION MODULE CrispTypes;
 TYPE
     I16Block = ARRAY [0..15] OF INTEGER;
     ByteBlock = ARRAY [0..15] OF CHAR;
+    ByteBlock127 = ARRAY [0..126] OF CHAR;
 END CrispTypes.

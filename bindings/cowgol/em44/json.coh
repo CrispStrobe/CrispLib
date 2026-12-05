@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+sub ClJsonTokens(source: [uint8], length: uint16, capacity: int16): (result: int16) is
+    var n := length as uint32;
+    var cap := capacity as int32;
+    var wordResult: int32;
+    @asm "loe ", cap;
+    @asm "loe ", n;
+    @asm "loe ", source;
+    @asm "cal $cl_json_tokens";
+    @asm "asp 12";
+    @asm "lfr 4";
+    @asm "ste ", wordResult;
+    result := wordResult as int16;
+end sub;
+
+sub ClJsonTokenField(source: [uint8], length: uint16, index: int16, field: int16):
+        (result: int16) is
+    var n := length as uint32;
+    var indexWord := index as int32;
+    var fieldWord := field as int32;
+    var wordResult: int32;
+    @asm "loe ", fieldWord;
+    @asm "loe ", indexWord;
+    @asm "loe ", n;
+    @asm "loe ", source;
+    @asm "cal $cl_json_token_field";
+    @asm "asp 16";
+    @asm "lfr 4";
+    @asm "ste ", wordResult;
+    result := wordResult as int16;
+end sub;

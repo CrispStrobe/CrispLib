@@ -1,0 +1,31 @@
+{
+  "name": "jsmn",
+  "upstream": "https://github.com/zserge/jsmn",
+  "revision": "25647e692c7906b96ffd2b05ca54c097948e879c",
+  "license": "MIT",
+  "files": {
+    "jsmn.h": "fb9aa7b57e88c736d0d4faca70c181823f289183331c772672fb733a85e4f38f",
+    "LICENSE": "4675b94a50d2afe811c52785463c854f1156056632cce17cc7133939eac8ed55"
+  },
+  "patches": [
+    {
+      "file": "jsmn.h",
+      "original": "parser->toknext - 1",
+      "replacement": "(int)parser->toknext - 1",
+      "occurrences": 6,
+      "purpose": "The checked ACK Pascal runtime traps when an empty parser converts UINT_MAX to signed int. The public bound of 12 tokens makes the cast exact before subtracting one."
+    }
+  ],
+  "configuredMacros": [
+    "JSMN_STATIC",
+    "JSMN_STRICT"
+  ],
+  "runtimeDependencies": [],
+  "standardHeaders": [
+    "stddef.h"
+  ],
+  "upstreamFiles": {
+    "jsmn.h": "c04533e9181e1e33baceb0f55ac449b05145bb936e8c68cc77dfe0d8277514fb",
+    "LICENSE": "4675b94a50d2afe811c52785463c854f1156056632cce17cc7133939eac8ed55"
+  }
+}

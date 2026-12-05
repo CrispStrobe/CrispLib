@@ -52,7 +52,8 @@
     @SEARCH_BINDING@
     @SORT_BINDING@
     @HEX_BINDING@
+    @JSON_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, gcd: gcd, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto})
+        value: Object.freeze({abiMajor: 1, gcd: gcd, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField})
     });
 })();

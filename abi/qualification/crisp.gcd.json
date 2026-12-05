@@ -93,42 +93,54 @@
       "tools/test-search-basic-logo.py"
     ],
     "brickwright-javascript": [
+      "LICENSE",
       "bindings/brickwright/hex.js.in",
+      "bindings/brickwright/json.js.in",
       "bindings/brickwright/search.js.in",
       "bindings/brickwright/sort.js.in",
       "bindings/brickwright/worker.js.in",
       "c/core/crc16.c",
       "c/core/hex.c",
+      "c/core/json.c",
       "c/core/prng.c",
       "c/core/search.c",
       "c/core/sort.c",
       "include/crisp/crc16.h",
       "include/crisp/hex.h",
+      "include/crisp/json.h",
       "include/crisp/prng.h",
       "include/crisp/search.h",
       "include/crisp/sort.h",
       "include/crisp/types.h",
-      "tools/build-worker-sdk.py"
+      "tools/build-worker-sdk.py",
+      "vendor/jsmn/LICENSE",
+      "vendor/jsmn/jsmn.h"
     ],
     "brickwright-python": [
+      "LICENSE",
       "bindings/brickwright/_crisplib.js",
       "bindings/brickwright/crisplib.py",
       "bindings/brickwright/hex.js.in",
+      "bindings/brickwright/json.js.in",
       "bindings/brickwright/search.js.in",
       "bindings/brickwright/sort.js.in",
       "bindings/brickwright/worker.js.in",
       "c/core/crc16.c",
       "c/core/hex.c",
+      "c/core/json.c",
       "c/core/prng.c",
       "c/core/search.c",
       "c/core/sort.c",
       "include/crisp/crc16.h",
       "include/crisp/hex.h",
+      "include/crisp/json.h",
       "include/crisp/prng.h",
       "include/crisp/search.h",
       "include/crisp/sort.h",
       "include/crisp/types.h",
-      "tools/build-worker-sdk.py"
+      "tools/build-worker-sdk.py",
+      "vendor/jsmn/LICENSE",
+      "vendor/jsmn/jsmn.h"
     ]
   }
 }

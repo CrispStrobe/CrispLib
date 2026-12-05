@@ -4,6 +4,9 @@ program modules(output);
 #include "crisplib-types.p.inc"
 var values: clsortdata;
     bytes: clcrcdata;
+#ifdef CRISP_JSON_PROVIDER
+    text: cljsondata;
+#endif
     keys: array[0..6] of integer;
     i, j, lowindex, highindex, pos, found, hi, lo, status: integer;
     ok: boolean;
@@ -41,5 +44,10 @@ begin
   bytes[1] := '0'; bytes[2] := '0'; bytes[3] := 'f'; bytes[4] := 'F';
   clhexdecode(bytes, 4, bytes, 2, pos, status);
   ok := ok and (status = 0) and (pos = 2) and (ord(bytes[1]) = 0) and (ord(bytes[2]) = 255);
+#ifdef CRISP_JSON_PROVIDER
+  text[1] := '['; text[2] := '1'; text[3] := ']';
+  cljsontokens(text, 3, 2, status);
+  ok := ok and (status = 2);
+#endif
   if ok then writeln('PASCAL MODULES OK') else writeln('PASCAL MODULES FAILED')
 end.

@@ -117,35 +117,37 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/crispbasic
-          ref: 7133729307837882e072a1a5130239d6bc156d82
+          ref: 08fc845839ec54779753560eea2d33f7e530b5e9
           path: checkouts/installed-basic
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: 202f241fe5fbfb675b0c892d21457aa42a71abe2
+          ref: f1f14810281800cf052ed12cd3cc493911e17af7
           path: checkouts/installed-logo
           persist-credentials: false
-      - name: Run the decoder through the installed frontends
+      - name: Run the decoder and JSON tokenizer through the installed frontends and browser packages
         shell: bash
         env:
           CC: clang
           CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
         run: |
           node checkouts/installed-basic/scripts/build-native.mjs
-          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/installed-basic/scripts/build-wasm.mjs)
+          (source checkouts/emsdk-basic/emsdk_env.sh && CRISPLIB_JSON_ROOT="$GITHUB_WORKSPACE" node checkouts/installed-basic/scripts/build-wasm.mjs)
           source checkouts/emsdk-logo/emsdk_env.sh
           args=(--installed --basic checkouts/installed-basic --logo checkouts/installed-logo
                 --emcc "$(command -v emcc)")
           for mode in solo combined; do
             extra=()
             if [[ "$mode" == combined ]]; then extra=(--combined); fi
-            python3 tools/test-hex-basic-logo.py "${args[@]}" "${extra[@]}" \
-              --basic-native checkouts/installed-basic/.build/crispbasic-native --clang-dispatch \
-              --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
-              --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
-            "$RUNNER_TEMP/browser-test/bin/python" tools/test-hex-basic-logo.py "${args[@]}" "${extra[@]}" \
-              --browser --basic-wasm checkouts/installed-basic/.build/wasm
+            for module in hex json; do
+              python3 "tools/test-${module}-basic-logo.py" "${args[@]}" "${extra[@]}" \
+                --basic-native checkouts/installed-basic/.build/crispbasic-native --clang-dispatch \
+                --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+                --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+              "$RUNNER_TEMP/browser-test/bin/python" "tools/test-${module}-basic-logo.py" "${args[@]}" "${extra[@]}" \
+                --browser --basic-wasm checkouts/installed-basic/.build/wasm
+            done
           done
       - name: Check out the installed GCD frontends
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

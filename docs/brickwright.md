@@ -1,6 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding and greatest common divisors. The six Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding, bounded JSON tokenization and greatest common divisors. The seven Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
@@ -115,6 +115,46 @@ from crisplib import gcd
 print(gcd(0, 32767))  # 32767
 ```
 
+## Count tokens and read their source spans
+
+`crispLib.jsonTokens(text, capacity)` and `crisplib.json_tokens(text, capacity)`
+count tokens in a string of up to 127 ASCII characters. Supply from zero to
+12 token slots. An object, array, key, string or primitive uses one slot.
+Empty input yields zero. The tokenizer follows the upstream jsmn strict-mode
+rules. For example, it accepts multiple roots and a trailing array comma,
+and a top-level number needs a trailing delimiter. Use a JSON validator
+when the application needs full JSON grammar checking.
+
+Use `jsonTokenField(text, index, field)` in JavaScript or
+`json_token_field(text, index, field)` in Python to inspect a token.
+Each call parses with 12 slots. Tokens start at index zero in source order.
+Field 0 gives the kind (object 1, array 2, string 3, primitive 4), fields
+1 and 2 give the start and exclusive end offsets, and field 3 gives the
+direct child count. A string span excludes its quotes and retains escapes.
+
+```js
+const text = '{"names":["Ada"]}';
+const count = crispLib.jsonTokens(text, 4); // 4
+const start = crispLib.jsonTokenField(text, 3, 1);
+const end = crispLib.jsonTokenField(text, 3, 2);
+console.log(text.slice(start, end)); // Ada
+```
+
+```python
+from crisplib import json_tokens, json_token_field
+text = '{"names":["Ada"]}'
+assert json_tokens(text, 4) == 4
+start = json_token_field(text, 3, 1)
+end = json_token_field(text, 3, 2)
+print(text[start:end])  # Ada
+```
+
+Both APIs return −1 for invalid syntax or an unsupported character,
+−2 for incomplete input, −3 when the token slots fill, and −4 for a
+length, capacity, token index or field outside the profile. Incorrect
+argument types raise `TypeError`. Input may contain printable ASCII,
+tab, carriage return and line feed.
+
 ## Build and replay
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
@@ -130,9 +170,12 @@ The hexadecimal decoder is a 554-byte import-free Wasm module (SHA-256
 `befe3af863a159ee75fca5bcc19805719fafdccb4e45e57ba9019adc9227d8d9`).
 It starts with one 64 KiB page and can grow to two.
 The GCD provider is a 267-byte Wasm module with zero imports and zero initial memory pages.
-The generated ES module including all bindings and the MIT notice is
-18,897 bytes. Its SHA-256 for this toolchain is
-`9d65329036fee96fc0f96322c6e266d5909b2a753828b6fd1e5216f81c32c336`.
+The tokenizer with its count and field accessors is 1,954 bytes, imports
+no functions or memory, and uses one fixed 64 KiB page. Its SHA-256 is
+`ad52152345ebf615b38063160970b8b82cd75d56a9b26dd03d483b612091d17b`.
+The generated ES module includes the bindings and the CrispLib and jsmn MIT notices.
+It is 25,773 bytes. Its SHA-256 for this toolchain is
+`fb1fb951b153e50f26b13cfe05fded22ff64c70623b8fb76aa991affdee951b4`.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -146,7 +189,7 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
 worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/commit/14d1d1df5e11b743208a2d08eea5ca5ec6ff0b82)
+[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2334)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
 
@@ -158,12 +201,13 @@ equality before executing any workers. It records each language only after
 the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
-network access was disabled before launching the workers. Each path ran twenty-four fresh workers, with two executions per
+network access was disabled before launching the workers. Each path ran 28 fresh workers, with two executions per
 module and language. The PRNG examples restarted a seeded sequence,
 tested all shared vectors and wide integers, then sorted, searched and
 checksummed the four generated values in one program.
 Both GCD bindings ran the 20 shared vectors in both operand orders, probed the upper limit and wide integer handling, and checked type errors in either argument. Both composed the PRNG and GCD providers, obtaining 9 from the first seeded value, 171, and 72.
 The decoder ran the shared positive and negative vectors, a 32,767-byte output, type and Unicode errors, and all five modules in one program.
+The tokenizer ran all 27 shared vectors, inspected every field in a nested object, extracted a string using its offsets and composed all six modules in one program.
 The sort checks cover the common vectors, input aliases, untouched
 sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production
