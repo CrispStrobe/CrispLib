@@ -39,10 +39,20 @@
         }
         return prngStep(state);
     }
+    var gcdStep;
+    function gcd(a, b) {
+        if (!Number.isInteger(a) || !Number.isInteger(b)) throw new TypeError("gcd requires two integers");
+        if (a < 0 || a > 32767 || b < 0 || b > 32767) return -1;
+        if (!gcdStep) {
+            var bytes = Uint8Array.from(atob("@GCD_WASM@"), function (c) { return c.charCodeAt(0); });
+            gcdStep = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.crisp_gcd;
+        }
+        return gcdStep(a, b);
+    }
     @SEARCH_BINDING@
     @SORT_BINDING@
     @HEX_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto})
+        value: Object.freeze({abiMajor: 1, gcd: gcd, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto})
     });
 })();

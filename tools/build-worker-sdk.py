@@ -28,6 +28,7 @@ def main():
             return base64.b64encode(wasm.read_bytes()).decode("ascii")
 
         crc = compile_module("crc16", "--export=cl_crc16_byte,-z,stack-size=0")
+        gcd = compile_module("gcd", "--export=crisp_gcd,-z,stack-size=0")
         prng = compile_module("prng", "--export=cl_prng_next,-z,stack-size=0")
         search = compile_module("search", "--export=cl_i16_lower_bound,--export=__heap_base,"
                                 "--max-memory=131072,-z,stack-size=1024")
@@ -38,7 +39,7 @@ def main():
                               "--max-memory=131072,-z,stack-size=1024")
 
     worker = (BINDINGS / "worker.js.in").read_text().replace("@CRC16_WASM@", crc)
-    worker = worker.replace("@PRNG_WASM@", prng)
+    worker = worker.replace("@GCD_WASM@", gcd).replace("@PRNG_WASM@", prng)
     search_binding = (BINDINGS / "search.js.in").read_text().replace("@SEARCH_WASM@", search)
     worker = worker.replace("@SEARCH_BINDING@", search_binding)
     sort_binding = (BINDINGS / "sort.js.in").read_text().replace("@SORT_WASM@", sort)
