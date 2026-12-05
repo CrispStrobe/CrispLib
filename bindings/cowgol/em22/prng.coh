@@ -1,8 +1,17 @@
 # SPDX-License-Identifier: MIT
-sub ClPrngNext(state: int16): (result: int16) is
-    @asm "loe ", state;
+sub ClPrngNext(state: int32): (result: int32) is
+    # EM22 C int is 16 bits. Reject out-of-contract 32-bit callers
+    # before narrowing the stack argument.
+    if state < 1 or state > 30268 then
+        result := 0;
+        return;
+    end if;
+    var wordState := state as int16;
+    var wordResult: int16;
+    @asm "loe ", wordState;
     @asm "cal $cl_prng_next";
     @asm "asp 2";
     @asm "lfr 2";
-    @asm "ste ", result;
+    @asm "ste ", wordResult;
+    result := wordResult as int32;
 end sub;

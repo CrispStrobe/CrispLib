@@ -1,11 +1,8 @@
 # SPDX-License-Identifier: MIT
-sub ClPrngNext(state: int16): (result: int16) is
-    var wordState: int32 := state as int32;
-    var wordResult: int32;
-    @asm "loe ", wordState;
+sub ClPrngNext(state: int32): (result: int32) is
+    @asm "loe ", state;
     @asm "cal $cl_prng_next";
     @asm "asp 4";
     @asm "lfr 4";
-    @asm "ste ", wordResult;
-    result := wordResult as int16;
+    @asm "ste ", result;
 end sub;

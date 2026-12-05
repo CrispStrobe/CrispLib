@@ -36,5 +36,6 @@ begin
       clsearch(values, 2, keys[highindex], pos, found, status);
       if (status <> 0) or (found <> 1) or (pos <> ord(i <> j)) then ok := false
     end;
+  ok := ok and (clprngnext(clprngnext(2)) = 28213);
   if ok then writeln('PASCAL MODULES OK') else writeln('PASCAL MODULES FAILED')
 end.

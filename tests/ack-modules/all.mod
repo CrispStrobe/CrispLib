@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 MODULE all;
-IMPORT CrispCRC, CrispSort, CrispSearch;
+IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG;
 FROM InOut IMPORT WriteString, WriteLn;
 VAR values: CrispSort.Values; bytes: CrispCRC.Block;
     i: CARDINAL; hi, lo, status, position, found: INTEGER;
@@ -21,6 +21,7 @@ BEGIN
   ok := ok AND (status = 0);
   CrispSearch.clsearch(values, 6, 8, position, found, status);
   ok := ok AND (status = 0) AND (position = 3) AND (found = 1);
+  ok := ok AND (CrispPRNG.clprngnext(CrispPRNG.clprngnext(values[3])) = 22045);
   IF ok THEN WriteString('M2 MODULES OK') ELSE WriteString('M2 MODULES FAILED') END;
   WriteLn
 END all.

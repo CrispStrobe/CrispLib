@@ -3,6 +3,7 @@
 #include <crisp/prng.h>
 #include <crisp/search.h>
 #include <crisp/sort.h>
+#include <stdio.h>
 
 int main(void)
 {
@@ -24,5 +25,8 @@ int main(void)
         return 1;
     for (i = 0; i < 3; ++i)
         bytes[i] = (cl_u8)samples[i];
-    return cl_crc16(bytes, 3, &crc) != CL_OK || crc != 0x56bd;
+    if (cl_crc16(bytes, 3, &crc) != CL_OK || crc != 0x56bd)
+        return 1;
+    puts("C MODULES OK");
+    return 0;
 }

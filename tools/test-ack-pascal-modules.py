@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Execute one Pascal application using CRC, sort and search on the same block types."""
+"""Execute one Pascal application using CRC, PRNG, sort and search on the same block types."""
 import os
 from pathlib import Path
 import subprocess
@@ -13,15 +13,15 @@ def exercise(args, target, mode, directory):
     machine = target.removesuffix('-wasm')
     flags = [args.ack / 'bin/ack', '-m' + machine, '-.p', '-I' + str(ROOT / 'include'),
              '-I' + str(ROOT / 'pascal/core'), '-I' + str(BINDINGS)]
-    includes = {'standalone': ['crc16.p.inc', 'search.p.inc', 'sort.p.inc'],
-                'mixed': ['crc16-external.p.inc', 'search-external.p.inc', 'sort.p.inc'],
+    includes = {'standalone': ['crc16.p.inc', 'search.p.inc', 'sort.p.inc', 'prng.p.inc'],
+                'mixed': ['crc16-external.p.inc', 'search-external.p.inc', 'sort.p.inc', 'prng-external.p.inc'],
                 'C-backed': ['crisplib-external.p.inc']}
     (directory / 'providers.p.inc').write_text(
         '{ Select the providers used in this application. }\n' + ''.join(f'#include "{filename}"\n' for filename in includes[mode]))
     flags.append('-I' + str(directory))
     sources = [ROOT / 'tests/ack-pascal/modules.p']
-    adapters = {'crc16': 'crc', 'search': 'search', 'sort': 'sort'}
-    external = {'standalone': [], 'mixed': ['crc16', 'search'], 'C-backed': adapters}
+    adapters = {'crc16': 'crc', 'search': 'search', 'sort': 'sort', 'prng': 'prng'}
+    external = {'standalone': [], 'mixed': ['crc16', 'search', 'prng'], 'C-backed': adapters}
     for module in external[mode]:
         sources.extend([BINDINGS / (adapters[module] + '_adapter.c'), ROOT / 'c/core' / (module + '.c')])
     image = directory / 'program'
@@ -32,7 +32,7 @@ def exercise(args, target, mode, directory):
     newline = b'\r\n' if target in ('cpm', 'msdos86') else b'\n'
     if result.stdout != b'PASCAL MODULES OK' + newline or result.stderr:
         raise ValueError(f'{target}: unexpected Pascal output {result}')
-    print(f'{target}: {mode} CRC, sort and search passed, {image.stat().st_size} bytes')
+    print(f'{target}: {mode} CRC, PRNG, sort and search passed, {image.stat().st_size} bytes')
 
 
 if __name__ == '__main__':

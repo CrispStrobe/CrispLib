@@ -139,8 +139,8 @@ def render(schema):
                    for kind, (name, element) in m_types.items() if kind in used_elements]
     if definitions:
         add('bindings/ack/CrispTypes.def',
-        ['(*$F*)', '(* ' + NOTICE + ' *)', 'DEFINITION MODULE CrispTypes;',
-         'TYPE', *definitions, 'END CrispTypes.'])
+            ['(*$F*)', '(* ' + NOTICE + ' *)', 'DEFINITION MODULE CrispTypes;',
+             'TYPE', *definitions, 'END CrispTypes.'])
     add('pascal/core/crisplib-types.p.inc', [notice, *type_section])
     add('bindings/ack/crisplib-external.p.inc', [notice, *includes])
     return files

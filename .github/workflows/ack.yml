@@ -27,9 +27,9 @@ jobs:
             --target cpm --cpm-runner "$ACK_CPM_EMU" \
             --target msdos86 --brickwright-gui "$CRISP_BRICK_GUI" \
             --target em44-wasm --target em22-wasm --em-package "$CRISP_EM_PACKAGE"
-      - name: Run the signed array modules in all ACK languages and runners
+      - name: Run PRNG, search, sort and combined applications in all ACK languages and runners
         run: |
-          for replay in tools/test-search-ack.py tools/test-sort-ack.py tools/measure-sort-ack.py tools/test-ack-pascal-modules.py tools/test-ack-modules.py; do
+          for replay in tools/test-search-ack.py tools/test-sort-ack.py tools/test-prng-ack.py tools/measure-sort-ack.py tools/test-ack-pascal-modules.py tools/test-ack-modules.py; do
             python3 "$replay" \
               --target em44 --target em22 --target linux386 --target cpm --target msdos86 \
               --target em44-wasm --target em22-wasm
