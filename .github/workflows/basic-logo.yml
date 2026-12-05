@@ -127,7 +127,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: 72b024514a4e7f489b3adeb8b9e43121f34939bd
+          ref: 5ddbb7aac531e297fa24f5d2e3357f741f760807
           path: checkouts/installed-logo
           persist-credentials: false
       - name: Run hex, JSON, INI, Q8.8 and Base64 through the installed frontends and browser packages
