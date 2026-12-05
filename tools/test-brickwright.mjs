@@ -55,6 +55,8 @@ for (const [name, file] of Object.entries({
     sortPy: path.join(root, 'tests/sort-brickwright/check.py'),
     prngJs: path.join(root, 'tests/prng-brickwright/check.js'),
     prngPy: path.join(root, 'tests/prng-brickwright/check.py'),
+    iniJs: path.join(root, 'tests/ini-brickwright/check.js'),
+    iniPy: path.join(root, 'tests/ini-brickwright/check.py'),
     jsonJs: path.join(root, 'tests/json-brickwright/check.js'),
     jsonPy: path.join(root, 'tests/json-brickwright/check.py'),
     hexJs: path.join(root, 'tests/hex-brickwright/check.js'),
@@ -127,7 +129,8 @@ try {
         for (const [name, source] of [
             ['javascript', javascript], ['python', python], ['searchJs', javascript], ['searchPy', python],
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
-            ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python]
+            ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python],
+            ['iniJs', javascript], ['iniPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
@@ -140,12 +143,15 @@ try {
     }, {fixtures, integrated: !!args.integrated});
     for (const {name, result} of results) {
         assert.equal(result.status, 'completed', JSON.stringify(result));
-        const expected = name.startsWith('json') ? 'json OK\n' : name.startsWith('hex') ? 'hex OK\n' : name.startsWith('prng') ? 'prng OK\n' : name.startsWith('sort') ? 'sort OK\n' :
+        const expected = name.startsWith('ini') ? 'ini OK\n' : name.startsWith('json') ? 'json OK\n' : name.startsWith('hex') ? 'hex OK\n' : name.startsWith('prng') ? 'prng OK\n' : name.startsWith('sort') ? 'sort OK\n' :
             name.startsWith('search') ? 'search OK\n' : '65535 10673 51700\n51700 51074\n';
         assert.equal(result.output, expected, name);
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.ini',
+                'brickwright-' + language, 'c/core/ini.c', 'tests/ini-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.json',
                 'brickwright-' + language, 'c/core/json.c', 'tests/json-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
@@ -166,7 +172,7 @@ try {
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex and JSON token counts in 24 fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex, JSON tokens and INI lookup in 28 fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }

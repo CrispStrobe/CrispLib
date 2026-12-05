@@ -44,6 +44,18 @@ var $builtinmodule = function () {
             }
             return Sk.builtin.none.none$;
         }),
+        ini_lookup: new Sk.builtin.func(function (document, section, key, capacity) {
+            Sk.builtin.pyCheckArgsLen("ini_lookup", arguments.length, 3, 4);
+            if (!(document instanceof Sk.builtin.str) || !(section instanceof Sk.builtin.str) ||
+                !(key instanceof Sk.builtin.str) || (capacity !== undefined &&
+                (!Sk.builtin.checkInt(capacity) || capacity instanceof Sk.builtin.bool))) {
+                throw new Sk.builtin.TypeError("ini_lookup requires three strings and an integer capacity");
+            }
+            var count = capacity === undefined ? 127 : Sk.builtin.asnum$(capacity);
+            if (!Number.isInteger(count)) return new Sk.builtin.int_(-4);
+            var result = self.crispLib.iniLookup(document.v, section.v, key.v, count);
+            return typeof result === "string" ? new Sk.builtin.str(result) : new Sk.builtin.int_(result);
+        }),
         json_tokens: new Sk.builtin.func(function (text, capacity) {
             Sk.builtin.pyCheckArgsLen("json_tokens", arguments.length, 2, 2);
             if (!(text instanceof Sk.builtin.str) || !Sk.builtin.checkInt(capacity) ||
