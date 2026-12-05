@@ -18,6 +18,9 @@ jobs:
       - run: python3 tools/check-catalog.py
       - run: python3 tools/test-core.py
       - run: python3 tools/test-search-core.py
+      - run: python3 tools/test-sort-core.py
+      - run: python3 tools/generate-ack-bindings.py --check
+      - run: python3 tests/bindings/test-ack-procedures.py
       - run: python3 tools/measure-crc16.py
       - run: python3 tests/catalog/test-coverage.py
       - name: Require execution evidence for every catalog module

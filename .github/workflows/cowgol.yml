@@ -31,6 +31,7 @@ jobs:
         run: |
           python3 tools/test-cowgol.py cgen --cowgol "$COWGOL_SDK"
           python3 tools/test-search-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
+          python3 tools/test-sort-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: emscripten-core/emsdk
@@ -44,6 +45,7 @@ jobs:
           source .tools/emsdk/emsdk_env.sh
           python3 tools/test-cowgol.py wasm --cowgol "$COWGOL_SDK"
           python3 tools/test-search-cowgol.py wasm --cowgol "$COWGOL_SDK"
+          python3 tools/test-sort-cowgol.py wasm --cowgol "$COWGOL_SDK"
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require cowgol
 
@@ -78,7 +80,7 @@ jobs:
       - name: Run EM, Linux i386, CP/M and DOS consumers
         run: |
           common=(--cowgol .tools/cowgol --ack "$ACKDIR")
-          for replay in tools/test-cowgol.py tools/test-search-cowgol.py; do
+          for replay in tools/test-cowgol.py tools/test-search-cowgol.py tools/test-sort-cowgol.py; do
             python3 "$replay" em44 "${common[@]}"
             python3 "$replay" em22 "${common[@]}"
             python3 "$replay" em44-wasm "${common[@]}" --runner-package "$CRISP_EM_PACKAGE"
