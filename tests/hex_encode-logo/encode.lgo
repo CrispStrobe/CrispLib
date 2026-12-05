@@ -1,0 +1,13 @@
+; SPDX-License-Identifier: MIT
+print clhexeput (0 - 1) 0
+print clhexeread 0 (0 - 1)
+print clhexeput 0 0
+print clhexeput 1 255
+print clhexeput 2 128
+print clhexeread 5 (0 - 1)
+print clhexeread 6 (0 - 1)
+repeat 6 [print clhexeread 6 (repcount - 1)]
+print clhexeread 6 6
+print clhexeread 5 0
+print clhexeput 3 12
+print clhexeread 6 (0 - 1)
