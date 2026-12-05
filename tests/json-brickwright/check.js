@@ -16,6 +16,24 @@ for (const [text, capacity] of [[12, 1], ["[]", true], ["[]", 1.5], ["[]", undef
     }
     throw Error("expected TypeError");
 }
+const nested = '{"names":["Ada"]}';
+const wantFields = [[1, 0, 17, 1], [3, 2, 7, 1], [2, 9, 16, 1], [3, 11, 14, 0]];
+for (const [index, fields] of wantFields.entries()) {
+    for (const [field, expected] of fields.entries()) {
+        if (crispLib.jsonTokenField(nested, index, field) !== expected) throw Error("token field");
+    }
+}
+const start = crispLib.jsonTokenField(nested, 3, 1);
+const end = crispLib.jsonTokenField(nested, 3, 2);
+if (nested.slice(start, end) !== "Ada") throw Error("nested value");
+for (const [text, index, field, expected] of [
+    ["[]", 1, 0, -4], ["[]", -1, 0, -4], ["[]", 0, 4, -4], ["[]", 2 ** 32, 0, -4],
+    ["[", 0, 0, -2], ["[}", 0, 0, -1], ["[".repeat(13), 0, 0, -3]
+]) {
+    if (crispLib.jsonTokenField(text, index, field) !== expected) throw Error("field error");
+}
+try { crispLib.jsonTokenField("[]", false, 0); throw Error("expected TypeError"); }
+catch (error) { if (!(error instanceof TypeError)) throw error; }
 // Decode a JSON array and use its token count in the other four modules.
 const bytes = new Uint8Array(5);
 if (crispLib.hexDecodeInto("5B312C325D", bytes) !== 5) throw Error("hex");

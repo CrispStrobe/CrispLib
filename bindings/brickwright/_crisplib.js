@@ -54,6 +54,18 @@ var $builtinmodule = function () {
             var count = Sk.builtin.asnum$(capacity);
             return new Sk.builtin.int_(Number.isInteger(count) ? self.crispLib.jsonTokens(text.v, count) : -4);
         }),
+        json_token_field: new Sk.builtin.func(function (text, index, field) {
+            Sk.builtin.pyCheckArgsLen("json_token_field", arguments.length, 3, 3);
+            if (!(text instanceof Sk.builtin.str) || !Sk.builtin.checkInt(index) ||
+                index instanceof Sk.builtin.bool || !Sk.builtin.checkInt(field) ||
+                field instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("json_token_field requires a string and integer index and field");
+            }
+            var i = Sk.builtin.asnum$(index);
+            var f = Sk.builtin.asnum$(field);
+            if (!Number.isInteger(i) || !Number.isInteger(f)) return new Sk.builtin.int_(-4);
+            return new Sk.builtin.int_(self.crispLib.jsonTokenField(text.v, i, f));
+        }),
         hex_decode_into: new Sk.builtin.func(function (source, output) {
             Sk.builtin.pyCheckArgsLen("hex_decode_into", arguments.length, 2, 2);
             if (!(source instanceof Sk.builtin.str) || !(output instanceof Sk.builtin.list)) {

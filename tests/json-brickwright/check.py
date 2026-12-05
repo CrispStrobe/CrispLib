@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-from crisplib import crc16, hex_decode_into, json_tokens, lower_bound_i16, prng_next, sort_i16
+from crisplib import crc16, hex_decode_into, json_token_field, json_tokens, lower_bound_i16, prng_next, sort_i16
 
 for name, text, capacity, expected in json_vectors:
     assert json_tokens(text, capacity) == expected, name
@@ -15,6 +15,26 @@ for text, capacity in [(12, 1), ("[]", True), ("[]", 1.5), ("[]", None)]:
         json_tokens(text, capacity)
     except TypeError:
         continue
+    raise AssertionError("expected TypeError")
+
+nested = '{"names":["Ada"]}'
+want_fields = [[1, 0, 17, 1], [3, 2, 7, 1], [2, 9, 16, 1], [3, 11, 14, 0]]
+for i, fields in enumerate(want_fields):
+    for field, expected in enumerate(fields):
+        assert json_token_field(nested, i, field) == expected
+start = json_token_field(nested, 3, 1)
+end = json_token_field(nested, 3, 2)
+assert nested[start:end] == "Ada"
+for text, i, field, expected in [
+    ("[]", 1, 0, -4), ("[]", -1, 0, -4), ("[]", 0, 4, -4),
+    ("[]", 2 ** 80, 0, -4), ("[]", 0, -(2 ** 80), -4),
+    ("[", 0, 0, -2), ("[}", 0, 0, -1), ("[" * 13, 0, 0, -3)]:
+    assert json_token_field(text, i, field) == expected
+try:
+    json_token_field("[]", 0, True)
+except TypeError:
+    pass
+else:
     raise AssertionError("expected TypeError")
 
 data = [0] * 5

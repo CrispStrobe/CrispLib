@@ -32,7 +32,7 @@ def main():
         search = compile_module("search", "--export=cl_i16_lower_bound,--export=__heap_base,"
                                 "--max-memory=131072,-z,stack-size=1024")
 
-        json_tokens = compile_module("json", "--export=cl_json_tokens,--export=__heap_base,"
+        json_tokens = compile_module("json", "--export=cl_json_tokens,--export=cl_json_token_field,--export=__heap_base,"
                                      "--max-memory=65536,-z,stack-size=1024")
         hex_decoder = compile_module("hex", "--export=cl_hex_decode,--export=__heap_base,"
                                      "--max-memory=131072,-z,stack-size=1024")
