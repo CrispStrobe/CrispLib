@@ -47,7 +47,9 @@ for (const [name, file] of Object.entries({
     javascript: path.join(root, 'tests/brickwright/check.js'),
     python: path.join(root, 'tests/brickwright/check.py'),
     searchJs: path.join(root, 'tests/search-brickwright/check.js'),
-    searchPy: path.join(root, 'tests/search-brickwright/check.py')
+    searchPy: path.join(root, 'tests/search-brickwright/check.py'),
+    sortJs: path.join(root, 'tests/sort-brickwright/check.js'),
+    sortPy: path.join(root, 'tests/sort-brickwright/check.py')
 })) fixtures[name] = await fs.readFile(file, 'utf8');
 const vectorFile = await fs.readFile(path.join(root, 'tests/vectors/search.tsv'), 'utf8');
 const vectors = vectorFile.trimEnd().split('\n').slice(1).map(line => {
@@ -57,6 +59,14 @@ const vectors = vectorFile.trimEnd().split('\n').slice(1).map(line => {
 fixtures.searchJs = 'const vectors = ' +
     JSON.stringify(vectors.map(([a, k, p, f]) => [a, k, p, Boolean(f)])) + ';\n' + fixtures.searchJs;
 fixtures.searchPy = 'vectors = ' + JSON.stringify(vectors) + '\n' + fixtures.searchPy;
+const sortFile = await fs.readFile(path.join(root, 'tests/vectors/sort.tsv'), 'utf8');
+const parseItems = field => field ? field.split(',').map(Number) : [];
+const sortVectors = sortFile.split('\n').slice(1).filter(Boolean).map(line => {
+    const [, input, first, limit, output] = line.split('\t');
+    return [parseItems(input), Number(first), Number(limit), parseItems(output)];
+});
+fixtures.sortJs = 'const vectors = ' + JSON.stringify(sortVectors) + ';\n' + fixtures.sortJs;
+fixtures.sortPy = 'vectors = ' + JSON.stringify(sortVectors) + '\n' + fixtures.sortPy;
 const {chromium} = await import(args.playwright ?
     pathToFileURL(path.resolve(args.playwright)).href : 'playwright');
 const browser = await chromium.launch({executablePath: args.browser, headless: true});
@@ -65,7 +75,7 @@ try {
     const page = await context.newPage();
     await page.route('http://crisplib.test/**', async route => {
         const resource = new URL(route.request().url()).pathname;
-        if (resource === '/') return route.fulfill({body: '<title>CRC16 fixture</title>', contentType: 'text/html'});
+        if (resource === '/') return route.fulfill({body: '<title>CrispLib worker fixture</title>', contentType: 'text/html'});
         if (!sources.has(resource)) return route.abort();
         await route.fulfill({body: sources.get(resource), contentType: 'text/javascript'});
     });
@@ -86,7 +96,8 @@ try {
         const python = workers.createPythonWorkerSource({core: fixtures.core, stdlib});
         const results = [];
         for (const [name, source] of [
-            ['javascript', javascript], ['python', python], ['searchJs', javascript], ['searchPy', python]
+            ['javascript', javascript], ['python', python], ['searchJs', javascript], ['searchPy', python],
+            ['sortJs', javascript], ['sortPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
@@ -99,11 +110,15 @@ try {
     }, {fixtures, integrated: !!args.integrated});
     for (const {name, result} of results) {
         assert.equal(result.status, 'completed', JSON.stringify(result));
-        const expected = name.startsWith('search') ? 'search OK\n' : '65535 10673 51700\n51700 51074\n';
+        const expected = name.startsWith('sort') ? 'sort OK\n' :
+            name.startsWith('search') ? 'search OK\n' : '65535 10673 51700\n51700 51074\n';
         assert.equal(result.output, expected, name);
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.sort',
+                'brickwright-' + language, 'c/core/sort.c', 'tests/sort-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.search',
                 'brickwright-' + language, 'c/core/search.c', 'tests/search-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
@@ -112,7 +127,7 @@ try {
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed CRC and search in eight fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search and sort in twelve fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }
