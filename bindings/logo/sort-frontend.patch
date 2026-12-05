@@ -2,8 +2,7 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 index 21a3e96..964a60a 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -768,3 +768,10 @@ if(BUILD_FOR_HOST AND CRISPLIB_SEARCH_ROOT)
-     target_include_directories(logo_core PRIVATE "${CRISPLIB_SEARCH_ROOT}/include")
+@@ -769,2 +769,9 @@ if(BUILD_FOR_HOST AND CRISPLIB_SEARCH_ROOT)
      target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_SEARCH=1)
  endif()
 +
@@ -17,16 +16,13 @@ diff --git a/compiler/compact.c b/compiler/compact.c
 index 319da1c..0463f20 100644
 --- a/compiler/compact.c
 +++ b/compiler/compact.c
-@@ -37,6 +37,7 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
-             fprintf(errors, "%s:%u:%u: compact C89 requires an exact integer from -32767 to 32767\n",
+@@ -38,4 +38,5 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
                      filename, node->line, node->column);
              return false;
 +        case LC_SORT_INDEX: case LC_SORT_AFTER:
          case LC_SEARCH_MID: case LC_SEARCH_STEP:
          case LC_CRC16_HI: case LC_CRC16_LO:
-         case LC_WORD: case LC_VAR: case LC_CALL: case LC_NEG: case LC_REPCOUNT:
-@@ -111,6 +112,9 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
-         repeat_value(e->out, loop);
+@@ -112,4 +113,7 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
          fputc(')', e->out);
          break;
 +    case LC_SORT_INDEX: case LC_SORT_AFTER:
@@ -34,9 +30,7 @@ index 319da1c..0463f20 100644
 +        break;
      case LC_SEARCH_MID: case LC_SEARCH_STEP:
          fprintf(e->out, "cl_logo_search_call(v + %d, %d)", slot, node->op == LC_SEARCH_MID ? 2 : 6);
-         break;
-@@ -223,6 +227,12 @@ bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename,
-             break;
+@@ -224,4 +228,10 @@ bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename,
          }
      }
 +    for (int i = 1; i <= program->node_count; ++i) {
@@ -47,35 +41,29 @@ index 319da1c..0463f20 100644
 +    }
      CompactEmitter e = { out, program, 1 };
      fputs("\n/* Compiled Logo procedures */\n", out);
-     for (int i = 0; i < program->proc_count; ++i) {
 diff --git a/compiler/compiler.h b/compiler/compiler.h
 index c9cc0a4..818db52 100644
 --- a/compiler/compiler.h
 +++ b/compiler/compiler.h
-@@ -21,7 +21,7 @@ typedef enum {
-     LC_NE, LC_EMPTY_P, LC_LIST_P, LC_WORD_P, LC_NUMBER_P, LC_COUNT, LC_ITEM,
+@@ -22,5 +22,5 @@ typedef enum {
      LC_MAKE_LIST, LC_SENTENCE, LC_READWORD, LC_LOWERCASE, LC_NOT, LC_MEMBER_P, LC_IFELSE,
      LC_RANDOM, LC_RERANDOM, LC_SETPOS, LC_SETPC, LC_SETBG, LC_FULLSCREEN, LC_WINDOW, LC_WRAP,
 -    LC_CRC16_HI, LC_CRC16_LO, LC_SEARCH_MID, LC_SEARCH_STEP
 +    LC_CRC16_HI, LC_CRC16_LO, LC_SEARCH_MID, LC_SEARCH_STEP, LC_SORT_INDEX, LC_SORT_AFTER
  } LcOp;
- 
- typedef struct {
+
 diff --git a/compiler/emit.c b/compiler/emit.c
 index 401e6bf..2b9c487 100644
 --- a/compiler/emit.c
 +++ b/compiler/emit.c
-@@ -133,7 +133,7 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
-     }
- 
+@@ -134,5 +134,5 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
+
      int a = n->first, b = e->program->nodes[a].next;
 -    if (n->op == LC_SEARCH_MID || n->op == LC_SEARCH_STEP || n->op == LC_CRC16_HI || n->op == LC_CRC16_LO || n->op == LC_VAR || n->op == LC_CALL || n->op == LC_EMPTY_P ||
 +    if (n->op == LC_SORT_INDEX || n->op == LC_SORT_AFTER || n->op == LC_SEARCH_MID || n->op == LC_SEARCH_STEP || n->op == LC_CRC16_HI || n->op == LC_CRC16_LO || n->op == LC_VAR || n->op == LC_CALL || n->op == LC_EMPTY_P ||
          n->op == LC_COUNT || n->op == LC_ITEM || n->op == LC_NUMBER_P ||
          n->op == LC_MAKE_LIST || n->op == LC_SENTENCE ||
-         n->op == LC_RANDOM || n->op == LC_READWORD || n->op == LC_LOWERCASE || n->op == LC_NOT || n->op == LC_MEMBER_P ||
-@@ -221,6 +221,12 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
-         string_literal(e->out, n->text);
+@@ -222,4 +222,10 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
          fprintf(e->out, ", value%d))", a);
          break;
 +    case LC_SORT_INDEX: case LC_SORT_AFTER:
@@ -86,56 +74,45 @@ index 401e6bf..2b9c487 100644
 +        break;
      case LC_SEARCH_MID: case LC_SEARCH_STEP:
          fputs("cl_logo_search_call(run, (const LgValue[]){", e->out);
-         for (int input = a; input; input = e->program->nodes[input].next)
-@@ -432,13 +438,14 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
- {
+@@ -433,5 +439,5 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
      Emitter e = { .out = out, .program = program };
      bool lists = false, empty_list = false, readword = false;
 -    bool seeded_random = false, stages_inputs = false, crc16 = false, search = false;
 +    bool seeded_random = false, stages_inputs = false, crc16 = false, search = false, sort = false;
      for (int i = 1; i <= program->node_count; i++) {
          LcOp op = program->nodes[i].op;
-         if (op == LC_LIST) {
-             lists = true;
+@@ -440,4 +446,5 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
              if (!program->nodes[i].first) empty_list = true;
          }
 +        if (op == LC_SORT_INDEX || op == LC_SORT_AFTER) sort = true;
          if (op == LC_SEARCH_MID || op == LC_SEARCH_STEP) search = true;
          if (op == LC_CRC16_HI || op == LC_CRC16_LO) crc16 = true;
-         if (op == LC_READWORD) readword = true;
-@@ -455,6 +462,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
-         if (fwrite(lc_pcg_runtime, 1, sizeof lc_pcg_runtime, out) != sizeof lc_pcg_runtime) return false;
+@@ -456,4 +463,5 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
      }
      if (fwrite(lc_runtime, 1, sizeof lc_runtime, out) != sizeof lc_runtime) return false;
 +    if (sort) fputs("\n#include \"bindings/logo/sort-rich.h\"\n", out);
      if (search) fputs("\n#include \"bindings/logo/search-rich.h\"\n", out);
      if (crc16) fputs("\n#include \"bindings/logo/rich.h\"\n", out);
-     if (empty_list) fputs("\nstatic const LgValue lg_nil[] = { { .kind = LG_NO_OUTPUT } };\n", out);
 diff --git a/compiler/frontend.c b/compiler/frontend.c
 index 1a92b48..78872b9 100644
 --- a/compiler/frontend.c
 +++ b/compiler/frontend.c
-@@ -145,6 +145,9 @@ typedef struct {
- } Builtin;
- 
+@@ -146,4 +146,7 @@ typedef struct {
+
  static const Builtin builtins[] = {
 +#ifdef CRISPLIB_LOGO_SORT
 +    {"clsortindex", LC_SORT_INDEX, 1, false}, {"clsortafter", LC_SORT_AFTER, 4, false},
 +#endif
  #ifdef CRISPLIB_LOGO_SEARCH
      {"clsearchmid", LC_SEARCH_MID, 2, false}, {"clsearchstep", LC_SEARCH_STEP, 6, false},
- #endif
-@@ -266,6 +269,8 @@ static int call(Parser *p, CallForm form, unsigned depth, bool tail)
-         *next = input;
+@@ -267,4 +270,6 @@ static int call(Parser *p, CallForm form, unsigned depth, bool tail)
          next = &p->program->nodes[input].next;
      }
 +    if ((op == LC_SORT_INDEX || op == LC_SORT_AFTER) && i != arity)
 +        fail_at(p, token, "wrong number of inputs for the sort reporter");
      if ((op == LC_SEARCH_MID || op == LC_SEARCH_STEP) && i != arity)
          fail_at(p, token, "wrong number of inputs for the search reporter");
-     if ((op == LC_CRC16_HI || op == LC_CRC16_LO) && i != 3)
-@@ -343,7 +348,8 @@ static int primary(Parser *p, unsigned depth, bool tail)
-             if (builtin && (builtin->op == LC_MAKE_LIST || builtin->op == LC_SENTENCE ||
+@@ -344,5 +349,6 @@ static int primary(Parser *p, unsigned depth, bool tail)
                              builtin->op == LC_RANDOM || builtin->op == LC_CRC16_HI ||
                              builtin->op == LC_CRC16_LO || builtin->op == LC_SEARCH_MID ||
 -                            builtin->op == LC_SEARCH_STEP))
@@ -143,13 +120,11 @@ index 1a92b48..78872b9 100644
 +                            builtin->op == LC_SORT_AFTER))
                  inner = call(p, PAREN_REPORTER, depth + 1, false);
              else if (prim && (prim->default_args != 0 ||
-                               !infix(lexer_peek_token(&p->lexer).type, &op)))
 diff --git a/core/primitives.c b/core/primitives.c
 index ac2a686..0da8553 100644
 --- a/core/primitives.c
 +++ b/core/primitives.c
-@@ -84,6 +84,10 @@ void primitives_init(void)
-     primitives_exceptions_init();
+@@ -85,4 +85,8 @@ void primitives_init(void)
      primitives_logical_init();
      primitives_bitwise_init();
 +#ifdef CRISPLIB_LOGO_SORT
@@ -158,22 +133,37 @@ index ac2a686..0da8553 100644
 +#endif
  #ifdef CRISPLIB_LOGO_SEARCH
      extern void cl_logo_register_search(void);
-     cl_logo_register_search();
+diff --git a/docs/LOGO-COMPILER.md b/docs/LOGO-COMPILER.md
+index fd62963..3e19956 100644
+--- a/docs/LOGO-COMPILER.md
++++ b/docs/LOGO-COMPILER.md
+@@ -468,2 +468,14 @@ high byte and an unsigned low byte. The rich dialect also has a supplied list
+ reader. The browser worker builder accepts `--with-crisplib-search` using the
+ named SDK inputs documented in the [supplier guide](https://github.com/CrispStrobe/CrispLib/blob/work/i16-search-consumers/docs/search-basic-logo.md).
++
++## Bounded signed-16 sort
++
++Use `-DCRISPLIB_SORT_ROOT="$SDK"` for the host compiler and interpreter or
++`--with-crisplib-sort` for the browser interpreter. The SDK supplies
++`clsort capacity first limit` for indexed, writable data and the rich
++`clsortlist entries first limit` for lists of signed-high/unsigned-low
++pairs. Both use zero-based, half-open bounds and return status in `clstatus`.
++The list routine places its result in `clsorted`. Generated C links the
++SDK's `c/core/sort.c` with `-I"$SDK" -I"$SDK/include"`.
++
++[Supplier revision](https://github.com/CrispStrobe/CrispLib/tree/08c26a51778de3a2a2a24c6f5822eb4b8474a530).
 diff --git a/scripts/build_wasm.py b/scripts/build_wasm.py
 index 3c8696d..9a1a8a8 100644
 --- a/scripts/build_wasm.py
 +++ b/scripts/build_wasm.py
-@@ -106,6 +106,8 @@ def main():
-     parser = argparse.ArgumentParser(description=__doc__)
+@@ -107,4 +107,6 @@ def main():
      parser.add_argument("--emcc", default=os.environ.get("EMCC", "emcc"))
      parser.add_argument("--output", type=Path, default=ROOT / "web/runtime")
 +    parser.add_argument("--with-crisplib-sort", action="store_true",
 +                        help="compile the bounded signed sort under core/crisplib")
      parser.add_argument("--with-crisplib-search", action="store_true",
                          help="compile the reviewed indexed search under core/crisplib")
-     parser.add_argument("--with-crisplib-crc16", action="store_true",
-@@ -143,6 +145,11 @@ def main():
-         feature_flags.append("-DCRISPLIB_LOGO_SEARCH=1")
+@@ -144,4 +146,9 @@ def main():
          if "-Icore/crisplib/include" not in feature_flags:
              feature_flags.append("-Icore/crisplib/include")
 +    if args.with_crisplib_sort:
@@ -183,4 +173,28 @@ index 3c8696d..9a1a8a8 100644
 +            feature_flags.append("-Icore/crisplib/include")
      if not sources or len(set(sources)) != len(sources):
          raise ValueError("empty or duplicate source inventory")
-     for name in sources:
+diff --git a/tests/test_compiler.py b/tests/test_compiler.py
+index 19cf20f..9224507 100644
+--- a/tests/test_compiler.py
++++ b/tests/test_compiler.py
+@@ -58,4 +58,20 @@ class CompilerTests(unittest.TestCase):
+                     self.assertIn(f'bindings/logo/search-{header}.h', self.generated.read_text())
+
++    def test_sort_reporters_follow_interpreter_configuration(self):
++        self.source.write_text("print clsortindex 2\nprint clsortafter 127 255 -128 0\n")
++        oracle = execute([ORACLE, self.source], self.cwd)
++        if oracle.returncode == 0:
++            self.assertEqual(oracle.stdout, b"2\n1\n")
++        else:
++            self.assertIn(b"clsortindex", oracle.stderr.lower())
++        for target, header in (("c99", "rich"), ("c89", "compact")):
++            result = execute([COMPILER, "--target", target, self.source, "-o", self.generated], self.cwd)
++            with self.subTest(target=target):
++                if oracle.returncode:
++                    self.assertNotEqual(result.returncode, 0)
++                else:
++                    self.assertEqual(result.returncode, 0, result.stderr)
++                    self.assertIn(f'bindings/logo/sort-{header}.h', self.generated.read_text())
++
+     def compile_logo(self):
+         return execute([COMPILER, self.source, "-o", self.generated], self.cwd)
