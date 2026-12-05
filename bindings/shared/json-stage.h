@@ -10,6 +10,9 @@ static cl_u8 cl_front_json_bytes[CL_JSON_MAX_BYTES];
 static int cl_front_json_last_length = -1;
 static int cl_front_json_used;
 
+/* A host that runs several programs in one process resets before each run. */
+#define CL_FRONT_JSON_RESET() do { cl_front_json_used = 0; cl_front_json_last_length = -1; } while (0)
+
 static int cl_front_json_put(long index, long byte)
 {
     cl_front_json_last_length = -1;

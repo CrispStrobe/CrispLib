@@ -352,3 +352,233 @@ index 4d617e2..2ab1adf 100644
      static const char name[] = "_crispSimulation";
      const size_t length = sizeof(name) - 1;
      if (!simulation_enabled || strncmp((const char *)esi, name, length) != 0 ||
+diff --git a/scripts/build-wasm.mjs b/scripts/build-wasm.mjs
+index 05b990c..513f484 100644
+--- a/scripts/build-wasm.mjs
++++ b/scripts/build-wasm.mjs
+@@ -8,6 +8,7 @@ import {dirname, join, resolve} from 'node:path';
+ import {fileURLToPath} from 'node:url';
+ import {patchWasmUpstream} from '../wasm/patch-upstream.mjs';
+ import {WASM_LOCAL_INPUTS, WASM_UPSTREAM_INPUTS} from '../wasm/build-inputs.mjs';
++import {jsonBuildInputs, jsonNotices} from '../src/crisplib-json-package.mjs';
+ import {resolveToolCommand} from '../src/toolchain-command.mjs';
+ 
+ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+@@ -18,10 +19,7 @@ const lock = JSON.parse(readFileSync(join(root, 'upstream.lock.json'), 'utf8')).
+ const toolchain = JSON.parse(readFileSync(join(root, 'wasm/toolchain.lock.json'), 'utf8')).emscripten;
+ const emcc = process.env.EMCC || 'emcc';
+ const jsonRoot = process.env.CRISPLIB_JSON_ROOT ? resolve(process.env.CRISPLIB_JSON_ROOT) : null;
+-const jsonFiles = ['include/crisp/types.h', 'include/crisp/json.h', 'c/core/json.c',
+-    'bindings/shared/json-stage.h', 'vendor/jsmn/jsmn.h', 'vendor/jsmn/LICENSE', 'LICENSE'];
+-const digest = (directory, path) => createHash('sha256').update(readFileSync(join(directory, path))).digest('hex');
+-const jsonInputs = jsonRoot ? jsonFiles.map(path => ({path, sha256: digest(jsonRoot, path)})) : [];
++const jsonInputs = jsonRoot ? jsonBuildInputs(jsonRoot) : [];
+ const selected = new Set(WASM_UPSTREAM_INPUTS);
+ const localSourceInputs = WASM_LOCAL_INPUTS.map(path => ({path,
+     sha256: createHash('sha256').update(readFileSync(join(root, path))).digest('hex')}));
+@@ -107,7 +105,8 @@ const settings = [
+     '-sSTACK_SIZE=2097152', '-sINITIAL_MEMORY=67108864', '-sALLOW_MEMORY_GROWTH=0',
+     '-sFILESYSTEM=0', '-sDYNAMIC_EXECUTION=0', '-sALLOW_TABLE_GROWTH=0',
+     '-sASSERTIONS=1', '-sSTACK_OVERFLOW_CHECK=2', '-sABORTING_MALLOC=0',
+-    '-sEXPORTED_FUNCTIONS=["_crisp_run","_crisp_simulation_abi","_malloc","_free"]',
++    '-sEXPORTED_FUNCTIONS=' + JSON.stringify(['_crisp_run', '_crisp_simulation_abi', '_malloc', '_free',
++        ...(jsonRoot ? ['_crisp_json_abi'] : [])]),
+     '-sEXPORTED_RUNTIME_METHODS=["ccall"]'
+ ];
+ runCompiler([...objects, ...settings, '-o', output]);
+@@ -135,11 +134,8 @@ for (const notice of toolchain.notices) {
+     writeFileSync(join(work, 'licenses', notice.path.split('/').at(-1)), readFileSync(join(root, notice.path)));
+ }
+ if (jsonRoot) {
+-    for (const input of jsonInputs) {
+-        if (digest(jsonRoot, input.path) !== input.sha256)
+-            throw new Error('CrispLib input changed during compilation: ' + input.path);
+-    }
+-    for (const [path, name] of [['vendor/jsmn/LICENSE', 'JSMN-LICENSE.txt'], ['LICENSE', 'CRISPLIB-LICENSE.txt']])
++    jsonBuildInputs(jsonRoot);
++    for (const [name, path] of Object.entries(jsonNotices))
+         writeFileSync(join(work, 'licenses', name), readFileSync(join(jsonRoot, path)));
+ }
+ for (const input of localSourceInputs) {
+diff --git a/scripts/stage-release.mjs b/scripts/stage-release.mjs
+index b3fcb4a..bd73775 100644
+--- a/scripts/stage-release.mjs
++++ b/scripts/stage-release.mjs
+@@ -12,6 +12,7 @@
+ // version, so a release cannot be named for a different version than it ships.
+ // The output layout is fixed and asserted (releaseFiles below); a consumer
+ // pins each file by its SHA256SUMS line.
++import {jsonRuntimeNotices} from '../src/crisplib-json-package.mjs';
+ import {createHash} from 'node:crypto';
+ import {mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync} from 'node:fs';
+ import {basename, join, resolve} from 'node:path';
+@@ -23,10 +24,10 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+ const json = path => JSON.parse(readFileSync(path, 'utf8'));
+ 
+ /** The exact release layout, derived from the locks rather than listed twice. */
+-export function releaseFiles(repo = root) {
++export function releaseFiles(repo = root, providerNotices = []) {
+     const toolchain = json(join(repo, 'wasm/toolchain.lock.json')).emscripten;
+     return ['crispbasic.mjs', 'crispbasic.wasm', 'build.json', 'BBCSDL-LICENSE.txt',
+-        ...toolchain.notices.map(n => basename(n.path)), 'SHA256SUMS'];
++        ...toolchain.notices.map(n => basename(n.path)), ...providerNotices, 'SHA256SUMS'];
+ }
+ 
+ export function stageRelease({from, out, tag, repo = root}) {
+@@ -63,10 +64,12 @@ export function stageRelease({from, out, tag, repo = root}) {
+         const name = basename(notice.path);
+         take(name, read(join('licenses', name)), notice.sha256, notice.path);
+     }
++    const providerNotices = jsonRuntimeNotices(assets.get('crispbasic.wasm'), build, from);
++    for (const {name, bytes} of providerNotices) assets.set(name, bytes);
+     const sums = [...assets].map(([name, bytes]) => `${sha256(bytes)}  ${name}\n`).join('');
+     assets.set('SHA256SUMS', Buffer.from(sums));
+     const layout = [...assets.keys()];
+-    const want = releaseFiles(repo);
++    const want = releaseFiles(repo, providerNotices.map(notice => notice.name));
+     if (JSON.stringify([...layout].sort()) !== JSON.stringify([...want].sort())) {
+         throw new Error(`release layout ${layout.join(', ')} is not ${want.join(', ')}`);
+     }
+diff --git a/src/bundle.mjs b/src/bundle.mjs
+index 5b5ab63..2b481d8 100644
+--- a/src/bundle.mjs
++++ b/src/bundle.mjs
+@@ -1,4 +1,5 @@
+ // Original code, BSD-3-Clause. Packaging never translates BASIC statements.
++import {jsonRuntimeNotices} from './crisplib-json-package.mjs';
+ import {createHash} from 'node:crypto';
+ import {chmod, link, mkdir, mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
+ import {basename, dirname, extname, join, resolve} from 'node:path';
+@@ -115,6 +116,8 @@ export async function bundle(source, {
+         if (manifest && (manifest.moduleSha256 !== sha256(moduleBytes) || manifest.wasmSha256 !== sha256(wasmBytes))) {
+             throw new Error('WASM runtime does not match its build receipt; rebuild it before bundling');
+         }
++        for (const {name, bytes} of jsonRuntimeNotices(wasmBytes, manifest, dirname(moduleFile)))
++            base.notices.push({path: 'licenses/' + name, text: bytes.toString('utf8')});
+         metadata = {...base, backend: 'bbcsdl-wasm', capabilities: {
+             ...WASM_CAPABILITIES, platforms: ['browser-worker'],
+             execution: {...WASM_CAPABILITIES.execution, timeout: false},
+diff --git a/src/crisplib-json-package.mjs b/src/crisplib-json-package.mjs
+new file mode 100644
+index 0000000..3bc34bc
+--- /dev/null
++++ b/src/crisplib-json-package.mjs
+@@ -0,0 +1,50 @@
++// SPDX-License-Identifier: BSD-3-Clause
++// The optional browser parser and its license files are qualified as one set.
++import {createHash} from 'node:crypto';
++import {readFileSync} from 'node:fs';
++import {join} from 'node:path';
++
++export const jsonInputs = Object.freeze({
++    "include/crisp/types.h": "63918b3702b0502f695aa34b589bc672fec4f49d86cc4d09120a5a2f1947e214",
++    "include/crisp/json.h": "1c457bf3d5699c7755836d84c9933e40f4dd0e893cfb32339ecd7e2e68dd7c1e",
++    "c/core/json.c": "1eef3c95f739ca41dc86266a8222560808e37e85c718383411bbb49ebedebfea",
++    "bindings/shared/json-stage.h": "016e60e95e51b40a2e9c3cb8a91b90e0cc92fc098de17d4a2bc6e725c9fd1179",
++    "vendor/jsmn/jsmn.h": "fb9aa7b57e88c736d0d4faca70c181823f289183331c772672fb733a85e4f38f",
++    "vendor/jsmn/LICENSE": "4675b94a50d2afe811c52785463c854f1156056632cce17cc7133939eac8ed55",
++    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
++});
++export const jsonNotices = Object.freeze({
++    'JSMN-LICENSE.txt': 'vendor/jsmn/LICENSE',
++    'CRISPLIB-LICENSE.txt': 'LICENSE'
++});
++const digest = bytes => createHash('sha256').update(bytes).digest('hex');
++
++export function jsonBuildInputs(directory) {
++    return Object.entries(jsonInputs).map(([path, sha256]) => {
++        if (digest(readFileSync(join(directory, path))) !== sha256)
++            throw new Error('CrispLib JSON input differs from the qualified revision: ' + path);
++        return {path, sha256};
++    });
++}
++
++export function jsonRuntimeNotices(wasm, receipt, directory) {
++    const optedIn = WebAssembly.Module.exports(new WebAssembly.Module(wasm))
++        .some(entry => entry.kind === 'function' && entry.name === 'crisp_json_abi');
++    const inputs = receipt?.crisplibJsonInputs;
++    if (!optedIn && inputs === undefined) return [];
++    if (!optedIn || !Array.isArray(inputs) || inputs.length !== Object.keys(jsonInputs).length ||
++        !Object.entries(jsonInputs).every(([path, hash]) =>
++            inputs.some(record => record?.path === path && record.sha256 === hash)))
++        throw new Error('JSON runtime and qualified CrispLib input receipt must match');
++    return Object.entries(jsonNotices).map(([name, source]) => {
++        let bytes;
++        try { bytes = readFileSync(join(directory, 'licenses', name)); }
++        catch (error) {
++            if (error.code !== 'ENOENT') throw error;
++            // Flat release assets keep licenses beside the runtime.
++            bytes = readFileSync(join(directory, name));
++        }
++        if (digest(bytes) !== jsonInputs[source]) throw new Error('Incorrect CrispLib notice: ' + name);
++        return {name, bytes};
++    });
++}
+diff --git a/tests/stage-release.test.mjs b/tests/stage-release.test.mjs
+index 1294484..a68ba82 100644
+--- a/tests/stage-release.test.mjs
++++ b/tests/stage-release.test.mjs
+@@ -136,3 +136,28 @@ test('a failed restaging preserves every previously staged byte', t => {
+     assert.deepEqual(readdirSync(fixture.out), before.map(([name]) => name));
+     for (const [name, bytes] of before) assert.deepEqual(readFileSync(join(fixture.out, name)), bytes, name);
+ });
++
++test('JSON-enabled Wasm cannot be staged or bundled without its supplier receipt and notices', async t => {
++    const {from, out} = fakeBuild(t);
++    const {bundle} = await import('../src/bundle.mjs');
++    const {jsonInputs} = await import('../src/crisplib-json-package.mjs');
++    const symbol = Buffer.from('crisp_json_abi');
++    const wasm = Buffer.from([0, 97, 115, 109, 1, 0, 0, 0,
++        1, 4, 1, 96, 0, 0, 3, 2, 1, 0,
++        7, symbol.length + 4, 1, symbol.length, ...symbol, 0, 0,
++        10, 4, 1, 2, 0, 11]);
++    const build = join(from, 'build.json');
++    writeFileSync(join(from, 'crispbasic.wasm'), wasm);
++    editJSON(build, receipt => { receipt.wasmSha256 = sha256(wasm); });
++    const offline = () => bundle('END', {target: 'web', profile: 'headless',
++        modulePath: join(from, 'crispbasic.mjs'), output: join(from, 'app.html')});
++    assert.throws(() => stageRelease({from, out}), /CrispLib input receipt/);
++    await assert.rejects(offline, /CrispLib input receipt/);
++    editJSON(build, receipt => {
++        receipt.crisplibJsonInputs = Object.entries(jsonInputs).map(([path, sha256]) => ({path, sha256}));
++    });
++    writeFileSync(join(from, 'licenses/JSMN-LICENSE.txt'), 'truncated');
++    assert.throws(() => stageRelease({from, out}), /Incorrect CrispLib notice/);
++    await assert.rejects(offline, /Incorrect CrispLib notice/);
++    assert.throws(() => readdirSync(out), /ENOENT/);
++});
+diff --git a/wasm/build-inputs.mjs b/wasm/build-inputs.mjs
+index 294a6c4..ec10c92 100644
+--- a/wasm/build-inputs.mjs
++++ b/wasm/build-inputs.mjs
+@@ -2,6 +2,7 @@
+ // The builder and embedding applications share this freshness contract.
+ export const WASM_LOCAL_INPUTS = Object.freeze([
+     'scripts/build-wasm.mjs',
++    'src/crisplib-json-package.mjs',
+     'src/toolchain-command.mjs',
+     'upstream.lock.json',
+     'wasm/build-inputs.mjs',
+diff --git a/wasm/crispbasic.c b/wasm/crispbasic.c
+index 2ab1adf..dc8b727 100644
+--- a/wasm/crispbasic.c
++++ b/wasm/crispbasic.c
+@@ -151,6 +151,8 @@ static int simulation_integer(VAR value, int minimum, int maximum, int code, hea
+ #ifdef CRISPLIB_JSON
+ #include "bindings/shared/json-stage.h"
+ 
++int crisp_json_abi(void) { return 1; }
++
+ static long crisp_json_arg(VAR value)
+ {
+     if (value.s.t == -1) error(6, NULL);
+@@ -457,6 +459,9 @@ int crisp_run(const unsigned char *source, unsigned int length, int enable_simul
+         return 1;
+     }
+     started = 1;
++#ifdef CRISPLIB_JSON
++    CL_FRONT_JSON_RESET();
++#endif
+     if (enable_simulation != 0 && enable_simulation != 1) {
+         source_error(255, "Invalid simulation capability flag", 0);
+         return 1;

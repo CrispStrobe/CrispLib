@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Run bounded bounded JSON tokenization through native, compiled and browser consumers."""
+"""Run bounded JSON tokenization through native, compiled and browser consumers."""
 import argparse
 import csv
 from itertools import groupby
@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import runpy
 import shutil
+import tarfile
 import tempfile
 
 from catalog_evidence import success
@@ -19,7 +20,6 @@ SDK, run, check, shared = (hex_replay[key] for key in ("SDK", "run", "check", "s
 FIXTURES = {"basic": SDK / "tests/json-basic/count.bas", "logo": SDK / "tests/json-logo/count.lgo"}
 CORE = SDK / "c/core/json.c"
 INCLUDES = [f"-I{SDK}", f"-I{SDK / 'include'}"]
-
 
 
 def programs(language, combined):
@@ -88,12 +88,26 @@ def native(language, tree, opts, work, modules):
         adapters = [SDK / "bindings/basic" / ("interpreter.c" if m == "crc16" else f"{m}-interpreter.c") for m in modules]
         flags = ["-DCL_BBCSDL_CLANG_DISPATCH"] if opts.clang_dispatch else []
         run([opts.cc, "-std=c99", "-shared", "-fPIC", *flags, *INCLUDES, *adapters, *cores, "-o", shim], work)
+        if not opts.combined:
+            # RUN clears BBC BASIC variables and reuses the loaded SYS library.
+            # Persist only the test phase in a scratch file across the three runs.
+            reset = work / "reset.bas"
+            reset.write_text(source(language, """10 f%=OPENIN("phase")
+20 IF f%=0 THEN phase%=1 ELSE phase%=BGET#f%:CLOSE#f%
+30 IF phase%<3 THEN f%=OPENOUT("phase"):BPUT#f%,phase%+1:CLOSE#f%
+40 IF phase%=1 THEN PRINT ;FNcljsonput(0,91):RUN
+50 IF phase%=2 THEN PRINT ;FNcljsonput(1,93):PRINT ;FNcljsonput(0,91):PRINT ;FNcljsonput(1,93):PRINT ;FNcljsontokens(2,1):PRINT ;FNcljsonfield(0,2):RUN
+60 PRINT ;FNcljsonfield(0,2):END
+""", "interpreter", False))
+            check("BASIC clears staged bytes and token fields on RUN", [opts.basic_native, reset],
+                  [0, -4, 0, 0, 1, 2, -4], work, env=dict(os.environ, LD_PRELOAD=str(shim)))
     if not basic:
         build = work / "build"
         roots = ["CRISPLIB_ROOT" if m == "crc16" else f"CRISPLIB_{m.upper()}_ROOT" for m in modules]
-        run(["cmake", "-S", tree, "-B", build, "-DBUILD_FOR_HOST=ON", f"-DCMAKE_C_COMPILER={opts.cc}",
+        run(["cmake", "-S", tree, "-B", build, "-DBUILD_FOR_HOST=ON", "-DBUILD_TESTING=ON", f"-DCMAKE_C_COMPILER={opts.cc}",
              *[f"-D{root}={SDK}" for root in roots]], work)
-        run(["cmake", "--build", build, "--target", "logo", "logoc", "--parallel", "3"], work)
+        run(["cmake", "--build", build, "--target", "logo", "logoc", "test_host_session", "--parallel", "3"], work)
+        run(["ctest", "--test-dir", build, "--output-on-failure", "-R", "^test_host_session$"], work)
 
     def emit(dialect, target="native"):
         if not basic:
@@ -154,14 +168,26 @@ def browser(trees, opts, work, modules):
         for name in required:
             if actual.get(name) != hashlib.sha256((SDK / name).read_bytes()).hexdigest():
                 raise RuntimeError("incorrect BASIC browser input: " + name)
+        # Exercise the distributor entry points before running the interpreter.
+        # Both a flat release and its single-file HTML must carry the MIT notices.
+        frontend = trees["basic"]
+        released = work / "basic-release"
+        run(["node", frontend / "scripts/stage-release.mjs", "--from", opts.basic_wasm, "--out", released], work)
+        html = work / "offline.html"
+        run(["node", frontend / "bin/crispbasic.mjs", "bundle", FIXTURES["basic"], "--target", "web",
+             "--profile", "headless", "--module", released / "crispbasic.mjs", "--output", html], work)
+        page = html.read_text()
+        for notice, path in (("JSMN-LICENSE.txt", "vendor/jsmn/LICENSE"), ("CRISPLIB-LICENSE.txt", "LICENSE")):
+            data = (SDK / path).read_bytes()
+            if (released / notice).read_bytes() != data or json.dumps(data.decode(), ensure_ascii=False)[1:-1] not in page:
+                raise RuntimeError("Incorrect release or offline HTML notice: " + notice)
         for name, key in (("crispbasic.mjs", "moduleSha256"), ("crispbasic.wasm", "wasmSha256")):
             if hashlib.sha256((opts.basic_wasm / name).read_bytes()).hexdigest() != receipt[key]:
                 raise RuntimeError("incorrect BASIC browser artifact: " + name)
-            shutil.copyfile(opts.basic_wasm / name, dest / name)
+            shutil.copyfile(released / name, dest / name)
     if "logo" in trees:
         tree = trees["logo"]
-        web = public / "logo"
-        shutil.copytree(tree / "web", web)
+        runtime = work / "logo-runtime"
         adapters = []
         if opts.combined:
             adapters += ["hex-interpreter.c", "hex-number.h", "prng-interpreter.c", "prng-number.h", "sort-interpreter.c", "sort-arguments.h",
@@ -177,17 +203,27 @@ def browser(trees, opts, work, modules):
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(supplier, dest)
         run(["python3", "scripts/build_wasm.py", *["--with-crisplib-" + m for m in modules],
-             "--emcc", opts.emcc, "--work-dir", work / "link", "--output", web / "runtime"], tree)
-        receipt = json.loads((web / "runtime/build.json").read_text())
+             "--emcc", opts.emcc, "--work-dir", work / "link", "--output", runtime], tree)
+        receipt = json.loads((runtime / "build.json").read_text())
         digests = {item["path"]: item["sha256"] for item in receipt["inputs"]}
         for name, supplier in inputs.items():
             if name in ("LICENSE", "vendor/jsmn/LICENSE"):
                 output = "CRISPLIB-LICENSE.txt" if name == "LICENSE" else "JSMN-LICENSE.txt"
-                if (web / "runtime" / output).read_bytes() != supplier.read_bytes():
+                if (runtime / output).read_bytes() != supplier.read_bytes():
                     raise RuntimeError("incorrect browser license: " + name)
                 continue
             if digests.get("core/crisplib/" + name) != hashlib.sha256(supplier.read_bytes()).hexdigest():
                 raise RuntimeError("incorrect browser build source: " + name)
+        # Serve the distribution a user can install, including its reviewed notices.
+        archive = work / "logo-browser.tar.gz"
+        packager = ["python3", "scripts/package_browser.py"]
+        run([*packager, "build", "--runtime", runtime, "--output", archive], tree)
+        run([*packager, "verify", archive], tree)
+        web = public / "logo"
+        web.mkdir(parents=True)
+        with tarfile.open(archive, "r:gz") as package:
+            package.extractall(web, filter="data")
+        run([*packager, "verify", web], tree)
     cases = [(lang, source(lang, caller, "standalone", opts.combined), expected, False)
              for lang in trees for _, caller, expected in programs(lang, opts.combined)]
     worker["run_workers"](public, cases, opts.chromium)

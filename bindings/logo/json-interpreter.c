@@ -40,6 +40,7 @@ static Result json_field(Evaluator *eval, int argc, Value *values)
 
 void cl_logo_register_json(void)
 {
+    CL_FRONT_JSON_RESET();
     primitive_register("cljsonfield", 2, json_field);
     primitive_register("cljsonput", 2, json_put);
     primitive_register("cljsontokens", 2, json_tokens);

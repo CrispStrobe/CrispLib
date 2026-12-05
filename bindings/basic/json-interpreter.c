@@ -21,6 +21,10 @@ long long cl_basic_sys_json(size_t operation, size_t first,
 #endif
     long a = first <= 255 ? (long)first : -1;
     long b = second <= 255 ? (long)second : -1;
+    if (operation == 3) {
+        CL_FRONT_JSON_RESET();
+        return 0;
+    }
     if (operation == 2) return cl_front_json_field(a, b);
     return operation == 1 ? cl_front_json_put(a, b) : cl_front_json_tokens(a, b);
 }
