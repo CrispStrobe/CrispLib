@@ -1,0 +1,390 @@
+diff --git a/scripts/build-wasm.mjs b/scripts/build-wasm.mjs
+index 74b4e95..c20b4f8 100644
+--- a/scripts/build-wasm.mjs
++++ b/scripts/build-wasm.mjs
+@@ -8,6 +8,7 @@ import {dirname, join, resolve} from 'node:path';
+ import {fileURLToPath} from 'node:url';
+ import {patchWasmUpstream} from '../wasm/patch-upstream.mjs';
+ import {WASM_LOCAL_INPUTS, WASM_UPSTREAM_INPUTS} from '../wasm/build-inputs.mjs';
++import {crc8BuildInputs, crc8Notices} from '../src/crisplib-json-package.mjs';
+ import {q8BuildInputs, q8Notices} from '../src/crisplib-json-package.mjs';
+ import {base64BuildInputs, base64Notices} from '../src/crisplib-json-package.mjs';
+ import {iniBuildInputs, iniNotices, jsonBuildInputs, jsonNotices} from '../src/crisplib-json-package.mjs';
+@@ -20,8 +21,10 @@ const checkout = process.env.CRISP_BASIC_UPSTREAM ? resolve(process.env.CRISP_BA
+ const lock = JSON.parse(readFileSync(join(root, 'upstream.lock.json'), 'utf8')).bbcSDL;
+ const toolchain = JSON.parse(readFileSync(join(root, 'wasm/toolchain.lock.json'), 'utf8')).emscripten;
+ const emcc = process.env.EMCC || 'emcc';
++const crc8Root = process.env.CRISPLIB_CRC8_ROOT ? resolve(process.env.CRISPLIB_CRC8_ROOT) : null;
+ const q8Root = process.env.CRISPLIB_Q8_ROOT ? resolve(process.env.CRISPLIB_Q8_ROOT) : null;
+ const base64Root = process.env.CRISPLIB_BASE64_ROOT ? resolve(process.env.CRISPLIB_BASE64_ROOT) : null;
++const crc8Inputs = crc8Root ? crc8BuildInputs(crc8Root) : [];
+ const q8Inputs = q8Root ? q8BuildInputs(q8Root) : [];
+ const base64Inputs = base64Root ? base64BuildInputs(base64Root) : [];
+ const iniRoot = process.env.CRISPLIB_INI_ROOT ? resolve(process.env.CRISPLIB_INI_ROOT) : null;
+@@ -87,6 +90,7 @@ const includes = ['-I', join(work, 'include'), '-I', join(root, 'wasm')];
+ // LLVM that these pointers may alias ordinary linear-memory pointers: without
+ // this flag it changes overlapping memmove calls into memcpy (string corruption).
+ const memoryFlags = ['-fno-delete-null-pointer-checks'];
++if (crc8Root) includes.push('-DCRISPLIB_CRC8=1', '-I', crc8Root, '-I', join(crc8Root, 'include'));
+ if (q8Root) includes.push('-DCRISPLIB_Q8=1', '-I', q8Root, '-I', join(q8Root, 'include'));
+ if (base64Root) includes.push('-DCRISPLIB_BASE64=1', '-I', base64Root, '-I', join(base64Root, 'include'));
+ if (iniRoot) includes.push('-DCRISPLIB_INI=1', '-I', iniRoot, '-I', join(iniRoot, 'include'));
+@@ -103,6 +107,11 @@ for (const name of ['crispbasic', 'emscripten-host']) {
+     runCompiler(['-O2', '-Wall', '-Wextra', ...memoryFlags, ...includes, '-c', join(root, 'wasm', name + '.c'), '-o', object]);
+     objects.push(object);
+ }
++if (crc8Root) {
++    const object = join(work, 'crisplib-crc8.o');
++    runCompiler(['-O2', ...includes, '-c', join(crc8Root, 'c/core/crc8.c'), '-o', object]);
++    objects.push(object);
++}
+ if (q8Root) {
+     const object = join(work, 'crisplib-q8.o');
+     runCompiler(['-O2', ...includes, '-c', join(q8Root, 'c/core/q8.c'), '-o', object]);
+@@ -132,6 +141,7 @@ const settings = [
+     '-sFILESYSTEM=0', '-sDYNAMIC_EXECUTION=0', '-sALLOW_TABLE_GROWTH=0',
+     '-sASSERTIONS=1', '-sSTACK_OVERFLOW_CHECK=2', '-sABORTING_MALLOC=0',
+     '-sEXPORTED_FUNCTIONS=' + JSON.stringify(['_crisp_run', '_crisp_simulation_abi', '_malloc', '_free',
++        ...(crc8Root ? ['_crisp_crc8_abi'] : []),
+         ...(q8Root ? ['_crisp_q8_abi'] : []),
+         ...(base64Root ? ['_crisp_base64_abi'] : []),
+         ...(iniRoot ? ['_crisp_ini_abi'] : []),
+@@ -162,6 +172,11 @@ mkdirSync(join(work, 'licenses'), {recursive: true});
+ for (const notice of toolchain.notices) {
+     writeFileSync(join(work, 'licenses', notice.path.split('/').at(-1)), readFileSync(join(root, notice.path)));
+ }
++if (crc8Root) {
++    crc8BuildInputs(crc8Root);
++    for (const [name, path] of Object.entries(crc8Notices))
++        writeFileSync(join(work, 'licenses', name), readFileSync(join(crc8Root, path)));
++}
+ if (q8Root) {
+     q8BuildInputs(q8Root);
+     for (const [name, path] of Object.entries(q8Notices))
+@@ -191,6 +206,7 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
+     schemaVersion: 1, backend: 'bbcsdl-wasm', upstreamCommit: lock.commit,
+     compiler, compilerCommand, settings, memoryFlags, sourceInputs: verified, toolchain, imports,
+     localSourceInputs, ...(iniRoot ? {crisplibIniInputs: iniInputs} : {}),
++    ...(crc8Root ? {crisplibCRC8Inputs: crc8Inputs} : {}),
+     ...(q8Root ? {crisplibQ8Inputs: q8Inputs} : {}),
+     ...(base64Root ? {crisplibBase64Inputs: base64Inputs} : {}),
+     ...(jsonRoot ? {crisplibJsonInputs: jsonInputs} : {}),
+diff --git a/src/compile-cli.mjs b/src/compile-cli.mjs
+index baec085..250aa44 100644
+--- a/src/compile-cli.mjs
++++ b/src/compile-cli.mjs
+@@ -16,6 +16,7 @@ By default write program.c and build a native executable with GCC.
+   -o, --output PATH    Executable/firmware path; with --emit-c, the C file path
+   --emit-c            Write target C without invoking a toolchain
+   --emit-project      Export an Arduino SDK project ZIP without building firmware
++  --allow-crisplib-crc8  Enable a CRC-8/SMBUS byte update with --emit-c and CrispLib
+   --allow-crisplib-q8  Enable raw Q8.8 multiplication with --emit-c and CrispLib
+   --allow-crisplib-ini  Enable bounded INI lookups with --emit-c and CrispLib
+   --allow-crisplib-base64  Enable bounded Base64 decoding with --emit-c and CrispLib
+@@ -77,6 +78,7 @@ export async function runCompileCli(
+                 'emit-c': {type: 'boolean'},
+                 'emit-project': {type: 'boolean'},
+                 'allow-file-io': {type: 'boolean'},
++                'allow-crisplib-crc8': {type: 'boolean'},
+                 'allow-crisplib-q8': {type: 'boolean'},
+                 'allow-crisplib-ini': {type: 'boolean'},
+                 'allow-crisplib-base64': {type: 'boolean'},
+@@ -105,7 +107,7 @@ export async function runCompileCli(
+             writeOut(HELP);
+             return;
+         }
+-        const crispLibFlags = ['allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-sort',
++        const crispLibFlags = ['allow-crisplib-crc8', 'allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-sort',
+             'allow-crisplib-prng', 'allow-crisplib-hex', 'allow-crisplib-json', 'allow-crisplib-ini', 'allow-crisplib-q8', 'allow-crisplib-base64'];
+         if (values['list-targets']) {
+             if (positionals.length) throw new Error('--list-targets does not accept a source file');
+@@ -160,6 +162,7 @@ export async function runCompileCli(
+             );
+         }
+         const compiled = compileSource(source, {
++            allowCrispLibCRC8: values['allow-crisplib-crc8'] ?? false,
+             allowCrispLibQ8: values['allow-crisplib-q8'] ?? false,
+             allowCrispLibIni: values['allow-crisplib-ini'] ?? false,
+             allowCrispLibBase64: values['allow-crisplib-base64'] ?? false,
+diff --git a/src/compiler/compact.mjs b/src/compiler/compact.mjs
+index 56e8056..3aaaf17 100644
+--- a/src/compiler/compact.mjs
++++ b/src/compiler/compact.mjs
+@@ -334,9 +334,9 @@ class CompactGenerator {
+         } else if (node.kind === 'prng-next') {
+             const state = this.expression(node.args[0]);
+             value = `(cb_int)cl_basic_prng_next(${state})`;
+-        } else if (node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'search-scalar' || node.kind === 'sort-scalar') {
++        } else if (node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'search-scalar' || node.kind === 'sort-scalar') {
+             const args = node.args.map(arg => this.expression(arg));
+-            const name = node.kind === 'q8-mul' ? 'cl_basic_q8_mul' :
++            const name = node.kind === 'crc8-byte' ? 'cl_basic_crc8' : node.kind === 'q8-mul' ? 'cl_basic_q8_mul' :
+                 node.kind === 'ini-call' ? 'cl_front_ini_' + node.name.slice('FNclini'.length) :
+                 node.kind === 'base64-call' ? 'cl_front_base64_' + node.name.slice('FNclb64'.length) :
+                 node.kind === 'json-call' ? 'cl_front_json_' + node.name.slice('FNcljson'.length) :
+@@ -357,7 +357,7 @@ class CompactGenerator {
+                     node.name === 'SGN' ? `(${argument} < 0 ? (cb_int)-1 : ${argument} > 0 ? (cb_int)1 : (cb_int)0)` : argument;
+             } else this.error(`function ${node.name} is outside the compact integer subset`, node);
+         } else this.error(`${node.name || node.value || node.kind} is outside the compact integer subset`, node);
+-        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'search-scalar' || node.kind === 'sort-scalar' || node.kind === 'prng-next') && this.parser.hasContinuations)
++        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'search-scalar' || node.kind === 'sort-scalar' || node.kind === 'prng-next') && this.parser.hasContinuations)
+             this.emit(`cb_line = ${node.endLine}UL;`);
+         this.emit(`${output} = ${value};`);
+         return output;
+@@ -595,6 +595,7 @@ class CompactGenerator {
+         }
+         return {c: `/* Generated by CrispBASIC's independent compact C89 compiler.\n * Profile: portable-integer, checked signed32; no heap, floating point or interpreter.\n * Source: ${this.prepared.filename.replace(/[\r\n*\/]/g, '_')}\n */\n` +
+             prelude(this.target, this.prepared.lines.at(-1)?.line ?? 1) + compactPlatform(this.target) + runtime +
++            (this.parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-arguments.h"\n' : '') +
+             (this.parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-arguments.h"\n' : '') +
+             (this.parser.hasCrispLibIni ? '\n#include "bindings/shared/ini-stage.h"\n' : '') +
+             (this.parser.hasCrispLibBase64 ? '\n#include "bindings/shared/base64-stage.h"\n' : '') +
+diff --git a/src/compiler/index.mjs b/src/compiler/index.mjs
+index edd9b9d..c6763ad 100644
+--- a/src/compiler/index.mjs
++++ b/src/compiler/index.mjs
+@@ -676,7 +676,7 @@ function expressionTypes(node, functionTypes = null) {
+     // EVAL's result type is the evaluated text's, known only at run time.
+     if (node.kind === 'eval') return NUMBER_RESULT | STRING_RESULT;
+     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
+-    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'search-scalar', 'sort-scalar', 'q8-mul', 'base64-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
++    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'search-scalar', 'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
+         'graphics-width', 'file-open', 'file-query', 'memory-value',
+         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset', 'struct-member-address'].includes(node.kind)) return NUMBER_RESULT;
+     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
+@@ -766,7 +766,7 @@ function endsInlineStatement(statement, terminalKinds) {
+ 
+ class Parser {
+     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibSort = false,
+-        allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibQ8 = false,
++        allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
+         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
+         chainRefusal = defaultChainRefusal, link = null, lowercase = false} = {}) {
+         // A linked program's tokens: the program's, then each library unit's,
+@@ -797,6 +797,7 @@ class Parser {
+         this.allowCrispLibPrng = allowCrispLibPrng;
+         this.allowCrispLibHex = allowCrispLibHex;
+         this.allowCrispLibJson = allowCrispLibJson;
++        this.allowCrispLibCRC8 = allowCrispLibCRC8;
+         this.allowCrispLibQ8 = allowCrispLibQ8;
+         this.allowCrispLibIni = allowCrispLibIni;
+         this.allowCrispLibBase64 = allowCrispLibBase64;
+@@ -1848,6 +1849,14 @@ class Parser {
+             this.hasCrispLibJson = true;
+             return {kind: 'json-call', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
+         }
++        if (t.kind === 'name' && this.allowCrispLibCRC8 && !this.dataExpression && t.value === 'FNclcrc8') {
++            this.i++;
++            this.expect('(');
++            const args = this.list(')', () => this.expression());
++            if (args.length !== 2) this.error('FNclcrc8 expects two arguments', t, 'arity');
++            this.hasCrispLibCRC8 = true;
++            return {kind: 'crc8-byte', args, endLine: this.tokens[this.i - 1].line, t};
++        }
+         if (t.kind === 'name' && this.allowCrispLibQ8 && !this.dataExpression && t.value === 'FNclq8mul') {
+             this.i++;
+             this.expect('(');
+@@ -4182,6 +4191,7 @@ class Generator {
+                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+                 return this.temp(`cb_integer_value(cl_basic_prng_value(${state}))`);
+             }
++            case 'crc8-byte':
+             case 'q8-mul':
+             case 'ini-call':
+             case 'base64-call':
+@@ -4189,7 +4199,7 @@ class Generator {
+             case 'hex-pair':
+             case 'sort-scalar':
+             case 'search-scalar': {
+-                const module = e.kind === 'q8-mul' ? 'q8' : e.kind === 'base64-call' ? 'base64' : e.kind === 'ini-call' ? 'ini' : e.kind === 'json-call' ? 'json' : e.kind === 'hex-pair' ? 'hex' : e.kind === 'sort-scalar' ? 'sort' : 'search';
++                const module = e.kind === 'crc8-byte' ? 'crc8' : e.kind === 'q8-mul' ? 'q8' : e.kind === 'base64-call' ? 'base64' : e.kind === 'ini-call' ? 'ini' : e.kind === 'json-call' ? 'json' : e.kind === 'hex-pair' ? 'hex' : e.kind === 'sort-scalar' ? 'sort' : 'search';
+                 const args = e.args.map(argument => {
+                     const value = this.expression(argument);
+                     const checked = this.fresh(module + '_argument');
+@@ -4197,7 +4207,7 @@ class Generator {
+                     return checked;
+                 });
+                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+-                const name = e.kind === 'q8-mul' ? 'cl_basic_q8_mul' :
++                const name = e.kind === 'crc8-byte' ? 'cl_basic_crc8' : e.kind === 'q8-mul' ? 'cl_basic_q8_mul' :
+                     e.kind === 'ini-call' ? 'cl_front_ini_' + e.name.slice('FNclini'.length) :
+                     e.kind === 'base64-call' ? 'cl_front_base64_' + e.name.slice('FNclb64'.length) :
+                     e.kind === 'json-call' ? 'cl_front_json_' + e.name.slice('FNcljson'.length) :
+@@ -6271,11 +6281,12 @@ class Generator {
+  * values are {filename, source, sha256} with the SHA-256 of the file bytes
+  * the source was decoded from. */
+ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibSort = false,
+-    allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibQ8 = false,
++    allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
+     memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, chainRefusal = defaultChainRefusal, nativeHost = false,
+     libraries = null} = {}) {
+     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
+     if (typeof allowCrispLibCRC16 !== 'boolean') throw new TypeError('allowCrispLibCRC16 must be a boolean');
++    if (typeof allowCrispLibCRC8 !== 'boolean') throw new TypeError('allowCrispLibCRC8 must be a boolean');
+     if (typeof allowCrispLibQ8 !== 'boolean') throw new TypeError('allowCrispLibQ8 must be a boolean');
+     if (typeof allowCrispLibIni !== 'boolean') throw new TypeError('allowCrispLibIni must be a boolean');
+     if (typeof allowCrispLibBase64 !== 'boolean') throw new TypeError('allowCrispLibBase64 must be a boolean');
+@@ -6288,7 +6299,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO
+     const link = linkLibraries(prepared, libraries, tokenize);
+     linkContext = link;
+     const parserOptions = {allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort,
+-        allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibQ8, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link};
++        allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibQ8, allowCrispLibCRC8, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link};
+     const forced = new Set();
+     for (;;) {
+         try {
+@@ -6297,6 +6308,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO
+             const reserved = discovery.definitions.find(def =>
+                 (allowCrispLibCRC16 && def.name === 'FNclcrc16') ||
+                 (allowCrispLibPrng && def.name === 'FNclprngnext') ||
++                (allowCrispLibCRC8 && def.name === 'FNclcrc8') ||
+                 (allowCrispLibQ8 && def.name === 'FNclq8mul') ||
+                 (allowCrispLibHex && def.name === 'FNclhexpair') ||
+                 (allowCrispLibJson && ['FNcljsonput', 'FNcljsontokens', 'FNcljsonfield'].includes(def.name)) ||
+@@ -6345,7 +6357,7 @@ function compileLinkedSource(
+         allowCrispLibPrng = false,
+         allowCrispLibHex = false,
+         allowCrispLibJson = false,
+-        allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibQ8 = false,
++        allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
+         debug = false,
+         libraries = null
+     } = {}
+@@ -6366,7 +6378,7 @@ function compileLinkedSource(
+     const enableNativeGraphics = allowNativeGraphics;
+     if (numericProfile === 'portable-integer') {
+         const parsed = parseCompilerSource(source, {filename, allowFileIO: false, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort,
+-            allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibQ8,
++            allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibQ8, allowCrispLibCRC8,
+             memoryRefusal: memoryRefusalFor(target, numericProfile),
+             sysRefusal: sysRefusalFor(target, numericProfile, false), chainRefusal: chainRefusalFor(target, false)});
+         if (parsed.parser.graphicsToken)
+@@ -6380,7 +6392,7 @@ function compileLinkedSource(
+     if (target !== 'native' && numericProfile !== 'binary64')
+         throw new TypeError('board targets require the binary64 numeric profile');
+     const {prepared, parser, main, link} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort,
+-        allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibQ8,
++        allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibQ8, allowCrispLibCRC8,
+         memoryRefusal: memoryRefusalFor(target, numericProfile), nativeHost: target === 'native',
+         sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics),
+         chainRefusal: chainRefusalFor(target, enableNativeGraphics), libraries});
+@@ -6442,6 +6454,7 @@ typedef long double cb_real;
+             '\n' +
+             (parser.hasEval ? evalPrelude : '') +
+             runtime.replace(/\blong double\b/g, 'cb_real') +
++            (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
+             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
+             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
+             (parser.hasCrispLibBase64 ? '\n#include "bindings/basic/base64-rich.h"\n' : '') +
+diff --git a/src/crisplib-json-package.mjs b/src/crisplib-json-package.mjs
+index f110250..250fdac 100644
+--- a/src/crisplib-json-package.mjs
++++ b/src/crisplib-json-package.mjs
+@@ -30,6 +30,12 @@ export const iniNotices = Object.freeze({
+     'INIH-LICENSE.txt': 'vendor/inih/LICENSE.txt',
+     'CRISPLIB-LICENSE.txt': 'LICENSE'
+ });
++export const crc8Inputs = Object.freeze({
++    "include/crisp/crc8.h": "6fb235c646dd8b4bf1fc63fc09b204667d62bf81f67ca2044788d0e9605d84bc",
++    "c/core/crc8.c": "71504e0a77976c5e64bd075998ebb7cc791a4771bf5d98679367da77ccbdb9a1",
++    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
++});
++export const crc8Notices = Object.freeze({'CRISPLIB-LICENSE.txt': 'LICENSE'});
+ export const q8Inputs = Object.freeze({
+     "include/crisp/types.h": "63918b3702b0502f695aa34b589bc672fec4f49d86cc4d09120a5a2f1947e214",
+     "include/crisp/search.h": "634046ab0b2fc7865e645d76d0c6d8139b24f3164fcb62e56d177ccce6f1da06",
+@@ -58,6 +64,7 @@ function buildInputs(directory, qualified, label) {
+ 
+ export const jsonBuildInputs = directory => buildInputs(directory, jsonInputs, 'JSON');
+ export const base64BuildInputs = directory => buildInputs(directory, base64Inputs, 'Base64');
++export const crc8BuildInputs = directory => buildInputs(directory, crc8Inputs, 'CRC-8/SMBUS');
+ export const q8BuildInputs = directory => buildInputs(directory, q8Inputs, 'Q8.8');
+ export const iniBuildInputs = directory => buildInputs(directory, iniInputs, 'INI');
+ 
+@@ -87,6 +94,8 @@ export function crisplibRuntimeNotices(wasm, receipt, directory) {
+     const notices = [
+         ...runtimeNotices(exports, receipt?.crisplibBase64Inputs, directory,
+             base64Inputs, base64Notices, 'crisp_base64_abi', 'Base64'),
++        ...runtimeNotices(exports, receipt?.crisplibCRC8Inputs, directory,
++            crc8Inputs, crc8Notices, 'crisp_crc8_abi', 'CRC-8/SMBUS'),
+         ...runtimeNotices(exports, receipt?.crisplibQ8Inputs, directory,
+             q8Inputs, q8Notices, 'crisp_q8_abi', 'Q8.8'),
+         ...runtimeNotices(exports, receipt?.crisplibJsonInputs, directory,
+diff --git a/tests/compiler-compact.test.mjs b/tests/compiler-compact.test.mjs
+index cc05f3f..8fb1fd1 100644
+--- a/tests/compiler-compact.test.mjs
++++ b/tests/compiler-compact.test.mjs
+@@ -335,6 +335,18 @@ test('CrispLib INI lookup emits checked calls only for opted-in applications', (
+     }
+ });
+ 
++test('CRC-8/SMBUS is opt-in and consumes two arguments', () => {
++    for (const target of ['native', 'compact-host']) {
++        const options = {target, allowCrispLibCRC8: true};
++        const program = 'PRINT FNclcrc8(0,128)\n';
++        assert.throws(() => compileSource(program, {target}));
++        assert.match(compileSource(program, options).c, /cl_basic_crc8/);
++        assert.throws(() => compileSource('PRINT FNclcrc8(1)\n', options), /expects two arguments/);
++        assert.throws(() => compileSource('END\nDEF FNclcrc8(a,b)=0\n', options), /supplied by CrispLib/);
++        assert.doesNotMatch(compileSource('END\n', options).c, /crc8/);
++    }
++});
++
+ test('raw Q8 multiplication is opt-in and consumes two arguments', () => {
+     for (const target of ['native', 'compact-host']) {
+         const options = {target, allowCrispLibQ8: true};
+diff --git a/wasm/crispbasic.c b/wasm/crispbasic.c
+index 027011b..c8f794c 100644
+--- a/wasm/crispbasic.c
++++ b/wasm/crispbasic.c
+@@ -148,6 +148,40 @@ static int simulation_integer(VAR value, int minimum, int maximum, int code, hea
+     return (int)value.f;
+ }
+ 
++#ifdef CRISPLIB_CRC8
++#include <crisp/crc8.h>
++
++int crisp_crc8_abi(void) { return 1; }
++
++static int crisp_crc8_arg(VAR value)
++{
++    if (value.s.t == -1) error(6, NULL);
++    if (value.i.t == 0) {
++        if (value.i.n >= 0 && value.i.n <= 255) return (int)value.i.n;
++    } else if (value.f >= 0 && value.f <= 255 && trunc(value.f) == value.f) {
++        return (int)value.f;
++    }
++    return -1;
++}
++
++static int crisp_crc8_function(VAR *result)
++{
++    static const char name[] = "clcrc8";
++    const size_t n = sizeof(name) - 1;
++    if (strncmp((const char *)esi, name, n) || (esi[n] != '(' && esi[n] != ' ')) return 0;
++    esi += n;
++    if (nxt() != '(') error(16, NULL);
++    esi++;
++    int a = crisp_crc8_arg(expr());
++    comma();
++    int b = crisp_crc8_arg(expr());
++    braket();
++    result->i.n = crisp_crc8_update(a, b);
++    result->i.t = 0;
++    return 1;
++}
++#endif
++
+ #ifdef CRISPLIB_Q8
+ #include <crisp/q8.h>
+ 
+@@ -308,6 +342,9 @@ static int crisp_json_function(VAR *result)
+  * and stack behavior for every other function name. */
+ int crisp_simulation_function(VAR *result)
+ {
++#ifdef CRISPLIB_CRC8
++    if (crisp_crc8_function(result)) return 1;
++#endif
+ #ifdef CRISPLIB_Q8
+     if (crisp_q8_function(result)) return 1;
+ #endif
