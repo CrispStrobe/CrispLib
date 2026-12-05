@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+sub ClBase64Encode(source: [uint8], length: uint16, dest: [uint8], capacity: uint16):
+        (status: uint8, written: uint16) is
+    @asm "{ cl_size count;";
+    @asm status, " = cl_base64_encode((const cl_u8 *)(uintptr_t)", source, ", ", length,
+         ", (cl_u8 *)(uintptr_t)", dest, ", ", capacity, ", &count);";
+    @asm written, " = (uint16_t)count; }";
+end sub;

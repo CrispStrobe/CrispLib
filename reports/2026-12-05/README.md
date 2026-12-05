@@ -2,7 +2,7 @@
 
 The [Gregorian calendar report](calendar.md) covers the six-module catalog, the nine consumer APIs, the measured ACK link costs and the installed browser worker packages.
 
-The latest [five-module qualification report](hex.md) covers hexadecimal decoding in all nine consumers and links the 45 source-bound records. The four-module results below preserve the earlier PRNG baseline.
+The [eight-module Q8.8 report](q8.md) records all nine consumers, the independent Pascal implementation and the exhaustive C arithmetic oracle. The [seven-module INI report](ini.md) covers bounded configuration lookup, small-target stack and linked code costs, and the installed frontend revisions. The [JSON report](json.md) records the six-module tokenizer milestone, and the [hexadecimal report](hex.md) records the five-module decoder milestone. The PRNG results below describe the earlier four-module baseline.
 
 ## Explicit-state PRNG and four-module integration
 

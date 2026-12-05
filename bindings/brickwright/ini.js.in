@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: MIT */
+var iniInstance;
+function iniLookup(document, section, key, capacity) {
+    if (capacity === undefined) capacity = 127;
+    if (typeof document !== "string" || typeof section !== "string" ||
+        typeof key !== "string" || !Number.isInteger(capacity)) {
+        throw new TypeError("iniLookup requires three strings and an integer capacity");
+    }
+    var length = section.length + key.length + 2 + document.length;
+    if (length > 127 || capacity < 0 || capacity > 127) return -4;
+    if (section.indexOf("\n") >= 0 || key.indexOf("\n") >= 0) return -1;
+
+    if (!iniInstance) {
+        var bytes = Uint8Array.from(atob("@INI_WASM@"), function (c) { return c.charCodeAt(0); });
+        iniInstance = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+    }
+    var request = section + "\n" + key + "\n" + document;
+    var ptr = iniInstance.__heap_base.value;
+    var buffer = new Uint8Array(iniInstance.memory.buffer, ptr, Math.max(length, capacity));
+    for (var i = 0; i < length; ++i) {
+        var code = request.charCodeAt(i);
+        if (code > 127) return -1;
+        buffer[i] = code;
+    }
+    // The copy API permits output to begin at the same address as the request.
+    var written = iniInstance.cl_ini_lookup(ptr, length, ptr, capacity);
+    if (written < 0) return written;
+    return String.fromCharCode.apply(null, buffer.subarray(0, written));
+}

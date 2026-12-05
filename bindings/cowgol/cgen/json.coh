@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+sub ClJsonTokens(source: [uint8], length: uint16, capacity: int16): (result: int16) is
+    @asm result, " = (int16_t)cl_json_tokens((const cl_u8 *)(uintptr_t)",
+         source, ", ", length, ", (int16_t)", capacity, ");";
+end sub;
+
+sub ClJsonTokenField(source: [uint8], length: uint16, index: int16, field: int16):
+        (result: int16) is
+    @asm result, " = (int16_t)cl_json_token_field((const cl_u8 *)(uintptr_t)",
+         source, ", ", length, ", (int16_t)", index, ", (int16_t)", field, ");";
+end sub;

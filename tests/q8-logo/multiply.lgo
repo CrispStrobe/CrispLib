@@ -1,0 +1,3 @@
+print clq8mul 384 384
+print clq8mul (0 - 1) 128
+print clq8mul 32767 (0 - 32767 - 1)

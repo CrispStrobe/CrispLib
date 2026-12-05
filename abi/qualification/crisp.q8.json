@@ -1,0 +1,96 @@
+{
+  "common": [
+    "include/crisp/q8.h",
+    "include/crisp/search.h",
+    "include/crisp/types.h",
+    "tests/vectors/q8.tsv"
+  ],
+  "consumers": {
+    "c": [
+      "tests/q8-c/combined.c",
+      "tests/q8-c/domain.c"
+    ],
+    "pascal": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/q8-abi.h",
+      "bindings/ack/q8-external.p.inc",
+      "bindings/ack/q8_adapter.c",
+      "pascal/core/q8.p.inc",
+      "tests/ack-pascal/modules.p",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/q8-ack/fractions.p",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "tools/test-ack-pascal-modules.py",
+      "tools/test-q8-fractions.py"
+    ],
+    "modula2": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/CrispQ8.def",
+      "bindings/ack/CrispTypes.def",
+      "bindings/ack/q8-abi.h",
+      "bindings/ack/q8_adapter.c",
+      "tests/ack-modules/all.mod",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "tools/test-ack-modules.py"
+    ],
+    "ack-basic": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/q8-abi.h",
+      "bindings/ack/q8_adapter.c",
+      "tests/ack-modules/all.bas",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "tools/test-ack-modules.py"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/q8.coh",
+      "bindings/cowgol/em22/q8.coh",
+      "bindings/cowgol/em44/q8.coh",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/q8-cowgol/combined.cow",
+      "tools/cowgol_replay.py"
+    ],
+    "crispbasic": [
+      "bindings/basic/q8-arguments.h",
+      "bindings/basic/q8-frontend.patch",
+      "bindings/basic/q8-interpreter.bas",
+      "bindings/basic/q8-interpreter.c",
+      "bindings/basic/q8-rich.h",
+      "tests/basic/run-wasi.mjs",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-hex-basic-logo.py",
+      "tools/test-ini-basic-logo.py",
+      "tools/test-json-basic-logo.py"
+    ],
+    "crisplogo": [
+      "bindings/logo/q8-frontend.patch",
+      "bindings/logo/q8-interpreter.c",
+      "bindings/logo/q8-number.h",
+      "bindings/logo/q8-rich.h",
+      "tests/basic/run-wasi.mjs",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-hex-basic-logo.py",
+      "tools/test-ini-basic-logo.py",
+      "tools/test-json-basic-logo.py"
+    ],
+    "brickwright-javascript": [
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py"
+    ],
+    "brickwright-python": [
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py"
+    ]
+  }
+}

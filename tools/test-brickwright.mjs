@@ -36,6 +36,10 @@ for (const [name, file] of Object.entries({
     'workers.js': path.join(gui, 'code-execution-workers.js'),
     'crisplib-worker.js': args.sdk
 })) sources.set('/' + name, await fs.readFile(file, 'utf8'));
+for (const notice of ['LICENSE', 'vendor/jsmn/LICENSE', 'vendor/inih/LICENSE.txt']) {
+    const requiredText = await fs.readFile(path.join(root, notice), 'utf8');
+    assert.ok(sources.get('/crisplib-worker.js').includes(requiredText), 'Missing worker SDK notice: ' + notice);
+}
 if (args.integrated) {
     for (const directory of ['overlay', 'packages']) {
         const installedPath = path.join(args.brickwright, directory, 'scratch-gui/src/lib/crisplib-worker.js');
@@ -57,6 +61,16 @@ for (const [name, file] of Object.entries({
     prngPy: path.join(root, 'tests/prng-brickwright/check.py'),
     calendarJs: path.join(root, 'tests/calendar-brickwright/check.js'),
     calendarPy: path.join(root, 'tests/calendar-brickwright/check.py'),
+    base64_encodeJs: path.join(root, 'tests/base64_encode-brickwright/check.js'),
+    base64_encodePy: path.join(root, 'tests/base64_encode-brickwright/check.py'),
+    base64Js: path.join(root, 'tests/base64-brickwright/check.js'),
+    base64Py: path.join(root, 'tests/base64-brickwright/check.py'),
+    q8Js: path.join(root, 'tests/q8-brickwright/check.js'),
+    q8Py: path.join(root, 'tests/q8-brickwright/check.py'),
+    iniJs: path.join(root, 'tests/ini-brickwright/check.js'),
+    iniPy: path.join(root, 'tests/ini-brickwright/check.py'),
+    jsonJs: path.join(root, 'tests/json-brickwright/check.js'),
+    jsonPy: path.join(root, 'tests/json-brickwright/check.py'),
     hexJs: path.join(root, 'tests/hex-brickwright/check.js'),
     hexPy: path.join(root, 'tests/hex-brickwright/check.py')
 })) fixtures[name] = await fs.readFile(file, 'utf8');
@@ -84,15 +98,35 @@ const calendarFile = await fs.readFile(path.join(root, 'tests/vectors/calendar.t
 const calendarVectors = calendarFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.calendarJs = 'const calendarVectors = ' + JSON.stringify(calendarVectors) + ';\n' + fixtures.calendarJs;
 fixtures.calendarPy = 'calendar_vectors = ' + JSON.stringify(calendarVectors) + '\n' + fixtures.calendarPy;
-const hexFile = await fs.readFile(path.join(root, 'tests/vectors/hex.tsv'), 'utf8');
-const hexVectors = hexFile.split('\n').slice(1).filter(Boolean).map(line => {
-    const [name, input, capacity, status, output] = line.split('\t');
-    return [name, Buffer.from(input, 'hex').toString('latin1'), Number(capacity), Number(status),
-        [...Buffer.from(output, 'hex')]];
+const q8File = await fs.readFile(path.join(root, 'tests/vectors/q8.tsv'), 'utf8');
+const q8Vectors = q8File.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.q8Js = 'const q8Vectors = ' + JSON.stringify(q8Vectors) + ';\n' + fixtures.q8Js;
+fixtures.q8Py = 'q8_vectors = ' + JSON.stringify(q8Vectors) + '\n' + fixtures.q8Py;
+for (const decoder of ['hex', 'base64']) {
+    const text = await fs.readFile(path.join(root, 'tests/vectors', decoder + '.tsv'), 'utf8');
+    const rows = text.split('\n').slice(1).filter(Boolean).map(line => {
+        const [name, input, capacity, status, output] = line.split('\t');
+        return [name, Buffer.from(input, 'hex').toString('latin1'), Number(capacity), Number(status),
+            [...Buffer.from(output, 'hex')]];
+    });
+    // JSON escapes embedded NUL and newline in the source for both languages.
+    fixtures[decoder + 'Js'] = 'const ' + decoder + 'Vectors = ' + JSON.stringify(rows) + ';\n' + fixtures[decoder + 'Js'];
+    fixtures[decoder + 'Py'] = decoder + '_vectors = ' + JSON.stringify(rows) + '\n' + fixtures[decoder + 'Py'];
+}
+// The worker encoder allocates its result. Capacity failures belong to the caller-buffer ABI.
+const encodeFile = await fs.readFile(path.join(root, 'tests/vectors/base64_encode.tsv'), 'utf8');
+const encodeVectors = encodeFile.split('\n').slice(1).map(line => line.split('\t'))
+    .filter(([, , , status]) => Number(status) === 0)
+    .map(([name, input, , , output]) => [name, [...Buffer.from(input, 'hex')], Buffer.from(output, 'hex').toString('ascii')]);
+fixtures.base64_encodeJs = 'const vectors = ' + JSON.stringify(encodeVectors) + ';\n' + fixtures.base64_encodeJs;
+fixtures.base64_encodePy = 'vectors = ' + JSON.stringify(encodeVectors) + '\n' + fixtures.base64_encodePy;
+const jsonFile = await fs.readFile(path.join(root, 'tests/vectors/json.tsv'), 'utf8');
+const jsonVectors = jsonFile.trimEnd().split('\n').slice(1).map(line => {
+    const [name, source, capacity, result] = line.split('\t');
+    return [name, Buffer.from(source, 'hex').toString('latin1'), Number(capacity), Number(result)];
 });
-// Escape controls for both source languages (JSON uses \u0000 for NUL).
-fixtures.hexJs = 'const hexVectors = ' + JSON.stringify(hexVectors) + ';\n' + fixtures.hexJs;
-fixtures.hexPy = 'hex_vectors = ' + JSON.stringify(hexVectors) + '\n' + fixtures.hexPy;
+fixtures.jsonJs = 'const jsonVectors = ' + JSON.stringify(jsonVectors) + ';\n' + fixtures.jsonJs;
+fixtures.jsonPy = 'json_vectors = ' + JSON.stringify(jsonVectors) + '\n' + fixtures.jsonPy;
 const {chromium} = await import(args.playwright ?
     pathToFileURL(path.resolve(args.playwright)).href : 'playwright');
 const browser = await chromium.launch({executablePath: args.browser, headless: true});
@@ -120,11 +154,29 @@ try {
             stdlib += '\n;' + sdk.CRISPLIB_WORKER_SOURCE + '\n' + sdk.CRISPLIB_SKULPT_SOURCE;
         }
         const python = workers.createPythonWorkerSource({core: fixtures.core, stdlib});
+        // Skulpt 1.2.0 can lose a pending return if a time slice expires during
+        // a nested Python import. Check the shipped resolver path independent of timing.
+        const checkedImport = python + `
+            let resolvingCrispLib = false;
+            Sk.onBeforeImport = function (name) {
+                if (name === 'crisplib') resolvingCrispLib = true;
+                if (name === '_crisplib' && resolvingCrispLib) {
+                    throw new Error('crisplib attempted a nested private import');
+                }
+            };
+            Sk.onAfterImport = function (name) {
+                if (name === 'crisplib') resolvingCrispLib = false;
+            };
+        `;
         const results = [];
         for (const [name, source] of [
-            ['javascript', javascript], ['python', python], ['searchJs', javascript], ['searchPy', python],
+            ['javascript', javascript], ['python', checkedImport], ['searchJs', javascript], ['searchPy', python],
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
-            ['hexJs', javascript], ['hexPy', python], ['calendarJs', javascript], ['calendarPy', python]
+            ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python],
+            ['iniJs', javascript], ['iniPy', python], ['q8Js', javascript], ['q8Py', python],
+            ['base64Js', javascript], ['base64Py', python],
+            ['base64_encodeJs', javascript], ['base64_encodePy', python],
+            ['calendarJs', javascript], ['calendarPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
@@ -137,14 +189,29 @@ try {
     }, {fixtures, integrated: !!args.integrated});
     for (const {name, result} of results) {
         assert.equal(result.status, 'completed', JSON.stringify(result));
-        const expected = name.startsWith('calendar') ? 'calendar OK\n' : name.startsWith('hex') ? 'hex OK\n' : name.startsWith('prng') ? 'prng OK\n' : name.startsWith('sort') ? 'sort OK\n' :
-            name.startsWith('search') ? 'search OK\n' : '65535 10673 51700\n51700 51074\n';
+        const module = name.replace(/(?:Js|Py)$/, '');
+        const expected = module === name ? '65535 10673 51700\n51700 51074\n' : module + ' OK\n';
         assert.equal(result.output, expected, name);
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.calendar',
                 'brickwright-' + language, 'c/core/calendar.c', 'tests/calendar-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.base64_encode',
+                'brickwright-' + language, 'c/core/base64_encode.c', 'tests/base64_encode-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.base64',
+                'brickwright-' + language, 'c/core/base64.c', 'tests/base64-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.q8',
+                'brickwright-' + language, 'c/core/q8.c', 'tests/q8-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.ini',
+                'brickwright-' + language, 'c/core/ini.c', 'tests/ini-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.json',
+                'brickwright-' + language, 'c/core/json.c', 'tests/json-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.hex',
                 'brickwright-' + language, 'c/core/hex.c', 'tests/hex-brickwright/' + fixture,
@@ -163,7 +230,7 @@ try {
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex and calendar in twenty-four fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed in ' + results.length + ' fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }

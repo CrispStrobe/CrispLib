@@ -43,7 +43,7 @@ def render(schema):
     includes = []
     notice = '{ ' + NOTICE + ' }'
     m_types = {'i16': ('I16Block', 'INTEGER'), 'octet': ('ByteBlock', 'CHAR')}
-    used_elements = set()
+    used_blocks = set()
 
     def add(path, lines):
         if path.lower() in {name.lower() for name in files}:
@@ -52,8 +52,7 @@ def render(schema):
 
     for module, row in sorted(schema['modules'].items()):
         identifier(module)
-        # The micro PRNG takes and returns one native ACK integer. No array
-        # type or out-parameter is needed to represent this ABI.
+        # Scalar functions use native ACK integers at the foreign boundary.
         if set(row) == {'definition', 'functions'}:
             definition = identifier(row['definition'])
             pascal = [notice]
@@ -86,10 +85,13 @@ def render(schema):
             add(f'bindings/ack/{module}-abi.h', c)
             includes.append(f'#include "{module}-external.p.inc"')
             continue
-        if set(row) != {'definition', 'block', 'procedures'}:
+        if set(row) - {'blockLength'} != {'definition', 'block', 'procedures'}:
             raise ValueError(f'{module}: unsupported ACK v1 binding fields')
         definition = identifier(row['definition'])
         p_type, m_type, element = row['block']
+        length = row.get('blockLength', 16)
+        if type(length) is not int or not 1 <= length <= 32767:
+            raise ValueError(f'{module}: invalid block length {length!r}')
         identifier(p_type)
         identifier(m_type)
         if element not in ('i16', 'octet'):
@@ -99,14 +101,17 @@ def render(schema):
         type_names.add(p_type.lower())
         # CRC uses Pascal's 1-based packed char block. Signed integer blocks
         # start at 0 and must share one named type for VAR parameter identity.
-        layout = 'array[0..15] of integer' if element == 'i16' else 'packed array[1..16] of char'
+        layout = (f'array[0..{length - 1}] of integer' if element == 'i16'
+                  else f'packed array[1..{length}] of char')
         add(f'pascal/core/{module}-type.p.inc', [notice, f'type {p_type} = {layout};'])
         declaration = f'{p_type} = {layouts.get(layout, layout)};'
         type_section.append(('type ' if not type_section else '     ') + declaration)
         layouts.setdefault(layout, p_type)
         includes.append(f'#include "{module}-external.p.inc"')
-        used_elements.add(element)
-        canonical, _ = m_types[element]
+        canonical, m_element = m_types[element]
+        if length != 16:
+            canonical += str(length)
+        used_blocks.add((element, length, canonical, m_element))
         pascal = ['{ ' + NOTICE + ' }']
         modula = ['(*$F*)', '(* ' + NOTICE + ' *)', f'DEFINITION MODULE {definition};',
                   'IMPORT CrispTypes;', f'TYPE {m_type} = CrispTypes.{canonical};']
@@ -142,8 +147,8 @@ def render(schema):
         add(f'bindings/ack/{module}-external.p.inc', pascal)
         add(f'bindings/ack/{definition}.def', modula)
         add(f'bindings/ack/{module}-abi.h', c)
-    definitions = [f'    {name} = ARRAY [0..15] OF {element};'
-                   for kind, (name, element) in m_types.items() if kind in used_elements]
+    definitions = [f'    {name} = ARRAY [0..{length - 1}] OF {element};'
+                   for _, length, name, element in sorted(used_blocks)]
     if definitions:
         add('bindings/ack/CrispTypes.def',
             ['(*$F*)', '(* ' + NOTICE + ' *)', 'DEFINITION MODULE CrispTypes;',

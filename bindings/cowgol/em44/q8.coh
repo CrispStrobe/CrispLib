@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+sub ClQ8MulSat(a: int16, b: int16): (result: int16) is
+    # ACK passes narrow signed scalars in machine-word stack slots.
+    var left: int32 := a as int32;
+    var right: int32 := b as int32;
+    var wordResult: int32;
+    @asm "loe ", right;
+    @asm "loe ", left;
+    @asm "cal $cl_q8_mul_sat";
+    @asm "asp 8";
+    @asm "lfr 4";
+    @asm "ste ", wordResult;
+    result := wordResult as int16;
+end sub;

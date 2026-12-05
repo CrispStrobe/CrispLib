@@ -12,6 +12,37 @@ var $builtinmodule = function () {
         }
         return number;
     }
+    function byteDecoder(name, decode, maximum, groupChars, groupBytes) {
+        return new Sk.builtin.func(function (source, output) {
+            Sk.builtin.pyCheckArgsLen(name, arguments.length, 2, 2);
+            if (!(source instanceof Sk.builtin.str) || !(output instanceof Sk.builtin.list)) {
+                throw new Sk.builtin.TypeError(name + " requires a string and a mutable list");
+            }
+            if (source.v.length > maximum) throw new Sk.builtin.ValueError("source is too long");
+            var bytes = new Uint8Array(Math.min(output.v.length, Math.floor(source.v.length / groupChars) * groupBytes));
+            var written;
+            try {
+                written = decode(source.v, bytes);
+            } catch (error) {
+                if (error instanceof SyntaxError || error instanceof RangeError) {
+                    throw new Sk.builtin.ValueError(error.message);
+                }
+                throw error;
+            }
+            for (var i = 0; i < written; ++i) output.v[i] = new Sk.builtin.int_(bytes[i]);
+            return new Sk.builtin.int_(written);
+        });
+    }
+    function crc16(data, state) {
+        argument(state, 65535, "state");
+        return Sk.misceval.iterFor(Sk.abstr.iter(data), function (octet, previous) {
+            return new Sk.builtin.int_(self.crispLib.crc16Byte(
+                Sk.builtin.asnum$(previous), argument(octet, 255, "octet")));
+        }, state);
+    }
+    crc16.co_varnames = ["data", "state"];
+    crc16.$defaults = [new Sk.builtin.int_(65535)];
+    crc16.co_docstring = new Sk.builtin.str("Return CRC-16/CCITT-FALSE for an iterable of octets.");
     return {
         days_in_month: new Sk.builtin.func(function (year, month) {
             Sk.builtin.pyCheckArgsLen("days_in_month", arguments.length, 2, 2);
@@ -25,6 +56,7 @@ var $builtinmodule = function () {
             }
             return new Sk.builtin.int_(self.crispLib.daysInMonth(dateInteger(year), dateInteger(month)));
         }),
+        crc16: new Sk.builtin.func(crc16),
         lower_bound_i16: new Sk.builtin.func(function (values, key) {
             Sk.builtin.pyCheckArgsLen("lower_bound_i16", arguments.length, 2, 2);
             var target = argument(key, 32767, "key", -32768);
@@ -56,24 +88,57 @@ var $builtinmodule = function () {
             }
             return Sk.builtin.none.none$;
         }),
-        hex_decode_into: new Sk.builtin.func(function (source, output) {
-            Sk.builtin.pyCheckArgsLen("hex_decode_into", arguments.length, 2, 2);
-            if (!(source instanceof Sk.builtin.str) || !(output instanceof Sk.builtin.list)) {
-                throw new Sk.builtin.TypeError("hex_decode_into requires a string and a mutable list");
+        ini_lookup: new Sk.builtin.func(function (document, section, key, capacity) {
+            Sk.builtin.pyCheckArgsLen("ini_lookup", arguments.length, 3, 4);
+            if (!(document instanceof Sk.builtin.str) || !(section instanceof Sk.builtin.str) ||
+                !(key instanceof Sk.builtin.str) || (capacity !== undefined &&
+                (!Sk.builtin.checkInt(capacity) || capacity instanceof Sk.builtin.bool))) {
+                throw new Sk.builtin.TypeError("ini_lookup requires three strings and an integer capacity");
             }
-            if (source.v.length > 65534) throw new Sk.builtin.ValueError("source is too long");
-            var bytes = new Uint8Array(Math.min(output.v.length, Math.floor(source.v.length / 2)));
-            var written;
-            try {
-                written = self.crispLib.hexDecodeInto(source.v, bytes);
-            } catch (error) {
-                if (error instanceof SyntaxError || error instanceof RangeError) {
-                    throw new Sk.builtin.ValueError(error.message);
-                }
-                throw error;
+            var count = capacity === undefined ? 127 : Sk.builtin.asnum$(capacity);
+            if (!Number.isInteger(count)) return new Sk.builtin.int_(-4);
+            var result = self.crispLib.iniLookup(document.v, section.v, key.v, count);
+            return typeof result === "string" ? new Sk.builtin.str(result) : new Sk.builtin.int_(result);
+        }),
+        json_tokens: new Sk.builtin.func(function (text, capacity) {
+            Sk.builtin.pyCheckArgsLen("json_tokens", arguments.length, 2, 2);
+            if (!(text instanceof Sk.builtin.str) || !Sk.builtin.checkInt(capacity) ||
+                capacity instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("json_tokens requires a string and an integer capacity");
             }
-            for (var i = 0; i < written; ++i) output.v[i] = new Sk.builtin.int_(bytes[i]);
-            return new Sk.builtin.int_(written);
+            // Skulpt represents integers outside the JS safe range as decimal strings.
+            var count = Sk.builtin.asnum$(capacity);
+            return new Sk.builtin.int_(Number.isInteger(count) ? self.crispLib.jsonTokens(text.v, count) : -4);
+        }),
+        json_token_field: new Sk.builtin.func(function (text, index, field) {
+            Sk.builtin.pyCheckArgsLen("json_token_field", arguments.length, 3, 3);
+            if (!(text instanceof Sk.builtin.str) || !Sk.builtin.checkInt(index) ||
+                index instanceof Sk.builtin.bool || !Sk.builtin.checkInt(field) ||
+                field instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("json_token_field requires a string and integer index and field");
+            }
+            var i = Sk.builtin.asnum$(index);
+            var f = Sk.builtin.asnum$(field);
+            if (!Number.isInteger(i) || !Number.isInteger(f)) return new Sk.builtin.int_(-4);
+            return new Sk.builtin.int_(self.crispLib.jsonTokenField(text.v, i, f));
+        }),
+        hex_decode_into: byteDecoder("hex_decode_into", self.crispLib.hexDecodeInto, 65534, 2, 1),
+        base64_encode: new Sk.builtin.func(function (source) {
+            Sk.builtin.pyCheckArgsLen("base64_encode", arguments.length, 1, 1);
+            if (!(source instanceof Sk.builtin.bytes) && !(source instanceof Sk.builtin.list) &&
+                !(source instanceof Sk.builtin.tuple)) {
+                throw new Sk.builtin.TypeError("base64_encode requires bytes, a list or a tuple");
+            }
+            if (source.v.length > 49149) throw new Sk.builtin.ValueError("source is too long");
+            var octets = source instanceof Sk.builtin.bytes ? source.v :
+                Uint8Array.from(source.v, function (v) { return argument(v, 255, "octet"); });
+            return new Sk.builtin.str(self.crispLib.base64Encode(octets));
+        }),
+        base64_decode_into: byteDecoder("base64_decode_into", self.crispLib.base64DecodeInto, 65532, 4, 3),
+        q8_mul_sat: new Sk.builtin.func(function (a, b) {
+            Sk.builtin.pyCheckArgsLen("q8_mul_sat", arguments.length, 2, 2);
+            return new Sk.builtin.int_(self.crispLib.q8MulSat(
+                argument(a, 32767, "a", -32768), argument(b, 32767, "b", -32768)));
         }),
         prng_next: new Sk.builtin.func(function (state) {
             Sk.builtin.pyCheckArgsLen("prng_next", arguments.length, 1, 1);

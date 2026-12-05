@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "json.coh";
+var text: uint8[127];
+sub Probe(n: uint16, capacity: int16, expected: int16) is
+    if ClJsonTokens(&text[0], n, capacity) != expected then ExitWithError(); end if;
+end sub;
+Probe(65535, 0, -4);
+Probe(0, -32767, -4);
+
+var nested: uint8[] := {'[', '[', '"', 'a', 'b', '"', ']', ']'};
+sub Field(n: uint16, index: int16, field: int16): (result: int16) is
+    result := ClJsonTokenField(&nested[0], n, index, field);
+end sub;
+var first := Field(8, 2, 1);
+var limit := Field(8, 2, 2);
+if first != 3 or limit != 5 then ExitWithError(); end if;
+if nested[first as uint8] != 'a' or nested[(limit-1) as uint8] != 'b' then ExitWithError(); end if;
+if Field(8, 2, 0) != 3 or Field(8, 2, 3) != 0 or Field(8, 1, 3) != 1 or
+   Field(8, 3, 0) != -4 or Field(8, -1, 0) != -4 or Field(8, 0, 4) != -4 or
+   Field(1, 0, 0) != -2 then ExitWithError(); end if;
+nested[1] := '}';
+if Field(2, 0, 0) != -1 then ExitWithError(); end if;

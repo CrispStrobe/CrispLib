@@ -1,0 +1,15 @@
+print clb64put (0 - 1) 0
+print clb64read 0 (0 - 1)
+print clb64put 0 65
+print clb64put 1 80
+print clb64put 2 43
+print clb64put 3 65
+print clb64read 2 (0 - 1)
+print clb64read 3 (0 - 1)
+print clb64read 3 0
+print clb64read 3 1
+print clb64read 3 2
+print clb64read 3 3
+print clb64read 1 0
+print clb64put 4 65
+print clb64read 3 (0 - 1)

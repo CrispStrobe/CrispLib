@@ -1,0 +1,20 @@
+print cliniput 0 115
+print cliniput 1 10
+print cliniput 2 107
+print cliniput 3 10
+print cliniput 4 91
+print cliniput 5 115
+print cliniput 6 93
+print cliniput 7 10
+print cliniput 8 107
+print cliniput 9 61
+print cliniput 10 111
+print cliniput 11 107
+print clinifield 2 (0 - 1)
+print clinifield 2 0
+print clinifield 2 1
+print clinifield 2 2
+print clinifield 1 (0 - 1)
+print cliniput 0 65
+print cliniput 2 66
+print clinifield 2 (0 - 1)
