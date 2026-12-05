@@ -26,21 +26,55 @@ result values.
 
 Use one of `bindings/cowgol/cgen`, `bindings/cowgol/em44` or
 `bindings/cowgol/em22` on the compiler's include path. On Cgen, include
-`crisp/search.h` when compiling the generated application C, and link the
-C provider object. On EM, compile the provider for the same ACK target as
-the application and pass the compact object with `--link`. The [build
-examples](cowgol.md#build-an-application) show both commands for CRC. For
-search, substitute `tests/search-cowgol/lower-bound.cow`, `c/core/search.c`
-and `crisp/search.h` respectively.
+`crisp/search.h` when compiling the generated application C, and link
+the provider object. Build both with the same aliasing option to support
+Cowgol's typed views of its workspace.
+
+```sh
+python3 "$COWGOL_SDK/bin/cowgol" --emit c -I bindings/cowgol/cgen \
+  tests/search-cowgol/lower-bound.cow -o app.c
+clang -std=c89 -pedantic-errors -O2 -fno-strict-aliasing -Iinclude \
+  -c c/core/search.c -o search.o
+clang -std=gnu99 -O1 -fno-strict-aliasing -fwrapv -Iinclude \
+  -include crisp/search.h app.c search.o -o app
+./app
+```
+
+On EM, compile `c/core/search.c` for the same ACK target as the application
+and pass the compact object with `--link`, as in the
+[CP/M example](cowgol.md#build-an-application).
 
 The wrapper accepts a `uint16` element count. The EM22 C provider rejects
 counts above 32767 because an array of that many two-byte elements cannot
 fit in the 16-bit address space. Available memory and compiler object-size
 limits also constrain actual arrays. Cgen uses a native C `cl_size` for the
-position out parameter. Its C build uses `-fno-strict-aliasing` for both the
-generated workspace and the linked provider. EM22 and EM44 use their model's own word width.
+position out parameter. EM22 and EM44 use their model's own word width.
 Each wrapper returns the checked, bounded position as a Cowgol `uint16`.
 The search uses the original array without allocating or copying its elements.
+
+## Array alignment on Cgen
+
+Cowgol's Cgen frontend assigns two-byte alignment to `int16`. An array
+inherits its element alignment, including when it occurs inside a record.
+The frontend rounds each variable and record field offset up to its type's
+alignment. The linker places procedure workspaces on eight-byte boundaries
+in a `uint64_t` array. These rules allow a native Cowgol `int16` array
+to be read directly by C on both tested Cgen targets.
+[Frontend layout](https://github.com/CrispStrobe/cowgol/blob/b84c89c26694bdb34fba1f37517949404ff2f1ff/src/cowfe/archcgen.coh#L17-L59)
+· [Array types](https://github.com/CrispStrobe/cowgol/blob/b84c89c26694bdb34fba1f37517949404ff2f1ff/src/cowfe/symbols.coh#L53-L64)
+· [Workspace assignment](https://github.com/CrispStrobe/cowgol/blob/b84c89c26694bdb34fba1f37517949404ff2f1ff/src/cowlink/graph.coh#L82-L95)
+
+In the released SDK's output for the standalone fixture, a three-byte
+local starts at workspace byte 544. The following `int16[3]` starts at
+548. Within the second element of a record array, a one-byte marker at
+564 precedes an `int16[3]` at 566. The fixture searches both arrays and
+checks the neighboring bytes. Native CI enables Clang's alignment
+sanitizer on the generated Cowgol application and on the separately
+compiled C provider.
+
+```sh
+python3 tools/test-search-cowgol.py cgen --cowgol "$COWGOL_SDK" --sanitize-alignment
+```
 
 ## Replay
 

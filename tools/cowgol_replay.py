@@ -49,12 +49,13 @@ def cgen(module, args, work, application):
          "-I", BINDINGS / "cgen", "-o", generated, application], work)
     wasm = args.route == "wasm"
     compiler = args.emcc if wasm else args.cc
+    alignment_flags = ["-fsanitize=alignment", "-fsanitize-trap=alignment"] if args.sanitize_alignment else []
     provider = work / "provider.o"
-    run([compiler, "-std=c89", "-pedantic-errors", "-O2", "-fno-strict-aliasing",
+    run([compiler, *alignment_flags, "-std=c89", "-pedantic-errors", "-O2", "-fno-strict-aliasing",
          "-I", ROOT / "include",
          "-c", module.source, "-o", provider], work)
     binary = work / ("fixture.js" if wasm else "fixture")
-    link = [compiler, *CGEN_FLAGS, "-I", ROOT / "include",
+    link = [compiler, *alignment_flags, *CGEN_FLAGS, "-I", ROOT / "include",
             "-include", module.header, generated]
     check_missing_provider([*link, "-o", binary], work, module.symbol)
     run([*link, provider, "-o", binary], work)
@@ -94,6 +95,8 @@ def replay(module, entrypoint):
                                           "em44-wasm", "em22-wasm"])
     parser.add_argument("--cowgol", type=Path, required=True, help="extracted Cowgol desktop SDK for cgen/wasm, source checkout for EM")
     parser.add_argument("--cc", default="clang", help="host C compiler for Cowgol Cgen")
+    parser.add_argument("--sanitize-alignment", action="store_true",
+                        help="trap on misaligned accesses in the native Cgen consumer and C provider (Clang)")
     parser.add_argument("--ack", type=Path, help="ACK installation with bin/ack")
     parser.add_argument("--qemu-i386", help="user-mode runner when i386 ELF execution is unavailable")
     parser.add_argument("--runner-package", "--cpm-package", type=Path, help="Brickwright static/ack-wasm-cpm directory")
@@ -102,6 +105,8 @@ def replay(module, entrypoint):
     parser.add_argument("--node", default="node")
     args = parser.parse_args()
     args.cowgol = args.cowgol.resolve()
+    if args.sanitize_alignment and args.route != "cgen":
+        parser.error("--sanitize-alignment applies to the native Cgen route")
     uses_em = args.route not in ("cgen", "wasm")
     if uses_em:
         if args.ack is None:

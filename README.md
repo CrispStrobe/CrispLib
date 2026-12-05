@@ -13,19 +13,23 @@ CrispLib is designed to work with [ACK](https://github.com/CrispStrobe/ack), [Co
 
 ## Status
 
-The implemented modules are **CRC-16/CCITT-FALSE** and **signed 16-bit lower-bound search**. Search returns the first matching index or the insertion position and an explicit found flag. See the [search API and frontend guide](docs/search.md).
+Both modules run in C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright’s JavaScript and Python consoles.
 
-For CRC-16, its C89 implementation has been called by C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright's JavaScript and Python workers. The standalone Pascal library implements the same checksum independently. The restricted BBC BASIC browser interpreter uses a small BASIC routine with the same interface. Both return `0x29b1` for the ASCII bytes of `123456789`.
+| Module | Example | Where to start |
+| --- | --- | --- |
+| CRC-16/CCITT-FALSE | The ASCII bytes of `123456789` produce `0x29b1`. The C API supports both streaming and bounded buffers. | [CRC-16 API](docs/crc16.md) |
+| Signed 16-bit lower-bound search | In `[-9, -2, -2, 7]`, searching for `-2` returns position 1 and a hit. Searching for `3` returns position 3 and a miss. Positions start at zero. | [Search API and frontend examples](docs/search.md) |
 
-| Start here | What you can run |
-| --- | --- |
-| [Module and C API](docs/crc16.md) | Compile the single C source, stream input one byte at a time, or checksum a bounded buffer. |
-| [Pascal, Modula-2 and ACK BASIC](docs/ack-crc16.md) | Build real language programs for EM22, EM44, i386, CP/M or DOS. |
-| [Cowgol](docs/cowgol.md) | Use the SDK's native C generator or a model-specific EM binding, including Wasm and retro runs. |
-| [CrispBASIC and CrispLogo](docs/basic-logo.md) | Enable the frontend adapter and run the same program through the rich or compact compiler and host interpreter. |
-| [Brickwright](docs/brickwright.md) | Embed the same C provider in the offline JavaScript and Skulpt console workers. |
+The C providers compile as C89. Pascal also has an independent implementation of each algorithm. The restricted BBC BASIC browser interpreter runs BASIC source. Brickwright’s JavaScript and Skulpt workers load the C providers as freestanding Wasm and run offline.
 
-The [module descriptor](abi/modules/crc16.json) points to an executable fixture and replay for each consumer. CI compares those entries with source, fixture and replay hashes recorded after execution. A new descriptor needs its own successful runs for all nine consumers. The [execution record](reports/2026-12-05/README.md) covers the tested routes. The [plan](PLAN.md) records the remaining SDK, platform and packaging work.
+| Consumer | CRC-16 | Signed search |
+| --- | --- | --- |
+| ACK Pascal, Modula-2 and BASIC | [Programs and target matrix](docs/ack-crc16.md) | [Calling conventions and measured images](docs/ack-search.md) |
+| Cowgol | [Cgen and EM bindings](docs/cowgol.md) | [Array and slice examples](docs/search-cowgol.md) |
+| CrispBASIC and CrispLogo | [Compiler and interpreter adapters](docs/basic-logo.md) | [Array and reader interfaces, CP/M limits](docs/search-basic-logo.md) |
+| Brickwright JavaScript and Python | [Offline worker SDK](docs/brickwright.md) | [Arguments, results and memory budget](docs/search.md#browser-memory-and-cost) |
+
+The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. See the [execution reports](reports/2026-12-05/README.md) and [development plan](PLAN.md).
 
 ## Licensing
 

@@ -19,6 +19,33 @@ sub Check(values: [int16], count: uint16, key: int16,
     end if;
 end sub;
 
+# Natural alignment must survive an odd-length local and record field.
+sub CheckOddLayout() is
+    var prefix: uint8[3];
+    var local: int16[3];
+    record Row is
+        marker: uint8;
+        elements: int16[3];
+        tail: uint8;
+    end record;
+    var rows: Row[2];
+    prefix[2] := 123;
+    local[0] := -300;
+    local[1] := 2;
+    local[2] := 750;
+    rows[1].marker := 45;
+    rows[1].elements[0] := -400;
+    rows[1].elements[1] := -3;
+    rows[1].elements[2] := 450;
+    rows[1].tail := 67;
+    Check(&local[0], 3, 2, 0, 1, 1);
+    Check(&rows[1].elements[0], 3, -3, 0, 1, 1);
+    if prefix[2] != 123 or rows[1].marker != 45 or rows[1].tail != 67 then
+        ExitWithError();
+    end if;
+end sub;
+
+CheckOddLayout();
 Check(&sorted[0], @sizeof sorted, -32768, 0, 0, 1);
 Check(&sorted[0], @sizeof sorted, -3, 0, 1, 1);
 Check(&sorted[0], @sizeof sorted, -2, 0, 3, 0);

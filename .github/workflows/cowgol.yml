@@ -30,7 +30,7 @@ jobs:
       - name: Run a linked native application
         run: |
           python3 tools/test-cowgol.py cgen --cowgol "$COWGOL_SDK"
-          python3 tools/test-search-cowgol.py cgen --cowgol "$COWGOL_SDK"
+          python3 tools/test-search-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: emscripten-core/emsdk
