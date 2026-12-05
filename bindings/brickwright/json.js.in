@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: MIT */
+var jsonInstance;
+function jsonTokens(text, capacity) {
+    if (typeof text !== "string" || !Number.isInteger(capacity)) {
+        throw new TypeError("jsonTokens requires a string and an integer capacity");
+    }
+    // Check bounds before Wasm narrows a JavaScript number to i32.
+    if (text.length > 127 || capacity < 0 || capacity > 12) return -4;
+    if (!jsonInstance) {
+        var bytes = Uint8Array.from(atob("@JSON_WASM@"), function (c) { return c.charCodeAt(0); });
+        jsonInstance = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+    }
+    var ptr = jsonInstance.__heap_base.value;
+    var memory = new Uint8Array(jsonInstance.memory.buffer, ptr, text.length);
+    for (var i = 0; i < text.length; ++i) {
+        var code = text.charCodeAt(i);
+        if (code > 127) return -1;
+        memory[i] = code;
+    }
+    return jsonInstance.cl_json_tokens(ptr, text.length, capacity);
+}

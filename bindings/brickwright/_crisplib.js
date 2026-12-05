@@ -44,6 +44,16 @@ var $builtinmodule = function () {
             }
             return Sk.builtin.none.none$;
         }),
+        json_tokens: new Sk.builtin.func(function (text, capacity) {
+            Sk.builtin.pyCheckArgsLen("json_tokens", arguments.length, 2, 2);
+            if (!(text instanceof Sk.builtin.str) || !Sk.builtin.checkInt(capacity) ||
+                capacity instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("json_tokens requires a string and an integer capacity");
+            }
+            // Skulpt represents integers outside the JS safe range as decimal strings.
+            var count = Sk.builtin.asnum$(capacity);
+            return new Sk.builtin.int_(Number.isInteger(count) ? self.crispLib.jsonTokens(text.v, count) : -4);
+        }),
         hex_decode_into: new Sk.builtin.func(function (source, output) {
             Sk.builtin.pyCheckArgsLen("hex_decode_into", arguments.length, 2, 2);
             if (!(source instanceof Sk.builtin.str) || !(output instanceof Sk.builtin.list)) {
