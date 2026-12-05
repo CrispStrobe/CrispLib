@@ -1,0 +1,223 @@
+--- a/ini.c
++++ b/ini.c
+@@ -14,11 +14,6 @@
+ #if defined(_MSC_VER) && !defined(_CRT_SECURE_NO_WARNINGS)
+ #define _CRT_SECURE_NO_WARNINGS
+ #endif
+-
+-#include <stdio.h>
+-#include <ctype.h>
+-#include <string.h>
+-#include <assert.h>
+ 
+ #include "ini.h"
+ 
+@@ -36,17 +31,11 @@
+ #endif
+ #endif
+ 
+-/* Used by ini_parse_string() to keep track of string parsing state. */
+-typedef struct {
+-    const char* ptr;
+-    size_t num_left;
+-} ini_parse_string_ctx;
+-
+ /* Strip whitespace chars off end of given string, in place. end must be a
+    pointer to the NUL terminator at the end of the string. Return s. */
+ static char* ini_rstrip(char* s, char* end)
+ {
+-    while (end > s && isspace((unsigned char)(*--end)))
++    while (end > s && cl_ini_space((unsigned char)(*--end)))
+         *end = '\0';
+     return s;
+ }
+@@ -54,7 +43,7 @@
+ /* Return pointer to first non-whitespace char in given string. */
+ static char* ini_lskip(const char* s)
+ {
+-    while (*s && isspace((unsigned char)(*s)))
++    while (*s && cl_ini_space((unsigned char)(*s)))
+         s++;
+     return (char*)s;
+ }
+@@ -66,13 +55,13 @@
+ {
+ #if INI_ALLOW_INLINE_COMMENTS
+     int was_space = 0;
+-    while (*s && (!chars || !strchr(chars, *s)) &&
+-           !(was_space && strchr(INI_INLINE_COMMENT_PREFIXES, *s))) {
+-        was_space = isspace((unsigned char)(*s));
++    while (*s && (!chars || !cl_ini_find_char(chars, *s)) &&
++           !(was_space && cl_ini_find_char(INI_INLINE_COMMENT_PREFIXES, *s))) {
++        was_space = cl_ini_space((unsigned char)(*s));
+         s++;
+     }
+ #else
+-    while (*s && (!chars || !strchr(chars, *s))) {
++    while (*s && (!chars || !cl_ini_find_char(chars, *s))) {
+         s++;
+     }
+ #endif
+@@ -106,7 +95,7 @@
+ #if INI_ALLOW_REALLOC && !INI_USE_STACK
+     char* new_line;
+ #endif
+-    char section[INI_MAX_SECTION] = "";
++    char section[INI_MAX_SECTION];
+ #if INI_ALLOW_MULTILINE
+     char prev_name[INI_MAX_NAME] = "";
+ #endif
+@@ -121,9 +110,7 @@
+     char abyss[16];  /* Used to consume input when a line is too long. */
+     size_t abyss_len;
+ 
+-    assert(reader != NULL);
+-    assert(stream != NULL);
+-    assert(handler != NULL);
++    section[0] = '\0';
+ 
+ #if !INI_USE_STACK
+     line = (char*)ini_malloc(INI_INITIAL_ALLOC);
+@@ -140,7 +127,7 @@
+ 
+     /* Scan through stream line by line */
+     while (reader(line, (int)max_line, stream) != NULL) {
+-        offset = strlen(line);
++        offset = cl_ini_strlen(line);
+ 
+ #if INI_ALLOW_REALLOC && !INI_USE_STACK
+         while (max_line < INI_MAX_LINE &&
+@@ -156,7 +143,7 @@
+             line = new_line;
+             if (reader(line + offset, (int)(max_line - offset), stream) == NULL)
+                 break;
+-            offset += strlen(line + offset);
++            offset += cl_ini_strlen(line + offset);
+         }
+ #endif
+ 
+@@ -167,7 +154,7 @@
+             while (reader(abyss, sizeof(abyss), stream) != NULL) {
+                 if (!error)
+                     error = lineno;
+-                abyss_len = strlen(abyss);
++                abyss_len = cl_ini_strlen(abyss);
+                 if (abyss_len > 0 && abyss[abyss_len - 1] == '\n')
+                     break;
+             }
+@@ -183,7 +170,7 @@
+ #endif
+         start = ini_rstrip(ini_lskip(start), line + offset);
+ 
+-        if (strchr(INI_START_COMMENT_PREFIXES, *start)) {
++        if (cl_ini_find_char(INI_START_COMMENT_PREFIXES, *start)) {
+             /* Start-of-line comment */
+         }
+ #if INI_ALLOW_MULTILINE
+@@ -268,67 +255,3 @@
+ 
+     return error;
+ }
+-
+-/* See documentation in header file. */
+-int ini_parse_file(FILE* file, ini_handler handler, void* user)
+-{
+-    int error = ini_parse_stream((ini_reader)fgets, file, handler, user);
+-    return ferror(file) ? -3 : error;
+-}
+-
+-/* See documentation in header file. */
+-int ini_parse(const char* filename, ini_handler handler, void* user)
+-{
+-    FILE* file;
+-    int error;
+-
+-    file = fopen(filename, "r");
+-    if (!file)
+-        return -1;
+-    error = ini_parse_file(file, handler, user);
+-    fclose(file);
+-    return error;
+-}
+-
+-/* An ini_reader function to read the next line from a string buffer. This
+-   is the fgets() equivalent used by ini_parse_string(). */
+-static char* ini_reader_string(char* str, int num, void* stream) {
+-    ini_parse_string_ctx* ctx = (ini_parse_string_ctx*)stream;
+-    const char* ctx_ptr = ctx->ptr;
+-    size_t ctx_num_left = ctx->num_left;
+-    char* strp = str;
+-    char c;
+-
+-    if (ctx_num_left == 0 || num < 2)
+-        return NULL;
+-
+-    while (num > 1 && ctx_num_left != 0) {
+-        c = *ctx_ptr++;
+-        ctx_num_left--;
+-        *strp++ = c;
+-        if (c == '\n')
+-            break;
+-        num--;
+-    }
+-
+-    *strp = '\0';
+-    ctx->ptr = ctx_ptr;
+-    ctx->num_left = ctx_num_left;
+-    return str;
+-}
+-
+-/* See documentation in header file. */
+-int ini_parse_string(const char* string, ini_handler handler, void* user) {
+-    return ini_parse_string_length(string, strlen(string), handler, user);
+-}
+-
+-/* See documentation in header file. */
+-int ini_parse_string_length(const char* string, size_t length,
+-                            ini_handler handler, void* user) {
+-    ini_parse_string_ctx ctx;
+-
+-    ctx.ptr = string;
+-    ctx.num_left = length;
+-    return ini_parse_stream((ini_reader)ini_reader_string, &ctx, handler,
+-                            user);
+-}
+--- a/ini.h
++++ b/ini.h
+@@ -19,7 +19,7 @@
+ extern "C" {
+ #endif
+ 
+-#include <stdio.h>
++#include <stddef.h>
+ 
+ /* Nonzero if ini_handler callback should accept lineno parameter. */
+ #ifndef INI_HANDLER_LINENO
+@@ -79,27 +79,11 @@
+    stop on first error), -1 on file open error, -2 on memory allocation error
+    (only when INI_USE_STACK is zero), or -3 on file read error.
+ */
+-INI_API int ini_parse(const char* filename, ini_handler handler, void* user);
+-
+-/* Same as ini_parse(), but takes a FILE* instead of filename. This doesn't
+-   close the file when it's finished -- the caller must do that. */
+-INI_API int ini_parse_file(FILE* file, ini_handler handler, void* user);
+-
+ /* Same as ini_parse(), but takes an ini_reader function pointer instead of
+    filename. Used for implementing custom or string-based I/O (see also
+    ini_parse_string). */
+ INI_API int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
+                      void* user);
+-
+-/* Same as ini_parse(), but takes a zero-terminated string with the INI data
+-   instead of a file. Useful for parsing INI data from a network socket or
+-   which is already in memory. */
+-INI_API int ini_parse_string(const char* string, ini_handler handler, void* user);
+-
+-/* Same as ini_parse_string(), but takes a string and its length, avoiding
+-   strlen(). Useful for parsing INI data from a network socket or which is
+-   already in memory, or interfacing with C++ std::string_view. */
+-INI_API int ini_parse_string_length(const char* string, size_t length, ini_handler handler, void* user);
+ 
+ /* Nonzero to allow multi-line value parsing, in the style of Python's
+    configparser. If allowed, ini_parse() will call the handler with the same

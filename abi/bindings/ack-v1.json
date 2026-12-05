@@ -16,6 +16,14 @@
         "clhexdecode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
       }
     },
+    "ini": {
+      "definition": "CrispINI",
+      "block": ["clinidata", "Request", "octet"],
+      "blockLength": 127,
+      "procedures": {
+        "clinifield": [["source", "block", "in"], ["length", "index", "in"], ["capacity", "index", "in"], ["field", "i16", "in"], ["result", "status", "out"]]
+      }
+    },
     "json": {
       "definition": "CrispJSON",
       "block": ["cljsondata", "Text", "octet"],

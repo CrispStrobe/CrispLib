@@ -45,6 +45,10 @@ jobs:
             sudo apt-get install -y nasm
           fi
           node checkouts/crispbasic/scripts/build-native.mjs
+      - name: Build and run the INI frontend patches against the original checkout pins
+        run: |
+          python3 tools/test-ini-basic-logo.py --basic checkouts/crispbasic --logo checkouts/logo \
+            --basic-native checkouts/crispbasic/.build/crispbasic-native --clang-dispatch
       - uses: ./.github/actions/setup-ack
       - name: Check out the Emscripten installer for rich Wasm and Logo
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -117,30 +121,30 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/crispbasic
-          ref: 08fc845839ec54779753560eea2d33f7e530b5e9
+          ref: 47b5d743321f248590f3248efcb77d962b9b7664
           path: checkouts/installed-basic
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: f1f14810281800cf052ed12cd3cc493911e17af7
+          ref: c246620e6b16518bcfe081160d1c0cd4b08280cb
           path: checkouts/installed-logo
           persist-credentials: false
-      - name: Run the decoder and JSON tokenizer through the installed frontends and browser packages
+      - name: Run the decoder, JSON tokenizer and INI reader through the installed frontends and browser packages
         shell: bash
         env:
           CC: clang
           CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
         run: |
           node checkouts/installed-basic/scripts/build-native.mjs
-          (source checkouts/emsdk-basic/emsdk_env.sh && CRISPLIB_JSON_ROOT="$GITHUB_WORKSPACE" node checkouts/installed-basic/scripts/build-wasm.mjs)
+          (source checkouts/emsdk-basic/emsdk_env.sh && CRISPLIB_JSON_ROOT="$GITHUB_WORKSPACE" CRISPLIB_INI_ROOT="$GITHUB_WORKSPACE" node checkouts/installed-basic/scripts/build-wasm.mjs)
           source checkouts/emsdk-logo/emsdk_env.sh
           args=(--installed --basic checkouts/installed-basic --logo checkouts/installed-logo
                 --emcc "$(command -v emcc)")
           for mode in solo combined; do
             extra=()
             if [[ "$mode" == combined ]]; then extra=(--combined); fi
-            for module in hex json; do
+            for module in hex json ini; do
               python3 "tools/test-${module}-basic-logo.py" "${args[@]}" "${extra[@]}" \
                 --basic-native checkouts/installed-basic/.build/crispbasic-native --clang-dispatch \
                 --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
