@@ -8,7 +8,7 @@ int main(void)
 #ifdef WITH_JSON
     static const cl_u8 text[] = "[1]";
     int count = cl_json_tokens(text, 3, 2);
-    if (count != 2)
+    if (count != 2 || cl_json_token_field(text, 3, 1, 1) != 1)
         return 1;
     output += count;
 #endif
