@@ -332,7 +332,8 @@ Coordinate changes with the [Brickwright consumer plan](https://github.com/Crisp
 
 **Start from the actual supplier revision.** On 5 December the inspected `main` commit `c01a533da25b` contained the CRC integration.
 The search, sort, PRNG, hex and jsmn work also exists on successive branches. [PR #6](https://github.com/CrispStrobe/CrispLib/pull/6) at `cc0f1e3117d9` records six modules across nine consumers.
-Its jsmn provider requires C. The other five have standalone Pascal implementations on that revision. The installed JS and Skulpt workers use separate freestanding Wasm providers.
+[Search PR #2](https://github.com/CrispStrobe/CrispLib/pull/2) merged into the CRC integration branch. Inspect its base when determining release coverage. [INI lookup PR #7](https://github.com/CrispStrobe/CrispLib/pull/7) had an inih r63 admission and C89/binding checkpoint at `04b87348de20`. Verify its own execution report and downstream pins before adding an INI capability row.
+The jsmn provider in #6 requires C. The other five have standalone Pascal implementations on that revision. The installed JS and Skulpt workers use separate freestanding Wasm providers.
 Those records establish supplier or worker behavior for the named revisions. An end-to-end Pascal editor run needs its own evidence.
 Before each task, fetch current refs and consult the open/merged supplier and linked consumer PRs. Record the three exact checkout SHAs, modules present and pending branches in the PR.
 Use the current reviewed sources for each fixture. A branch title or a pending PR supplies no package or deployment guarantee.
