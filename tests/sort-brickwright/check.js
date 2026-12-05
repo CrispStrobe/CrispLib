@@ -35,4 +35,11 @@ for (const values of [[3, , 1], Object.defineProperty([3, 2, 1], 2, {writable: f
     }
     throw Error("non-writable range, sparse array or accessor accepted");
 }
+const readings = [9, -2, 6, -2];
+sort(readings, 0, readings.length);
+const hit = crispLib.lowerBoundI16(readings, -2);
+if (String(readings) !== "-2,-2,6,9" || hit.position !== 0 || !hit.found) {
+    throw Error("search after sorting the same array");
+}
+if (crispLib.crc16([49]) !== 51074) throw Error("CRC after sort and search");
 console.log("sort OK");

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-from crisplib import sort_i16
+from crisplib import crc16, lower_bound_i16, sort_i16
 
 for initial, first, limit, expected in vectors:
     values = list(initial)
@@ -22,4 +22,9 @@ for values, first, limit, error in (
         assert list(values) == before
         continue
     raise AssertionError("invalid sort argument accepted")
+readings = [9, -2, 6, -2]
+sort_i16(readings, 0, len(readings))
+assert readings == [-2, -2, 6, 9]
+assert lower_bound_i16(readings, -2) == (0, True)
+assert crc16([49]) == 51074
 print("sort OK")
