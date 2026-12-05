@@ -7,6 +7,8 @@ The standalone Pascal provider computes CRC-16/CCITT-FALSE on Pascal-P5 using th
 | `123456789` | `10673` | 5,290 | `24baa54939cc5d57344510938fa91718699ed28ab0781fbe3138607580050367` |
 | `123456788` | `14736` | 5,290 | `ab0e6451db09a6e03adfe606cb2b6e154d28d18e3e0371a292e5fce141fa9ca3` |
 
+An offline Chromium 145.0.7632.6 worker independently compiled and ran both edits. With the local server closed and network access disabled, guest stdout and the complete P-code SHA-256 matched the native results above. The browser used the full ACK EM interpreter from its released Wasm package. [Brickwright worker replay](https://github.com/CrispStrobe/brickwright/blob/c8e0f4e99add23b5304ace893c83b23d8a6436ad/services/pascal-variants/p5/verify-browser.mjs)
+
 The native replay compiles a second program from all seven published vectors. Each row calls both the byte and bounded-block entry points and checks their status. The all-bytes row processes the sequence from 0 through 255 in 16-byte blocks. The empty row makes an explicit zero-length block call and checks its seed. All 14 checks matched. The vector program produced 28,392 bytes of P-code. The receipt records the checksum and both results for each row in fixture order. [Canonical vectors](../../tests/vectors/crc16.tsv) · [Native execution receipt](pascal-p5-crc.json)
 
 Pascal-P5 supplies both the source compiler and the P-code interpreter. They run as EM44 programs under the full ACK interpreter. This qualification covers the standalone source provider with 32-bit P5 integer semantics. It has no C ABI dependency. The exported source is 2,900 bytes, including the MIT notice and both library fragments. [Editable template](../../pascal/examples/crc16-p5.p.in) · [Library routines](../../pascal/core/crc16.p.inc)
