@@ -52,5 +52,6 @@ begin
   cljsontokens(text, 3, pos-48, status);
   ok := ok and (status = 2);
 #endif
+  ok := ok and (clq8mul(ord(bytes[2]), -128) = -128);
   if ok then writeln('PASCAL MODULES OK') else writeln('PASCAL MODULES FAILED')
 end.

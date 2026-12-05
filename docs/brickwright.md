@@ -1,6 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding and bounded JSON tokenization. The six Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding, bounded JSON tokenization, INI lookup and saturating Q8.8 multiplication. The eight Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
@@ -155,6 +155,23 @@ The optional fourth argument limits the value length and defaults to 127 bytes. 
 
 The Skulpt worker registers `crisplib` as a public builtin. This lets an ordinary `from crisplib import ini_lookup` complete in a single module load. The former two-step import could lose its result when Skulpt yielded between the public wrapper and its private builtin. The private module remains available. The public CRC function accepts Python iterables, including generators, and preserves the optional `state` keyword.
 
+## Multiply signed Q8.8 values
+
+Pass two integers from −32768 to 32767. They represent fixed-point values in units of 1/256. For example, 384 represents 1.5 and −128 represents −0.5. The result uses the same scale. Products round to the nearest raw integer with halfway cases rounded away from zero. Overflow returns 32767 or −32768 according to the sign of the product.
+
+```js
+console.log(crispLib.q8MulSat(384, -128)); // -192 represents -0.75
+console.log(crispLib.q8MulSat(-1, 128));   // -1 after rounding a negative half step
+```
+
+```python
+from crisplib import q8_mul_sat
+assert q8_mul_sat(384, -128) == -192
+assert q8_mul_sat(-32768, -256) == 32767
+```
+
+JavaScript checks both operands before Wasm integer conversion. Values outside the signed 16-bit range raise `RangeError`, and noninteger inputs raise `TypeError`. Python requires `int`, rejects booleans and floats with `TypeError`, and raises `ValueError` for out-of-range integers.
+
 ## Build and replay
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
@@ -174,8 +191,10 @@ no functions or memory, and uses one fixed 64 KiB page. Its SHA-256 is
 `ad52152345ebf615b38063160970b8b82cd75d56a9b26dd03d483b612091d17b`.
 The INI lookup module is 1,686 bytes with zero imports and one fixed 64 KiB memory page. Its SHA-256 is
 `4455c122a126805ba2224e29553e7f908bf262d2ab83c0933cc287a49309cc73`.
-The complete generated ES module is 31,132 bytes. It contains both MIT notices and the inih BSD-3-Clause notice. Its SHA-256 for this toolchain is
-`a7fd209b98516c5cd9357e9c4e5a8593b757effab72938b51de83d5ab15a6744`.
+The Q8.8 provider occupies 291 bytes, has no imports and starts with zero memory pages. Its SHA-256 is
+`4736a0cc98a95f524c7829971d9894240cdc1e4f212415247204b0099a0a4a93`.
+The complete generated ES module is 32,437 bytes. It contains both MIT notices and the inih BSD-3-Clause notice. Its SHA-256 for this toolchain is
+`04129b80f93d1a6b9444aed3080e6355fc051795d5e00bd35c65cf4dd92e86fe`.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -189,7 +208,7 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
 worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2308)
+[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2312)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
 
@@ -201,13 +220,14 @@ equality before executing any workers. It records each language only after
 the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
-network access was disabled before launching the workers. Each path ran 28 fresh workers, with two executions per
+network access was disabled before launching the workers. Each path ran 32 fresh workers, with two executions per
 module and language. The PRNG examples restarted a seeded sequence,
 tested all shared vectors and wide integers, then sorted, searched and
 checksummed the four generated values in one program.
 The decoder ran the shared positive and negative vectors, a 32,767-byte output, type and Unicode errors, and all five modules in one program.
 The tokenizer ran all 27 shared vectors, inspected every field in a nested object, extracted a string using its offsets and composed all six modules in one program.
 The INI fixture extracts a hexadecimal payload from a named section, decodes it, tokenizes the resulting JSON array and passes its count through sort, search, PRNG and CRC. It also checks duplicate assignments, a malformed later line, optional and exact capacity, empty strings and the 127-byte boundary.
+The Q8.8 fixtures run all 36 shared vectors, reject invalid inputs on both operand positions and pass the scaled JSON token count through sort, search, PRNG and CRC in the eight-module program.
 The sort checks cover the common vectors, input aliases, untouched
 sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production

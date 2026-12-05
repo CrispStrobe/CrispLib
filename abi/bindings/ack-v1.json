@@ -39,6 +39,12 @@
         "clprngnext": {"parameter": "state", "type": "integer", "returns": "integer"}
       }
     },
+    "q8": {
+      "definition": "CrispQ8",
+      "functions": {
+        "clq8mul": {"parameters": ["a", "b"], "type": "integer", "returns": "integer"}
+      }
+    },
     "search": {
       "definition": "CrispSearch",
       "block": ["clsearchdata", "Values", "i16"],
