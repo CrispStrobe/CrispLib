@@ -52,9 +52,8 @@ def replay(args):
         native.check_output(native.interpret(em_int, images, code), output)
         results[name] = dict(sourceSha256=digest(source), pcodeSha256=digest(code),
                              pcodeBytes=len(code), stdout=output.decode())
-        if name in ('original', 'edited'):
-            browser_cases.append(dict(name='crc16-' + name, source=source.decode(),
-                                      stdout=output.decode(), pcodeBytes=len(code), pcodeSha256=digest(code)))
+        browser_cases.append(dict(name='crc16-' + name, source=source.decode(),
+                                  stdout=output.decode(), pcodeBytes=len(code), pcodeSha256=digest(code)))
     if results['original']['pcodeSha256'] == results['edited']['pcodeSha256']:
         raise ValueError('The two caller edits produced the same P-code')
 
@@ -82,5 +81,5 @@ if __name__ == '__main__':
     parser.add_argument('--ackdir', type=Path, required=True)
     parser.add_argument('--images', type=Path, required=True, help='directory produced by P5 build.py')
     parser.add_argument('--p5-tools', type=Path, required=True, help='Brickwright services/pascal-variants/p5')
-    parser.add_argument('--browser-cases', type=Path, help='write the two edits for the offline Chromium replay')
+    parser.add_argument('--browser-cases', type=Path, help='write the two edits and canonical vector program for the offline Chromium replay')
     print(json.dumps(replay(parser.parse_args()), indent=2))
