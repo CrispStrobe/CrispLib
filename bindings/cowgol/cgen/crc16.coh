@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# Compile generated C with crisp/crc16.h in scope and link the core.
+const CL_CRC16_INITIAL := 0xffff;
+
+sub ClCrc16Byte(state: uint16, octet: uint8): (result: uint16) is
+    @asm result, " = cl_crc16_byte(", state, ", ", octet, ");";
+end sub;

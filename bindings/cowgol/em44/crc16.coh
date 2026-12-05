@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+const CL_CRC16_INITIAL := 0xffff;
+
+sub ClCrc16Byte(state: uint16, octet: uint8): (result: uint16) is
+    # ACK EM44 passes narrow integer parameters in word-sized stack slots.
+    var wordState: uint32 := state as uint32;
+    var wordOctet: uint32 := octet as uint32;
+    var wordResult: uint32;
+    @asm "loe ", wordOctet;
+    @asm "loe ", wordState;
+    @asm "cal $cl_crc16_byte";
+    @asm "asp 8";
+    @asm "lfr 4";
+    @asm "ste ", wordResult;
+    result := wordResult as uint16;
+end sub;

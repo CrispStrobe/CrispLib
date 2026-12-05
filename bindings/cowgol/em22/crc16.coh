@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+const CL_CRC16_INITIAL := 0xffff;
+
+sub ClCrc16Byte(state: uint16, octet: uint8): (result: uint16) is
+    var wordOctet: uint16 := octet as uint16;
+    @asm "loe ", wordOctet;
+    @asm "loe ", state;
+    @asm "cal $cl_crc16_byte";
+    @asm "asp 4";
+    @asm "lfr 2";
+    @asm "ste ", result;
+end sub;
