@@ -31,6 +31,7 @@ def main():
         crc8 = compile_module("crc8", "--export=crisp_crc8_update,-z,stack-size=0")
         calendar = compile_module("calendar", "--export=cl_calendar_days,-z,stack-size=0")
         gcd = compile_module("gcd", "--export=crisp_gcd,-z,stack-size=0")
+        popcount16 = compile_module("popcount16", "--export=crisp_popcount16,-z,stack-size=0")
         q8 = compile_module("q8", "--export=cl_q8_mul_sat,-z,stack-size=0")
         prng = compile_module("prng", "--export=cl_prng_next,-z,stack-size=0")
         search = compile_module("search", "--export=cl_i16_lower_bound,--export=__heap_base,"
@@ -53,6 +54,7 @@ def main():
 
     worker = (BINDINGS / "worker.js.in").read_text().replace("@CRC16_WASM@", crc)
     worker = worker.replace("@CRC8_WASM@", crc8)
+    worker = worker.replace("@POPCOUNT16_WASM@", popcount16)
     worker = worker.replace("@PRNG_WASM@", prng).replace("@Q8_WASM@", q8).replace("@CALENDAR_WASM@", calendar).replace("@GCD_WASM@", gcd)
     search_binding = (BINDINGS / "search.js.in").read_text().replace("@SEARCH_WASM@", search)
     worker = worker.replace("@SEARCH_BINDING@", search_binding)

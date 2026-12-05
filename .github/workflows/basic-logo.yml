@@ -281,5 +281,34 @@ jobs:
             "$RUNNER_TEMP/browser-test/bin/python" tools/test-hex_encode-basic-logo.py "${args[@]}" "${extra[@]}" \
               --browser --basic-wasm checkouts/hex-encode-basic/.build/wasm
           done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 71b577141b5ef0a12eb76ce01e2871f46b04e0c8
+          path: checkouts/popcount16-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 0851fb1f599cb08042507a1b2a90eb59e1ec8ebd
+          path: checkouts/popcount16-logo
+          persist-credentials: false
+      - name: Run popcount16 through both installed compilers, interpreters and browser packages
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_POPCOUNT16_ROOT: ${{ github.workspace }}
+        run: |
+          node checkouts/popcount16-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/popcount16-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          common=(--emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s"
+                  --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU")
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-popcount16-basic.py "${common[@]}" \
+            --basic checkouts/popcount16-basic --basic-native checkouts/popcount16-basic/.build/crispbasic-native \
+            --clang-dispatch --basic-wasm checkouts/popcount16-basic/.build/wasm
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-popcount16-logo.py "${common[@]}" \
+            --logo checkouts/popcount16-logo --browser
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require crispbasic crisplogo

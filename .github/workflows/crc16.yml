@@ -18,6 +18,7 @@ jobs:
       - run: python3 tools/check-catalog.py
       - run: python3 tools/test-crc8-core.py
       - run: python3 tools/test-calendar-core.py
+      - run: python3 tools/test-popcount16-core.py
       - run: python3 tools/test-core.py
       - run: python3 tools/test-search-core.py
       - run: python3 tools/test-sort-core.py
@@ -115,6 +116,19 @@ jobs:
             packages/scratch-gui/src/lib/crisplib-worker.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - name: Check out the deployed population-count Code-tab worker
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/brickwright
+          ref: bdc50bbbf563b6712b5a2d53dae050808ff3ec5b
+          path: checkouts/installed-popcount16
+          sparse-checkout: |
+            overlay/scratch-gui/src/lib/code-execution-workers.js
+            overlay/scratch-gui/src/lib/code-execution-session.js
+            overlay/scratch-gui/src/lib/crisplib-worker.js
+            packages/scratch-gui/src/lib/crisplib-worker.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: emscripten-core/emsdk
@@ -143,5 +157,6 @@ jobs:
           replay_installed 806bdc0f6d93ec2c90388704b2d63997b3f5b0b1 checkouts/installed-crc8
           replay_installed cfbb644e61930dad9bc7af5b607ad024729757be checkouts/installed-calendar
           replay_installed a3503e30ac9e6e0b6dfba0d3f3ff9c0b8f8301a0 checkouts/installed-gcd
+          replay_installed f5ad1a4c9d37657fb34534deebe210f6d4150340 checkouts/installed-popcount16
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require brickwright-javascript brickwright-python

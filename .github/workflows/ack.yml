@@ -29,7 +29,7 @@ jobs:
             --target em44-wasm --target em22-wasm --em-package "$CRISP_EM_PACKAGE"
       - name: Run search, sort, PRNG, hex, JSON, INI, Q8, Base64 decoding, encoding and combined applications in all ACK languages and runners
         run: |
-          for replay in tools/test-calendar-ack.py tools/measure-calendar-ack.py tools/test-gcd-ack.py tools/measure-gcd-ack.py tools/test-search-ack.py tools/test-sort-ack.py tools/test-prng-ack.py tools/test-hex-ack.py tools/measure-hex-ack.py tools/test-json-ack.py tools/measure-json-ack.py tools/test-ini-ack.py tools/measure-ini-ack.py tools/test-q8-ack.py tools/measure-q8-ack.py tools/test-base64-ack.py tools/measure-base64-ack.py tools/test-crc8-ack.py tools/measure-crc8-ack.py tools/test-base64_encode-ack.py tools/measure-base64_encode-ack.py tools/test-hex_encode-ack.py tools/measure-hex_encode-ack.py tools/measure-sort-ack.py tools/measure-prng-ack.py tools/test-ack-pascal-modules.py tools/test-ack-modules.py; do
+          for replay in tools/test-calendar-ack.py tools/measure-calendar-ack.py tools/test-gcd-ack.py tools/measure-gcd-ack.py tools/test-search-ack.py tools/test-sort-ack.py tools/test-prng-ack.py tools/test-hex-ack.py tools/measure-hex-ack.py tools/test-json-ack.py tools/measure-json-ack.py tools/test-ini-ack.py tools/measure-ini-ack.py tools/test-q8-ack.py tools/measure-q8-ack.py tools/test-base64-ack.py tools/measure-base64-ack.py tools/test-crc8-ack.py tools/measure-crc8-ack.py tools/test-base64_encode-ack.py tools/measure-base64_encode-ack.py tools/test-hex_encode-ack.py tools/measure-hex_encode-ack.py tools/measure-sort-ack.py tools/measure-prng-ack.py tools/test-ack-pascal-modules.py tools/test-ack-modules.py tools/test-popcount16-ack.py tools/measure-popcount16-ack.py; do
             python3 "$replay" \
               --target em44 --target em22 --target linux386 --target cpm --target msdos86 \
               --target em44-wasm --target em22-wasm
@@ -64,5 +64,9 @@ jobs:
         run: python3 tools/test-prng-domain.py --target em22 --target em44 --target linux386 --target cpm
       - name: Check the native Pascal and linked C fractional products
         run: python3 tools/test-q8-fractions.py --target em22 --target em44
+      - name: Count all 65536 bit patterns with both Pascal providers and measure the application stack
+        run: |
+          python3 tools/test-popcount16-domain.py --target em22 --target em44
+          python3 tools/measure-popcount16-stack.py --target em22 --target em44 --target cpm
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require pascal modula2 ack-basic

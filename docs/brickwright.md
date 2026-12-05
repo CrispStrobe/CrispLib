@@ -1,6 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-8/SMBUS, CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding and encoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication, strict Base64 decoding and encoding, Gregorian month lengths and greatest common divisors. Each provider is its own Wasm module, and all of them ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-8/SMBUS, CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding and encoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication, strict Base64 decoding and encoding, Gregorian month lengths, greatest common divisors and 16-bit population counts. Each provider is its own Wasm module, and all of them ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);

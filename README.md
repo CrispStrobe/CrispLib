@@ -13,7 +13,7 @@ CrispLib is designed to work with [ACK](https://github.com/CrispStrobe/ack), [Co
 
 ## Status
 
-The modules in the SDK catalog cover C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright’s JavaScript and Python consoles.
+The modules in the [SDK catalog](abi/modules) cover C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright’s JavaScript and Python consoles.
 
 | Module | Example | Where to start |
 | --- | --- | --- |
@@ -29,6 +29,7 @@ The modules in the SDK catalog cover C, Pascal, Modula-2, ACK BASIC, Cowgol, Cri
 | Bounded INI lookup (inih) | Read `color` from section `ui` in `[ui]\ncolor=blue`. An exact four-byte destination receives `blue`. | [API, limits and all nine language calls](docs/ini.md) |
 | Signed Q8.8 multiplication | Multiply raw 384 (1.5) by −512 (−2) to get −768 (−3). Half steps round away from zero and overflow saturates. | [Q8.8 API, examples and language calls](docs/q8.md) |
 | Streaming CRC-8/SMBUS | Start at 0 and feed the bytes of `123456789` to get 244 (`0xf4`). | [Byte-step API in all nine languages](docs/crc8.md) |
+| 16-bit population count | The octets 41 and 177 of CRC-16 `0x29b1` contain seven set bits. The two-octet API works with signed 16-bit integers. | [API and all nine calls](docs/popcount16.md) · [Execution and size measurements](reports/2026-12-05/popcount16.md) |
 | Strict Base64 decoding | Decode `AP+A` into the bytes 0, 255 and 128. A noncanonical tail such as `Zh==` leaves the destination untouched. | [Base64 API and consumer limits](docs/base64.md) |
 | Canonical Base64 encoding | Encode the bytes 0 and 255 into `AP8=`. Applications can expand a buffer in place and link the encoder independently. | [Encoder, language calls and limits](docs/base64_encode.md) |
 

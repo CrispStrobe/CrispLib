@@ -4,6 +4,8 @@ The [Gregorian calendar report](calendar.md) covers the nine consumer APIs, the 
 
 The [CRC-8 report](crc8.md) records a streaming checksum across all nine consumers, with [nine source-bound receipts](crc8-consumers.jsonl). The [Base64 report](base64.md) covers the decoder baseline. The [GCD qualification](gcd.md) covers all nine language interfaces, the merged JSON worker and the executed target sizes.
 
+The [population-count report](popcount16.md) gives the nine consumer results, both exhaustive Pascal comparisons, CP/M stack measurements and the 99-row catalog. The [Pascal-P5 replay](popcount16-p5.md) includes the native and offline browser P-code hashes for an edited caller.
+
 The [eight-module Q8.8 report](q8.md) records all nine consumers, the independent Pascal implementation and the exhaustive C arithmetic oracle. The [seven-module INI report](ini.md) covers bounded configuration lookup, small-target stack and linked code costs, and the installed frontend revisions. The [JSON report](json.md) records the six-module tokenizer milestone, and the [hexadecimal report](hex.md) records the five-module decoder milestone. The PRNG results below describe the earlier four-module baseline.
 
 ## Explicit-state PRNG and four-module integration

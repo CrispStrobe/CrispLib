@@ -1,0 +1,10 @@
+to litpixels :high :low
+  output (clpopcount16 :high :low)
+end
+print litpixels 0 0
+print litpixels 255 255
+print clpopcount16 128 1
+print (clpopcount16 170 85)
+print clpopcount16 256 1
+print clpopcount16 0 (0 - 1)
+print clpopcount16 (litpixels 255 255) 0

@@ -20,6 +20,7 @@ begin
   hi := 255; lo := 255;
   clcrcblock(hi, lo, bytes, 9, status);
   ok := ok and (status = 0) and (hi = 41) and (lo = 177);
+  ok := ok and (clpopcount16(hi, lo) = 7);
   keys[0] := -32767; keys[0] := keys[0] - 1;
   keys[1] := -32767; keys[2] := -1; keys[3] := 0; keys[4] := 1;
   keys[5] := 32766; keys[6] := 32767;

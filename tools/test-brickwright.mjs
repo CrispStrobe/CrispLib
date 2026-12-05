@@ -57,6 +57,8 @@ for (const [name, file] of Object.entries({
     searchPy: path.join(root, 'tests/search-brickwright/check.py'),
     sortJs: path.join(root, 'tests/sort-brickwright/check.js'),
     sortPy: path.join(root, 'tests/sort-brickwright/check.py'),
+    popcount16Js: path.join(root, 'tests/popcount16-brickwright/check.js'),
+    popcount16Py: path.join(root, 'tests/popcount16-brickwright/check.py'),
     prngJs: path.join(root, 'tests/prng-brickwright/check.js'),
     prngPy: path.join(root, 'tests/prng-brickwright/check.py'),
     crc8Js: path.join(root, 'tests/crc8-brickwright/check.js'),
@@ -112,6 +114,10 @@ const gcdFile = await fs.readFile(path.join(root, 'tests/vectors/gcd.tsv'), 'utf
 const gcdVectors = gcdFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').slice(1).map(Number));
 fixtures.gcdJs = 'const vectors = ' + JSON.stringify(gcdVectors) + ';\n' + fixtures.gcdJs;
 fixtures.gcdPy = 'vectors = ' + JSON.stringify(gcdVectors) + '\n' + fixtures.gcdPy;
+const popcountFile = await fs.readFile(path.join(root, 'tests/vectors/popcount16.tsv'), 'utf8');
+const popcountVectors = popcountFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.popcount16Js = 'const vectors = ' + JSON.stringify(popcountVectors) + ';\n' + fixtures.popcount16Js;
+fixtures.popcount16Py = 'vectors = ' + JSON.stringify(popcountVectors) + '\n' + fixtures.popcount16Py;
 const q8File = await fs.readFile(path.join(root, 'tests/vectors/q8.tsv'), 'utf8');
 const q8Vectors = q8File.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.q8Js = 'const q8Vectors = ' + JSON.stringify(q8Vectors) + ';\n' + fixtures.q8Js;
@@ -191,6 +197,7 @@ try {
             ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python],
             ['iniJs', javascript], ['iniPy', python], ['q8Js', javascript], ['q8Py', python],
             ['hex_encodeJs', javascript], ['hex_encodePy', python],
+            ['popcount16Js', javascript], ['popcount16Py', python],
             ['base64Js', javascript], ['base64Py', python],
             ['base64_encodeJs', javascript], ['base64_encodePy', python],
             ['crc8Js', javascript], ['crc8Py', python],
@@ -231,6 +238,9 @@ try {
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.base64',
                 'brickwright-' + language, 'c/core/base64.c', 'tests/base64-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.popcount16',
+                'brickwright-' + language, 'c/core/popcount16.c', 'tests/popcount16-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.q8',
                 'brickwright-' + language, 'c/core/q8.c', 'tests/q8-brickwright/' + fixture,

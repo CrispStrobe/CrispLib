@@ -168,6 +168,18 @@ var $builtinmodule = function () {
             if (!Number.isInteger(left) || !Number.isInteger(right)) return new Sk.builtin.int_(-1);
             return new Sk.builtin.int_(self.crispLib.gcd(left, right));
         }),
+        popcount16: new Sk.builtin.func(function (high, low) {
+            Sk.builtin.pyCheckArgsLen("popcount16", arguments.length, 2, 2);
+            if (!Sk.builtin.checkInt(high) || high instanceof Sk.builtin.bool ||
+                !Sk.builtin.checkInt(low) || low instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("popcount16 requires two integer octets");
+            }
+            // Skulpt returns decimal strings for integers outside the safe Number range.
+            var hi = Sk.builtin.asnum$(high);
+            var lo = Sk.builtin.asnum$(low);
+            if (!Number.isInteger(hi) || !Number.isInteger(lo)) return new Sk.builtin.int_(-1);
+            return new Sk.builtin.int_(self.crispLib.popcount16(hi, lo));
+        }),
         prng_next: new Sk.builtin.func(function (state) {
             Sk.builtin.pyCheckArgsLen("prng_next", arguments.length, 1, 1);
             if (!Sk.builtin.checkInt(state) || state instanceof Sk.builtin.bool) {
