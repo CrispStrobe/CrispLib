@@ -14,7 +14,25 @@ The new encoder ran through all nine SDK consumer APIs. Each frontend also ran a
 | CrispLogo | The same 15 programs passed on the eight routes and in the packaged Chromium interpreter. Chromium also checked a nonnumeric Logo argument. The provider-enabled native test suite passed all 85 tests, including built-in help and session reset. |
 | Brickwright JavaScript and Python | The installed eleven-module SDK ran in 44 fresh offline Chromium workers across both consoles. The encoder cases in both languages checked every byte value, the largest accepted input, the first rejected length, type errors, preserved input and decoder round trips. All 21 downstream console and execution-session tests passed. |
 
-The seven ACK runners were native EM22 and EM44, Wasm-hosted EM22 and EM44, Linux i386, CP/M-80 and DOS86. The C host test exercises full-size 16-bit-count buffers in a separate build of the same provider. With a 65,535-byte capacity it encodes 32,767 bytes in place, checks all 65,534 digits and the two surrounding tail bytes, then verifies that an input of 32,768 bytes leaves the entire destination intact. A separate real EM22 application uses a 32,768-byte input and a one-byte destination to check failure at both lengths. The host provides the space needed to test successful full-size expansion. The two Brickwright consoles also exercised the full-size successful case with their actual provider.
+The seven ACK runners were native EM22 and EM44, Wasm-hosted EM22 and EM44, Linux i386, CP/M-80 and DOS86. The C host test exercises full-size 16-bit-count buffers in a separate build of the same provider. With a 65,535-byte capacity it encodes 32,767 bytes in place, checks all 65,534 digits and the two trailing guard bytes, then verifies that an input of 32,768 bytes leaves the entire destination intact. A separate real EM22 application uses a 32,768-byte input and a one-byte destination to check failure at both lengths. The host provides the space needed to test successful full-size expansion. The two Brickwright consoles also exercised the full-size successful case with their actual provider.
+
+## Pascal-P5 1.4
+
+The standalone Pascal sources also compiled and ran on 32-bit Pascal-P5 using its pinned EM44 compiler and interpreter. Native execution and disconnected Chromium produced byte-identical P-code and matching output for both programs. The first checks all 12 shared vectors, all 256 single bytes, in-place expansion, invalid bounds and preserved suffixes. The second encodes three bytes after retrying a short buffer, checks the literal `00ff80` and passes the characters to the standalone Pascal decoder. It returns `0 255 128`.
+
+| P5 program | P-code bytes | SHA-256 |
+| --- | ---: | --- |
+| Shared vectors and single-byte sweep | 19,009 | `d5cabf1203be4f66774cb77a96d153e654387de17db241e26353ce5597aed2fd` |
+| Standalone encoder and decoder | 8,865 | `76da0489865a426c802c4c115e3c142f489fdb66f9109f27b395c7e95c0d6392` |
+
+Use the [pinned Brickwright P5 tools](https://github.com/CrispStrobe/brickwright/tree/c5ab3e276673a3dd2cf96f874de5ff9983777778/services/pascal-variants/p5) to prepare the P5 images, ACK Wasm runtime and native reference report. The [supplier replay](../../tools/test-hex_encode-p5.py) checks the compiler/interpreter hashes and creates extra cases for the existing browser verifier.
+
+```sh
+python3 tools/test-hex_encode-p5.py --p5-tools "$P5TOOLS" --ackdir "$ACKDIR" \
+  --images "$P5IMAGES" --browser-cases "$TMPDIR/hex-p5-cases.json"
+node "$P5TOOLS/verify-browser.mjs" "$P5IMAGES" "$ACKWASM" \
+  "$P5_NATIVE_REFERENCE" "$TMPDIR/hex-p5-cases.json"
+```
 
 ## Direct C resource measurements
 
