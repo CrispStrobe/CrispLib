@@ -1,0 +1,62 @@
+{
+  "id": "crisp.sort",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/sort.c",
+  "header": "crisp/sort.h",
+  "includeDirectory": "include",
+  "algorithm": "heapsort",
+  "elementType": "signed-i16",
+  "order": "nondecreasing",
+  "range": "half-open",
+  "indexBase": 0,
+  "maxCount": 32767,
+  "symbols": {
+    "buffer": "cl_sort_i16",
+    "after": "cl_sort_i16_after"
+  },
+  "status": {
+    "ok": 0,
+    "invalidArgument": 1
+  },
+  "heapBytes": 0,
+  "consumers": {
+    "c": {
+      "fixture": "tests/sort-c/check.c",
+      "replay": "tools/test-sort-core.py"
+    },
+    "pascal": {
+      "fixture": "tests/sort-ack/check.p",
+      "replay": "tools/test-sort-ack.py"
+    },
+    "modula2": {
+      "fixture": "tests/sort-ack/check.mod",
+      "replay": "tools/test-sort-ack.py"
+    },
+    "ack-basic": {
+      "fixture": "tests/sort-ack/check.bas",
+      "replay": "tools/test-sort-ack.py"
+    },
+    "cowgol": {
+      "fixture": "tests/sort-cowgol/sort.cow",
+      "replay": "tools/test-sort-cowgol.py"
+    },
+    "crispbasic": {
+      "fixture": "tests/sort-basic/range.bas",
+      "replay": "tools/test-sort-basic-logo.py"
+    },
+    "crisplogo": {
+      "fixture": "tests/sort-logo/range.lgo",
+      "replay": "tools/test-sort-basic-logo.py"
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/sort-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs"
+    },
+    "brickwright-python": {
+      "fixture": "tests/sort-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs"
+    }
+  }
+}
