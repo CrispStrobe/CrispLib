@@ -109,14 +109,14 @@ class CoverageTests(unittest.TestCase):
             shutil.copyfile(SDK / path, target)
         self.file.write_text(json.dumps(module))
         records = checker['catalog'](self.root)['crisp.crc16']
-        self.evidence.write_text(''.join(json.dumps(row) + '\\n' for row in records.values()))
+        self.evidence.write_text(''.join(json.dumps(row) + '\n' for row in records.values()))
         checker['verify'](checker['catalog'](self.root), self.evidence, set(records))
         for consumer, inputs in manifest['consumers'].items():
-            for dependency in (manifest['common'][-1], inputs[0]):
+            for dependency in (manifest['common'][-1], *inputs):
                 path = self.root / dependency
                 original = path.read_bytes()
                 try:
-                    path.write_bytes(original + b'\\nchanged')
+                    path.write_bytes(original + b'\nchanged')
                     with self.assertRaisesRegex(ValueError, 'stale replay'):
                         checker['verify'](checker['catalog'](self.root), self.evidence, {consumer})
                 finally:
