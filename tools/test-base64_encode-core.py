@@ -59,8 +59,11 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
         exe, obj, library = work / 'test', work / 'encoder.o', work / 'encoder.so'
+        dependencies = [ROOT / 'c/core' / (name + '.c') for name in (
+            'crc16', 'search', 'sort', 'prng', 'hex', 'json', 'ini', 'q8', 'base64')]
+        programs = [(FIXTURE, [SOURCE]), (FIXTURE.with_name('combined.c'), [SOURCE, *dependencies])]
         for dialect in ('c89', 'c99', 'c11'):
-            for fixture, sources in ((FIXTURE, [SOURCE]), (FIXTURE.with_name('combined.c'), sorted((ROOT / 'c/core').glob('*.c')))):
+            for fixture, sources in programs:
                 subprocess.run([*flags, '-std=' + dialect, fixture, *sources, '-o', exe], check=True)
                 subprocess.run([exe], check=True)
         subprocess.run([*flags, '-std=c89', '-O2', '-fPIC', '-ffreestanding', '-c', SOURCE, '-o', obj], check=True)
