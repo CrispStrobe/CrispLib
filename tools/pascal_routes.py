@@ -20,7 +20,7 @@ C89_FILES = {
 
 
 def version_one(record):
-    return type(record.get('schemaVersion')) is int and record['schemaVersion'] == 1
+    return isinstance(record, dict) and type(record.get('schemaVersion')) is int and record['schemaVersion'] == 1
 
 
 def names(values):
@@ -129,10 +129,9 @@ def catalog(root):
 
     routes = {}
     descriptors = set()
-    identities = set()
     for row in index['routes']:
-        route_id = row.get('id')
-        if not isinstance(route_id, str) or not re.fullmatch('[a-z][a-z0-9.-]*', route_id) or route_id in routes:
+        route_id = row.get('id') if isinstance(row, dict) else None
+        if not isinstance(route_id, str) or not route_id or route_id in routes:
             raise ValueError(f'Missing, invalid or duplicate Pascal route ID: {route_id!r}')
         for field in ('descriptor', 'report'):
             record = row[field]
@@ -148,17 +147,15 @@ def catalog(root):
         package_members(root, path, route_bytes, route)
         identity = (route['module'], route['abiMajor'], route['engine'], route['dialect'],
                     route['provider'], route['target'], route['runner'])
-        if identity in identities:
-            raise ValueError(f'{route_id}: duplicate Pascal route identity')
-        identities.add(identity)
+        expected_id = '/'.join(str(part) for part in identity)
+        if route_id != expected_id:
+            raise ValueError(f'{route_id}: route ID differs from descriptor identity {expected_id}')
         descriptors.add(path)
-        for field in ('compilerHost', 'compilerRevision', 'executionHosts', 'imageBytes', 'imageSha256'):
-            if not row.get(field):
-                raise ValueError(f'{route_id}: missing {field}')
-        if (not names(row['executionHosts']) or not isinstance(row['compilerHost'], str)
-                or not re.fullmatch('[a-f0-9]{40}', str(row['compilerRevision']))
-                or type(row['imageBytes']) is not int or row['imageBytes'] <= 0
-                or not re.fullmatch('[a-f0-9]{64}', str(row['imageSha256']))):
+        if (row.get('compilerHost') != 'native-linux-x86_64'
+                or row.get('executionHosts') != ['native-linux-x86_64', 'node-wasm']
+                or not re.fullmatch('[a-f0-9]{40}', str(row.get('compilerRevision')))
+                or type(row.get('imageBytes')) is not int or row['imageBytes'] <= 0
+                or not re.fullmatch('[a-f0-9]{64}', str(row.get('imageSha256')))):
             raise ValueError(f'{route_id}: invalid compiler, runner or artifact identity')
         routes[route_id] = row
     expected = {p.relative_to(root).as_posix() for p in (root / 'abi/pascal').glob('*.json')}
@@ -174,6 +171,6 @@ def verify_image(row, data):
 
 if __name__ == '__main__':
     try:
-        print(json.dumps(list(catalog(ROOT).values()), indent=2))
+        print(json.dumps(list(catalog(ROOT).values()), indent=2, sort_keys=True))
     except (KeyError, TypeError, ValueError, OSError) as error:
         sys.exit(f'Invalid Pascal route catalog: {error}')

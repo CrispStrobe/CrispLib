@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "routes": [
     {
-      "id": "crc16.ack.em44.c89",
+      "id": "crisp.crc16/1/ack/classical-pascal/crisplib.crc16.c89/em44/ack-em-int",
       "descriptor": {
         "path": "abi/pascal/crc16-em44-c89.json",
         "sha256": "336b6df098e54f79fe1b19b3516685a4890d1bdd0a6bca69ad2b348c82317f71"
@@ -21,7 +21,7 @@
       "imageSha256": "a57af92db7c3319a515dad638e4387f95a304ad2afb51470ccf27d94ba4f8509"
     },
     {
-      "id": "crc16.ack.em44.standalone",
+      "id": "crisp.crc16/1/ack/classical-pascal/standalone-pascal/em44/ack-em-int",
       "descriptor": {
         "path": "abi/pascal/crc16-em44.json",
         "sha256": "d1bf6d6d61383ce9a09c91c9f0bada4680eace25a48d932ebf86b2e176b36829"

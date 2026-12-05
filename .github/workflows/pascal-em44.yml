@@ -6,6 +6,8 @@ on:
       - '.github/workflows/pascal-em44.yml'
       - '.github/actions/setup-ack/**'
       - 'abi/pascal/**'
+      - 'abi/pascal-routes.json'
+      - 'tools/pascal_routes.py'
       - 'abi/modules/crc16.json'
       - 'pascal/**'
       - 'bindings/ack/crc*'
