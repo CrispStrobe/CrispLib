@@ -139,6 +139,20 @@ length, capacity, token index or field outside the profile. Incorrect
 argument types raise `TypeError`. Input may contain printable ASCII,
 tab, carriage return and line feed.
 
+## Look up an INI setting
+
+```js
+const doc = "[ui]\ncolor=blue\n";
+console.log(crispLib.iniLookup(doc, "ui", "color", 4)); // blue
+```
+
+```python
+from crisplib import ini_lookup
+assert ini_lookup("[ui]\ncolor=blue", "ui", "color", 3) == -3
+```
+
+The optional fourth argument limits the value length and defaults to 127 bytes. The result is a string on success, including an empty string for a present empty value. Errors return numeric status codes. A missing key yields −2 and a malformed document yields −1. The provider reads through the end of the document before exposing a match. The [INI API guide](ini.md) specifies framing, syntax and all four error codes.
+
 ## Build and replay
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
@@ -156,9 +170,10 @@ It starts with one 64 KiB page and can grow to two.
 The tokenizer with its count and field accessors is 1,954 bytes, imports
 no functions or memory, and uses one fixed 64 KiB page. Its SHA-256 is
 `ad52152345ebf615b38063160970b8b82cd75d56a9b26dd03d483b612091d17b`.
-The generated ES module includes the bindings and the CrispLib and jsmn MIT notices.
-It is 24,161 bytes. Its SHA-256 for this toolchain is
-`35681161cfa98e3dd581f46c4ae67a75de2afdd4f61a9109006367f72009654b`.
+The INI lookup module is 1,686 bytes with zero imports and one fixed 64 KiB memory page. Its SHA-256 is
+`4455c122a126805ba2224e29553e7f908bf262d2ab83c0933cc287a49309cc73`.
+The complete generated ES module is 30,415 bytes. It contains both MIT notices and the inih BSD-3-Clause notice. Its SHA-256 for this toolchain is
+`5da7ee5e8bb9a2e9bb9143db4b82cc3832d34358aeea8e3012b54df7fbd0c748`.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -172,7 +187,7 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
 worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2304)
+[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2308)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
 
@@ -184,12 +199,13 @@ equality before executing any workers. It records each language only after
 the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
-network access was disabled before launching the workers. Each path ran 24 fresh workers, with two executions per
+network access was disabled before launching the workers. Each path ran 28 fresh workers, with two executions per
 module and language. The PRNG examples restarted a seeded sequence,
 tested all shared vectors and wide integers, then sorted, searched and
 checksummed the four generated values in one program.
 The decoder ran the shared positive and negative vectors, a 32,767-byte output, type and Unicode errors, and all five modules in one program.
 The tokenizer ran all 27 shared vectors, inspected every field in a nested object, extracted a string using its offsets and composed all six modules in one program.
+The INI fixture extracts a hexadecimal payload from a named section, decodes it, tokenizes the resulting JSON array and passes its count through sort, search, PRNG and CRC. It also checks duplicate assignments, a malformed later line, optional and exact capacity, empty strings and the 127-byte boundary.
 The sort checks cover the common vectors, input aliases, untouched
 sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production
