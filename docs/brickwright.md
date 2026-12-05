@@ -153,6 +153,8 @@ assert ini_lookup("[ui]\ncolor=blue", "ui", "color", 3) == -3
 
 The optional fourth argument limits the value length and defaults to 127 bytes. The result is a string on success, including an empty string for a present empty value. Errors return numeric status codes. A missing key yields −2 and a malformed document yields −1. The provider reads through the end of the document before exposing a match. The [INI API guide](ini.md) specifies framing, syntax and all four error codes.
 
+The Skulpt worker registers `crisplib` as a public builtin. This lets an ordinary `from crisplib import ini_lookup` complete in a single module load. The former two-step import could lose its result when Skulpt yielded between the public wrapper and its private builtin. The private module remains available. The public CRC function accepts Python iterables, including generators, and preserves the optional `state` keyword.
+
 ## Build and replay
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
@@ -172,8 +174,8 @@ no functions or memory, and uses one fixed 64 KiB page. Its SHA-256 is
 `ad52152345ebf615b38063160970b8b82cd75d56a9b26dd03d483b612091d17b`.
 The INI lookup module is 1,686 bytes with zero imports and one fixed 64 KiB memory page. Its SHA-256 is
 `4455c122a126805ba2224e29553e7f908bf262d2ab83c0933cc287a49309cc73`.
-The complete generated ES module is 30,415 bytes. It contains both MIT notices and the inih BSD-3-Clause notice. Its SHA-256 for this toolchain is
-`5da7ee5e8bb9a2e9bb9143db4b82cc3832d34358aeea8e3012b54df7fbd0c748`.
+The complete generated ES module is 31,132 bytes. It contains both MIT notices and the inih BSD-3-Clause notice. Its SHA-256 for this toolchain is
+`a7fd209b98516c5cd9357e9c4e5a8593b757effab72938b51de83d5ab15a6744`.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs

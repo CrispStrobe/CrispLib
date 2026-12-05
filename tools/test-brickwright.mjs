@@ -129,9 +129,23 @@ try {
             stdlib += '\n;' + sdk.CRISPLIB_WORKER_SOURCE + '\n' + sdk.CRISPLIB_SKULPT_SOURCE;
         }
         const python = workers.createPythonWorkerSource({core: fixtures.core, stdlib});
+        // Skulpt 1.2.0 can lose a pending return if a time slice expires during
+        // a nested Python import. Check the shipped resolver path independent of timing.
+        const checkedImport = python + `
+            let resolvingCrispLib = false;
+            Sk.onBeforeImport = function (name) {
+                if (name === 'crisplib') resolvingCrispLib = true;
+                if (name === '_crisplib' && resolvingCrispLib) {
+                    throw new Error('crisplib attempted a nested private import');
+                }
+            };
+            Sk.onAfterImport = function (name) {
+                if (name === 'crisplib') resolvingCrispLib = false;
+            };
+        `;
         const results = [];
         for (const [name, source] of [
-            ['javascript', javascript], ['python', python], ['searchJs', javascript], ['searchPy', python],
+            ['javascript', javascript], ['python', checkedImport], ['searchJs', javascript], ['searchPy', python],
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
             ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python],
             ['iniJs', javascript], ['iniPy', python]

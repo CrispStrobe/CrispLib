@@ -11,7 +11,7 @@ Section, key, two LF separators and document together occupy at most 127 bytes. 
 | C | Strict C89, C99 and C11 programs. Thirty shared vectors and 815 independently constructed cases checked syntax, lookup, returned fields, exact or insufficient capacity and destination guards. The freestanding object had no unresolved symbols. |
 | ACK Pascal, Modula-2 and ACK BASIC | Real language callers executed the 30 lookup cases in native EM22/EM44, Wasm-hosted EM22/EM44, Linux i386, CP/M-80 and DOS86. Seven-module callers and deliberately unlinked providers exercise composition and linkage. |
 | Cowgol | The same lookup cases and a seven-module application ran through native Cgen, application Wasm and seven ACK guest routes. |
-| CrispBASIC and CrispLogo | Programs exercise byte staging and value fields through native interpreters, rich C99 and compact C89, Node/WASI, EM22, EM44, Linux i386, CP/M-80 and interpreted Chromium workers. The browser suite checks package notices and source hashes. [Build and replay instructions](../../docs/ini-basic-logo.md) |
+| CrispBASIC and CrispLogo | Programs exercise byte staging and value fields through native interpreters, rich C99 and compact C89, Node/WASI, EM22, EM44, Linux i386, CP/M-80 and interpreted Chromium workers. The restricted BASIC runtime cleared the staged request across an in-language `RUN` and `CLEAR`. The Logo replay checked repeated host-session evaluations and executed a relocated browser package. Both browser distribution paths checked their notices and source hashes. [Build and replay instructions](../../docs/ini-basic-logo.md) |
 | Brickwright JavaScript and Python | Each console returned whole value strings in real Code-tab workers. Both the supplier SDK and the installed SDK ran 28 fresh offline workers, including a program which reads hexadecimal JSON from INI, decodes and tokenizes it, then uses the result in all four other modules. Both installed copies matched a fresh build. |
 
 ## Resource measurements
@@ -33,6 +33,18 @@ Adding the unused archive preserved baseline guest image bytes on every measured
 | CrispLib | [#7](https://github.com/CrispStrobe/CrispLib/pull/7) | Builds on the six-module tokenizer in [#6](https://github.com/CrispStrobe/CrispLib/pull/6) |
 | CrispBASIC | [#100](https://github.com/CrispStrobe/crispbasic/pull/100) | [47b5d743](https://github.com/CrispStrobe/crispbasic/commit/47b5d743321f248590f3248efcb77d962b9b7664) |
 | CrispLogo | [#43](https://github.com/CrispStrobe/CrispLogo/pull/43) | [c246620e](https://github.com/CrispStrobe/CrispLogo/commit/c246620e6b16518bcfe081160d1c0cd4b08280cb) |
-| Brickwright | [#2308](https://github.com/CrispStrobe/brickwright/pull/2308) | [6f0bc722](https://github.com/CrispStrobe/brickwright/commit/6f0bc72238d4665ab91649543a1dea6ba1e3c4d4) |
+| Brickwright | [#2308](https://github.com/CrispStrobe/brickwright/pull/2308) | [eda289b8](https://github.com/CrispStrobe/brickwright/commit/eda289b8bd95595107bf82e4ca4dc0bf263dffcb) |
 
 GitHub Actions runs the [C/worker checks](../../.github/workflows/crc16.yml), [ACK checks](../../.github/workflows/ack.yml), [Cowgol checks](../../.github/workflows/cowgol.yml) and [BASIC/Logo checks](../../.github/workflows/basic-logo.yml). Each PR's checks page reports its hosted result.
+
+## Reproduction
+
+From the repository root, run the host and binding checks and validate the recorded execution evidence against this revision.
+
+```sh
+CC=clang python3 tools/test-ini-core.py
+python3 tools/generate-ack-bindings.py --check
+python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/ini-seven-modules.jsonl
+```
+
+The [execution records](ini-seven-modules.jsonl) contain one entry per module and language consumer. Their hashes bind the provider, fixture, replay and declared qualification inputs. The table above identifies which routes executed the new INI fixture. The earlier modules also ran as regressions on representative host or guest routes. Hosted CI reruns the applicable matrices.
