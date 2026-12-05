@@ -26,9 +26,9 @@ for (const [source, out, kind] of [["A".repeat(65533), maximum, RangeError],
     }
     throw Error("expected " + kind.name);
 }
-const input = crispLib.iniLookup("[wire]\nvalue=AID/", "wire", "value");
+const encodedPayload = crispLib.iniLookup("[wire]\nvalue=AID/", "wire", "value");
 const payload = new Uint8Array(3);
-if (crispLib.base64DecodeInto(input, payload) !== 3 || crispLib.crc16(payload) !== 51700) {
+if (crispLib.base64DecodeInto(encodedPayload, payload) !== 3 || crispLib.crc16(payload) !== 51700) {
     throw Error("CRC of decoded payload");
 }
 console.log("base64 OK");
