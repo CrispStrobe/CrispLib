@@ -3,6 +3,7 @@
 #include "base64encode-external.p.inc"
 #include "crc16-external.p.inc"
 #include "hex-external.p.inc"
+#include "hexencode-external.p.inc"
 #include "ini-external.p.inc"
 #include "json-external.p.inc"
 #include "prng-external.p.inc"

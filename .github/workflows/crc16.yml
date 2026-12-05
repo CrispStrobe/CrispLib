@@ -24,6 +24,7 @@ jobs:
       - run: python3 tools/test-hex-core.py
       - run: python3 tools/test-base64-core.py
       - run: python3 tools/test-base64_encode-core.py
+      - run: python3 tools/test-hex_encode-core.py
       - run: python3 tools/test-prng-core.py
       - run: python3 tools/test-q8-core.py
       - run: python3 tools/generate-ack-bindings.py --check

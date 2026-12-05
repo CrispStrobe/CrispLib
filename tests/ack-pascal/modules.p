@@ -60,6 +60,10 @@ begin
   clb64decode(bytes, pos, bytes, 2, pos, status);
   ok := ok and (status = 0) and (pos = 2);
   hi := 255; lo := 255;
+  clhexencode(bytes, pos, bytes, 4, pos, status);
+  ok := ok and (status = 0) and (pos = 4) and (bytes[3] = 'f');
+  clhexdecode(bytes, pos, bytes, 2, pos, status);
+  ok := ok and (status = 0) and (pos = 2);
   clcrcblock(hi, lo, bytes, pos, status);
   ok := ok and (status = 0) and (hi = 3) and (lo = 255);
   if ok then writeln('PASCAL MODULES OK') else writeln('PASCAL MODULES FAILED')

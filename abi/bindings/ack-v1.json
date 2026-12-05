@@ -30,6 +30,13 @@
         "clhexdecode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
       }
     },
+    "hexencode": {
+      "definition": "CrispHexEnc",
+      "block": ["clhexencdata", "Block", "octet"],
+      "procedures": {
+        "clhexencode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
+      }
+    },
     "ini": {
       "definition": "CrispINI",
       "block": ["clinidata", "Request", "octet"],
