@@ -1,7 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers can use the same freestanding Wasm export
-compiled from CrispLib's C89 source. The module is embedded in an ES module
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-16 and signed search. The module is embedded in an ES module
 at build time. The first byte update instantiates it in the worker. Subsequent
 updates reuse that instance, and each new Code-tab session starts fresh.
 
@@ -24,11 +23,12 @@ out-of-range integers, booleans and fractional values.
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
 qualified downstream snapshot uses the LLVM installation in Emscripten
-4.0.23. The verified Wasm binary is 274 bytes and has zero imports. It exports the
-byte-update function and a memory with zero initial pages. The complete
-generated ES module, including both language adapters and the MIT notice,
-is 4,340 bytes. Its SHA-256 for the pinned toolchain is
-`13d45e21b7cba9ee1b0cf3333799ed119aa5cb297ac6510745bc3545884ded2f`.
+4.0.23. CRC uses a 274-byte import-free module with zero initial memory
+pages. [Signed search](search.md#browser-memory-and-cost) uses a separate
+394-byte import-free module. They are lazily instantiated independently.
+The generated ES module including both bindings and the MIT notice is
+7,705 bytes. Its SHA-256 for this toolchain is
+`7d9bfeffc579cb94975df8fa1d0f9be72d054bc7380e53a4d352ba50b81465bf`.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -42,7 +42,7 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
 worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2288)
+[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2289)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
 
@@ -54,8 +54,6 @@ equality before executing any workers. It records each language only after
 the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
-network access was disabled before launching the workers. Two new workers
-per language checked the standard input, a binary sequence with a NUL,
-streaming and rejected arguments. The tests use the production execution
+network access was disabled before launching the workers. Two new workers per module and language checked CRC streaming and error cases, signed search vectors, invalid arguments and the maximum 32,767-element worker input. The tests use the production execution
 session and worker builders. Interactive IDE package selection, source
 stepping and physical board execution remain open in CLIB14 and CLIB08.

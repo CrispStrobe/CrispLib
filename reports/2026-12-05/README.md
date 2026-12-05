@@ -4,7 +4,7 @@ Each line of [crc16.jsonl](crc16.jsonl) came from a successful replay. It
 records the module and consumer identifiers and the SHA-256 hashes of the C
 source, language fixture and replay script. Replays produce fresh records in
 CI. This saved record allows the tested files to be compared with the
-checkout containing it.
+[original CRC-only checkpoint](https://github.com/CrispStrobe/CrispLib/tree/c03201e277c928d2aeacae783d93d0fd65563777). Run the following at that revision.
 
 ```sh
 python3 tools/check-catalog.py --evidence reports/2026-12-05/crc16.jsonl --require-all

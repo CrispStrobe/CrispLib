@@ -1,0 +1,31 @@
+; SPDX-License-Identifier: MIT
+; The compact dialect only admits exact quotients. Process powers of two
+; down to 2 to halve an odd interval without rounding or overflow.
+to clsearchmid :lower :upper
+  localmake "remaining :upper - :lower
+  localmake "answer :lower
+  localmake "power 16384
+  repeat 14 [
+    if :remaining > (:power - 1) [
+      make "remaining :remaining - :power
+      make "answer :answer + (:power / 2)
+    ]
+    make "power :power / 2
+  ]
+  if :remaining = 0 [output :answer]
+  if :remaining = 1 [output :answer]
+  output -1
+end
+
+to clsearchstep :lower :upper :hi :lo :keyhi :keylo
+  if :hi < -128 [output "false]
+  if :hi > 127 [output "false]
+  if :lo < 0 [output "false]
+  if :lo > 255 [output "false]
+  if (clsearchmid 0 (:hi + 128)) < 0 [output "false]
+  if (clsearchmid 0 :lo) < 0 [output "false]
+  localmake "mid clsearchmid :lower :upper
+  if :hi < :keyhi [output -(:mid + 1)]
+  if :hi = :keyhi [if :lo < :keylo [output -(:mid + 1)]]
+  output :mid
+end

@@ -15,7 +15,6 @@ from catalog_evidence import ROOT, success
 FIXTURES = ROOT / 'tests/search-ack'
 BINDINGS = ROOT / 'bindings/ack'
 CORE = ROOT / 'c/core/search.c'
-ADAPTER = BINDINGS / 'search_adapter.c'
 SUFFIX = {'pascal-only': 'p', 'pascal': 'p', 'modula2': 'mod', 'ack-basic': 'bas'}
 TARGETS = ['em44', 'em22', 'linux386', 'cpm', 'msdos86', 'em44-wasm', 'em22-wasm']
 
@@ -78,7 +77,8 @@ def run_target(target, args, work, count, env):
         main = work / ('check.' + ext)
         if ext == 'bas' and machine in ('em44', 'linux386'):
             main = work / 'wide.bas'
-        sources = ['-DCRISP_PASCAL_ONLY', main] if route == 'pascal-only' else [main, ADAPTER, CORE]
+        adapter = BINDINGS / ('search_basic.c' if ext == 'bas' else 'search_adapter.c')
+        sources = ['-DCRISP_PASCAL_ONLY', main] if route == 'pascal-only' else [main, adapter, CORE]
         command = [*options, '-.' + ext, '-o', program, *sources]
         subprocess.run(command, cwd=directory, env=env, check=True, timeout=90)
         result = subprocess.run([*runner, program], cwd=directory, env=env, capture_output=True, timeout=60)
@@ -86,7 +86,7 @@ def run_target(target, args, work, count, env):
         if result.returncode or result.stdout != expected or result.stderr:
             raise RuntimeError(f'{target}/{route}: {result}')
         if machine == 'em22' and target == machine and route != 'pascal-only':
-            missing = subprocess.run([*options, '-.' + ext, '-o', 'missing.out', main, ADAPTER],
+            missing = subprocess.run([*options, '-.' + ext, '-o', 'missing.out', main, adapter],
                                      cwd=directory, env=env, capture_output=True, timeout=90)
             symbol = b'cl_i16_search_step' if ext == 'bas' else b'cl_i16_lower_bound'
             if not missing.returncode or symbol not in missing.stdout + missing.stderr:

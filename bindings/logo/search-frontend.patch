@@ -1,0 +1,186 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f56fd07..21a3e96 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -761,3 +761,10 @@ if(BUILD_FOR_HOST AND CRISPLIB_ROOT)
+     target_include_directories(logo_core PRIVATE "${CRISPLIB_ROOT}/include")
+     target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO=1)
+ endif()
++
++if(BUILD_FOR_HOST AND CRISPLIB_SEARCH_ROOT)
++    target_sources(logo_core PRIVATE
++        "${CRISPLIB_SEARCH_ROOT}/bindings/logo/search-interpreter.c" "${CRISPLIB_SEARCH_ROOT}/c/core/search.c")
++    target_include_directories(logo_core PRIVATE "${CRISPLIB_SEARCH_ROOT}/include")
++    target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_SEARCH=1)
++endif()
+diff --git a/compiler/compact.c b/compiler/compact.c
+index 1e53067..319da1c 100644
+--- a/compiler/compact.c
++++ b/compiler/compact.c
+@@ -37,6 +37,7 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
+             fprintf(errors, "%s:%u:%u: compact C89 requires an exact integer from -32767 to 32767\n",
+                     filename, node->line, node->column);
+             return false;
++        case LC_SEARCH_MID: case LC_SEARCH_STEP:
+         case LC_CRC16_HI: case LC_CRC16_LO:
+         case LC_WORD: case LC_VAR: case LC_CALL: case LC_NEG: case LC_REPCOUNT:
+         case LC_PRINT: case LC_MAKE: case LC_LOCAL: case LC_LOCALMAKE:
+@@ -110,6 +111,9 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
+         repeat_value(e->out, loop);
+         fputc(')', e->out);
+         break;
++    case LC_SEARCH_MID: case LC_SEARCH_STEP:
++        fprintf(e->out, "cl_logo_search_call(v + %d, %d)", slot, node->op == LC_SEARCH_MID ? 2 : 6);
++        break;
+     case LC_CRC16_HI: case LC_CRC16_LO:
+         fprintf(e->out, "cl_logo_report(v[%d], v[%d], v[%d], %d)",
+                 slot, slot + 1, slot + 2, node->op == LC_CRC16_HI);
+@@ -213,6 +217,12 @@ bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename,
+             break;
+         }
+     }
++    for (int i = 1; i <= program->node_count; ++i) {
++        if (program->nodes[i].op == LC_SEARCH_MID || program->nodes[i].op == LC_SEARCH_STEP) {
++            fputs("\n#include \"bindings/logo/search-compact.h\"\n", out);
++            break;
++        }
++    }
+     CompactEmitter e = { out, program, 1 };
+     fputs("\n/* Compiled Logo procedures */\n", out);
+     for (int i = 0; i < program->proc_count; ++i) {
+diff --git a/compiler/compiler.h b/compiler/compiler.h
+index 3faac83..c9cc0a4 100644
+--- a/compiler/compiler.h
++++ b/compiler/compiler.h
+@@ -21,7 +21,7 @@ typedef enum {
+     LC_NE, LC_EMPTY_P, LC_LIST_P, LC_WORD_P, LC_NUMBER_P, LC_COUNT, LC_ITEM,
+     LC_MAKE_LIST, LC_SENTENCE, LC_READWORD, LC_LOWERCASE, LC_NOT, LC_MEMBER_P, LC_IFELSE,
+     LC_RANDOM, LC_RERANDOM, LC_SETPOS, LC_SETPC, LC_SETBG, LC_FULLSCREEN, LC_WINDOW, LC_WRAP,
+-    LC_CRC16_HI, LC_CRC16_LO
++    LC_CRC16_HI, LC_CRC16_LO, LC_SEARCH_MID, LC_SEARCH_STEP
+ } LcOp;
+ 
+ typedef struct {
+diff --git a/compiler/emit.c b/compiler/emit.c
+index c8da593..401e6bf 100644
+--- a/compiler/emit.c
++++ b/compiler/emit.c
+@@ -133,7 +133,7 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
+     }
+ 
+     int a = n->first, b = e->program->nodes[a].next;
+-    if (n->op == LC_CRC16_HI || n->op == LC_CRC16_LO || n->op == LC_VAR || n->op == LC_CALL || n->op == LC_EMPTY_P ||
++    if (n->op == LC_SEARCH_MID || n->op == LC_SEARCH_STEP || n->op == LC_CRC16_HI || n->op == LC_CRC16_LO || n->op == LC_VAR || n->op == LC_CALL || n->op == LC_EMPTY_P ||
+         n->op == LC_COUNT || n->op == LC_ITEM || n->op == LC_NUMBER_P ||
+         n->op == LC_MAKE_LIST || n->op == LC_SENTENCE ||
+         n->op == LC_RANDOM || n->op == LC_READWORD || n->op == LC_LOWERCASE || n->op == LC_NOT || n->op == LC_MEMBER_P ||
+@@ -221,6 +221,12 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
+         string_literal(e->out, n->text);
+         fprintf(e->out, ", value%d))", a);
+         break;
++    case LC_SEARCH_MID: case LC_SEARCH_STEP:
++        fputs("cl_logo_search_call(run, (const LgValue[]){", e->out);
++        for (int input = a; input; input = e->program->nodes[input].next)
++            fprintf(e->out, "%svalue%d", input == a ? "" : ", ", input);
++        fprintf(e->out, "}, %d)", n->op == LC_SEARCH_MID ? 2 : 6);
++        break;
+     case LC_CRC16_HI: case LC_CRC16_LO:
+         fprintf(e->out, "cl_logo_report(run, value%d, value%d, value%d, %d)",
+                 a, b, e->program->nodes[b].next, n->op == LC_CRC16_HI);
+@@ -426,13 +432,14 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
+ {
+     Emitter e = { .out = out, .program = program };
+     bool lists = false, empty_list = false, readword = false;
+-    bool seeded_random = false, stages_inputs = false, crc16 = false;
++    bool seeded_random = false, stages_inputs = false, crc16 = false, search = false;
+     for (int i = 1; i <= program->node_count; i++) {
+         LcOp op = program->nodes[i].op;
+         if (op == LC_LIST) {
+             lists = true;
+             if (!program->nodes[i].first) empty_list = true;
+         }
++        if (op == LC_SEARCH_MID || op == LC_SEARCH_STEP) search = true;
+         if (op == LC_CRC16_HI || op == LC_CRC16_LO) crc16 = true;
+         if (op == LC_READWORD) readword = true;
+         if (op == LC_RERANDOM) seeded_random = true;
+@@ -448,6 +455,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
+         if (fwrite(lc_pcg_runtime, 1, sizeof lc_pcg_runtime, out) != sizeof lc_pcg_runtime) return false;
+     }
+     if (fwrite(lc_runtime, 1, sizeof lc_runtime, out) != sizeof lc_runtime) return false;
++    if (search) fputs("\n#include \"bindings/logo/search-rich.h\"\n", out);
+     if (crc16) fputs("\n#include \"bindings/logo/rich.h\"\n", out);
+     if (empty_list) fputs("\nstatic const LgValue lg_nil[] = { { .kind = LG_NO_OUTPUT } };\n", out);
+     fputs("\n/* Logo program */\n", out);
+diff --git a/compiler/frontend.c b/compiler/frontend.c
+index 97df2c9..1a92b48 100644
+--- a/compiler/frontend.c
++++ b/compiler/frontend.c
+@@ -145,6 +145,9 @@ typedef struct {
+ } Builtin;
+ 
+ static const Builtin builtins[] = {
++#ifdef CRISPLIB_LOGO_SEARCH
++    {"clsearchmid", LC_SEARCH_MID, 2, false}, {"clsearchstep", LC_SEARCH_STEP, 6, false},
++#endif
+ #ifdef CRISPLIB_LOGO
+     {"clcrc16hi", LC_CRC16_HI, 3, false}, {"clcrc16lo", LC_CRC16_LO, 3, false},
+ #endif
+@@ -263,6 +266,8 @@ static int call(Parser *p, CallForm form, unsigned depth, bool tail)
+         *next = input;
+         next = &p->program->nodes[input].next;
+     }
++    if ((op == LC_SEARCH_MID || op == LC_SEARCH_STEP) && i != arity)
++        fail_at(p, token, "wrong number of inputs for the search reporter");
+     if ((op == LC_CRC16_HI || op == LC_CRC16_LO) && i != 3)
+         fail_at(p, token, "CRC reporter needs three inputs");
+     if (op == LC_RANDOM && i == 0)
+@@ -337,7 +342,8 @@ static int primary(Parser *p, unsigned depth, bool tail)
+             LcOp op;
+             if (builtin && (builtin->op == LC_MAKE_LIST || builtin->op == LC_SENTENCE ||
+                             builtin->op == LC_RANDOM || builtin->op == LC_CRC16_HI ||
+-                            builtin->op == LC_CRC16_LO))
++                            builtin->op == LC_CRC16_LO || builtin->op == LC_SEARCH_MID ||
++                            builtin->op == LC_SEARCH_STEP))
+                 inner = call(p, PAREN_REPORTER, depth + 1, false);
+             else if (prim && (prim->default_args != 0 ||
+                               !infix(lexer_peek_token(&p->lexer).type, &op)))
+diff --git a/core/primitives.c b/core/primitives.c
+index 192ccb5..ac2a686 100644
+--- a/core/primitives.c
++++ b/core/primitives.c
+@@ -84,6 +84,10 @@ void primitives_init(void)
+     primitives_exceptions_init();
+     primitives_logical_init();
+     primitives_bitwise_init();
++#ifdef CRISPLIB_LOGO_SEARCH
++    extern void cl_logo_register_search(void);
++    cl_logo_register_search();
++#endif
+ #ifdef CRISPLIB_LOGO
+     extern void cl_logo_register_crc16(void);
+     cl_logo_register_crc16();
+diff --git a/scripts/build_wasm.py b/scripts/build_wasm.py
+index 2528ed6..3c8696d 100644
+--- a/scripts/build_wasm.py
++++ b/scripts/build_wasm.py
+@@ -106,6 +106,8 @@ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--emcc", default=os.environ.get("EMCC", "emcc"))
+     parser.add_argument("--output", type=Path, default=ROOT / "web/runtime")
++    parser.add_argument("--with-crisplib-search", action="store_true",
++                        help="compile the reviewed indexed search under core/crisplib")
+     parser.add_argument("--with-crisplib-crc16", action="store_true",
+                         help="compile the reviewed CrispLib sources staged under core/crisplib")
+     parser.add_argument("--work-dir", type=Path,
+@@ -136,6 +138,11 @@ def main():
+     if args.with_crisplib_crc16:
+         sources.extend(("core/crisplib/interpreter.c", "core/crisplib/crc16.c"))
+         feature_flags = ["-DCRISPLIB_LOGO=1", "-Icore/crisplib/include"]
++    if args.with_crisplib_search:
++        sources.extend(("core/crisplib/search-interpreter.c", "core/crisplib/search.c"))
++        feature_flags.append("-DCRISPLIB_LOGO_SEARCH=1")
++        if "-Icore/crisplib/include" not in feature_flags:
++            feature_flags.append("-Icore/crisplib/include")
+     if not sources or len(set(sources)) != len(sources):
+         raise ValueError("empty or duplicate source inventory")
+     for name in sources:

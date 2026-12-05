@@ -1,0 +1,39 @@
+; SPDX-License-Identifier: MIT
+; clsearchread :index supplies two octets in clsamplehi and clsamplelo.
+; HI is signed (-128..127), LO is unsigned (0..255).
+to cllowerbound :length :capacity :keyhi :keylo
+  make "clindex -1
+  make "clfound 0
+  if :length < 0 [stop]
+  if :capacity < :length [stop]
+  if :capacity > 32767 [stop]
+  if (clsearchmid 0 :capacity) < 0 [stop]
+  if (clsearchmid 0 :length) < 0 [stop]
+  if :keyhi < -128 [stop]
+  if :keyhi > 127 [stop]
+  if :keylo < 0 [stop]
+  if :keylo > 255 [stop]
+  if (clsearchmid 0 (:keyhi + 128)) < 0 [stop]
+  if (clsearchmid 0 :keylo) < 0 [stop]
+  localmake "lower 0
+  localmake "upper :length
+  localmake "mid 0
+  localmake "change 0
+  localmake "clsamplehi 0
+  localmake "clsamplelo 0
+  repeat 15 [
+    if :lower < :upper [
+      make "mid clsearchmid :lower :upper
+      clsearchread :mid
+      make "change clsearchstep :lower :upper :clsamplehi :clsamplelo :keyhi :keylo
+      if :change = "false [stop]
+      if :change < 0 [make "lower difference 0 :change]
+      if :change > -1 [make "upper :change]
+    ]
+  ]
+  if :lower < :length [
+    clsearchread :lower
+    if :clsamplehi = :keyhi [if :clsamplelo = :keylo [make "clfound 1]]
+  ]
+  make "clindex :lower
+end
