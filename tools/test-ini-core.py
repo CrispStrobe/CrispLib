@@ -56,8 +56,7 @@ def check_admission(work):
     verified = hashlib.sha1(''.join(sorted(hashes)).encode()).hexdigest()
     if pkg['packageVerificationCode']['packageVerificationCodeValue'] != verified:
         raise ValueError('SPDX package verification code differs')
-    subprocess.run(['git', 'apply', '--reverse', '--unsafe-paths', '--directory', str(work),
-                    str(patch)], cwd=work, check=True)
+    subprocess.run(['git', 'apply', '--reverse', str(patch)], cwd=work, check=True)
     for n in names:
         if digest(work / n) != manifest['upstreamFiles'][n]:
             raise ValueError('pristine upstream digest differs: ' + n)
