@@ -1,0 +1,24 @@
+{
+  "id": "crisp.crc16",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/crc16.c",
+  "header": "crisp/crc16.h",
+  "includeDirectory": "include",
+  "algorithm": "CRC-16/CCITT-FALSE",
+  "width": 16,
+  "polynomial": 4129,
+  "initial": 65535,
+  "reflectInput": false,
+  "reflectOutput": false,
+  "xorOutput": 0,
+  "check123456789": 10673,
+  "symbols": {
+    "byte": "cl_crc16_byte",
+    "update": "cl_crc16_update",
+    "buffer": "cl_crc16"
+  },
+  "status": {"ok": 0, "invalidArgument": 1},
+  "heapBytes": 0
+}

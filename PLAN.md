@@ -1,6 +1,6 @@
 # CrispLib — shared portable libraries and Pascal SDK
 
-**Status:** proposed initial implementation plan, 2026-12-05. All CrispLib tasks below are open. Existing capabilities in the related compiler repositories are foundations, not evidence that CrispLib has been implemented or qualified. The former CrispLib project is now CrispLibCat; its history, files and releases are separate from this project.
+**Status:** first implementation in progress, 2026-12-05. CRC-16/CCITT-FALSE is the first vertical slice of CLIB01–06 and CLIB16. The broader milestones remain open. Existing capabilities in the related compiler repositories are foundations, not evidence that CrispLib has been implemented or qualified. The former CrispLib project is now CrispLibCat; its history, files and releases are separate from this project.
 
 ## 1. Purpose and scope
 
@@ -332,7 +332,7 @@ For Pascal, inventory current ACK capabilities before module syntax, exact types
 
 ## 12. Scoped work items and definitions of done
 
-All checkboxes open at repository inception. Each PR should have a bounded scope, tests, recorded negative controls, resource impact, license admission and a source-bound receipt. Save incremental checkpoints remotely, reconcile current branches and avoid marking a design document as implementation evidence.
+Track each consumer route against a named frontend revision, provider, test program and expected output. A source declaration, patch or generated declaration alone does not qualify a route. Each PR should have a bounded scope, tests, recorded negative controls, resource impact, license admission and a source-bound receipt. Save incremental checkpoints remotely, reconcile current branches and avoid marking a design document as implementation evidence.
 
 | ID | Owner / dependencies | Scope and definition of done |
 | --- | --- | --- |
@@ -367,7 +367,7 @@ Suggested first PRs: (1) MIT license/provenance policy, skeleton and generated p
 
 ## 13. Initial acceptance checklist
 
-- [ ] Repository identity confirmed as new CrispLib, distinct from CrispLibCat; no former-project overwrite.
+- [x] Repository identity confirmed as new CrispLib, distinct from CrispLibCat; no former-project overwrite.
 - [ ] Original MIT license and third-party admission policy established; zero unreviewed production dependencies.
 - [ ] Strict C89 public headers compile with actual ACK and modern C89/C99/C11 modes, capability guards tested.
 - [ ] Native Pascal-only first module executes with actual ACK Pascal, no C implementation dependency.
