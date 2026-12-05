@@ -105,6 +105,7 @@ def main():
         so = Path(tmp) / 'json.so'
         subprocess.run([*flags, '-std=c89', '-O2', '-shared', '-fPIC', SOURCE, '-o', so], check=True)
         lib = ct.CDLL(str(so))
+        lib.cl_json_token_field.argtypes = [ct.c_void_p, ct.c_size_t, ct.c_int, ct.c_int]
         lib.cl_json_tokens.argtypes = [ct.c_void_p, ct.c_size_t, ct.c_int]
         lib.cl_json_parse.argtypes = [ct.c_void_p, ct.c_size_t, ct.POINTER(Token), ct.c_int]
         with (ROOT / 'tests/vectors/json.tsv').open() as f:
@@ -116,9 +117,16 @@ def main():
         for left, right in itertools.product(leaves, repeat=2):
             for value in ([left, right], {'a': left, 'b': [right]}, [{'x': left}, right]):
                 text, tokens = span_oracle(value)
+                data = text.encode('ascii')
+                for index, token in enumerate(tokens):
+                    fields = tuple(lib.cl_json_token_field(data, len(data), index, k) for k in range(4))
+                    if fields != token:
+                        raise ValueError(f'field lookup disagrees at token {index} in {text!r}')
+                if lib.cl_json_token_field(data, len(data), len(tokens), 0) != -4:
+                    raise ValueError('out-of-bounds token index accepted')
                 for cap in range(13):
                     expected = len(tokens) if len(tokens) <= cap else -3
-                    check_api(lib, text.encode('ascii'), cap, expected, tokens)
+                    check_api(lib, data, cap, expected, tokens)
                     cases += 1
     success('crisp.json', 'c', SOURCE, FIXTURE, __file__)
     print(f'{len(vectors)} shared vectors and {cases} independent capacity/span cases passed')

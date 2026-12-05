@@ -32,4 +32,12 @@ int cl_json_tokens(const cl_u8 *data, cl_size length, int capacity);
 int cl_json_parse(const cl_u8 *data, cl_size length, cl_json_token *output,
                   int capacity);
 
+/* Inspect one token using the full 12-token capacity. */
+#define CL_JSON_FIELD_KIND 0
+#define CL_JSON_FIELD_START 1
+#define CL_JSON_FIELD_END 2
+#define CL_JSON_FIELD_CHILDREN 3
+
+int cl_json_token_field(const cl_u8 *data, cl_size length, int index, int field);
+
 #endif

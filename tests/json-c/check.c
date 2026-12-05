@@ -26,5 +26,11 @@ int main(void)
         cl_json_parse(NULL, 0, NULL, 1) != CL_JSON_RANGE ||
         cl_json_tokens(NULL, 1, 0) != CL_JSON_RANGE)
         return 4;
+    if (cl_json_token_field(input, sizeof(input)-1, 1, CL_JSON_FIELD_START) != 2 ||
+        cl_json_token_field(input, sizeof(input)-1, 1, 4) != CL_JSON_RANGE ||
+        cl_json_token_field(input, sizeof(input)-1, -1, 0) != CL_JSON_RANGE ||
+        cl_json_token_field((const cl_u8 *)"[}", 2, 0, 0) != CL_JSON_INVALID ||
+        cl_json_token_field((const cl_u8 *)"[", 1, 0, 0) != CL_JSON_INCOMPLETE)
+        return 5;
     return 0;
 }

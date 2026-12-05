@@ -12,11 +12,10 @@
 #define JSMN_STRICT
 #include "../../vendor/jsmn/jsmn.h"
 
-static int cl_json_run(const cl_u8 *data, cl_size length, cl_json_token *output,
-                       int capacity)
+static int cl_json_read(const cl_u8 *data, cl_size length, jsmntok_t *tokens,
+                        int capacity)
 {
     jsmn_parser parser;
-    jsmntok_t tokens[CL_JSON_MAX_TOKENS];
     cl_size i;
     int result;
 
@@ -39,31 +38,58 @@ static int cl_json_run(const cl_u8 *data, cl_size length, cl_json_token *output,
     if (result < 0)
         return CL_JSON_INVALID;
 
-    if (output != NULL) {
-        for (i = 0; i < (cl_size)result; ++i) {
-            switch (tokens[i].type) {
-            case JSMN_OBJECT: output[i].kind = CL_JSON_OBJECT; break;
-            case JSMN_ARRAY: output[i].kind = CL_JSON_ARRAY; break;
-            case JSMN_STRING: output[i].kind = CL_JSON_STRING; break;
-            default: output[i].kind = CL_JSON_PRIMITIVE; break;
-            }
-            output[i].start = (cl_u8)tokens[i].start;
-            output[i].end = (cl_u8)tokens[i].end;
-            output[i].children = (cl_u8)tokens[i].size;
-        }
-    }
     return result;
+}
+
+static int cl_json_kind(jsmntype_t kind)
+{
+    switch (kind) {
+    case JSMN_OBJECT: return CL_JSON_OBJECT;
+    case JSMN_ARRAY: return CL_JSON_ARRAY;
+    case JSMN_STRING: return CL_JSON_STRING;
+    default: return CL_JSON_PRIMITIVE;
+    }
 }
 
 int cl_json_tokens(const cl_u8 *data, cl_size length, int capacity)
 {
-    return cl_json_run(data, length, NULL, capacity);
+    jsmntok_t tokens[CL_JSON_MAX_TOKENS];
+    return cl_json_read(data, length, tokens, capacity);
 }
 
 int cl_json_parse(const cl_u8 *data, cl_size length, cl_json_token *output,
                   int capacity)
 {
+    jsmntok_t tokens[CL_JSON_MAX_TOKENS];
+    int count, i;
     if (capacity > 0 && output == NULL)
         return CL_JSON_RANGE;
-    return cl_json_run(data, length, output, capacity);
+    count = cl_json_read(data, length, tokens, capacity);
+    for (i = 0; i < count; ++i) {
+        output[i].kind = (cl_u8)cl_json_kind(tokens[i].type);
+        output[i].start = (cl_u8)tokens[i].start;
+        output[i].end = (cl_u8)tokens[i].end;
+        output[i].children = (cl_u8)tokens[i].size;
+    }
+    return count;
+}
+
+int cl_json_token_field(const cl_u8 *data, cl_size length, int index, int field)
+{
+    jsmntok_t tokens[CL_JSON_MAX_TOKENS];
+    int count;
+    if (index < 0 || index >= CL_JSON_MAX_TOKENS ||
+        field < CL_JSON_FIELD_KIND || field > CL_JSON_FIELD_CHILDREN)
+        return CL_JSON_RANGE;
+    count = cl_json_read(data, length, tokens, CL_JSON_MAX_TOKENS);
+    if (count < 0)
+        return count;
+    if (index >= count)
+        return CL_JSON_RANGE;
+    switch (field) {
+    case CL_JSON_FIELD_KIND: return cl_json_kind(tokens[index].type);
+    case CL_JSON_FIELD_START: return tokens[index].start;
+    case CL_JSON_FIELD_END: return tokens[index].end;
+    default: return tokens[index].size;
+    }
 }
