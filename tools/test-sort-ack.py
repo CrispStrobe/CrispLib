@@ -33,6 +33,21 @@ def prepare_sources(work):
         for i, value in enumerate(expected):
             statements.append(f'Expect({i}, {literal(value, "minimum")});')
             basic.append(f'IF CLV%({i}) <> {literal(value, "MN%")} THEN 900')
+    # Nonnegative ordering of count/first/limit is insufficient when a signed
+    # subtraction wraps on an 8080. Check both extremes and untouched values.
+    invalid = [(0, 0, -32768), (2, 1, -32768), (2, -32768, 1),
+               (-32768, 0, 1), (2, 32767, 1), (2, 0, 32767),
+               (32767, 0, 1), (2, 32767, -32768)]
+    statements.extend(['items[0] := 3;', 'items[1] := -4;'])
+    basic.extend(['CLV%(0) = 3', 'CLV%(1) = -4'])
+    for triple in invalid:
+        inputs = [literal(value, 'minimum') for value in triple]
+        statements.append(f'Probe({", ".join(inputs)}, 1);')
+        statements.extend(['Expect(0, 3);', 'Expect(1, -4);'])
+        basic.extend(f'{var} = {literal(value, "MN%")}' for var, value in
+                     zip(('CLN%', 'CLL%', 'CLH%'), triple))
+        basic.extend(['GOSUB 8000', 'IF S% <> 1 THEN 900',
+                      'IF CLV%(0) <> 3 THEN 900', 'IF CLV%(1) <> -4 THEN 900'])
     for ext, marker in [('p', '{ SHARED CASES }'), ('mod', '(* SHARED CASES *)')]:
         template = (FIXTURES / ('check.' + ext)).read_text()
         if template.count(marker) != 1:

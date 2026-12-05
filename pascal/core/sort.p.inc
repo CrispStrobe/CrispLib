@@ -11,8 +11,10 @@ var i, j, smallest, saved: integer;
   end;
 begin
   status := 1;
-  if (count >= 0) and (count <= 16) and (first >= 0) and
-     (first <= limit) and (limit <= count) then
+  { Reject negative operands explicitly; signed bound comparisons on the
+    8080 can wrap when opposite extrema are subtracted. }
+  if (count >= 0) and (first >= 0) and (limit >= 0) and
+     (count <= 16) and (first <= limit) and (limit <= count) then
   begin
     valid := true;
     i := 0;

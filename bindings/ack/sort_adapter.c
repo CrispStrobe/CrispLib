@@ -9,7 +9,8 @@ void clsort(int *values, int count, int first, int limit, int *status)
     int i;
 
     *status = CL_INVALID_ARGUMENT;
-    if (count < 0 || count > 16 || first < 0 || first > limit || limit > count)
+    if (count < 0 || first < 0 || limit < 0 ||
+        count > 16 || first > limit || limit > count)
         return;
     for (i = 0; i < count; ++i) {
         if (!valid_i16(values[i]))
