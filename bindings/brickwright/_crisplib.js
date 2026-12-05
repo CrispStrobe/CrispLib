@@ -108,6 +108,11 @@ var $builtinmodule = function () {
             for (var i = 0; i < written; ++i) output.v[i] = new Sk.builtin.int_(bytes[i]);
             return new Sk.builtin.int_(written);
         }),
+        q8_mul_sat: new Sk.builtin.func(function (a, b) {
+            Sk.builtin.pyCheckArgsLen("q8_mul_sat", arguments.length, 2, 2);
+            return new Sk.builtin.int_(self.crispLib.q8MulSat(
+                argument(a, 32767, "a", -32768), argument(b, 32767, "b", -32768)));
+        }),
         prng_next: new Sk.builtin.func(function (state) {
             Sk.builtin.pyCheckArgsLen("prng_next", arguments.length, 1, 1);
             if (!Sk.builtin.checkInt(state) || state instanceof Sk.builtin.bool) {

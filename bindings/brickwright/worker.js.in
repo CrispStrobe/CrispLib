@@ -26,6 +26,19 @@
         for (var octet of bytes) state = crc16Byte(state, octet);
         return state;
     }
+    var multiplyQ8;
+    function q8MulSat(a, b) {
+        if (!Number.isInteger(a) || !Number.isInteger(b)) throw new TypeError("Q8 operands must be integers");
+        integer(a, 32767, "a", -32768);
+        integer(b, 32767, "b", -32768);
+        if (!multiplyQ8) {
+            var bytes = Uint8Array.from(atob("@Q8_WASM@"), function (c) {
+                return c.charCodeAt(0);
+            });
+            multiplyQ8 = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.cl_q8_mul_sat;
+        }
+        return multiplyQ8(a, b);
+    }
     var prngStep;
     function prngNext(state) {
         if (!Number.isInteger(state)) throw new TypeError("state must be an integer");
@@ -45,6 +58,6 @@
     @JSON_BINDING@
     @INI_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup})
+        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat})
     });
 })();
