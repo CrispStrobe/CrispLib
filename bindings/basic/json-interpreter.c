@@ -4,7 +4,7 @@
 
 /* Match the twelve integer argument slots of BBCSDL's native SYS dispatcher
  * in bbccon.c. Clang-built interpreters include eight trailing FP arguments. */
-long long cl_basic_sys_json(size_t put, size_t first,
+long long cl_basic_sys_json(size_t operation, size_t first,
     size_t second, size_t i3, size_t i4, size_t i5, size_t i6,
     size_t i7, size_t i8, size_t i9, size_t i10, size_t i11
 #ifdef CL_BBCSDL_CLANG_DISPATCH
@@ -21,5 +21,6 @@ long long cl_basic_sys_json(size_t put, size_t first,
 #endif
     long a = first <= 255 ? (long)first : -1;
     long b = second <= 255 ? (long)second : -1;
-    return put ? cl_front_json_put(a, b) : cl_front_json_tokens(a, b);
+    if (operation == 2) return cl_front_json_field(a, b);
+    return operation == 1 ? cl_front_json_put(a, b) : cl_front_json_tokens(a, b);
 }

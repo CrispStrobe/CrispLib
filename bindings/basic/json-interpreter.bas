@@ -12,3 +12,8 @@
 58110 DEF FNcljsonarg(x)
 58120 IF x<0 OR x>255 OR x<>INT(x) THEN =-1
 58130 =x
+58140 DEF FNcljsonfield(i,f)
+58150 LOCAL a%,v%,r%
+58160 a%=FNcljsonarg(i):v%=FNcljsonarg(f)
+58170 SYS "cl_basic_sys_json",2,a%,v% TO r%
+58180 =r%

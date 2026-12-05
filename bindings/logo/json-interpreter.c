@@ -3,7 +3,7 @@
 #include "core/error.h"
 #include "json-number.h"
 
-static Result json_call(int argc, Value *values, int put)
+static Result json_call(int argc, Value *values, int operation)
 {
     long args[2];
     int i;
@@ -15,7 +15,8 @@ static Result json_call(int argc, Value *values, int put)
             return result_error_arg(ERR_DOESNT_LIKE_INPUT, NULL, value_to_string(values[i]));
         args[i] = cl_logo_json_integer(value);
     }
-    return result_ok(value_number((float)(put ? cl_front_json_put(args[0], args[1]) :
+    if (operation == 2) return result_ok(value_number((float)cl_front_json_field(args[0], args[1])));
+    return result_ok(value_number((float)(operation == 1 ? cl_front_json_put(args[0], args[1]) :
                                                cl_front_json_tokens(args[0], args[1]))));
 }
 
@@ -31,8 +32,15 @@ static Result json_tokens(Evaluator *eval, int argc, Value *values)
     return json_call(argc, values, 0);
 }
 
+static Result json_field(Evaluator *eval, int argc, Value *values)
+{
+    (void)eval;
+    return json_call(argc, values, 2);
+}
+
 void cl_logo_register_json(void)
 {
+    primitive_register("cljsonfield", 2, json_field);
     primitive_register("cljsonput", 2, json_put);
     primitive_register("cljsontokens", 2, json_tokens);
 }
