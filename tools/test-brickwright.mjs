@@ -52,7 +52,9 @@ for (const [name, file] of Object.entries({
     searchJs: path.join(root, 'tests/search-brickwright/check.js'),
     searchPy: path.join(root, 'tests/search-brickwright/check.py'),
     sortJs: path.join(root, 'tests/sort-brickwright/check.js'),
-    sortPy: path.join(root, 'tests/sort-brickwright/check.py')
+    sortPy: path.join(root, 'tests/sort-brickwright/check.py'),
+    prngJs: path.join(root, 'tests/prng-brickwright/check.js'),
+    prngPy: path.join(root, 'tests/prng-brickwright/check.py')
 })) fixtures[name] = await fs.readFile(file, 'utf8');
 const vectorFile = await fs.readFile(path.join(root, 'tests/vectors/search.tsv'), 'utf8');
 const vectors = vectorFile.trimEnd().split('\n').slice(1).map(line => {
@@ -70,6 +72,10 @@ const sortVectors = sortFile.split('\n').slice(1).filter(Boolean).map(line => {
 });
 fixtures.sortJs = 'const vectors = ' + JSON.stringify(sortVectors) + ';\n' + fixtures.sortJs;
 fixtures.sortPy = 'vectors = ' + JSON.stringify(sortVectors) + '\n' + fixtures.sortPy;
+const prngFile = await fs.readFile(path.join(root, 'tests/vectors/prng.tsv'), 'utf8');
+const prngVectors = prngFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.prngJs = 'const vectors = ' + JSON.stringify(prngVectors) + ';\n' + fixtures.prngJs;
+fixtures.prngPy = 'vectors = ' + JSON.stringify(prngVectors) + '\n' + fixtures.prngPy;
 const {chromium} = await import(args.playwright ?
     pathToFileURL(path.resolve(args.playwright)).href : 'playwright');
 const browser = await chromium.launch({executablePath: args.browser, headless: true});
@@ -100,7 +106,7 @@ try {
         const results = [];
         for (const [name, source] of [
             ['javascript', javascript], ['python', python], ['searchJs', javascript], ['searchPy', python],
-            ['sortJs', javascript], ['sortPy', python]
+            ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
@@ -113,12 +119,15 @@ try {
     }, {fixtures, integrated: !!args.integrated});
     for (const {name, result} of results) {
         assert.equal(result.status, 'completed', JSON.stringify(result));
-        const expected = name.startsWith('sort') ? 'sort OK\n' :
+        const expected = name.startsWith('prng') ? 'prng OK\n' : name.startsWith('sort') ? 'sort OK\n' :
             name.startsWith('search') ? 'search OK\n' : '65535 10673 51700\n51700 51074\n';
         assert.equal(result.output, expected, name);
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.prng',
+                'brickwright-' + language, 'c/core/prng.c', 'tests/prng-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.sort',
                 'brickwright-' + language, 'c/core/sort.c', 'tests/sort-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
@@ -130,7 +139,7 @@ try {
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search and sort in twelve fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort and PRNG in sixteen fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }
