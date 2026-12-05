@@ -1,0 +1,10 @@
+; SPDX-License-Identifier: MIT
+print clisqrt 0
+print clisqrt 1
+print clisqrt 2
+print clisqrt 255
+print clisqrt 256
+print clisqrt 32760
+print clisqrt 32761
+print clisqrt 32767
+print clisqrt -1
