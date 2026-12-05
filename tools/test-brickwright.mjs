@@ -21,6 +21,10 @@ for (const [name, file] of Object.entries({
     'workers.js': path.join(gui, 'code-execution-workers.js'),
     'crisplib-worker.js': args.sdk
 })) sources.set('/' + name, await fs.readFile(file, 'utf8'));
+if (args.integrated) {
+    const installed = await fs.readFile(path.join(gui, 'crisplib-worker.js'), 'utf8');
+    assert.equal(installed, sources.get('/crisplib-worker.js'), 'Downstream SDK differs from this build');
+}
 const fixtures = {};
 for (const [name, file] of Object.entries({
     core: path.join(args.skulpt, 'skulpt.min.js'),

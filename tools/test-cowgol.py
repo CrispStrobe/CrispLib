@@ -26,36 +26,31 @@ def run(command, directory, env=None):
     return process.stdout
 
 
+def check_missing_provider(command, work, env=None):
+    process = subprocess.run(command, cwd=work, env=env, capture_output=True, timeout=180)
+    if process.returncode == 0 or b"cl_crc16_byte" not in process.stdout + process.stderr:
+        raise SystemExit("Linking without the provider should report the missing cl_crc16_byte")
+
+
 def cgen(args, work):
-    # Cowgol ships its source-generated C bootstrap. Use its standard three
-    # stages, as the desktop SDK does for --emit c.
-    stages = {}
-    for name in ("cowfe", "cowbe", "cowlink"):
-        stage = work / name
-        run([args.cc, *CGEN_FLAGS, "-I", args.cowgol / "rt/cgen",
-             args.cowgol / "bootstrap" / (name + "-cgen.bootstrap.c"),
-             "-o", stage], work)
-        stages[name] = stage
-    cob, coo = work / "main.cob", work / "main.coo"
     generated = work / "main.c"
-    paths = [args.cowgol / "rt", args.cowgol / "rt/cgen", BINDINGS / "cgen"]
-    run([stages["cowfe"], *[f"-I{p}/" for p in paths], FIXTURE, cob], work)
-    run([stages["cowbe"], cob, coo], work)
-    run([stages["cowlink"], "-o", generated, coo], work)
+    run([sys.executable, args.cowgol / "bin/cowgol", "--emit", "c",
+         "-I", BINDINGS / "cgen", "-o", generated, FIXTURE], work)
     wasm = args.route == "wasm"
     compiler = args.emcc if wasm else args.cc
     provider = work / "crc16.o"
     run([compiler, "-std=c89", "-pedantic-errors", "-I", ROOT / "include",
          "-c", CORE, "-o", provider], work)
     binary = work / ("fixture.js" if wasm else "fixture")
-    run([compiler, *CGEN_FLAGS, "-I", args.cowgol / "rt/cgen",
-         "-I", ROOT / "include", "-include", "crisp/crc16.h",
-         generated, provider, "-o", binary], work)
+    link = [compiler, *CGEN_FLAGS, "-I", ROOT / "include",
+            "-include", "crisp/crc16.h", generated]
+    check_missing_provider([*link, "-o", binary], work)
+    run([*link, provider, "-o", binary], work)
     return run([args.node, binary] if wasm else [binary], work)
 
 
 def em(args, work):
-    model = "em22" if args.route in ("em22", "cpm") else "em44"
+    model = "em22" if args.route in ("em22", "cpm", "msdos86") else "em44"
     ack = args.ack / "bin/ack"
     env = {**os.environ, "ACKDIR": str(args.ack)}
     # Compile C separately so ACK resolves the real public headers and the
@@ -64,11 +59,15 @@ def em(args, work):
     run([ack, "-m" + args.route, "-c.k", "-I" + str(ROOT / "include"),
          "-o", provider, CORE], work, env)
     binary = work / "fixture"
-    run([sys.executable, args.cowgol / "scripts/build-em.py", "--model", model,
-         "--target", args.route, "--ack", ack, "-I", BINDINGS / model,
-         "--link", provider, "-o", binary, FIXTURE], work, env)
+    link = [sys.executable, args.cowgol / "scripts/build-em.py",
+            "--model", model, "--target", args.route, "--ack", ack, "-I", BINDINGS / model]
+    check_missing_provider([*link, "-o", binary, FIXTURE], work, env)
+    run([*link, "--link", provider, "-o", binary, FIXTURE], work, env)
     if args.route == "linux386":
-        return run([*([args.qemu_i386] if args.qemu_i386 else []), binary], work, env)
+        command = [args.qemu_i386, binary] if args.qemu_i386 else [binary]
+        return run(command, work, env)
+    if args.route == "msdos86":
+        return run([args.node, ROOT / "tests/cowgol/run-dos.mjs", args.brickwright_gui, binary], work)
     if args.route == "cpm":
         return run([args.node, ROOT / "tests/cowgol/run-cpm.mjs", args.cpm_package, binary], work)
     return run([args.ack / "lib/ack/em_int", binary], work, env)
@@ -76,12 +75,13 @@ def em(args, work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("route", choices=["cgen", "wasm", "em44", "em22", "linux386", "cpm"])
-    parser.add_argument("--cowgol", type=Path, required=True, help="Cowgol source checkout")
+    parser.add_argument("route", choices=["cgen", "wasm", "em44", "em22", "linux386", "cpm", "msdos86"])
+    parser.add_argument("--cowgol", type=Path, required=True, help="extracted Cowgol desktop SDK for cgen/wasm, source checkout for EM")
     parser.add_argument("--cc", default="clang", help="host C compiler for Cowgol Cgen")
     parser.add_argument("--ack", type=Path, help="ACK installation with bin/ack")
     parser.add_argument("--qemu-i386", help="user-mode runner when i386 ELF execution is unavailable")
     parser.add_argument("--cpm-package", type=Path, help="Brickwright static/ack-wasm-cpm directory")
+    parser.add_argument("--brickwright-gui", type=Path, help="Brickwright overlay/scratch-gui with bw-board installed")
     parser.add_argument("--emcc", default="emcc")
     parser.add_argument("--node", default="node")
     args = parser.parse_args()
@@ -95,10 +95,14 @@ def main():
         if args.cpm_package is None:
             parser.error("cpm needs --cpm-package")
         args.cpm_package = args.cpm_package.resolve()
+    if args.route == "msdos86":
+        if args.brickwright_gui is None:
+            parser.error("msdos86 needs --brickwright-gui")
+        args.brickwright_gui = args.brickwright_gui.resolve()
     with tempfile.TemporaryDirectory(prefix="crisplib-cowgol-") as temporary:
         work = Path(temporary)
         output = em(args, work) if uses_em else cgen(args, work)
-        expected = EXPECTED.replace(b"\n", b"\r\n") if args.route == "cpm" else EXPECTED
+        expected = EXPECTED.replace(b"\n", b"\r\n") if args.route in ("cpm", "msdos86") else EXPECTED
         if output != expected:
             raise SystemExit(f"{args.route}: expected {expected!r}, got {output!r}")
     print(f"Cowgol {args.route} CRC-16: {output.decode().splitlines()}")
