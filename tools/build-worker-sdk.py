@@ -19,14 +19,21 @@ def main():
     parser.add_argument("--cc", default=os.environ.get("WASM_CC", "clang"))
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as temp:
-        wasm = Path(temp) / "crc16.wasm"
-        subprocess.run([args.cc, "--target=wasm32", "-std=c89", "-pedantic-errors",
-                        "-Oz", "-ffreestanding", "-nostdlib", "-I", str(ROOT / "include"),
-                        "-Wl,--no-entry,--export=cl_crc16_byte,--strip-all,-z,stack-size=0",
-                        str(ROOT / "c/core/crc16.c"), "-o", str(wasm)], check=True)
-        payload = base64.b64encode(wasm.read_bytes()).decode("ascii")
+        def compile_module(name, linker_options):
+            wasm = Path(temp) / (name + ".wasm")
+            subprocess.run([args.cc, "--target=wasm32", "-std=c89", "-pedantic-errors",
+                            "-Oz", "-ffreestanding", "-nostdlib", "-I", str(ROOT / "include"),
+                            "-Wl,--no-entry,--strip-all," + linker_options,
+                            str(ROOT / "c/core" / (name + ".c")), "-o", str(wasm)], check=True)
+            return base64.b64encode(wasm.read_bytes()).decode("ascii")
 
-    worker = (BINDINGS / "worker.js.in").read_text().replace("@CRC16_WASM@", payload)
+        crc = compile_module("crc16", "--export=cl_crc16_byte,-z,stack-size=0")
+        search = compile_module("search", "--export=cl_i16_lower_bound,--export=__heap_base,"
+                                "--max-memory=131072,-z,stack-size=1024")
+
+    worker = (BINDINGS / "worker.js.in").read_text().replace("@CRC16_WASM@", crc)
+    search_binding = (BINDINGS / "search.js.in").read_text().replace("@SEARCH_WASM@", search)
+    worker = worker.replace("@SEARCH_BINDING@", search_binding)
     skulpt = ""
     for name in ("_crisplib.js", "crisplib.py"):
         key = json.dumps("src/lib/" + name)

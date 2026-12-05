@@ -1,4 +1,4 @@
-name: ACK CRC consumers
+name: ACK library consumers
 on:
   push:
     branches: [main]
@@ -27,5 +27,10 @@ jobs:
             --target cpm --cpm-runner "$ACK_CPM_EMU" \
             --target msdos86 --brickwright-gui "$CRISP_BRICK_GUI" \
             --target em44-wasm --target em22-wasm --em-package "$CRISP_EM_PACKAGE"
+      - name: Run the signed-i16 search in all ACK languages and runners
+        run: |
+          python3 tools/test-search-ack.py \
+            --target em44 --target em22 --target linux386 --target cpm --target msdos86 \
+            --target em44-wasm --target em22-wasm
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require pascal modula2 ack-basic

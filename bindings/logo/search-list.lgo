@@ -1,0 +1,22 @@
+; SPDX-License-Identifier: MIT
+; Bind clsearchread to an ordinary list of signed-high/unsigned-low pairs.
+to clsearchread :index
+  make "clsamplehi 128
+  make "clsamplelo 0
+  localmake "entry item (:index + 1) :entries
+  if not listp :entry [stop]
+  localmake "size count :entry
+  if not (:size = 2) [stop]
+  localmake "high item 1 :entry
+  localmake "low item 2 :entry
+  if not numberp :high [stop]
+  if not numberp :low [stop]
+  make "clsamplehi :high
+  make "clsamplelo :low
+end
+
+to cllowerboundlist :entries :keyhi :keylo
+  if not listp :entries [make "clindex -1 make "clfound 0 stop]
+  localmake "capacity count :entries
+  cllowerbound :capacity :capacity :keyhi :keylo
+end

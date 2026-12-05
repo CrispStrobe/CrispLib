@@ -1,4 +1,4 @@
-name: CRC16
+name: C core and Brickwright consumers
 on:
   push:
     branches: [main]
@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: python3 tools/check-catalog.py
       - run: python3 tools/test-core.py
+      - run: python3 tools/test-search-core.py
       - run: python3 tools/measure-crc16.py
       - run: python3 tests/catalog/test-coverage.py
       - name: Require execution evidence for every catalog module

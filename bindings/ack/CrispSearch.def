@@ -1,0 +1,7 @@
+(*$F*)
+(* SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispSearch;
+TYPE Values = ARRAY [0..15] OF INTEGER;
+PROCEDURE clsearch(VAR values: Values; length, key: INTEGER;
+                   VAR position, found, status: INTEGER);
+END CrispSearch.

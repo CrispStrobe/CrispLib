@@ -2,9 +2,10 @@
 (function () {
     "use strict";
     var step;
-    function integer(value, maximum, name) {
-        if (!Number.isInteger(value) || value < 0 || value > maximum) {
-            throw new RangeError(name + " must be an integer from 0 to " + maximum);
+    function integer(value, maximum, name, minimum) {
+        if (minimum === undefined) minimum = 0;
+        if (!Number.isInteger(value) || value < minimum || value > maximum) {
+            throw new RangeError(name + " must be an integer from " + minimum + " to " + maximum);
         }
         return value;
     }
@@ -25,7 +26,8 @@
         for (var octet of bytes) state = crc16Byte(state, octet);
         return state;
     }
+    @SEARCH_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16})
+        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16})
     });
 })();
