@@ -23,7 +23,7 @@ The first module is **CRC-16/CCITT-FALSE**. Its C89 implementation has been call
 | [CrispBASIC and CrispLogo](docs/basic-logo.md) | Enable the frontend adapter and run the same program through the rich or compact compiler and host interpreter. |
 | [Brickwright](docs/brickwright.md) | Embed the same C provider in the offline JavaScript and Skulpt console workers. |
 
-The [module descriptor](abi/modules/crc16.json) points to an executable fixture and replay for each consumer. The [plan](PLAN.md) records which broader SDK, platform and packaging tasks remain open.
+The [module descriptor](abi/modules/crc16.json) points to an executable fixture and replay for each consumer. CI compares those entries with source, fixture and replay hashes recorded after execution. A new descriptor needs its own successful runs for all nine consumers. The [execution record](reports/2026-12-05/README.md) covers the tested routes. The [plan](PLAN.md) records the remaining SDK, platform and packaging work.
 
 ## Licensing
 

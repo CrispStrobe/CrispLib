@@ -45,8 +45,10 @@ jobs:
           npm ci --prefix tests/brickwright --ignore-scripts
           node tests/brickwright/node_modules/playwright-core/cli.js install chromium --only-shell
       - name: Build and execute the offline worker SDK
+        env:
+          WASM_CC: /usr/bin/clang-18
         run: |
-          python3 tools/build-worker-sdk.py --cc /usr/bin/clang-18 "$RUNNER_TEMP/crisplib.mjs"
+          python3 tools/build-worker-sdk.py --cc "$WASM_CC" "$RUNNER_TEMP/crisplib.mjs"
           node tools/test-brickwright.mjs --brickwright checkouts/brickwright \
             --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/crisplib.mjs" \
             --playwright tests/brickwright/node_modules/playwright-core/index.mjs

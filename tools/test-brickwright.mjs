@@ -4,17 +4,31 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
 import {parseArgs} from 'node:util';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const {values: args} = parseArgs({options: {
     brickwright: {type: 'string'}, sdk: {type: 'string'}, skulpt: {type: 'string'},
-    playwright: {type: 'string'}, browser: {type: 'string'}, integrated: {type: 'boolean'}
+    cc: {type: 'string'}, playwright: {type: 'string'}, browser: {type: 'string'}, integrated: {type: 'boolean'}
 }});
 if (!args.brickwright || !args.skulpt || !args.sdk) {
     throw new Error('Supply --brickwright CHECKOUT --skulpt SKULPT_DIST --sdk GENERATED_MODULE');
 }
 const root = fileURLToPath(new URL('../', import.meta.url));
+if (process.env.CRISPLIB_EVIDENCE) {
+    const temporary = await fs.mkdtemp(path.join(tmpdir(), 'crisplib-worker-proof-'));
+    try {
+        const output = path.join(temporary, 'rebuilt.mjs');
+        const cc = args.cc || process.env.WASM_CC || 'clang';
+        execFileSync('python3', [path.join(root, 'tools/build-worker-sdk.py'), '--cc', cc, output]);
+        const rebuilt = await fs.readFile(output);
+        assert.ok(rebuilt.equals(await fs.readFile(args.sdk)),
+            'Worker SDK differs from a fresh build. Use the same Wasm compiler via --cc or WASM_CC.');
+    } finally {
+        await fs.rm(temporary, {recursive: true, force: true});
+    }
+}
 const gui = path.join(args.brickwright, 'overlay/scratch-gui/src/lib');
 const sources = new Map();
 for (const [name, file] of Object.entries({

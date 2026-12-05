@@ -24,7 +24,11 @@ out-of-range integers, booleans and fractional values.
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
 qualified downstream snapshot uses the LLVM installation in Emscripten
-4.0.23. The module has no Wasm imports and ships with the MIT notice.
+4.0.23. The verified Wasm binary is 274 bytes and has zero imports. It exports the
+byte-update function and a memory with zero initial pages. The complete
+generated ES module, including both language adapters and the MIT notice,
+is 4,340 bytes. Its SHA-256 for the pinned toolchain is
+`13d45e21b7cba9ee1b0cf3333799ed119aa5cb297ac6510745bc3545884ded2f`.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -41,6 +45,13 @@ worker builders. Pass `--integrated` with a checkout containing the
 [Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2288)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
+
+For catalog execution evidence, start a fresh file and export its path in
+`CRISPLIB_EVIDENCE`. Set `WASM_CC` to the same Wasm compiler used to build
+the supplied module, or pass it as `--cc` to the replay. In evidence mode
+the test rebuilds the module in a temporary directory and requires byte
+equality before executing any workers. It records each language only after
+the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
 network access was disabled before launching the workers. Two new workers

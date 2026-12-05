@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Compile and run the public C API, then check chunking against an independent oracle."""
 import binascii
 import csv
 import ctypes
+import json
 import os
 from pathlib import Path
-from catalog_evidence import success
 import subprocess
 import tempfile
+
+from catalog_evidence import success
 
 ROOT = Path(__file__).resolve().parents[1]
 CC = os.environ.get("CC", "clang")
@@ -21,6 +24,17 @@ def build(*args):
 
 def check_library(path):
     api = ctypes.CDLL(str(path))
+    descriptor = json.loads((ROOT / "abi/modules/crc16.json").read_text())
+    expected_contract = {
+        "abiMajor": 1, "width": 16, "polynomial": 0x1021, "initial": 0xffff,
+        "reflectInput": False, "reflectOutput": False, "xorOutput": 0,
+        "check123456789": binascii.crc_hqx(b"123456789", 0xffff),
+        "symbols": {"byte": "cl_crc16_byte", "update": "cl_crc16_update", "buffer": "cl_crc16"},
+        "status": {"ok": 0, "invalidArgument": 1}
+    }
+    for key, value in expected_contract.items():
+        if value != descriptor[key]:
+            raise ValueError(f"Descriptor {key} differs from the CRC-16 v1 contract")
     api.cl_crc16_byte.argtypes = [U16, U8]
     api.cl_crc16_byte.restype = U16
     api.cl_crc16_update.argtypes = [U16, ctypes.POINTER(U8), ctypes.c_size_t,
