@@ -7,6 +7,7 @@ var high, low, n: integer;
 #ifdef CRISP_PASCAL_ONLY
 #include "popcount16.p.inc"
 #else
+{ Use the generated ACK foreign declaration. }
 #include "popcount16-external.p.inc"
 #endif
 begin

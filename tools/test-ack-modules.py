@@ -10,8 +10,8 @@ import tempfile
 from ack_array_replay import BINDINGS, ROOT, arguments, runner_for
 
 
-def exercise(args, target, ext, work):
-    fixture = ROOT / ('tests/base64_encode-c/combined.c' if ext == 'c' else 'tests/ack-modules/all.' + ext)
+def exercise(args, target, fixture, expected, work):
+    ext = fixture.suffix[1:]
     program = work / fixture.name
     adapters = [BINDINGS / 'crc_adapter.c', BINDINGS / 'sort_adapter.c', BINDINGS / 'prng_adapter.c',
                 BINDINGS / 'hex_adapter.c', BINDINGS / 'json_adapter.c', BINDINGS / 'ini_adapter.c', BINDINGS / 'q8_adapter.c', BINDINGS / 'base64_adapter.c',
@@ -21,15 +21,12 @@ def exercise(args, target, ext, work):
             shutil.copy(BINDINGS / (name + '.def'), work)
         shutil.copy(fixture, program)
         adapters.append(BINDINGS / 'search_adapter.c')
-        expected = b'M2 MODULES OK'
     elif ext == 'bas':
         program.write_text(fixture.read_text() + (BINDINGS / 'lower_bound.bas').read_text())
         adapters.append(BINDINGS / 'search_basic.c')
-        expected = b'BASIC MODULES OK'
     else:
         shutil.copy(fixture, program)
         adapters = []
-        expected = b'C BASE64 ENCODE MODULES OK'
     image = work / 'program'
     env = os.environ | {'ACKDIR': str(args.ack)}
     sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex', 'json', 'ini', 'q8', 'base64', 'base64_encode', 'popcount16')]
@@ -40,14 +37,20 @@ def exercise(args, target, ext, work):
     result = subprocess.run([*runner_for(args, target), image], cwd=work, env=env,
                             capture_output=True, check=True, timeout=60)
     newline = b'\r\n' if target in ('cpm', 'msdos86') else b'\n'
-    if result.stdout != expected + newline or result.stderr:
+    if result.stdout != (expected + newline if expected else b'') or result.stderr:
         raise ValueError(f'{target}/{ext}: unexpected guest output {result}')
-    print(f'{target}: {ext} combined modules passed, {image.stat().st_size} bytes')
+    print(f'{target}: {fixture.relative_to(ROOT)} passed, {image.stat().st_size} bytes')
 
 
 if __name__ == '__main__':
     args, targets = arguments(__doc__)
+    fixtures = (
+        ('tests/base64_encode-c/combined.c', b'C BASE64 ENCODE MODULES OK'),
+        ('tests/ack-modules/all.mod', b'M2 MODULES OK'),
+        ('tests/ack-modules/all.bas', b'BASIC MODULES OK'),
+        ('tests/popcount16-c/combined.c', b''),
+    )
     for target in targets:
-        for ext in ('c', 'mod', 'bas'):
+        for path, expected in fixtures:
             with tempfile.TemporaryDirectory(prefix='crisplib-ack-modules-') as work:
-                exercise(args, target, ext, Path(work))
+                exercise(args, target, ROOT / path, expected, Path(work))
