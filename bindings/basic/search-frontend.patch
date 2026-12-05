@@ -1,3 +1,23 @@
+diff --git a/COMPILER.md b/COMPILER.md
+index 60c78b8..cf75381 100644
+--- a/COMPILER.md
++++ b/COMPILER.md
+@@ -1298,3 +1298,15 @@ For compact host C89 add `--numeric-profile portable-integer` and use
+ `-std=c89`. JavaScript consumers pass `allowCrispLibCRC16: true` to
+ `compileSource`. The supplied function name is reserved only with this option.
+ The SDK includes the native BBCSDL adapter and executable cross-target fixtures.
++
++## Indexed signed-16 search
++
++Enable the two search reporters with `--allow-crisplib-search --emit-c` or
++`allowCrispLibSearch: true`. Both the rich and portable-integer generators
++include the matching SDK binding when a program uses either reporter.
++The SDK's numbered BASIC routine checks the actual array dimension, searches
++a sorted signed-16 prefix, and returns its lower bound and found flag.
++Append the SDK's `bindings/basic/search.bas` and `search-compiled.bas`
++to your caller, then link the generated C with `c/core/search.c`. See
++[CrispLib's BASIC and Logo search guide](https://github.com/CrispStrobe/CrispLib/blob/work/i16-search-consumers/docs/search-basic-logo.md)
++for the array contract and a runnable example.
 diff --git a/src/compile-cli.mjs b/src/compile-cli.mjs
 index ae7aa7a..c439f89 100644
 --- a/src/compile-cli.mjs
@@ -188,3 +208,24 @@ index 4eae2d1..de9f019 100644
              (parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/rich.h"\n' : '') +
              (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
              (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+diff --git a/tests/compiler-compact.test.mjs b/tests/compiler-compact.test.mjs
+index 1598556..0ed2626 100644
+--- a/tests/compiler-compact.test.mjs
++++ b/tests/compiler-compact.test.mjs
+@@ -221,3 +221,16 @@ test('CrispLib CRC emission is opt-in and only includes the used binding', () =>
+     }
+     assert.doesNotThrow(() => compileSource('PRINT FNclcrc16(1,2)\nEND\nDEF FNclcrc16(s,b)=s+b\n'));
+ });
++
++test('indexed CrispLib search requires an explicit numeric binding', () => {
++    const source = 'PRINT FNclsearchmid(0,7),FNclsearchstep(0,7,-32768,1)\n';
++    for (const [target, header] of [['native', 'search-rich'], ['compact-host', 'search-arguments']]) {
++        assert.throws(() => compileSource(source, {target}), /undefined FNclsearchmid|outside the compact/);
++        const options = {target, allowCrispLibSearch: true};
++        const emitted = compileSource(source, options).c;
++        assert.ok(emitted.includes(`#include "bindings/basic/${header}.h"`));
++        assert.ok(emitted.includes('cl_basic_search_step('));
++        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic/);
++        assert.throws(() => compileSource('PRINT FNclsearchstep(1,2)\n', options), /expects 4 arguments/);
++    }
++});

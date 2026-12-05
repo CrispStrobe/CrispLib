@@ -55,8 +55,18 @@ def data_program(language, rows):
 
 def programs(language):
     rows = vectors()
-    return [("example", FIXTURES[language].read_text(), EXAMPLE),
-            ("vectors", data_program(language, rows), [entry[2] for entry in rows])]
+    result = [("example", FIXTURES[language].read_text(), EXAMPLE),
+              ("vectors", data_program(language, rows), [entry[2] for entry in rows])]
+    tests = FIXTURES[language].parent
+    if language == "basic":
+        result.append(("capacity", (tests / "capacity.bas").read_text(), [(-1, 0)] * 4 + [(0, 0)]))
+    else:
+        list_reader = (SDK / "bindings/logo/search-list.lgo").read_text()
+        result.extend([
+            ("capacity", (tests / "capacity.lgo").read_text(), [(32767, 0), (0, 1), (-1, 0)]),
+            ("list", list_reader + (tests / "list.lgo").read_text(), [(1, 1), (0, 0)] + [(-1, 0)] * 7),
+        ])
+    return result
 
 
 def source(language, caller, provider):
@@ -81,12 +91,29 @@ def checkout(language, local, work):
     return tree
 
 
+def cpm_model(ack, startup, folder):
+    # ACK's CP/M startup reserves only 512 bytes for all generated C frames.
+    # Keep its startup and link order; select a 4 KiB stack for this program.
+    original = startup.read_bytes()
+    if hashlib.sha256(original).hexdigest() != "0da23993c34b526d7f9877652b0d30520f7cffc20ad0d7e98b97b12d89398178":
+        raise ValueError("incorrect CP/M startup: expected ACK 734ac299")
+    (folder / "boot.s").write_bytes(original.replace(b"STACKSIZE = 512", b"STACKSIZE = 4096"))
+    run([ack / "bin/ack", "-mcpm", "-DUSE_I80_RSTS", "-c.o", "boot.s"],
+        folder, env=dict(os.environ, ACKDIR=str(ack)))
+    descriptor = (ack / "share/ack/descr/cpm").read_bytes()
+    if descriptor.count(b"{PLATFORMDIR}/boot.o") != 1:
+        raise ValueError("unexpected CP/M descriptor")
+    (folder / "cpm-search").write_bytes(descriptor.replace(b"{PLATFORMDIR}/boot.o", b"boot.o"))
+    return "cpm-search"
+
+
 def qualify(language, tree, opts, work):
     folder = work / language
     folder.mkdir()
     app = folder / FIXTURES[language].name
     generated, binary = folder / "program.c", folder / "app"
     basic = language == "basic"
+    cpm = cpm_model(opts.ack_sdk, opts.ack_boot, folder) if opts.cpm_runner else None
     if basic:
         cli = ["node", tree / "bin/crispbasic.mjs", "compile", app]
         if opts.basic_native:
@@ -118,7 +145,9 @@ def qualify(language, tree, opts, work):
         app.write_text(source(language, caller, "compiled"))
         if not basic:
             check(label + " interpreter", [build / "logo", app], expected, folder)
-        for dialect in ("c99", "c89"):
+        if basic and corpus == "example":
+            run([*cli, "--emit-c", "-o", generated], folder, reject="undefined FNclsearchmid")
+        for dialect in (("c99",) if corpus == "list" else ("c99", "c89")):
             emit(dialect, "native")
             compiler = [opts.cc, f"-std={dialect}", "-pedantic-errors", *INCLUDES, generated]
             if corpus == "example":
@@ -133,7 +162,7 @@ def qualify(language, tree, opts, work):
                  *INCLUDES, generated, CORE, "-lm", "-o", wasm], folder)
             check(label + " Node/WASI", ["node", "--no-warnings", SDK / "tests/basic/run-wasi.mjs", wasm],
                   expected, folder)
-        if opts.ack_sdk:
+        if opts.ack_sdk and corpus != "list":
             ack = opts.ack_sdk
             for model, target, runner in [
                 ("em22", "em22", ack / "lib/ack/em_int"), ("em44", "em44", ack / "lib/ack/em_int"),
@@ -143,9 +172,22 @@ def qualify(language, tree, opts, work):
                     continue
                 emit("c89", target)
                 image = folder / ("app.com" if model == "cpm" else "app.out")
-                run([ack / "bin/ack", "-m" + model, "-.c", *INCLUDES, "-o", image,
+                machine = cpm if model == "cpm" and (not basic or corpus != "example") else model
+                run([ack / "bin/ack", "-m" + machine, "-.c", *INCLUDES, "-o", image,
                      generated, CORE], folder, env=dict(os.environ, ACKDIR=str(ack)))
-                check(f"{label} ACK {model}", [runner, image], expected, folder)
+                check(f"{label} ACK {machine}", [runner, image], expected, folder)
+    if not basic:
+        app.write_text("print clsearchmid 0 32768\n")
+        run([build / "logoc", "--target", "c89", app, "-o", generated], folder, reject="exact integer")
+        stock = folder / "stock"
+        run(["cmake", "-S", tree, "-B", stock, "-DBUILD_FOR_HOST=ON", f"-DCMAKE_C_COMPILER={opts.cc}"], folder)
+        run(["cmake", "--build", stock, "--target", "logo", "logoc", "--parallel", "4"], folder)
+        for corpus, caller, pairs in programs("logo"):
+            app.write_text((SDK / "bindings/logo/search-standalone.lgo").read_text() +
+                           source(language, caller, "compiled"))
+            check("Logo source provider " + corpus, [stock / "logo", app], output(language, pairs), folder)
+        app.write_text("print clsearchmid 0 7\n")
+        run([stock / "logoc", app, "-o", generated], folder, reject="clsearchmid")
 
 
 def browser(trees, opts, work):
@@ -186,7 +228,7 @@ def browser(trees, opts, work):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("basic", "logo", "basic-native", "ack-sdk", "i386-runner", "cpm-runner",
-                   "emcc", "basic-wasm", "chromium"):
+                   "emcc", "basic-wasm", "chromium", "ack-boot"):
         parser.add_argument("--" + option, type=lambda value: Path(value).resolve())
     parser.add_argument("--cc", default=os.environ.get("CC", "clang"))
     parser.add_argument("--clang-dispatch", action="store_true")
@@ -196,6 +238,8 @@ def main():
         parser.error("supply a local checkout with --basic or --logo")
     if opts.browser and ((opts.basic and not opts.basic_wasm) or (opts.logo and not opts.emcc)):
         parser.error("browser BASIC needs --basic-wasm and browser Logo needs --emcc")
+    if opts.cpm_runner and not opts.ack_boot:
+        parser.error("--cpm-runner needs --ack-boot pointing to the pinned ACK plat/cpm/boot.s")
     if (opts.i386_runner or opts.cpm_runner) and not opts.ack_sdk:
         parser.error("native ACK replay needs --ack-sdk")
     with tempfile.TemporaryDirectory(prefix="crisplib-search-") as temporary:

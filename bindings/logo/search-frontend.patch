@@ -159,6 +159,25 @@ index 192ccb5..ac2a686 100644
  #ifdef CRISPLIB_LOGO
      extern void cl_logo_register_crc16(void);
      cl_logo_register_crc16();
+diff --git a/docs/LOGO-COMPILER.md b/docs/LOGO-COMPILER.md
+index ee88568..fd62963 100644
+--- a/docs/LOGO-COMPILER.md
++++ b/docs/LOGO-COMPILER.md
+@@ -456,3 +456,14 @@ as described in the SDK's `docs/basic-logo.md`, then run
+ `python3 scripts/build_wasm.py --with-crisplib-crc16`. The normal build
+ requires no CrispLib inputs. The build receipt records the two extra translation
+ units, all transitive headers and the opt-in flags.
++
++## Indexed signed-16 search
++
++Set `-DCRISPLIB_SEARCH_ROOT="$SDK"` when configuring a host build to register
++`clsearchmid` and `clsearchstep` with the compiler and interpreter. Rich C99
++and compact C89 applications with these reporters link `$SDK/c/core/search.c`
++using `-I"$SDK" -I"$SDK/include"`. The supplied `cllowerbound` procedure
++searches through a zero-based reader, with values represented by a signed
++high byte and an unsigned low byte. The rich dialect also has a supplied list
++reader. The browser worker builder accepts `--with-crisplib-search` using the
++named SDK inputs documented in the [supplier guide](https://github.com/CrispStrobe/CrispLib/blob/work/i16-search-consumers/docs/search-basic-logo.md).
 diff --git a/scripts/build_wasm.py b/scripts/build_wasm.py
 index 2528ed6..3c8696d 100644
 --- a/scripts/build_wasm.py
@@ -184,3 +203,30 @@ index 2528ed6..3c8696d 100644
      if not sources or len(set(sources)) != len(sources):
          raise ValueError("empty or duplicate source inventory")
      for name in sources:
+diff --git a/tests/test_compiler.py b/tests/test_compiler.py
+index d6bc412..19cf20f 100644
+--- a/tests/test_compiler.py
++++ b/tests/test_compiler.py
+@@ -41,6 +41,22 @@ class CompilerTests(unittest.TestCase):
+                 self.assertEqual(result.returncode, 0, result.stderr)
+                 self.assertNotIn("bindings/logo/", self.generated.read_text())
+ 
++    def test_search_reporters_follow_interpreter_configuration(self):
++        self.source.write_text("print clsearchmid 0 7\nprint clsearchstep 0 7 -128 0 0 1\n")
++        oracle = execute([ORACLE, self.source], self.cwd)
++        if oracle.returncode == 0:
++            self.assertEqual(oracle.stdout, b"3\n-4\n")
++        else:
++            self.assertIn(b"clsearchmid", oracle.stderr.lower())
++        for target, header in (("c99", "rich"), ("c89", "compact")):
++            result = execute([COMPILER, "--target", target, self.source, "-o", self.generated], self.cwd)
++            with self.subTest(target=target):
++                if oracle.returncode:
++                    self.assertNotEqual(result.returncode, 0)
++                else:
++                    self.assertEqual(result.returncode, 0, result.stderr)
++                    self.assertIn(f'bindings/logo/search-{header}.h', self.generated.read_text())
++
+     def compile_logo(self):
+         return execute([COMPILER, self.source, "-o", self.generated], self.cwd)
+ 
