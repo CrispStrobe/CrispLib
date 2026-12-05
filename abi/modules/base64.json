@@ -1,0 +1,83 @@
+{
+  "id": "crisp.base64",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/base64.c",
+  "header": "crisp/base64.h",
+  "includeDirectory": "include",
+  "encoding": "canonical padded standard Base64 (ASCII)",
+  "symbols": {
+    "decode": "cl_base64_decode"
+  },
+  "heapBytes": 0,
+  "qualificationInputs": "abi/qualification/crisp.base64.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/base64-c/check.c",
+      "replay": "tools/test-base64-core.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/base64-ack/check.p",
+      "replay": "tools/test-base64-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-buffer"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/base64-ack/check.mod",
+      "replay": "tools/test-base64-ack.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/base64-ack/check.bas",
+      "replay": "tools/test-base64-ack.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/base64-cowgol/base64.cow",
+      "replay": "tools/test-base64-cowgol.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/base64-basic/decode.bas",
+      "replay": "tools/test-base64-basic-logo.py",
+      "providers": [
+        "c-buffer",
+        "wasm-c-buffer"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/base64-logo/decode.lgo",
+      "replay": "tools/test-base64-basic-logo.py",
+      "providers": [
+        "c-buffer",
+        "wasm-c-buffer"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/base64-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-buffer"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/base64-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-buffer"
+      ]
+    }
+  }
+}

@@ -1,6 +1,20 @@
 {
   "version": 1,
   "modules": {
+    "base64": {
+      "definition": "CrispBase64",
+      "block": ["clb64data", "Block", "octet"],
+      "procedures": {
+        "clb64decode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
+      }
+    },
+    "base64encode": {
+      "definition": "CrispB64Enc",
+      "block": ["clb64encdata", "Block", "octet"],
+      "procedures": {
+        "clb64encode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
+      }
+    },
     "crc16": {
       "definition": "CrispCRC",
       "block": ["clcrcdata", "Block", "octet"],
@@ -16,10 +30,33 @@
         "clhexdecode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
       }
     },
+    "ini": {
+      "definition": "CrispINI",
+      "block": ["clinidata", "Request", "octet"],
+      "blockLength": 127,
+      "procedures": {
+        "clinifield": [["source", "block", "in"], ["length", "index", "in"], ["capacity", "index", "in"], ["field", "i16", "in"], ["result", "status", "out"]]
+      }
+    },
+    "json": {
+      "definition": "CrispJSON",
+      "block": ["cljsondata", "Text", "octet"],
+      "blockLength": 127,
+      "procedures": {
+        "cljsontokens": [["source", "block", "in"], ["length", "index", "in"], ["capacity", "index", "in"], ["result", "status", "out"]],
+        "cljsontokenfield": [["source", "block", "in"], ["length", "index", "in"], ["tokenindex", "index", "in"], ["field", "index", "in"], ["result", "status", "out"]]
+      }
+    },
     "prng": {
       "definition": "CrispPRNG",
       "functions": {
         "clprngnext": {"parameter": "state", "type": "integer", "returns": "integer"}
+      }
+    },
+    "q8": {
+      "definition": "CrispQ8",
+      "functions": {
+        "clq8mul": {"parameters": ["a", "b"], "type": "integer", "returns": "integer"}
       }
     },
     "search": {

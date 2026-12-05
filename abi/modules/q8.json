@@ -1,0 +1,87 @@
+{
+  "id": "crisp.q8",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/q8.c",
+  "header": "crisp/q8.h",
+  "includeDirectory": "include",
+  "symbols": {
+    "multiplySaturating": "cl_q8_mul_sat"
+  },
+  "fractionBits": 8,
+  "rawMin": -32768,
+  "rawMax": 32767,
+  "rounding": "nearest-ties-away-from-zero",
+  "overflow": "saturate",
+  "heapBytes": 0,
+  "qualificationInputs": "abi/qualification/crisp.q8.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/q8-c/check.c",
+      "replay": "tools/test-q8-core.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/q8-ack/check.p",
+      "replay": "tools/test-q8-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-scalar"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/q8-ack/check.mod",
+      "replay": "tools/test-q8-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/q8-ack/check.bas",
+      "replay": "tools/test-q8-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/q8-cowgol/q8.cow",
+      "replay": "tools/test-q8-cowgol.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/q8-basic/multiply.bas",
+      "replay": "tools/test-q8-basic-logo.py",
+      "providers": [
+        "c-scalar",
+        "wasm-c-scalar"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/q8-logo/multiply.lgo",
+      "replay": "tools/test-q8-basic-logo.py",
+      "providers": [
+        "c-scalar",
+        "wasm-c-scalar"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/q8-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/q8-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    }
+  }
+}

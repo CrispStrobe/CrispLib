@@ -1,0 +1,32 @@
+name	source_hex	capacity	status	output_hex
+empty		0	0	
+f	5a673d3d	1	0	66
+fo	5a6d383d	2	0	666f
+foo	5a6d3976	3	0	666f6f
+foob	5a6d397659673d3d	4	0	666f6f62
+fooba	5a6d3976596d453d	5	0	666f6f6261
+foobar	5a6d3976596d4679	6	0	666f6f626172
+zero	41413d3d	4	0	00
+binary	41502b41	3	0	00ff80
+slash	2f2f2f2f	3	0	ffffff
+crc-check	4d54497a4e4455324e7a6735	9	0	313233343536373839
+one-short	5a6d397659673d3d	3	2	
+no-room	41413d3d	0	2	
+length	41	0	1	
+missing-2	5a67	1	1	
+missing-1	5a6d38	2	1	
+only-pad	3d3d3d3d	3	1	
+three-pad	413d3d3d	3	1	
+leading-pad	3d414141	3	1	
+interior-pad	41413d41	3	1	
+after-padding	41413d3d41414141	6	1	
+extra-padding	5a6d39763d3d3d3d	6	1	
+one-pad-bits	5a6d393d	2	1	
+two-pad-bits	5a683d3d	1	1	
+invalid-before-capacity	5a6d39765a683d3d	0	1	
+embedded-space	5a6d2038	3	1	
+newline	5a6d380a	3	1	
+url-dash	41412d41	3	1	
+url-underscore	41415f41	3	1	
+nul	41410041	3	1	
+high	4141ff41	3	1	

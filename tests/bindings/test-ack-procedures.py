@@ -25,6 +25,14 @@ class Declarations(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'invalid parameter'):
                     generator['render'](modified)
 
+    def test_block_length_fits_all_machine_integers(self):
+        schema = json.loads(generator['SCHEMA'].read_text())
+        for length in (True, 0, 32768):
+            with self.subTest(length=length):
+                schema['modules']['json']['blockLength'] = length
+                with self.assertRaisesRegex(ValueError, 'invalid block length'):
+                    generator['render'](schema)
+
     def test_scalar_function_uses_native_integer_abi(self):
         schema = json.loads(generator['SCHEMA'].read_text())
         schema['modules']['prng']['functions']['clprngnext']['type'] = 'unsigned'
@@ -49,7 +57,9 @@ class Declarations(unittest.TestCase):
 
     def test_compiled_adapter_signatures(self):
         bindings = ROOT / 'bindings/ack'
-        for module, adapter in [('crc16', 'crc'), ('hex', 'hex'), ('search', 'search'), ('sort', 'sort'), ('prng', 'prng')]:
+        modules = json.loads(generator['SCHEMA'].read_text())['modules']
+        for module in modules:
+            adapter = 'crc' if module == 'crc16' else module
             with self.subTest(module=module):
                 subprocess.run([os.environ.get('CC', 'clang'), '-std=c89', '-pedantic-errors',
                                 '-Wall', '-Werror', '-I', str(ROOT / 'include'), '-include',
