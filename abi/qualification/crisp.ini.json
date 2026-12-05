@@ -1,0 +1,102 @@
+{
+  "common": [
+    "include/crisp/ini.h",
+    "licenses/inih.spdx.json",
+    "tests/vectors/ini-lookup.tsv",
+    "vendor/inih/LICENSE.txt",
+    "vendor/inih/freestanding.patch",
+    "vendor/inih/ini.c",
+    "vendor/inih/ini.h",
+    "vendor/inih/provenance.json"
+  ],
+  "consumers": {
+    "c": [
+      "tests/ini-c/combined.c",
+      "tools/ini_vectors.py"
+    ],
+    "pascal": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/ini-abi.h",
+      "bindings/ack/ini-external.p.inc",
+      "bindings/ack/ini_adapter.c",
+      "pascal/core/ini-type.p.inc",
+      "tests/ack-pascal/modules.p",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "tools/ini_vectors.py",
+      "tools/test-ack-pascal-modules.py"
+    ],
+    "modula2": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/CrispINI.def",
+      "bindings/ack/CrispTypes.def",
+      "bindings/ack/ini-abi.h",
+      "bindings/ack/ini_adapter.c",
+      "tests/ack-modules/all.mod",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "tools/ini_vectors.py",
+      "tools/test-ack-modules.py"
+    ],
+    "ack-basic": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/ini-abi.h",
+      "bindings/ack/ini_adapter.c",
+      "tests/ack-modules/all.bas",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "tools/ini_vectors.py",
+      "tools/test-ack-modules.py"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/ini.coh",
+      "bindings/cowgol/em22/ini.coh",
+      "bindings/cowgol/em44/ini.coh",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/ini-cowgol/combined.cow",
+      "tools/cowgol_replay.py",
+      "tools/ini_vectors.py"
+    ],
+    "crispbasic": [
+      "bindings/basic/ini-frontend.patch",
+      "bindings/basic/ini-interpreter.bas",
+      "bindings/basic/ini-interpreter.c",
+      "bindings/basic/ini-rich.h",
+      "bindings/shared/ini-stage.h",
+      "tests/basic/run-wasi.mjs",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-hex-basic-logo.py",
+      "tools/test-json-basic-logo.py"
+    ],
+    "crisplogo": [
+      "bindings/logo/ini-frontend.patch",
+      "bindings/logo/ini-interpreter.c",
+      "bindings/logo/ini-number.h",
+      "bindings/shared/ini-stage.h",
+      "tests/basic/run-wasi.mjs",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-hex-basic-logo.py",
+      "tools/test-json-basic-logo.py"
+    ],
+    "brickwright-javascript": [
+      "bindings/brickwright/ini.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py"
+    ],
+    "brickwright-python": [
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py",
+      "bindings/brickwright/ini.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py"
+    ]
+  }
+}

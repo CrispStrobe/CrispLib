@@ -1,0 +1,15 @@
+(*$F*)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispJSON;
+IMPORT CrispTypes;
+TYPE Text = CrispTypes.ByteBlock127;
+PROCEDURE cljsontokens(VAR source: Text;
+    length: INTEGER;
+    capacity: INTEGER;
+    VAR result: INTEGER);
+PROCEDURE cljsontokenfield(VAR source: Text;
+    length: INTEGER;
+    tokenindex: INTEGER;
+    field: INTEGER;
+    VAR result: INTEGER);
+END CrispJSON.

@@ -1,0 +1,4 @@
+10 PRINT ;FNclq8mul(384,384)
+20 PRINT ;FNclq8mul(-1,128)
+30 PRINT ;FNclq8mul(32767,-32768)
+40 END

@@ -64,6 +64,7 @@ def validate_route(route, module):
 
 
 def package_members(root, route_path, route_bytes, route):
+    root = root.resolve()
     mixed = route['provider'] == C89_ID
     inputs = {}
     for path, sha in route['inputs'].items():
