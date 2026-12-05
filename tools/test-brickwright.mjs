@@ -37,8 +37,11 @@ for (const [name, file] of Object.entries({
     'crisplib-worker.js': args.sdk
 })) sources.set('/' + name, await fs.readFile(file, 'utf8'));
 if (args.integrated) {
-    const installed = await fs.readFile(path.join(gui, 'crisplib-worker.js'), 'utf8');
-    assert.equal(installed, sources.get('/crisplib-worker.js'), 'Downstream SDK differs from this build');
+    for (const directory of ['overlay', 'packages']) {
+        const installedPath = path.join(args.brickwright, directory, 'scratch-gui/src/lib/crisplib-worker.js');
+        const installed = await fs.readFile(installedPath, 'utf8');
+        assert.equal(installed, sources.get('/crisplib-worker.js'), installedPath + ' differs from this build');
+    }
 }
 const fixtures = {};
 for (const [name, file] of Object.entries({
