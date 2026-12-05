@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "modules": {
+    "crc16": {
+      "definition": "CrispCRC",
+      "block": ["clcrcdata", "Block", "octet"],
+      "procedures": {
+        "clcrcstep": [["hi", "octet", "inout"], ["lo", "octet", "inout"], ["octet", "octet", "in"], ["status", "status", "out"]],
+        "clcrcblock": [["hi", "octet", "inout"], ["lo", "octet", "inout"], ["bytes", "block", "in"], ["length", "index", "in"], ["status", "status", "out"]]
+      }
+    },
+    "search": {
+      "definition": "CrispSearch",
+      "block": ["clsearchdata", "Values", "i16"],
+      "procedures": {
+        "clsearch": [["values", "block", "in"], ["length", "index", "in"], ["key", "i16", "in"], ["position", "index", "out"], ["found", "flag", "out"], ["status", "status", "out"]]
+      }
+    },
+    "sort": {
+      "definition": "CrispSort",
+      "block": ["clsortdata", "Values", "i16"],
+      "procedures": {
+        "clsort": [["values", "block", "inout"], ["count", "index", "in"], ["first", "index", "in"], ["limit", "index", "in"], ["status", "status", "out"]]
+      }
+    }
+  }
+}

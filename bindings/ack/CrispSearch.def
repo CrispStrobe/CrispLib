@@ -1,7 +1,11 @@
 (*$F*)
-(* SPDX-License-Identifier: MIT *)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
 DEFINITION MODULE CrispSearch;
 TYPE Values = ARRAY [0..15] OF INTEGER;
-PROCEDURE clsearch(VAR values: Values; length, key: INTEGER;
-                   VAR position, found, status: INTEGER);
+PROCEDURE clsearch(VAR values: Values;
+    length: INTEGER;
+    key: INTEGER;
+    VAR position: INTEGER;
+    VAR found: INTEGER;
+    VAR status: INTEGER);
 END CrispSearch.

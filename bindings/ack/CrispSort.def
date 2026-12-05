@@ -1,7 +1,10 @@
 (*$F*)
-(* SPDX-License-Identifier: MIT *)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
 DEFINITION MODULE CrispSort;
 TYPE Values = ARRAY [0..15] OF INTEGER;
-PROCEDURE clsort(VAR values: Values; count, first, limit: INTEGER;
-                 VAR status: INTEGER);
+PROCEDURE clsort(VAR values: Values;
+    count: INTEGER;
+    first: INTEGER;
+    limit: INTEGER;
+    VAR status: INTEGER);
 END CrispSort.
