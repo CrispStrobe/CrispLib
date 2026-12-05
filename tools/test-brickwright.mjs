@@ -36,6 +36,10 @@ for (const [name, file] of Object.entries({
     'workers.js': path.join(gui, 'code-execution-workers.js'),
     'crisplib-worker.js': args.sdk
 })) sources.set('/' + name, await fs.readFile(file, 'utf8'));
+for (const notice of ['LICENSE', 'vendor/jsmn/LICENSE', 'vendor/inih/LICENSE.txt']) {
+    const requiredText = await fs.readFile(path.join(root, notice), 'utf8');
+    assert.ok(sources.get('/crisplib-worker.js').includes(requiredText), 'Missing worker SDK notice: ' + notice);
+}
 if (args.integrated) {
     for (const directory of ['overlay', 'packages']) {
         const installedPath = path.join(args.brickwright, directory, 'scratch-gui/src/lib/crisplib-worker.js');
