@@ -278,3 +278,7 @@ sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production
 session and worker builders. Interactive IDE package selection, source
 stepping and physical board execution remain open in CLIB14 and CLIB08.
+
+## Lowercase hexadecimal output
+
+In the JavaScript Stage console, `crispLib.hexEncode(Uint8Array.of(0, 128, 255))` returns `"0080ff"`. In Python, import `hex_encode` from `crisplib` and call `hex_encode([0, 128, 255])` for the same result. Both workers preserve the input and accept at most 32,767 bytes per call. The existing hexadecimal decoder accepts the returned text. [API](hex_encode.md) · [Offline worker results](../reports/2026-12-05/hex_encode.md)
