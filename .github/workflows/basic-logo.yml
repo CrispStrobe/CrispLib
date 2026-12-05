@@ -147,5 +147,37 @@ jobs:
             "$RUNNER_TEMP/browser-test/bin/python" tools/test-hex-basic-logo.py "${args[@]}" "${extra[@]}" \
               --browser --basic-wasm checkouts/installed-basic/.build/wasm
           done
+      - name: Check out the installed GCD frontends
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: bb2fb97ef8d7fdd0ad1dbadb6e518aaaf328bfc5
+          path: checkouts/gcd-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: e8ef9bb5db2c9d4e834af88219cb9b696f5601c2
+          path: checkouts/gcd-logo
+          persist-credentials: false
+      - name: Run GCD through the BASIC native and restricted interpreters and generated programs
+        env:
+          CC: clang
+          CRISPLIB_GCD_ROOT: ${{ github.workspace }}
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+        run: |
+          source checkouts/emsdk-basic/emsdk_env.sh
+          node checkouts/gcd-basic/scripts/build-native.mjs
+          node checkouts/gcd-basic/scripts/build-wasm.mjs
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-gcd-basic.py --basic checkouts/gcd-basic \
+            --basic-native checkouts/gcd-basic/.build/crispbasic-native --clang-dispatch \
+            --basic-wasm checkouts/gcd-basic/.build/wasm --emcc "$(command -v emcc)" \
+            --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+            --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+      - name: Run GCD through the Logo interpreters and generated C programs
+        run: |
+          source checkouts/emsdk-logo/emsdk_env.sh
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-gcd-logo.py --logo checkouts/gcd-logo \
+            --browser --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR"
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require crispbasic crisplogo
