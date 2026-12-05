@@ -30,7 +30,7 @@ def prepare_sources(work):
     numbered = ''.join(f'{10000+i} {line}\n' for i, line in enumerate(lines))
     template = (FIXTURES / 'check.bas').read_text()
     (work / 'check.bas').write_text(template + '6000 RETURN\n' + numbered)
-    wide = '6000 A%(0)=65584\n6010 GOSUB 5000\n6020 RETURN\n'
+    wide = '6000 A%(0)=32767\n6005 A%(0)=A%(0)+A%(0)+50\n6010 GOSUB 5000\n6020 RETURN\n'
     (work / 'wide.bas').write_text(template + wide + numbered)
     return len(cases)
 

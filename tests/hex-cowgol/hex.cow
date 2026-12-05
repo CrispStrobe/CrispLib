@@ -29,3 +29,20 @@ if status != 1 or written != 0 or source[1] != '0' then ExitWithError(); end if;
 (status, written) := ClHexDecode(&source[0], 4, &source[0], 2);
 if status != 0 or written != 2 or source[0] != 160 or source[1] != 15 or
    source[2] != '0' or source[3] != 'f' then ExitWithError(); end if;
+
+# Cross the 8-bit length/capacity/count boundary and verify the untouched tail.
+var large: uint8[514];
+var result: uint8[258];
+var j: uint16 := 0;
+while j < @sizeof large loop
+    large[j] := 'a';
+    j := j + 1;
+end loop;
+result[257] := 181;
+(status, written) := ClHexDecode(&large[0], 514, &result[0], 257);
+if status != 0 or written != 257 or result[257] != 181 then ExitWithError(); end if;
+j := 0;
+while j < written loop
+    if result[j] != 170 then ExitWithError(); end if;
+    j := j + 1;
+end loop;

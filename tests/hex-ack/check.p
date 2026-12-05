@@ -3,7 +3,7 @@
 program hexcheck(output);
 #include "hex-type.p.inc"
 var src, dst, wanted: clhexdata;
-    written, status: integer;
+    i, written, status: integer;
     ok: boolean;
 #ifdef CRISP_PASCAL_ONLY
 #include "hex.p.inc"
@@ -23,8 +23,19 @@ begin
   for j := count+1 to 16 do if dst[j] <> chr(210) then ok := false
 end;
 
+function asciiDigit(n: integer): char;
+begin
+  if n < 10 then asciiDigit := chr(48 + n)
+  else asciiDigit := chr(97 + n - 10)
+end;
+
 begin
   ok := true;
+  for i := 0 to 255 do
+  begin
+    src[1] := asciiDigit(i div 16); src[2] := asciiDigit(i mod 16);
+    wanted[1] := chr(i); probe(2, 1, 0, 1)
+  end;
   probe(-1, 0, 1, 0); probe(17, 0, 1, 0);
   probe(0, -1, 1, 0); probe(0, 17, 1, 0);
   src[1] := 'A'; src[2] := '0'; src[3] := '0'; src[4] := 'f';
