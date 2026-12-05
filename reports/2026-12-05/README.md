@@ -1,6 +1,8 @@
 # Execution records, 5 December 2026
 
-The [GCD qualification](gcd.md) covers all nine language interfaces, the merged JSON worker and the executed target sizes. The [JSON qualification](json.md) records jsmn admission and source-span tests. The [five-module qualification report](hex.md) covers hexadecimal decoding in all nine consumers and links the 45 source-bound records. The four-module results below preserve the earlier PRNG baseline.
+The [GCD qualification](gcd.md) covers all nine language interfaces, the merged JSON worker and the executed target sizes.
+
+The [eight-module Q8.8 report](q8.md) records all nine consumers, the independent Pascal implementation and the exhaustive C arithmetic oracle. The [seven-module INI report](ini.md) covers bounded configuration lookup, small-target stack and linked code costs, and the installed frontend revisions. The [JSON report](json.md) records the six-module tokenizer milestone, and the [hexadecimal report](hex.md) records the five-module decoder milestone. The PRNG results below describe the earlier four-module baseline.
 
 ## Explicit-state PRNG and four-module integration
 

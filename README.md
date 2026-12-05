@@ -13,7 +13,7 @@ CrispLib is designed to work with [ACK](https://github.com/CrispStrobe/ack), [Co
 
 ## Status
 
-All seven modules run in C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright’s JavaScript and Python consoles.
+The eleven modules in the SDK catalog cover C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright’s JavaScript and Python consoles.
 
 | Module | Example | Where to start |
 | --- | --- | --- |
@@ -24,8 +24,12 @@ All seven modules run in C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, Cri
 | Hexadecimal byte decoding | Decode `00aFff` into three bytes (0, 175 and 255) in caller-owned storage. Malformed text or insufficient capacity preserves the destination. | [Hex API and calls in all nine consumers](docs/hex.md) |
 | Greatest common divisor | `gcd(84,30)` gives 6. `gcd(0,32767)` gives 32767. | [GCD calls in all nine consumers](docs/gcd.md) |
 | Bounded JSON tokenization (jsmn) | In `{"names":["Ada"]}`, token 3 covers bytes 11 through 13. Slicing the source at offsets 11 and 14 yields `Ada`. | [Contract, all nine APIs and memory limits](docs/json.md) |
+| Bounded INI lookup (inih) | Read `color` from section `ui` in `[ui]\ncolor=blue`. An exact four-byte destination receives `blue`. | [API, limits and all nine language calls](docs/ini.md) |
+| Signed Q8.8 multiplication | Multiply raw 384 (1.5) by −512 (−2) to get −768 (−3). Half steps round away from zero and overflow saturates. | [Q8.8 API, examples and language calls](docs/q8.md) |
+| Strict Base64 decoding | Decode `AP+A` into the bytes 0, 255 and 128. A noncanonical tail such as `Zh==` leaves the destination untouched. | [Base64 API and consumer limits](docs/base64.md) |
+| Canonical Base64 encoding | Encode the bytes 0 and 255 into `AP8=`. Applications can expand a buffer in place and link the encoder independently. | [Encoder, language calls and limits](docs/base64_encode.md) |
 
-The C providers compile as C89. The six original algorithms also have independent Pascal implementations. For JSON, Pascal calls the same C provider as the other frontends. The opt-in BASIC browser builds can link the JSON and GCD providers into the interpreter. Brickwright’s JavaScript and Skulpt workers load the C providers as freestanding Wasm and run offline.
+The C providers compile as C89. Nine modules have independent Pascal implementations, including Q8.8 multiplication on 16-bit targets. For JSON and INI, Pascal calls the same C provider as the other frontends. The opt-in BASIC browser packages link the selected Base64, Q8.8, JSON and INI providers into the interpreter. Brickwright’s JavaScript and Skulpt workers load the C providers as freestanding Wasm and run offline.
 
 | Consumer | CRC-16 | Signed search | Signed sort |
 | --- | --- | --- | --- |
@@ -34,10 +38,10 @@ The C providers compile as C89. The six original algorithms also have independen
 | CrispBASIC and CrispLogo | [Compiler and interpreter adapters](docs/basic-logo.md) | [Array and reader interfaces, CP/M limits](docs/search-basic-logo.md) | [Array and list routines](docs/sort-basic-logo.md) |
 | Brickwright JavaScript and Python | [Offline worker SDK](docs/brickwright.md) | [Arguments, results and memory budget](docs/search.md#browser-memory-and-cost) | [Sorting in place](docs/brickwright.md#sorting-in-place) |
 
-The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. The JSON records fingerprint the upstream source, notice, portability edit, vectors and frontend adapters. The [GCD qualification report](reports/2026-12-05/gcd.md) covers the seventh module and links all 63 freshly verified module/consumer records. The [JSON qualification report](reports/2026-12-05/json.md) records the source revisions, executed routes and linked image costs. The [development plan](PLAN.md) tracks the next provider and target work.
+The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. The JSON and INI records fingerprint the upstream source, notice, portability edit, vectors and frontend adapters. The [INI qualification report](reports/2026-12-05/ini.md) records execution routes, downstream revisions, linked image costs and measured application stack. The [Q8.8 qualification report](reports/2026-12-05/q8.md) includes the exhaustive C oracle, the independent Pascal checks and the eight-module consumer replays. The [Base64 qualification report](reports/2026-12-05/base64.md) covers all nine consumers, canonical padding and the measured cost on retro targets. The [encoder report](reports/2026-12-05/base64_encode.md) gives the ten-module results, host oracle, 16-bit overflow check and archive measurements. The [GCD report](reports/2026-12-05/gcd.md) records the consumer revisions and linked size measurements. The [development plan](PLAN.md) tracks the next increment.
 
 ## Licensing
 
-Original CrispLib code is [MIT-licensed](LICENSE). The [CrispBASIC patch](bindings/basic/LICENSE.frontend) retains its BSD-3-Clause notice and the [CrispLogo patch](bindings/logo/LICENSE.frontend) retains its MIT notice. The JSON provider includes jsmn under its upstream MIT license. The [source inventory](licenses/README.md) records the original and shipped hashes and the required notice. No copyleft or non-commercial dependencies in production distributions; external development/reference tools are assessed separately. See the licensing and provenance policy in the plan.
+Original CrispLib code is [MIT-licensed](LICENSE). The [CrispBASIC patch](bindings/basic/LICENSE.frontend) retains its BSD-3-Clause notice and the [CrispLogo patch](bindings/logo/LICENSE.frontend) retains its MIT notice. The JSON provider includes jsmn under its upstream MIT license. The INI provider includes inih r63 under BSD-3-Clause. The [source inventory](licenses/README.md) records the original and shipped hashes and the required notice. No copyleft or non-commercial dependencies in production distributions; external development/reference tools are assessed separately. See the licensing and provenance policy in the plan.
 
 This is the new CrispLib project, separate from the former repository now named [CrispLibCat](https://github.com/CrispStrobe/CrispLibCat).

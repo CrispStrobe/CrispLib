@@ -1,0 +1,11 @@
+(*$F*)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispINI;
+IMPORT CrispTypes;
+TYPE Request = CrispTypes.ByteBlock127;
+PROCEDURE clinifield(VAR source: Request;
+    length: INTEGER;
+    capacity: INTEGER;
+    field: INTEGER;
+    VAR result: INTEGER);
+END CrispINI.

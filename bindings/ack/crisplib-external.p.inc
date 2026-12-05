@@ -1,8 +1,12 @@
 { Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT }
+#include "base64-external.p.inc"
+#include "base64encode-external.p.inc"
 #include "crc16-external.p.inc"
 #include "gcd-external.p.inc"
 #include "hex-external.p.inc"
+#include "ini-external.p.inc"
 #include "json-external.p.inc"
 #include "prng-external.p.inc"
+#include "q8-external.p.inc"
 #include "search-external.p.inc"
 #include "sort-external.p.inc"

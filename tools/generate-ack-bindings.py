@@ -52,8 +52,7 @@ def render(schema):
 
     for module, row in sorted(schema['modules'].items()):
         identifier(module)
-        # The micro PRNG takes and returns one native ACK integer. No array
-        # type or out-parameter is needed to represent this ABI.
+        # Scalar functions use native ACK integers at the foreign boundary.
         if set(row) == {'definition', 'functions'}:
             definition = identifier(row['definition'])
             pascal = [notice]

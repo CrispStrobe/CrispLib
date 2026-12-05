@@ -4,7 +4,7 @@ program modules(output);
 #include "crisplib-types.p.inc"
 var values: clsortdata;
     bytes: clcrcdata;
-#ifdef CRISP_JSON_PROVIDER
+#ifdef CRISP_C_PARSERS
     text: cljsondata;
 #endif
     keys: array[0..6] of integer;
@@ -44,10 +44,24 @@ begin
   bytes[1] := '0'; bytes[2] := '0'; bytes[3] := 'f'; bytes[4] := 'F';
   clhexdecode(bytes, 4, bytes, 2, pos, status);
   ok := ok and (status = 0) and (pos = 2) and (ord(bytes[1]) = 0) and (ord(bytes[2]) = 255);
-#ifdef CRISP_JSON_PROVIDER
+#ifdef CRISP_C_PARSERS
+  text[1] := chr(10); text[2] := 'n'; text[3] := chr(10);
+  text[4] := 'n'; text[5] := '='; text[6] := '2';
+  clinifield(text, 6, 1, 0, pos);
+  ok := ok and (pos = 50);
   text[1] := '['; text[2] := '1'; text[3] := ']';
-  cljsontokens(text, 3, 2, status);
+  cljsontokens(text, 3, pos-48, status);
   ok := ok and (status = 2);
 #endif
+  ok := ok and (clq8mul(ord(bytes[2]), -128) = -128);
+  bytes[1] := chr(0); bytes[2] := chr(255);
+  clb64encode(bytes, 2, bytes, 4, pos, status);
+  ok := ok and (status = 0) and (pos = 4) and (bytes[1] = 'A') and
+        (bytes[2] = 'P') and (bytes[3] = '8') and (bytes[4] = '=');
+  clb64decode(bytes, pos, bytes, 2, pos, status);
+  ok := ok and (status = 0) and (pos = 2);
+  hi := 255; lo := 255;
+  clcrcblock(hi, lo, bytes, pos, status);
+  ok := ok and (status = 0) and (hi = 3) and (lo = 255);
   if ok then writeln('PASCAL MODULES OK') else writeln('PASCAL MODULES FAILED')
 end.

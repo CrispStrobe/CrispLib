@@ -1,0 +1,111 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "CrispLib-admitted-inih",
+  "documentNamespace": "https://github.com/CrispStrobe/CrispLib/spdx/inih-f3ceb30153eca0933c0583a072d90413af198cfc9b6871b8a8dc382a81df846a",
+  "creationInfo": {
+    "created": "2026-12-05T00:00:00Z",
+    "creators": [
+      "Organization: CrispStrobe"
+    ]
+  },
+  "documentDescribes": [
+    "SPDXRef-inih"
+  ],
+  "packages": [
+    {
+      "name": "inih",
+      "SPDXID": "SPDXRef-inih",
+      "versionInfo": "r63+crisplib.1",
+      "downloadLocation": "git+https://github.com/benhoyt/inih.git@611ab51f8dd7ec583543815b0de693495045fbf8",
+      "filesAnalyzed": true,
+      "packageVerificationCode": {
+        "packageVerificationCodeValue": "bb613aeb953e9b52119289f8546a5ea2c2b8e44a"
+      },
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseInfoFromFiles": [
+        "BSD-3-Clause"
+      ],
+      "copyrightText": "Copyright (C) 2009-2025, Ben Hoyt",
+      "sourceInfo": "The admitted stream parser retains the original notices. See vendor/inih/provenance.json and freestanding.patch for the prepared profile and pristine digests."
+    }
+  ],
+  "files": [
+    {
+      "fileName": "./vendor/inih/ini.c",
+      "SPDXID": "SPDXRef-inih-stream",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "fca89072964010ee22830f6af6ebea77b43e80f1"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3fa26458b711645cbae2e1097699164785e6e297c7096b585cca2f52f22795ee"
+        }
+      ],
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseInfoInFiles": [
+        "BSD-3-Clause"
+      ],
+      "copyrightText": "Copyright (C) 2009-2025, Ben Hoyt"
+    },
+    {
+      "fileName": "./vendor/inih/ini.h",
+      "SPDXID": "SPDXRef-inih-header",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "e7bafa20499a33b85823688916f19ef9671b7533"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "45a1e07d4f30dd8cb9729c7d2e1da5a47291e52a00fedeb8c4cebd94f457175e"
+        }
+      ],
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseInfoInFiles": [
+        "BSD-3-Clause"
+      ],
+      "copyrightText": "Copyright (C) 2009-2025, Ben Hoyt"
+    },
+    {
+      "fileName": "./vendor/inih/LICENSE.txt",
+      "SPDXID": "SPDXRef-inih-license",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "d097282eb6f05d825f591cef06bac3654b58feba"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9ae3b39e83e9158e44b67733baa3bb2d84e80efdcfb14a5820210a42c7abdf7f"
+        }
+      ],
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseInfoInFiles": [
+        "BSD-3-Clause"
+      ],
+      "copyrightText": "Copyright (c) 2009, Ben Hoyt"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-inih",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-inih-stream"
+    },
+    {
+      "spdxElementId": "SPDXRef-inih",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-inih-header"
+    },
+    {
+      "spdxElementId": "SPDXRef-inih",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-inih-license"
+    }
+  ]
+}

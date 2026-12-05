@@ -1,6 +1,6 @@
 # CrispLib — shared portable libraries and Pascal SDK
 
-**Status, 5 December 2026.** Seven portable modules cover the nine language consumers. The new [integer GCD](docs/gcd.md) has independent C89 and classical Pascal providers. The [GCD qualification](reports/2026-12-05/gcd.md) records the consumer revisions and target costs. Bounded jsmn tokenization remains the first third-party provider. The C89 and language interfaces return token counts, source spans, kinds and child counts. The [execution report](reports/2026-12-05/json.md) identifies the exact downstream revisions, measured sizes and local qualification. The work advances CLIB02, CLIB04–06, CLIB09, CLIB14–18. The SDK release and additional platform milestones remain open.
+**Status, 5 December 2026.** The catalog contains eleven modules and nine standalone Pascal providers, including the integer GCD. The execution reports cover all nine consumers and record the legacy link costs and resource limits. SDK release and physical-hardware milestones remain open. [GCD](reports/2026-12-05/gcd.md) · [Base64 encoding](reports/2026-12-05/base64_encode.md)
 
 ## 1. Purpose and scope
 
@@ -324,6 +324,96 @@ Separate production runtime/source/artifacts, external development/build tools, 
 
 For each candidate record upstream URL, exact commit/tag, original license text and SPDX expressions per relevant file, copyright/attribution, admitted file inventory, hashes, patch history, dependency closure, rejected files and reason, source/binary proof and responsible review. Check generated tables, Unicode data, assets and embedded strings separately. Maintain SBOM/NOTICE and deterministic release inventory. License scanner is a supporting check, not legal clearance. Clean-room independently written implementations are preferable when provenance is uncertain; do not copy code or expressive documentation from excluded sources. No opaque prebuilt upstream artifacts in default packages.
 
+## Pascal variant SDK for Brickwright
+
+The first two EM44 source packages are implemented in review. CrispLib owns library source, declarations, package identity and replay evidence.
+Brickwright owns editing, running, project persistence, source stepping and exports. ACK owns its compiler, linker, runtimes and target packages.
+Coordinate changes with the [Brickwright consumer plan](https://github.com/CrispStrobe/brickwright/blob/main/PLAN.md#pascal-variants-in-the-code-tab) and [ACK producer plan](https://github.com/CrispStrobe/ack/blob/main/PLAN.md#ack-pascal-deliverables-for-brickwright).
+
+**Handoff on 5 December 2026.** The supplier base `505ecb6803dff500fe5f908851c3946592f7439c` has CRC, search, sort, PRNG and hex. Its saved catalog has five modules across nine consumers. [#13](https://github.com/CrispStrobe/CrispLib/pull/13) incorporates the generated declaration from this base. Its standalone EM44 SDK and the updated [Brickwright #2318](https://github.com/CrispStrobe/brickwright/pull/2318) lesson share the same 2,912-byte source.
+[#14](https://github.com/CrispStrobe/CrispLib/pull/14) adds the C89 EM44 SDK. It includes generated Pascal declarations, C implementation, adapter, headers, source map and the exact compiler request. It reproduces the canonical and edited results, upstream vectors and guard tests with native ACK, the Wasm EM runner and the candidate public compiler. Compile the package with `python3 tools/build-pascal-crc.py --provider c89 crc16-em44-c89.zip` on #14.
+The [Brickwright C89 consumer in #2322](https://github.com/CrispStrobe/brickwright/pull/2322) reopens and runs the edited SB3 in Chromium against the provider-capable candidate. To complete CLIB-PAS-05 for the deployed app, consume a published ACK package advertising `targetDetails.em44.pascalCProviderVersion === 1` from [ACK #172](https://github.com/CrispStrobe/ack/pull/172), and replay the linked provider in the installed editor after the Brickwright pin update. The currently released standalone package has a [separate cold offline receipt](https://github.com/CrispStrobe/ack/pull/173). EM22 packaging, the additional dialects, and the wider validator remain open.
+The pending [jsmn](https://github.com/CrispStrobe/CrispLib/pull/6) and [INI](https://github.com/CrispStrobe/CrispLib/pull/7) tracks have their own C-provider and downstream requirements.
+Before each task, fetch current refs and consult the open/merged supplier and linked consumer PRs. Record the three exact checkout SHAs, modules present and pending branches in the PR.
+Use the current reviewed sources for each fixture. A branch title or a pending PR supplies no package or deployment guarantee.
+
+### CLIB-PAS-01 — Describe Pascal routes without changing existing consumer coverage
+
+**Dependencies and inputs.** Builds on CLIB01/03/06/16. Read §3.2, `abi/modules/crc16.json`, `tools/check-catalog.py`, `tools/catalog_evidence.py`, `docs/ack-crc16.md` and the ACK and Brickwright plan sections linked above.
+
+1. Add a versioned route manifest and validator under `abi/` and `tools/`. Put the manifest outside `abi/modules/*.json`, which the existing validator treats as module descriptors.
+   Reuse the shared variant/engine identifiers agreed with Brickwright and its toolchain manifests. Keep CrispLib's `p0`–`p3` as library language profiles.
+2. For each row record module/API version, required language features, engine and dialect, provider (standalone Pascal or C through a named ABI), target/model, output format, runner/host, source and artifact identities, and supported operations.
+   Use the catalog's existing module IDs. Distinguish a host compiler, the generated guest artifact and its execution engine. Qualify the same EM22 image on native and Wasm-hosted EM runners independently.
+3. Add one qualified supplier row for each reproduced CRC provider/route and a separately identified downstream receipt for each later installed Brickwright run.
+   Keep planned, refused and out-of-capacity rows out of selectable capabilities. A new engine's acceptance of one P0 module grants only that row.
+4. Test schema-version refusal, duplicate/missing IDs, an unrecognized ABI, a stale hash and a provider inferred only from its name. Keep deterministic sort order and output.
+
+**Done when** the existing exact nine-consumer validation passes for the selected base and the route validator accepts positive fixtures and rejects every negative fixture.
+The same descriptor can express a standalone-only backend and an ACK mixed link. No JS/Python worker receipt can satisfy a Pascal editor execution.
+Introduce a tenth mandatory consumer only via a separately versioned migration with evidence for every applicable module.
+
+### CLIB-PAS-02 — Supply a relocatable CRC example for both ACK providers
+
+**Dependencies and inputs.** Uses CLIB-PAS-01 and CLIB03/04/10. Start with `tests/ack/check.p`, `pascal/core/crc16-type.p.inc`, `pascal/core/crc16.p.inc`, `bindings/ack/crc16-external.p.inc`, `bindings/ack/crc_adapter.c` and `c/core/crc16.c`.
+
+1. Package one editable Pascal caller and its two explicit provider configurations. The standalone configuration composes the declarations and P0 implementation. The mixed configuration selects ACK's Pascal startup, foreign declarations, adapter and compiled C89 provider for the selected model.
+   Preserve original paths and line locations when expanding includes. Emit source maps for compiler errors and stepping, including a deliberate error inside an included file.
+2. Run the upstream fixture for both configurations on EM22 and EM44, then exercise the Wasm-hosted EM runners from `.github/workflows/ack.yml`.
+   Replay `123456789` → `29B1`, empty → `FFFF`, bytes `00 80 FF` → `C9F4`, checked lengths, invalid octet, preserved state and guard words. Compare exact stdout and exit status.
+3. Omit the foreign provider, mix the EM44 object into EM22, exceed the fixed 16-byte buffer, and damage a package member.
+   Check the expected phase and diagnostic for each failure. Run the standalone program with the foreign adapter and C implementation absent.
+
+**Done when** a clean relocated SDK compiles and runs the fixture, each error points to its originating file/line or package member, and a downstream consumer can reproduce it from the manifest alone.
+On a checkout with the pinned ACK SDK installed, set ACKDIR to the SDK root (the parent of bin/ack). Set CRISP_EM_PACKAGE to the pinned Brickwright static/ack-wasm-cpm directory containing em.mjs, as in the workflow. From CrispLib run
+
+```sh
+python3 tools/test-ack.py --ack "$ACKDIR" --target em22 --target em44
+python3 tools/test-ack.py --ack "$ACKDIR" --target em22-wasm --target em44-wasm --em-package "$CRISP_EM_PACKAGE"
+```
+
+### CLIB-PAS-03 — Qualify the shared source on one additional engine at a time
+
+**Dependencies and inputs.** Uses CLIB-PAS-01/02 and CLIB11/15. Take the exact candidate revision and admitted file list from the Brickwright variant intake.
+Start with P5's classical P-code path, then Pascual's Pascal-to-C path. Give P6/Pascaline and each retro guest a separate row when scheduled. ACK fixtures containing `#include` or `extern` need explicit handling on other engines.
+
+1. Build a Pascal-only standalone source from the original includes, preserving type identity, array lower bounds and locations. If a candidate lacks a feature, record the first minimal failing fixture, diagnostic and affected modules.
+   Test arrays with explicit bounds, packed layout where observable, nested procedures, `var` mutation and alias-sensitive guards, signed integer range, character width and file/console assumptions. Enable a module only for the feature set actually used and tested.
+2. Execute CRC against the same vectors on each admitted engine's own runtime. Add the signed search, sort, PRNG and hex vectors where supplied by the chosen CrispLib revision. Include empty, negative, duplicate, over-capacity and composed-module cases applicable to each.
+   For a C-backed-only module such as jsmn, test the actual foreign link with correct widths/layout/return convention, or publish an explicit unavailable outcome for that provider.
+3. For Pascual, capture the generated C dialect, runtime files, host C toolchain and executable/guest target. Confirm the emitted program compiles and runs with the claimed toolchain.
+   Target C89/C99 distinctions matter for a named ACK or Clang route. A successful desktop run covers that desktop route alone.
+4. Record upstream license and notices per shipped compiler source, runtime, generated/linked component, tests and guest assets. Fingerprint build inputs and pin bootstrap tools separately. Admit only reviewed permissive production closures.
+
+**Done when** each engine's receipt names the compiler/dialect, provider, model, runner, actual result and supported feature subset, or records a reproducible blocker. A refused feature stays unavailable in the consumer.
+
+### CLIB-PAS-04 — Package sizes, provenance and offline installation
+
+**Dependencies and inputs.** Uses CLIB-PAS-01/02 plus successful CLIB-PAS-03 rows as available. Extends CLIB08/13/15/16/17. Reuse the existing release manifest or add the smallest versioned Pascal package extension.
+
+1. Group source, generated declarations, target-specific objects or archives, source maps, API metadata, runnable examples, licenses and hashes by variant/provider/model.
+   Generate identical member hashes twice from the same pinned inputs. Relocate the package and run with network access disabled.
+2. Report raw and compressed download bytes separately from compiler, interpreter/worker, per-program image, data/BSS, heap and stack. Use empty, available-but-unused, and one-call programs with identical flags and runtime.
+   Record actual reservation and measured peaks separately, including the measurement method. Mark unmeasured fields. For a constrained target, measure an at-limit case and refuse one over target capacity before export.
+3. Reject mismatched compiler/ABI/schema, missing or corrupted members, unsupported modules, and requests for C providers on standalone-only routes. Show that opt-out loads no variant pack or library bytes into a new project.
+
+**Done when** a machine-readable manifest, notice inventory, size table, reproducible commands and offline relocated replay are published together for each qualified route.
+Write a dated report under `reports/`. Attach the exact artifact digest and installation command needed by Brickwright. Pass the consumer the tools and parameters that produced those bytes.
+
+### CLIB-PAS-05 — Verify the installed Brickwright consumer and preserve existing integrations
+
+**Dependencies and inputs.** Uses CLIB-PAS-02/04 and the first functioning Brickwright Pascal Code-tab adapter. Reuse `docs/brickwright.md`, `tools/test-brickwright.mjs`, the four existing CI lanes and the matching installed Brickwright revision.
+
+1. Add a separate supplier/downstream replay that feeds the editable Pascal source through the installed production build and worker. Select the advertised variant, provider and target, run offline twice in fresh sessions, verify canonical output and an actionable error, and verify that an edited input changes the result. Exercise cancellation and a clean subsequent run.
+2. Preserve the current catalog and its independent host C, ACK Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo, Brickwright JavaScript and Brickwright Python replays.
+   Source, fixtures, providers and pinned runtime inputs must match each recorded result. Regenerate current receipts using the workflows on the chosen base. Use a saved record only to validate that historical checkout.
+3. Record full producer and downstream commits, actual command, expected and actual transcript, hashes, artifact format and measured sizes. Pass the installed result to Brickwright's interactive UI acceptance job for persistence, export and debugging. Report exactly which layer ran each check.
+
+**Done when** both supplier and installed downstream CI pass the new Pascal route and all existing consumer jobs, including missing-provider and stale-evidence controls.
+Publish the compatible pin pair and cross-link both PRs and the dated report. The user-facing selector may enable precisely the rows the installed package passed.
+For the five-module base use `reports/2026-12-05/hex-five-modules.jsonl`. For the original CRC snapshot the catalog replay is `python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/crc16.jsonl`.
+For the six-module snapshot, use `reports/2026-12-05/json-six-modules.jsonl` with the same command and run `python3 tools/generate-ack-bindings.py --check` on that checkout.
+
 ## 11. ACK C99 and Pascal frontend evolution
 
 This is a parallel compiler-owned lane, not a blocker for CrispLib micro. Coordinate with W64 and existing ACK plans. Prioritize a verified portability header (`stdint.h`, `stdbool.h` or equivalents), C99 lexical comments, mixed declarations, `for` declarations, `inline` semantics, designated initializers, compound literals, variadic macros and flexible array members based on real library needs. Treat exact signed/unsigned `long long` semantics, conversions, constants, codegen, helpers and ABI as W64-related backend work, not a typedef or syntactic patch. Test floating-point and runtime functionality separately. Defer VLAs/complex arithmetic/atomics unless justified; VLAs particularly conflict with bounded small stacks. A restricted normalization pass can desugar safe syntax with source maps and explicit refusals, never silently change overflow, lifetimes, initialization, alignment or evaluation semantics. Retain strict C89 as a qualified profile and regression gate.
@@ -357,15 +447,15 @@ Track each consumer route against a named frontend revision, provider, test prog
 
 ### Implemented modules and acceptance for the next increment
 
-The [decoder PR](https://github.com/CrispStrobe/CrispLib/pull/5) carries the five original modules. The [tokenizer PR](https://github.com/CrispStrobe/CrispLib/pull/6) builds on that revision and targets `main`. Each of the nine consumers has a JSON program and a program composing JSON with the original five. The standalone Pascal lane now composes six independent implementations including GCD. Mixed and C-backed Pascal programs can also use JSON.
+The [decoder PR](https://github.com/CrispStrobe/CrispLib/pull/5) carries the five original modules. The [tokenizer PR](https://github.com/CrispStrobe/CrispLib/pull/6) builds on that revision and targets `main`. Each of the nine consumers has a JSON program and a program composing JSON with the original five. The [INI PR](https://github.com/CrispStrobe/CrispLib/pull/7) adds the seventh module. The [Q8.8 PR](https://github.com/CrispStrobe/CrispLib/pull/9) adds the eighth and brings standalone Pascal coverage to six modules. The [Base64 PR](https://github.com/CrispStrobe/CrispLib/pull/10) adds the ninth module and a seventh native Pascal implementation. [Encoder PR #11](https://github.com/CrispStrobe/CrispLib/pull/11) adds the tenth module and eighth native Pascal implementation.
 
 | Work item | Evidence delivered | Remaining acceptance condition |
 | --- | --- | --- |
 | CLIB01/02/03 | Strict C89 and independent classical Pascal providers. All 65,536 octet pairs matched a host oracle. The decoder preserves output on errors, accepts exact in-place calls, and reports the written count. Unreferenced decoder archives preserve baseline image bytes on seven executed routes. | Measure worst observed stack and adapter workspace separately from linked image growth. |
-| CLIB04/05 | Six five-module ACK language/provider combinations ran on seven routes. Cowgol, CrispBASIC and CrispLogo also exercised standalone decoder programs and composition. The fixed 16-character ACK adapter profile and the other consumers' separate limits are documented. | Qualify a larger Pascal/Modula-2 block profile if a real caller needs it. Record memory and stack deltas on EM22 and one small native target. |
-| CLIB06/16 | The ACK schema now generates 29 declaration files. CI checks the two-buffer calls, output storage, status and written length. All seven modules have nine catalog rows. Decoder, PRNG, GCD and JSON records include hashes of provider inputs. | Extend those dependency fingerprints to CRC, search and sort when next qualifying their providers. |
-| CLIB14/17 | The installed Brickwright workers and two frontend PR revisions have executable replay commands. The JavaScript and Python consoles decode into caller-owned storage offline, including a 32,767-byte output. | Qualify interactive IDE installation, library selection and source stepping. |
-| CLIB09/15 | jsmn admission records the exact revision, two upstream files, MIT notices, dependency closure and a reversible portability edit for checked Pascal. The C tests verify the file digests and the freestanding object’s external references. | Apply the same file-level review and binary notice checks to the next provider. Keep release-wide SBOM and toolchain closure separate from the jsmn admission. |
+| CLIB04/05 | The INI adapters preserve byte widths and error results in seven ACK guest routes and nine Cowgol routes. The composed programs call the previous modules in the same process. Direct C probes measured the EM22 and CP/M stack with the input and output in static storage. | Measure stack costs with adapter-local buffers and qualify larger per-language block profiles only when an application needs them. |
+| CLIB06/16 | The ACK schema generates the Q8.8 foreign declarations alongside the previous APIs. CI checks the two-buffer calls, output storage, status and written length. All eleven modules have nine catalog rows each. The Base64 encoder and decoder, GCD, Q8.8, hex, PRNG, JSON and INI records include hashes of provider inputs. | Extend those dependency fingerprints to CRC, search and sort when next qualifying their providers. |
+| CLIB14/17 | The supplier workflows pin the installed BASIC, Logo and Brickwright revisions. Compiled and interpreted programs read INI settings, and both Brickwright console languages return whole strings from the offline Wasm provider. | Qualify interactive IDE installation, library selection and source stepping. |
+| CLIB09/15 | The jsmn and inih inventories verify pinned sources, original MIT or BSD notices and reversible portability edits. The INI tests verify the absence of external dependencies from the freestanding object and check notice retention in the deployed browser and worker packages. | Assemble an SDK-wide SBOM and check the full distribution inventory, including toolchain-injected code, before issuing a release. |
 
 For a new portable module, add a descriptor under `abi/modules` and a qualification inventory under `abi/qualification`. Give each of the nine consumers a callable API, an executable fixture and a replay. Check the declared input domain, error behavior, a missing provider on linked routes, and a program composing the new module with existing ones. Record actual target and provider choices, declare resource limits, and update the catalog after the consumer programs execute. A hardware-specific API can instead exercise a documented unsupported-capability result on machines that lack the service.
 
@@ -379,14 +469,17 @@ The PRNG revisions add a single explicit-state call to [CrispBASIC #96](https://
 
 **Bounded jsmn profile (CLIB09/15/16).** The 127-byte, 12-token profile exposes counts and field inspection in all nine consumers and a caller-owned span table in C. The 27 shared cases include exact capacity, insufficient capacity, maximum nesting, incomplete input and upstream grammar extensions. Each frontend uses the C implementation. The [API guide](docs/json.md) records its grammar and storage. The [execution report](reports/2026-12-05/json.md) records composition, archive costs and worker builds.
 
-**INI integration in review (CLIB09/15).** Reconcile [PR #7](https://github.com/CrispStrobe/CrispLib/pull/7) and its installed consumer pins with the current catalog before opening further work. Review the pinned inih revision for a caller-buffered INI reader. Decide section/key/value lengths, duplicate keys, comments, multiline settings, line numbering and error results before admitting sources. Inspect the reader's libc and allocation dependencies and retain its BSD notice. Require a usable value lookup in all nine consumers, missing-key and malformed-input controls, exact-capacity and one-byte-short tests, one program composing the reader with existing modules, and measured EM22 and CP/M-80 image and workspace costs.
+**Bounded INI lookup (CLIB09/15/16).** Supplier [PR #7](https://github.com/CrispStrobe/CrispLib/pull/7) builds on the tokenizer branch. The [contract](docs/ini.md) defines first-match lookup, comments, case, capacities, error precedence and the 127-byte request. The [archive and stack probes](docs/ini-ack-cowgol.md) measured unchanged unused images, a 1,112-byte increase on EM22 and a 2,649-byte increase on CP/M-80. The directly called CP/M C application peaked at 318 stack bytes on the exercised paths. Per-frontend stacks, physical boards and unrestricted INI files remain separate qualification work.
 
 **Scalar resource follow-up (CLIB08/16).** On EM22 and CP/M-80, instrument peak stack for the GCD caller and its division helper with both zero inputs and the longest remainder sequence in the 15-bit profile. Compare a no-call baseline and retain the toolchain, method, high-water mark and margin with the existing linked-image measurements.
 
-**JSON follow-up (CLIB08/13/16).** Measure the complete peak stack of count and field inspection on a 16-bit target, including the integer-array packing adapter. Compare that measurement with the separately reported parser record, token array and staging bytes. A larger input or token budget requires new target-specific evidence and a separately identified capability. Qualify physical hardware and the release-wide SBOM before adding those claims.
+**Signed Q8.8 multiplication (CLIB02/03/05).** The C89 provider and independent P0 Pascal routine implement nearest rounding with ties away from zero and saturation. The host C oracle covers all ordered pairs. A second oracle covers all fractional-byte pairs in four signed configurations on EM22 and EM44. The direct-call CP/M-80 probe added 582 image bytes and 30 measured stack bytes. [API](docs/q8.md) · [Qualification and consumer revisions](reports/2026-12-05/q8.md)
 
-**Decoder follow-up (CLIB08/16).** Compare the 4,096-byte CP/M stack reservation used by the BASIC and Logo decoder fixtures against observed peak usage. Separately measure the decoder, language adapters and application startup. Include the maximal accepted input for the chosen profile and a controlled over-capacity refusal. Report the toolchain revision, image size, stack method and margins before changing a default.
+**Bounded Base64 decoding (CLIB02/03/05/16).** The [API](docs/base64.md) specifies canonical padding, short destinations, exact in-place decoding and failure preservation. The direct C application on CP/M-80 grew by 1,273 image bytes, and its observed stack rose from 22 to 62 bytes. [Replays and measurements](reports/2026-12-05/base64.md)
 
+**Canonical Base64 encoding (CLIB02/03/05/16).** Each consumer can encode bytes, check the exact wire text, feed it to the strict decoder and use the recovered bytes. The host oracle covers every one- and two-byte input. An EM22 probe checks the first unrepresentable length. Unused archives preserve the measured guest images byte for byte. The direct CP/M-80 application grew by 1,061 bytes and used 60 bytes of stack including its caller. [API and status precedence](docs/base64_encode.md) · [Target and frontend evidence](reports/2026-12-05/base64_encode.md)
+
+**Proposed encoding follow-up (CLIB02/03/05/16), hexadecimal output.** Build a bounded lowercase hexadecimal encoder alongside the existing case-insensitive decoder. Start by checking current PRs and branches for a provider already in progress. Specify two ASCII digits per byte, target-sized length overflow, exact in-place expansion, capacity precedence and preservation after failures. Supply an independent P0 Pascal implementation. Check all 256 byte values against literal digits and a host oracle, empty and binary input, both overlap directions, the last representable 16-bit length and the next byte. Exercise each of the nine public entry points in a program that uses the decoded output. Record tiny-target stack and archive costs, the exact installed frontend pins and the source-bound catalog rows before claiming support.
 
 ### Execution order and first vertical slice
 

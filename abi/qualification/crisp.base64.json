@@ -1,0 +1,103 @@
+{
+  "common": [
+    "include/crisp/base64.h",
+    "include/crisp/types.h",
+    "tests/vectors/base64.tsv"
+  ],
+  "consumers": {
+    "c": [
+      "tests/base64-c/combined.c"
+    ],
+    "pascal": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/base64-abi.h",
+      "bindings/ack/base64_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/hex_vectors.py",
+      "tools/generate-ack-bindings.py",
+      "bindings/ack/base64-external.p.inc",
+      "pascal/core/base64-type.p.inc",
+      "pascal/core/base64.p.inc",
+      "pascal/core/crisplib-types.p.inc",
+      "tests/ack-pascal/modules.p",
+      "tools/test-ack-pascal-modules.py"
+    ],
+    "modula2": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/base64-abi.h",
+      "bindings/ack/base64_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/hex_vectors.py",
+      "tools/generate-ack-bindings.py",
+      "bindings/ack/CrispBase64.def",
+      "bindings/ack/CrispTypes.def",
+      "tests/ack-modules/all.mod",
+      "tools/test-ack-modules.py"
+    ],
+    "ack-basic": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/base64-abi.h",
+      "bindings/ack/base64_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/hex_vectors.py",
+      "tools/generate-ack-bindings.py",
+      "tests/ack-modules/all.bas",
+      "tools/test-ack-modules.py"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/base64.coh",
+      "bindings/cowgol/em22/base64.coh",
+      "bindings/cowgol/em44/base64.coh",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/base64-cowgol/combined.cow",
+      "tools/cowgol_replay.py",
+      "tools/hex_vectors.py"
+    ],
+    "crispbasic": [
+      "bindings/shared/base64-stage.h",
+      "tests/basic/run-wasi.mjs",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-q8-basic-logo.py",
+      "bindings/basic/base64-frontend.patch",
+      "bindings/basic/base64-rich.h",
+      "bindings/basic/base64-interpreter.c",
+      "bindings/basic/base64-interpreter.bas"
+    ],
+    "crisplogo": [
+      "bindings/shared/base64-stage.h",
+      "tests/basic/run-wasi.mjs",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-q8-basic-logo.py",
+      "bindings/logo/base64-frontend.patch",
+      "bindings/logo/base64-number.h",
+      "bindings/logo/base64-interpreter.c",
+      "tests/base64-logo/combined.lgo"
+    ],
+    "brickwright-javascript": [
+      "bindings/brickwright/base64.js.in",
+      "bindings/brickwright/hex.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json"
+    ],
+    "brickwright-python": [
+      "bindings/brickwright/base64.js.in",
+      "bindings/brickwright/hex.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json",
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding, bounded JSON tokenization and greatest common divisors. The seven Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication strict Base64 decoding and encoding, and greatest common divisors. The eleven Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
@@ -155,6 +155,78 @@ length, capacity, token index or field outside the profile. Incorrect
 argument types raise `TypeError`. Input may contain printable ASCII,
 tab, carriage return and line feed.
 
+## Look up an INI setting
+
+```js
+const doc = "[ui]\ncolor=blue\n";
+console.log(crispLib.iniLookup(doc, "ui", "color", 4)); // blue
+```
+
+```python
+from crisplib import ini_lookup
+assert ini_lookup("[ui]\ncolor=blue", "ui", "color", 3) == -3
+```
+
+The optional fourth argument limits the value length and defaults to 127 bytes. The result is a string on success, including an empty string for a present empty value. Errors return numeric status codes. A missing key yields −2 and a malformed document yields −1. The provider reads through the end of the document before exposing a match. The [INI API guide](ini.md) specifies framing, syntax and all four error codes.
+
+The Skulpt worker registers `crisplib` as a public builtin. This lets an ordinary `from crisplib import ini_lookup` complete in a single module load. The former two-step import could lose its result when Skulpt yielded between the public wrapper and its private builtin. The private module remains available. The public CRC function accepts Python iterables, including generators, and preserves the optional `state` keyword.
+
+## Multiply signed Q8.8 values
+
+Pass two integers from −32768 to 32767. They represent fixed-point values in units of 1/256. For example, 384 represents 1.5 and −128 represents −0.5. The result uses the same scale. Products round to the nearest raw integer with halfway cases rounded away from zero. Overflow returns 32767 or −32768 according to the sign of the product.
+
+```js
+console.log(crispLib.q8MulSat(384, -128)); // -192 represents -0.75
+console.log(crispLib.q8MulSat(-1, 128));   // -1 after rounding a negative half step
+```
+
+```python
+from crisplib import q8_mul_sat
+assert q8_mul_sat(384, -128) == -192
+assert q8_mul_sat(-32768, -256) == 32767
+```
+
+JavaScript checks both operands before Wasm integer conversion. Values outside the signed 16-bit range raise `RangeError`, and noninteger inputs raise `TypeError`. Python requires `int`, rejects booleans and floats with `TypeError`, and raises `ValueError` for out-of-range integers.
+
+## Decode a Base64 payload
+
+Each worker accepts the standard Base64 alphabet, with `=` padding for a final one- or two-byte group. The unused bits in the last digit must be zero. For example, `Zg==` decodes to the single byte 102. The decoder rejects `Zh==`, embedded whitespace, missing or extra padding, and the URL-safe characters `-` and `_`.
+
+```js
+const payload = new Uint8Array(3);
+const n = crispLib.base64DecodeInto("AID/", payload); // 3 bytes: 0, 128, 255
+console.log(crispLib.crc16(payload.subarray(0, n)));  // 51700
+```
+
+```python
+from crisplib import base64_decode_into, crc16
+payload = [0] * 3
+n = base64_decode_into("AID/", payload)
+print(crc16(payload[:n]))  # 51700
+```
+
+The limit is 65,532 input characters and 49,149 decoded bytes. Empty input returns zero. The function writes only the decoded prefix. Malformed input raises JavaScript `SyntaxError`. Exceeding the input limit or passing a short destination raises `RangeError`. Python reports these cases with `ValueError`. Incompatible argument types raise `TypeError` in both languages. On failure the caller's entire destination retains its original contents.
+
+## Encode bytes as Base64
+
+The JavaScript console takes a `Uint8Array`, including a view into a larger array. Python takes `bytes`, a list or a tuple of integers from 0 to 255. Each call returns a string in the standard Base64 alphabet. One trailing byte produces two padding characters, and two trailing bytes produce one. Empty input returns an empty string.
+
+```js
+const text = crispLib.base64Encode(Uint8Array.of(0, 255)); // "AP8="
+const bytes = new Uint8Array(2);
+console.log(crispLib.base64DecodeInto(text, bytes), bytes[1]); // 2 255
+```
+
+```python
+from crisplib import base64_encode, base64_decode_into
+text = base64_encode(bytes([0, 255]))
+output = [0, 0]
+assert text == "AP8=" and base64_decode_into(text, output) == 2
+assert output == [0, 255]
+```
+
+The worker accepts up to 49,149 source bytes, which produce 65,532 characters. It copies the input to the encoder's private Wasm memory and preserves the caller's data. Excess input raises `RangeError` in JavaScript and `ValueError` in Python. Python rejects noninteger elements (including booleans) with `TypeError` and out-of-range integers with `ValueError`.
+
 ## Build and replay
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
@@ -173,9 +245,15 @@ The GCD provider is a 267-byte Wasm module with zero imports and zero initial me
 The tokenizer with its count and field accessors is 1,954 bytes, imports
 no functions or memory, and uses one fixed 64 KiB page. Its SHA-256 is
 `ad52152345ebf615b38063160970b8b82cd75d56a9b26dd03d483b612091d17b`.
-The generated ES module includes the bindings and the CrispLib and jsmn MIT notices.
-It is 25,773 bytes. Its SHA-256 for this toolchain is
-`fb1fb951b153e50f26b13cfe05fded22ff64c70623b8fb76aa991affdee951b4`.
+The INI lookup module is 1,686 bytes with zero imports and one fixed 64 KiB memory page. Its SHA-256 is
+`4455c122a126805ba2224e29553e7f908bf262d2ab83c0933cc287a49309cc73`.
+The Q8.8 provider occupies 291 bytes, has no imports and starts with zero memory pages. Its SHA-256 is
+`4736a0cc98a95f524c7829971d9894240cdc1e4f212415247204b0099a0a4a93`.
+The Base64 decoder occupies 797 bytes, imports nothing and starts with a single 64 KiB page. Its maximum is two pages. Its SHA-256 is
+`0672285dddfafa85e8e60073372a46f87a86f08c92d4d2529db84b6a01f9cb84`.
+The Base64 encoder occupies 686 bytes and uses one initial 64 KiB page, with a maximum of two. Its Wasm module has zero imports and SHA-256
+`10e945a0b5af5fb912cac560dc6b4409d400134b176b73860fbe92ae308b2acd`.
+The generated ES module retains both MIT notices and the inih BSD-3-Clause notice.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -188,8 +266,8 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
-worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2334)
+worker builders. To replay an installed worker, use the matching CrispLib revision and pass `--integrated` with a checkout containing the
+[Base64 encoder integration](https://github.com/CrispStrobe/brickwright/pull/2315) or [GCD integration](https://github.com/CrispStrobe/brickwright/pull/2334)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
 
@@ -201,13 +279,17 @@ equality before executing any workers. It records each language only after
 the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
-network access was disabled before launching the workers. Each path ran 28 fresh workers, with two executions per
+network access was disabled before launching the workers. The original Base64 encoder qualification ran 40 fresh workers, with two executions per
 module and language. The PRNG examples restarted a seeded sequence,
 tested all shared vectors and wide integers, then sorted, searched and
 checksummed the four generated values in one program.
 Both GCD bindings ran the 20 shared vectors in both operand orders, probed the upper limit and wide integer handling, and checked type errors in either argument. Both composed the PRNG and GCD providers, obtaining 9 from the first seeded value, 171, and 72.
 The decoder ran the shared positive and negative vectors, a 32,767-byte output, type and Unicode errors, and all five modules in one program.
 The tokenizer ran all 27 shared vectors, inspected every field in a nested object, extracted a string using its offsets and composed all six modules in one program.
+The INI fixture extracts a hexadecimal payload from a named section, decodes it, tokenizes the resulting JSON array and passes its count through sort, search, PRNG and CRC. It also checks duplicate assignments, a malformed later line, optional and exact capacity, empty strings and the 127-byte boundary.
+The Q8.8 fixtures run all 36 shared vectors, reject invalid inputs on both operand positions and pass the scaled JSON token count through sort, search, PRNG and CRC in the eight-module program.
+The Base64 fixtures decode an INI value and checksum its bytes, run the shared canonical and malformed inputs, verify untouched destination suffixes, reject type and Unicode errors and fill 49,149 bytes on the maximum-size path.
+The encoder returned the expected strings for all 15 successful shared vectors, including empty input, canonical tails and binary data. It encoded 49,149 bytes, refused 49,150, and passed the encoded JSON to the decoder in a program that exercised all ten modules. The installed overlay and package matched the Base64 encoder SDK. The independent source run used LLVM 19. The installed replay rebuilt both shipped copies byte-for-byte with the LLVM in Emscripten 4.0.23. Each run emitted 20 source-bound catalog records, one per module and worker language.
 The sort checks cover the common vectors, input aliases, untouched
 sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production
