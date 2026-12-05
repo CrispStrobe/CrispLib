@@ -1,6 +1,6 @@
 # Execution records, 5 December 2026
 
-The latest [five-module qualification report](hex.md) covers hexadecimal decoding in all nine consumers and links the 45 source-bound records. The four-module results below preserve the earlier PRNG baseline.
+The [GCD qualification](gcd.md) covers all nine language interfaces, the merged JSON worker and the executed target sizes. The [JSON qualification](json.md) records jsmn admission and source-span tests. The [five-module qualification report](hex.md) covers hexadecimal decoding in all nine consumers and links the 45 source-bound records. The four-module results below preserve the earlier PRNG baseline.
 
 ## Explicit-state PRNG and four-module integration
 
