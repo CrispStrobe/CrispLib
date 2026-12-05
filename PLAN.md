@@ -357,6 +357,12 @@ Track each consumer route against a named frontend revision, provider, test prog
 
 ### CRC-16 implementation and acceptance for the next module
 
+The standalone Pascal EM44 source package is the first bounded delivery for CLIB-PAS-01/02/04.
+Its [route record](abi/pascal/crc16-em44.json) and [relocated compile, execution and line-map receipt](reports/2026-12-05/pascal-em44-package.md)
+cover one library/provider/model. Continue with the independently linked C89 provider, EM22 packages,
+and the generic multi-route validator and negative fixtures in [the Pascal SDK plan](https://github.com/CrispStrobe/CrispLib/pull/8).
+[Brickwright #2318](https://github.com/CrispStrobe/brickwright/pull/2318) owns the Code tab and its end-to-end acceptance.
+
 [Supplier PR #1](https://github.com/CrispStrobe/CrispLib/pull/1) implements the first module. The [catalog entry](abi/modules/crc16.json) identifies the source, ABI, algorithm parameters and one real-language fixture/replay for each consumer. The [module guide](docs/crc16.md) gives the usage, a host size measurement and the individual execution reports. C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and both Brickwright console languages have executed the checksum. The standalone Pascal provider is independently useful on targets without a mixed-language linker.
 
 | Work item | Evidence delivered for CRC-16 | Next acceptance condition |

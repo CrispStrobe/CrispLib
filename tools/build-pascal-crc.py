@@ -14,7 +14,7 @@ from catalog_evidence import ROOT, file_record
 ROUTE = 'abi/pascal/crc16-em44.json'
 
 
-def build(root, output):
+def members(root):
     route_bytes = (root / ROUTE).read_bytes()
     route = json.loads(route_bytes)
     module = json.loads((root / 'abi/modules/crc16.json').read_bytes())
@@ -59,13 +59,17 @@ def build(root, output):
     if hashlib.sha256(source).hexdigest() != route['sourceSha256']:
         raise ValueError('Composed checksum.p differs from route sourceSha256')
     mapping = dict(version=1, file='checksum.p', sourceSha256=route['sourceSha256'], spans=spans)
-    members = {**inputs, ROUTE: route_bytes, 'checksum.p': source,
-               'checksum.map.json': (json.dumps(mapping, indent=2) + '\n').encode()}
+    return {**inputs, ROUTE: route_bytes, 'checksum.p': source,
+            'checksum.map.json': (json.dumps(mapping, indent=2) + '\n').encode()}
+
+
+def build(root, output):
+    files = members(root)
     # Write a complete archive before replacing an existing output on retry.
     with TemporaryDirectory(dir=output.parent) as temp:
         staging = Path(temp) / 'package.zip'
         with ZipFile(staging, 'w') as archive:
-            for name, data in sorted(members.items()):
+            for name, data in sorted(files.items()):
                 info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
@@ -73,8 +77,22 @@ def build(root, output):
         staging.replace(output)
 
 
+def verify(root, package):
+    expected = members(root)
+    with ZipFile(package) as archive:
+        if sorted(archive.namelist()) != sorted(expected):
+            raise ValueError('Missing, duplicate or unexpected Pascal package member')
+        for name, data in expected.items():
+            if archive.read(name) != data:
+                raise ValueError(f'Damaged Pascal package member: {name}')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output', type=Path)
+    parser.add_argument('package', type=Path)
+    parser.add_argument('--verify', action='store_true', help='check all members against the supplier sources')
     args = parser.parse_args()
-    build(ROOT, args.output)
+    if args.verify:
+        verify(ROOT, args.package)
+    else:
+        build(ROOT, args.package)
