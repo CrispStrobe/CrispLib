@@ -25,7 +25,7 @@ def exercise(args, target, mode, directory):
     flags.append('-I' + str(directory))
     sources = [ROOT / 'tests/ack-pascal/modules.p']
     adapters = {'crc16': 'crc', 'search': 'search', 'sort': 'sort', 'prng': 'prng', 'hex': 'hex', 'json': 'json', 'ini': 'ini', 'q8': 'q8', 'base64': 'base64',
-                'base64_encode': 'base64encode', 'bcd_decode': 'bcd_decode'}
+                'base64_encode': 'base64encode', 'bcd_decode': 'bcddecode'}
     external = {'standalone': [], 'mixed': ['crc16', 'search', 'prng', 'json', 'ini'], 'C-backed': adapters}
     for module in external[mode]:
         sources.extend([BINDINGS / (adapters[module] + '_adapter.c'), ROOT / 'c/core' / (module + '.c')])

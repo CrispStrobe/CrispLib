@@ -15,7 +15,7 @@ def exercise(args, target, ext, work):
     program = work / fixture.name
     adapters = [BINDINGS / 'crc_adapter.c', BINDINGS / 'sort_adapter.c', BINDINGS / 'prng_adapter.c',
                 BINDINGS / 'hex_adapter.c', BINDINGS / 'json_adapter.c', BINDINGS / 'ini_adapter.c', BINDINGS / 'q8_adapter.c', BINDINGS / 'base64_adapter.c',
-                BINDINGS / 'base64encode_adapter.c', BINDINGS / 'bcd_decode_adapter.c']
+                BINDINGS / 'base64encode_adapter.c', BINDINGS / 'bcddecode_adapter.c']
     if ext == 'mod':
         for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex', 'CrispJSON', 'CrispINI', 'CrispQ8', 'CrispBase64', 'CrispB64Enc', 'CrispBCD'):
             shutil.copy(BINDINGS / (name + '.def'), work)

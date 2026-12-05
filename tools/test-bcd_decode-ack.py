@@ -33,5 +33,5 @@ def prepare(work):
 
 if __name__ == '__main__':
     replay(Module('crisp.bcd_decode', ROOT / 'c/core/bcd_decode.c', fixtures, 'CrispBCD.def',
-                  'bcd_decode_adapter.c', 'bcd_decode_adapter.c', b'crisp_bcd_decode',
+                  'bcddecode_adapter.c', 'bcddecode_adapter.c', b'crisp_bcd_decode',
                   b'crisp_bcd_decode', b'BCD OK'), prepare, __file__)
