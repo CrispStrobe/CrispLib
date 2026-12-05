@@ -1,6 +1,6 @@
 # CrispLib — shared portable libraries and Pascal SDK
 
-**Status, 5 December 2026.** Five micro-profile modules cover all nine consumers. Hexadecimal decoding joins CRC-16/CCITT-FALSE, signed 16-bit lower-bound search, bounded range sort and the explicit-state PRNG. The [five-module report](reports/2026-12-05/hex.md) identifies the executed routes and sources. The work advances CLIB01–06, CLIB14, CLIB16 and CLIB17. The full SDK and release milestones remain open. CrispLibCat retains the former project's independent history and releases.
+**Status, 5 December 2026.** Six micro-profile modules cover all nine consumers on this branch. The first DateTime operation returns Gregorian month length for civil years 1–9999. The [calendar report](reports/2026-12-05/calendar.md) covers language calls, linked costs and the packaged browser runtimes. The [hex report](reports/2026-12-05/hex.md) records the previous five-module baseline. The work advances CLIB01–06, CLIB14, CLIB16 and CLIB17. The full SDK and release milestones remain open. CrispLibCat retains the former project's independent history and releases.
 
 ## 1. Purpose and scope
 
@@ -357,7 +357,11 @@ Track each consumer route against a named frontend revision, provider, test prog
 
 ### Implemented modules and acceptance for the next increment
 
-Each consumer runs a decoder fixture and a program that calls all five modules. The [decoder PR](https://github.com/CrispStrobe/CrispLib/pull/5) targets `main` and carries the earlier search, sort and PRNG revisions that the default branch lacked at intake.
+The first DateTime increment supplies a checked C89 API, an independently executable P0 Pascal function and scalar bindings for the other languages. The [nine-consumer API guide](docs/calendar.md) links the execution matrix. The ACK generator emits 25 declaration files, and CI checks 54 module/consumer pairs for this six-module baseline.
+
+**Next DateTime increment.** Implement Gregorian date validation for the existing civil-year domain. Use the qualified month-length routine in C and Pascal. Cover the first and last day of each month, day zero, one past month end, leap centuries and out-of-range years. Exercise all nine consumer calls and at least one combined program per language. Compare the full accepted domain against an independent calendar oracle, and measure archive extraction on EM22 and CP/M-80 before marking the operation complete.
+
+The previous five-module qualification is recorded below. Each consumer runs a decoder fixture and a program that calls all five modules. The [decoder PR](https://github.com/CrispStrobe/CrispLib/pull/5) targets `main` and carries the earlier search, sort and PRNG revisions that the default branch lacked at intake.
 
 | Work item | Evidence delivered | Remaining acceptance condition |
 | --- | --- | --- |
@@ -377,7 +381,7 @@ The PRNG revisions add a single explicit-state call to [CrispBASIC #96](https://
 
 **ACK compiler follow-up.** Qualify a backend correction for materialized signed comparisons on the 8080. The reproducer returns `a > b` for both operand orders of −32768 and 32767. Require correct results on the existing 8080 runner and compare branch and value-producing forms before changing CrispLib's guarded comparison. [Pinned lowering and measurements](docs/sort-ack-cowgol.md#executed-coverage)
 
-**Next integration (CLIB09/15).** Review a pinned jsmn revision for an allocation-free JSON tokenization profile. Identify the exact source and license files, build switches, integer widths, caller-owned token storage and dependencies. Record behavior for empty input, malformed text, incomplete input, token exhaustion and maximum supported nesting. Require executed fixtures for the nine consumer APIs, exact-capacity and one-token-short cases, and a resource comparison on EM22 and CP/M-80 before marking the provider integrated. If the upstream parser accepts syntax beyond the chosen profile, specify that behavior and test it explicitly. [Provider candidates](#63-candidate-c-providers)
+**JSON provider in review (CLIB09/15, [PR #6](https://github.com/CrispStrobe/CrispLib/pull/6)).** Review the pinned jsmn revision for an allocation-free JSON tokenization profile. Identify the exact source and license files, build switches, integer widths, caller-owned token storage and dependencies. Record behavior for empty input, malformed text, incomplete input, token exhaustion and maximum supported nesting. Require executed fixtures for the nine consumer APIs, exact-capacity and one-token-short cases, and a resource comparison on EM22 and CP/M-80 before marking the provider integrated. If the upstream parser accepts syntax beyond the chosen profile, specify that behavior and test it explicitly. [Provider candidates](#63-candidate-c-providers)
 
 **Decoder follow-up (CLIB08/16).** Compare the 4,096-byte CP/M stack reservation used by the BASIC and Logo decoder fixtures against observed peak usage. Separately measure the decoder, language adapters and application startup. Include the maximal accepted input for the chosen profile and a controlled over-capacity refusal. Report the toolchain revision, image size, stack method and margins before changing a default.
 

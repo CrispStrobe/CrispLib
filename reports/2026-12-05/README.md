@@ -1,5 +1,7 @@
 # Execution records, 5 December 2026
 
+The [Gregorian calendar report](calendar.md) covers the six-module catalog, the nine consumer APIs, the measured ACK link costs and the installed browser worker packages.
+
 The latest [five-module qualification report](hex.md) covers hexadecimal decoding in all nine consumers and links the 45 source-bound records. The four-module results below preserve the earlier PRNG baseline.
 
 ## Explicit-state PRNG and four-module integration

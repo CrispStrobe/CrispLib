@@ -1,6 +1,6 @@
 # Brickwright console workers
 
-The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences and hexadecimal decoding. The five Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
+The JavaScript and Python workers use the same freestanding C89 providers for CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding and Gregorian month lengths. The six Wasm modules ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
 ```js
 const prefix = crispLib.crc16([0]);
@@ -99,6 +99,27 @@ preserve the caller's output on failure.
 
 The Wasm binding validates and decodes in place in private linear memory before copying the decoded prefix into caller storage. The source and destination have different language types. Python uses a temporary byte array and writes ordinary Python integers to the destination list.
 
+## Gregorian month length
+
+Use `crispLib.daysInMonth(year, month)` in JavaScript or import
+`days_in_month` from `crisplib` in Python. Both return 28 through 31
+for a proleptic Gregorian year from 1 through 9999 and a month from 1
+through 12. February has 28 days in 1900 and 29 days in 2000.
+
+```js
+console.log(crispLib.daysInMonth(2000, 2)); // 29
+```
+
+```python
+from crisplib import days_in_month
+print(days_in_month(1900, 2))  # 28
+```
+
+Out-of-range integers return zero, including integers whose low 32 bits
+happen to encode a valid date. Both language boundaries raise `TypeError`
+on invalid types. JavaScript accepts integer `Number` arguments and Python
+accepts `int` arguments, excluding booleans.
+
 ## Build and replay
 
 Generate the worker module with Clang and a wasm32-capable LLD. The
@@ -113,9 +134,10 @@ initial memory pages. Its SHA-256 is
 The hexadecimal decoder is a 554-byte import-free Wasm module (SHA-256
 `befe3af863a159ee75fca5bcc19805719fafdccb4e45e57ba9019adc9227d8d9`).
 It starts with one 64 KiB page and can grow to two.
-The generated ES module including all bindings and the MIT notice is
-17,285 bytes. Its SHA-256 for this toolchain is
-`347211d7872b38a556e51188ed3af0f40995a5167f9ba2103f2637019370c645`.
+The calendar export uses 318 bytes of Wasm, with zero imports and zero initial
+linear-memory pages. The generated ES module including all bindings and
+the MIT notice is 19,184 bytes. Its SHA-256 for this toolchain is
+`b6d4eba77f605174e789f07d0b5b01115e867f66c6bae3d2954cc458a2ba02ec`.
 
 ```sh
 python3 tools/build-worker-sdk.py --cc "$WASM_CC" /tmp/crisplib-worker.mjs
@@ -129,7 +151,7 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
 With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
 worker builders. Pass `--integrated` with a checkout containing the
-[Code-tab integration](https://github.com/CrispStrobe/brickwright/pull/2301)
+[six-module Code-tab integration](https://github.com/CrispStrobe/brickwright/commit/ff5f02df969a9171248174f7dbd84fcfe94f9b9b)
 to check the installed module byte-for-byte and exercise the downstream
 builders directly.
 
@@ -141,11 +163,13 @@ equality before executing any workers. It records each language only after
 the worker output and argument checks pass.
 
 Both paths passed in Chromium 151.0.7922.34 with Skulpt 1.2.0. Browser
-network access was disabled before launching the workers. Each path ran twenty fresh workers, with two executions per
+network access was disabled before launching the workers. Each path ran twenty-four fresh workers, with two executions per
 module and language. The PRNG examples restarted a seeded sequence,
 tested all shared vectors and wide integers, then sorted, searched and
 checksummed the four generated values in one program.
-The decoder ran the shared positive and negative vectors, a 32,767-byte output, type and Unicode errors, and all five modules in one program.
+The decoder ran the shared positive and negative vectors, a 32,767-byte output, type and Unicode errors, and the preceding five modules in one program.
+The calendar fixtures ran every shared month vector, century exceptions, wide
+integer arguments and type errors in each language.
 The sort checks cover the common vectors, input aliases, untouched
 sentinels, rejected inputs and a reverse-ordered 32,767-element sequence.
 CRC and search replay their existing fixtures in the same production
