@@ -13,13 +13,14 @@ CrispLib is designed to work with [ACK](https://github.com/CrispStrobe/ack), [Co
 
 ## Status
 
-All three modules run in C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright’s JavaScript and Python consoles.
+All four modules run in C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright’s JavaScript and Python consoles.
 
 | Module | Example | Where to start |
 | --- | --- | --- |
 | CRC-16/CCITT-FALSE | The ASCII bytes of `123456789` produce `0x29b1`. The C API supports both streaming and bounded buffers. | [CRC-16 API](docs/crc16.md) |
 | Signed 16-bit lower-bound search | In `[-9, -2, -2, 7]`, searching for `-2` returns position 1 and a hit. Searching for `3` returns position 3 and a miss. Positions start at zero. | [Search API and frontend examples](docs/search.md) |
 | Signed 16-bit range sort | Sorting indices `[1, 5)` in `[90, 4, -2, 4, 1, -90]` gives `[90, -2, 1, 4, 4, -90]`. | [Sort API and resource costs](docs/sort.md) |
+| Explicit-state pseudorandom generator | Starting at 1 yields 171, 29241, 5826 and 27638. The caller can save and restore any position in the 30,268-state cycle. | [PRNG API and all nine language calls](docs/prng.md) |
 
 The C providers compile as C89. Pascal also has an independent implementation of each algorithm. The restricted BBC BASIC browser interpreter runs BASIC source. Brickwright’s JavaScript and Skulpt workers load the C providers as freestanding Wasm and run offline.
 
@@ -30,7 +31,7 @@ The C providers compile as C89. Pascal also has an independent implementation of
 | CrispBASIC and CrispLogo | [Compiler and interpreter adapters](docs/basic-logo.md) | [Array and reader interfaces, CP/M limits](docs/search-basic-logo.md) | [Array and list routines](docs/sort-basic-logo.md) |
 | Brickwright JavaScript and Python | [Offline worker SDK](docs/brickwright.md) | [Arguments, results and memory budget](docs/search.md#browser-memory-and-cost) | [Sorting in place](docs/brickwright.md#sorting-in-place) |
 
-The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. See the [execution reports](reports/2026-12-05/README.md) and [development plan](PLAN.md).
+The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. For the PRNG it also verifies the public header, shared vectors, language adapters and replay helpers. See the [execution reports](reports/2026-12-05/README.md) and [development plan](PLAN.md). The current four-module integration is in [PR #4](https://github.com/CrispStrobe/CrispLib/pull/4), stacked on the sort, search and CRC changes.
 
 ## Licensing
 

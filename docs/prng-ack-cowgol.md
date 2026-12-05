@@ -1,6 +1,6 @@
 # Using the micro PRNG in ACK languages and Cowgol
 
-The caller owns the state. A seed of 1 produces 171, then 29,241, then 5,826. Store each return value to advance the sequence. A seed outside 1 through 30,268 returns 0. The transition requires one signed integer, so programs can keep any number of independent streams. [Algorithm, period and C API](prng.md)
+The caller owns the state. A seed of 1 produces 171, then 29,241, then 5,826. Store each return value to advance the sequence. A seed outside 1 through 30,268 returns 0. The transition requires one signed integer, so programs can independently store several positions in the same cycle. [Algorithm, period and C API](prng.md)
 
 | Caller | Declaration and invocation | Provider |
 | --- | --- | --- |
