@@ -5,7 +5,7 @@
 void cljsontokens(const cl_u8 *source, int length, int capacity, int *result)
 {
     if (length < 0 || length > CL_JSON_MAX_BYTES) {
-        *result = -4;
+        *result = CL_JSON_RANGE;
         return;
     }
     *result = cl_json_tokens(source, (cl_size)length, capacity);
@@ -22,12 +22,12 @@ void clbjson(int *result, const int *capacity, const int *length,
     int i;
 
     if (n < 0 || n > CL_JSON_MAX_BYTES || cap < 0 || cap > CL_JSON_MAX_TOKENS) {
-        *result = -4;
+        *result = CL_JSON_RANGE;
         return;
     }
     for (i = 0; i < n; ++i) {
         if (source[i] < 0 || source[i] > 255) {
-            *result = -1;
+            *result = CL_JSON_INVALID;
             return;
         }
         bytes[i] = (cl_u8)source[i];
