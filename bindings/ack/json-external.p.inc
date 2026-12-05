@@ -3,3 +3,8 @@ procedure cljsontokens(var source: cljsondata;
     length: integer;
     capacity: integer;
     var result: integer); extern;
+procedure cljsontokenfield(var source: cljsondata;
+    length: integer;
+    tokenindex: integer;
+    field: integer;
+    var result: integer); extern;
