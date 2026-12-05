@@ -1,0 +1,25 @@
+program checksum(output);
+{ Edit the text and run again. Use a string of at least two ASCII characters. }
+const input = '123456789';
+
+#include "pascal/core/crc16-type.p.inc"
+
+#include "pascal/core/crc16.p.inc"
+
+procedure printCrc(message: packed array[first..last: integer] of char);
+var hi, lo, i, status: integer;
+begin
+  hi := 255;
+  lo := 255;
+  for i := first to last do clcrcstep(hi, lo, ord(message[i]), status);
+  writeln(hi * 256 + lo:1)
+end;
+
+begin
+  printCrc(input)
+end.
+
+{ CrispLib routines from https://github.com/CrispStrobe/CrispLib
+  at c01a533da25b42ab70c35d2cbcabfff32e487dd2.
+#include "LICENSE"
+}
