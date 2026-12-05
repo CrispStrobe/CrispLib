@@ -55,6 +55,8 @@ for (const [name, file] of Object.entries({
     sortPy: path.join(root, 'tests/sort-brickwright/check.py'),
     prngJs: path.join(root, 'tests/prng-brickwright/check.js'),
     prngPy: path.join(root, 'tests/prng-brickwright/check.py'),
+    jsonJs: path.join(root, 'tests/json-brickwright/check.js'),
+    jsonPy: path.join(root, 'tests/json-brickwright/check.py'),
     hexJs: path.join(root, 'tests/hex-brickwright/check.js'),
     hexPy: path.join(root, 'tests/hex-brickwright/check.py')
 })) fixtures[name] = await fs.readFile(file, 'utf8');
@@ -87,6 +89,13 @@ const hexVectors = hexFile.split('\n').slice(1).filter(Boolean).map(line => {
 // Escape controls for both source languages (JSON uses \u0000 for NUL).
 fixtures.hexJs = 'const hexVectors = ' + JSON.stringify(hexVectors) + ';\n' + fixtures.hexJs;
 fixtures.hexPy = 'hex_vectors = ' + JSON.stringify(hexVectors) + '\n' + fixtures.hexPy;
+const jsonFile = await fs.readFile(path.join(root, 'tests/vectors/json.tsv'), 'utf8');
+const jsonVectors = jsonFile.trimEnd().split('\n').slice(1).map(line => {
+    const [name, source, capacity, result] = line.split('\t');
+    return [name, Buffer.from(source, 'hex').toString('latin1'), Number(capacity), Number(result)];
+});
+fixtures.jsonJs = 'const jsonVectors = ' + JSON.stringify(jsonVectors) + ';\n' + fixtures.jsonJs;
+fixtures.jsonPy = 'json_vectors = ' + JSON.stringify(jsonVectors) + '\n' + fixtures.jsonPy;
 const {chromium} = await import(args.playwright ?
     pathToFileURL(path.resolve(args.playwright)).href : 'playwright');
 const browser = await chromium.launch({executablePath: args.browser, headless: true});
@@ -118,7 +127,7 @@ try {
         for (const [name, source] of [
             ['javascript', javascript], ['python', python], ['searchJs', javascript], ['searchPy', python],
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
-            ['hexJs', javascript], ['hexPy', python]
+            ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
@@ -131,12 +140,15 @@ try {
     }, {fixtures, integrated: !!args.integrated});
     for (const {name, result} of results) {
         assert.equal(result.status, 'completed', JSON.stringify(result));
-        const expected = name.startsWith('hex') ? 'hex OK\n' : name.startsWith('prng') ? 'prng OK\n' : name.startsWith('sort') ? 'sort OK\n' :
+        const expected = name.startsWith('json') ? 'json OK\n' : name.startsWith('hex') ? 'hex OK\n' : name.startsWith('prng') ? 'prng OK\n' : name.startsWith('sort') ? 'sort OK\n' :
             name.startsWith('search') ? 'search OK\n' : '65535 10673 51700\n51700 51074\n';
         assert.equal(result.output, expected, name);
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.json',
+                'brickwright-' + language, 'c/core/json.c', 'tests/json-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.hex',
                 'brickwright-' + language, 'c/core/hex.c', 'tests/hex-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
@@ -154,7 +166,7 @@ try {
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG and hex in twenty fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex and JSON token counts in 24 fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }

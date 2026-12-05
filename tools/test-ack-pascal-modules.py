@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Execute one Pascal application using CRC, PRNG, sort, search and hex on the same block types."""
+"""Execute the five native Pascal modules and compose them with the C tokenizer in mixed applications."""
 import os
 from pathlib import Path
 import subprocess
@@ -14,14 +14,16 @@ def exercise(args, target, mode, directory):
     flags = [args.ack / 'bin/ack', '-m' + machine, '-.p', '-I' + str(ROOT / 'include'),
              '-I' + str(ROOT / 'pascal/core'), '-I' + str(BINDINGS)]
     includes = {'standalone': ['crc16.p.inc', 'search.p.inc', 'sort.p.inc', 'prng.p.inc', 'hex.p.inc'],
-                'mixed': ['crc16-external.p.inc', 'search-external.p.inc', 'sort.p.inc', 'prng-external.p.inc', 'hex.p.inc'],
+                'mixed': ['crc16-external.p.inc', 'search-external.p.inc', 'sort.p.inc', 'prng-external.p.inc', 'hex.p.inc', 'json-external.p.inc'],
                 'C-backed': ['crisplib-external.p.inc']}
     (directory / 'providers.p.inc').write_text(
         '{ Select the providers used in this application. }\n' + ''.join(f'#include "{filename}"\n' for filename in includes[mode]))
+    if mode != 'standalone':
+        flags.append('-DCRISP_JSON_PROVIDER')
     flags.append('-I' + str(directory))
     sources = [ROOT / 'tests/ack-pascal/modules.p']
-    adapters = {'crc16': 'crc', 'search': 'search', 'sort': 'sort', 'prng': 'prng', 'hex': 'hex'}
-    external = {'standalone': [], 'mixed': ['crc16', 'search', 'prng'], 'C-backed': adapters}
+    adapters = {'crc16': 'crc', 'search': 'search', 'sort': 'sort', 'prng': 'prng', 'hex': 'hex', 'json': 'json'}
+    external = {'standalone': [], 'mixed': ['crc16', 'search', 'prng', 'json'], 'C-backed': adapters}
     for module in external[mode]:
         sources.extend([BINDINGS / (adapters[module] + '_adapter.c'), ROOT / 'c/core' / (module + '.c')])
     image = directory / 'program'
@@ -32,7 +34,8 @@ def exercise(args, target, mode, directory):
     newline = b'\r\n' if target in ('cpm', 'msdos86') else b'\n'
     if result.stdout != b'PASCAL MODULES OK' + newline or result.stderr:
         raise ValueError(f'{target}: unexpected Pascal output {result}')
-    print(f'{target}: {mode} CRC, PRNG, sort, search and hex passed, {image.stat().st_size} bytes')
+    count = 5 if mode == 'standalone' else 6
+    print(f'{target}: {mode} Pascal passed with {count} modules, {image.stat().st_size} bytes')
 
 
 if __name__ == '__main__':

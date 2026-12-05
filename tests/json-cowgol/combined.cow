@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "crc16.coh";
+include "search.coh";
+include "sort.coh";
+include "prng.coh";
+include "hex.coh";
+include "json.coh";
+
+var values: int16[] := {90, 4, -2, 4, 1, -90};
+if ClSortI16(&values[0], @sizeof values, 1, 5) != 0 then ExitWithError(); end if;
+if values[0] != 90 or values[5] != -90 then ExitWithError(); end if;
+
+var status: uint8;
+var position: uint16;
+var found: uint8;
+(status, position, found) := ClI16LowerBound(&values[1], 4, 4);
+if status != 0 or position != 2 or found != 1 then ExitWithError(); end if;
+
+var crc: uint16 := CL_CRC16_INITIAL;
+var octet: uint8 := '1';
+while octet <= '9' loop
+    crc := ClCrc16Byte(crc, octet);
+    octet := octet + 1;
+end loop;
+if crc != 0x29b1 then ExitWithError(); end if;
+var seed := ClPrngNext(values[3] as int32);
+if ClPrngNext(seed) != 26157 then ExitWithError(); end if;
+# Decode ASCII "[1]" directly into the buffer consumed by the JSON provider.
+var encoded: uint8[] := {'5', 'b', '3', '1', '5', 'd'};
+var count: uint16;
+(status, count) := ClHexDecode(&encoded[0], 6, &encoded[0], 3);
+if status != 0 or count != 3 or ClJsonTokens(&encoded[0], count, 2) != 2 then ExitWithError(); end if;
+print("combined OK"); print_nl();
