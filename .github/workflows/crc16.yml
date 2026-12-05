@@ -23,6 +23,7 @@ jobs:
       - run: python3 tools/test-json-core.py
       - run: python3 tools/test-hex-core.py
       - run: python3 tools/test-prng-core.py
+      - run: python3 tools/test-q8-core.py
       - run: python3 tools/generate-ack-bindings.py --check
       - run: python3 tests/bindings/test-ack-procedures.py
       - run: python3 tools/measure-crc16.py
@@ -64,7 +65,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/brickwright
-          ref: eda289b8bd95595107bf82e4ca4dc0bf263dffcb
+          ref: d9062b4412f76dc44a10e07f4ca50b4c59a76c4a
           path: checkouts/installed-brickwright
           sparse-checkout: |
             overlay/scratch-gui/src/lib/code-execution-workers.js

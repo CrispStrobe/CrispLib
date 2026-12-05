@@ -1,8 +1,7 @@
 { SPDX-License-Identifier: MIT }
 function clq8mul(a, b: integer): integer;
-const floor16 = -32767 - 1;
-var ah, al, bh, bl, highproduct, fraction, limit, total: integer;
-    negative: boolean;
+var floor16, ah, al, bh, bl, highproduct, fraction, limit, total: integer;
+    negative, outside: boolean;
 
 { total is the negative magnitude, so -32768 is representable. }
 procedure subtractpart(part: integer);
@@ -19,8 +18,15 @@ begin
 end;
 
 begin
-  if (a < floor16) or (a > 32767) or (b < floor16) or (b > 32767) then
-    clq8mul := 0
+  floor16 := -32767; floor16 := floor16 - 1;
+  outside := false;
+  if maxint > 32767 then begin
+    if a < floor16 then outside := true;
+    if a > 32767 then outside := true;
+    if b < floor16 then outside := true;
+    if b > 32767 then outside := true
+  end;
+  if outside then clq8mul := 0
   else if a = floor16 then clq8mul := minproduct(b)
   else if b = floor16 then clq8mul := minproduct(a)
   else begin

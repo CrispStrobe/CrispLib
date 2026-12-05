@@ -19,7 +19,7 @@ def prepare_sources(work):
         # Some 16-bit frontends reject 32768 even when a unary minus follows.
         return '(-32767-1)' if n == -32768 else str(n)
 
-    calls = ['Probe(' + ', '.join(map(literal, row)) + ');' for row in cases]
+    calls = ['Probe(' + ', '.join('floor16' if n == -32768 else str(n) for n in row) + ');' for row in cases]
     for ext, marker in [('p', '{ SHARED CASES }'), ('mod', '(* SHARED CASES *)')]:
         template = (FIXTURES / ('check.' + ext)).read_text()
         if template.count(marker) != 1:

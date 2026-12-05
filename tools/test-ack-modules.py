@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Execute seven-module applications in ACK C, Modula-2 and BASIC."""
+"""Execute eight-module applications in ACK C, Modula-2 and BASIC."""
 import os
 from pathlib import Path
 import shutil
@@ -11,12 +11,12 @@ from ack_array_replay import BINDINGS, ROOT, arguments, runner_for
 
 
 def exercise(args, target, ext, work):
-    fixture = ROOT / ('tests/ini-c/combined.c' if ext == 'c' else 'tests/ack-modules/all.' + ext)
+    fixture = ROOT / ('tests/q8-c/combined.c' if ext == 'c' else 'tests/ack-modules/all.' + ext)
     program = work / fixture.name
     adapters = [BINDINGS / 'crc_adapter.c', BINDINGS / 'sort_adapter.c', BINDINGS / 'prng_adapter.c',
-                BINDINGS / 'hex_adapter.c', BINDINGS / 'json_adapter.c', BINDINGS / 'ini_adapter.c']
+                BINDINGS / 'hex_adapter.c', BINDINGS / 'json_adapter.c', BINDINGS / 'ini_adapter.c', BINDINGS / 'q8_adapter.c']
     if ext == 'mod':
-        for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex', 'CrispJSON', 'CrispINI'):
+        for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex', 'CrispJSON', 'CrispINI', 'CrispQ8'):
             shutil.copy(BINDINGS / (name + '.def'), work)
         shutil.copy(fixture, program)
         adapters.append(BINDINGS / 'search_adapter.c')
@@ -28,10 +28,10 @@ def exercise(args, target, ext, work):
     else:
         shutil.copy(fixture, program)
         adapters = []
-        expected = b'C INI MODULES OK'
+        expected = b'C Q8 MODULES OK'
     image = work / 'program'
     env = os.environ | {'ACKDIR': str(args.ack)}
-    sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex', 'json', 'ini')]
+    sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex', 'json', 'ini', 'q8')]
     command = [args.ack / 'bin/ack', '-m' + target.removesuffix('-wasm'), '-.' + ext,
                '-I' + str(ROOT / 'include'), '-I' + str(BINDINGS), '-o', image,
                program, *adapters, *sources]

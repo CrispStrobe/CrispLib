@@ -1,4 +1,4 @@
-10 REM SPDX-License-Identifier: MIT
+10 REM MIT license
 20 GOSUB 5000
 30 GOSUB 10000
 40 PRINT "Q8 OK"
