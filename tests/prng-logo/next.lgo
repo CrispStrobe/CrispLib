@@ -1,0 +1,9 @@
+; SPDX-License-Identifier: MIT
+make "s 1
+repeat 6 [make "s clprngnext :s print :s]
+print clprngnext 30268
+print clprngnext 0
+print clprngnext -1
+print clprngnext 30269
+print clprngnext 32767
+print clprngnext 1
