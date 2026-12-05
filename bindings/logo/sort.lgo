@@ -9,8 +9,8 @@ to clsort :capacity :lo :hi
   if :hi > :capacity [stop]
   localmake "clhigh 0
   localmake "cllow 0
-  localmake "j :lo
-  repeat (:hi - :lo) [
+  localmake "j 0
+  repeat :capacity [
     clsortread :j
     if (clsortafter :clhigh :cllow :clhigh :cllow) < 0 [stop]
     make "j :j + 1

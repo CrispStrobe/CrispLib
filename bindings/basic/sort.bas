@@ -3,8 +3,8 @@
 62020 IF cln%<0 OR cln%>32767 THEN RETURN
 62030 IF clfirst%<0 OR cllimit%<clfirst% OR cllimit%>cln% THEN RETURN
 62040 IF cln%-1>DIM(cldata%(),1) THEN RETURN
-62050 cli%=clfirst%
-62060 WHILE cli%<cllimit%
+62050 cli%=0
+62060 WHILE cli%<cln%
 62070 clleft%=cldata%(cli%)
 62080 IF clleft%< -32768 OR clleft%>32767 THEN RETURN
 62090 cli%=cli%+1

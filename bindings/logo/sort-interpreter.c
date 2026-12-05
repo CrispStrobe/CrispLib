@@ -21,13 +21,13 @@ static Result sort(Value *values, int actual, int expected)
 static Result sort_index(Evaluator *eval, int argc, Value *values)
 {
     (void)eval;
-    return sort(values, argc, 2);
+    return sort(values, argc, 1);
 }
 
 static Result sort_after(Evaluator *eval, int argc, Value *values)
 {
     (void)eval;
-    return sort(values, argc, 6);
+    return sort(values, argc, 4);
 }
 
 void cl_logo_register_sort(void)

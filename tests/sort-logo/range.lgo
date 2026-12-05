@@ -1,0 +1,29 @@
+; SPDX-License-Identifier: MIT
+to clsortread :i
+  if :i = 0 [make "clhigh :left.h make "cllow :left.l stop]
+  make "clhigh :right.h make "cllow :right.l
+end
+to clsortwrite :i :h :l
+  if :i = 0 [make "left.h :h make "left.l :l stop]
+  make "right.h :h make "right.l :l
+end
+make "left.h 127
+make "left.l 255
+make "right.h -128
+make "right.l 0
+clsort 2 0 2
+print :clstatus
+print :left.h
+print :left.l
+print :right.h
+print :right.l
+make "right.h 128
+clsort 2 0 1
+print :clstatus
+print :right.h
+clsort 2 -1 1
+print :clstatus
+clsort 2 2 1
+print :clstatus
+clsort 2 0 3
+print :clstatus

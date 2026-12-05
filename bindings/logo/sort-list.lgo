@@ -4,7 +4,8 @@ to clsortlist :entries :lo :hi
   make "clsorted :entries
   make "clstatus 1
   if not listp :entries [stop]
-  clsort (count :entries) :lo :hi
+  localmake "size count :entries
+  clsort :size :lo :hi
 end
 
 to clsortread :i
@@ -12,7 +13,8 @@ to clsortread :i
   make "cllow 0
   localmake "pair item (:i + 1) :clsorted
   if not listp :pair [stop]
-  if not ((count :pair) = 2) [stop]
+  localmake "size count :pair
+  if not (:size = 2) [stop]
   localmake "h item 1 :pair
   localmake "l item 2 :pair
   if not numberp :h [stop]
@@ -23,7 +25,8 @@ end
 
 to clsortwrite :i :high :low
   localmake "rebuilt []
-  repeat (count :clsorted) [
+  localmake "size count :clsorted
+  repeat :size [
     localmake "entry item repcount :clsorted
     if repcount = (:i + 1) [make "entry list :high :low]
     make "rebuilt sentence :rebuilt (list :entry)
