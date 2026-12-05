@@ -5,7 +5,11 @@
     "tests/vectors/calendar.tsv"
   ],
   "consumers": {
-    "c": [],
+    "c": [
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tests/calendar-c/combined.c"
+    ],
     "pascal": [
       "abi/bindings/ack-v1.json",
       "bindings/ack/calendar-abi.h",
@@ -44,7 +48,13 @@
       "tools/calendar_vectors.py",
       "tests/ack/run-em.mjs",
       "tests/cowgol/run-cpm.mjs",
-      "tests/cowgol/run-dos.mjs"
+      "tests/cowgol/run-dos.mjs",
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tests/calendar-cowgol/combined.cow",
+      "bindings/cowgol/cgen/prng.coh",
+      "bindings/cowgol/em22/prng.coh",
+      "bindings/cowgol/em44/prng.coh"
     ],
     "crispbasic": [
       "bindings/basic/calendar-arguments.h",
@@ -54,7 +64,11 @@
       "tools/test-basic-logo.py",
       "tools/test-basic-logo-browser.py",
       "tools/test-search-basic-logo.py",
-      "tests/basic/run-wasi.mjs"
+      "tests/basic/run-wasi.mjs",
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "bindings/basic/prng-arguments.h",
+      "bindings/basic/prng-rich.h"
     ],
     "crisplogo": [
       "bindings/logo/calendar-interpreter.c",
@@ -62,14 +76,22 @@
       "tools/test-basic-logo.py",
       "tools/test-basic-logo-browser.py",
       "tools/test-search-basic-logo.py",
-      "tests/basic/run-wasi.mjs"
+      "tests/basic/run-wasi.mjs",
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "bindings/logo/compact.h",
+      "bindings/logo/rich.h",
+      "bindings/logo/interpreter.c",
+      "bindings/logo/parts.h"
     ],
     "brickwright-javascript": [
       "bindings/brickwright/hex.js.in",
       "bindings/brickwright/search.js.in",
       "bindings/brickwright/sort.js.in",
       "bindings/brickwright/worker.js.in",
-      "tools/build-worker-sdk.py"
+      "tools/build-worker-sdk.py",
+      "c/core/prng.c",
+      "include/crisp/prng.h"
     ],
     "brickwright-python": [
       "bindings/brickwright/hex.js.in",
@@ -78,7 +100,9 @@
       "bindings/brickwright/worker.js.in",
       "bindings/brickwright/_crisplib.js",
       "bindings/brickwright/crisplib.py",
-      "tools/build-worker-sdk.py"
+      "tools/build-worker-sdk.py",
+      "c/core/prng.c",
+      "include/crisp/prng.h"
     ]
   }
 }

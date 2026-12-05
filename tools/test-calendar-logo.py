@@ -40,7 +40,7 @@ def programs():
 def execute(opts, work):
     build = work / "native"
     run(["cmake", "-S", opts.logo, "-B", build, "-DBUILD_FOR_HOST=ON",
-         f"-DCRISPLIB_CALENDAR_ROOT={SDK}", f"-DCMAKE_C_COMPILER={opts.cc}"], work)
+         f"-DCRISPLIB_CALENDAR_ROOT={SDK}", f"-DCRISPLIB_ROOT={SDK}", f"-DCMAKE_C_COMPILER={opts.cc}"], work)
     run(["cmake", "--build", build, "--target", "logo", "logoc", "--parallel", "3"], work)
     app, generated, exe = (work / name for name in ("check.lgo", "check.c", "check"))
     def emit(dialect):
@@ -56,7 +56,11 @@ def execute(opts, work):
             cpm_model = runpy.run_path(str(SDK / "tools/test-search-basic-logo.py"))["cpm_model"]
             models.append((cpm_model(opts.ack_sdk, opts.ack_boot, work), opts.cpm_runner))
 
-    for name, source, expected in programs():
+    # Feed the leap day count as a byte to the shipped CRC-16/CCITT-FALSE reporter.
+    composition = ('calendar-crc16', 'make "days crispdaysinmonth 2000 2\n'
+                   'print clcrc16hi 255 255 :days\nprint clcrc16lo 255 255 :days\n', [34, 108])
+    for name, source, expected in (*programs(), composition):
+        providers = [CORE, SDK / "c/core/crc16.c"] if name == "calendar-crc16" else [CORE]
         app.write_text(source)
         check(name + " interpreter", [build / "logo", app], expected, work)
         for dialect in ("c99", "c89"):
@@ -64,19 +68,19 @@ def execute(opts, work):
             cmd = [opts.cc, "-std=" + dialect, "-pedantic-errors", *INCLUDES, generated]
             if name == "fixture":
                 run([*cmd, "-lm", "-o", exe], work, reject="cl_calendar_days")
-            run([*cmd, CORE, "-lm", "-o", exe], work)
+            run([*cmd, *providers, "-lm", "-o", exe], work)
             check(name + " host " + dialect, [exe], expected, work)
             if dialect == "c99" and opts.emcc:
                 wasm = work / "app.wasm"
                 run([opts.emcc, "-std=c99", "-O2", "-sSTANDALONE_WASM=1", "-sSUPPORT_LONGJMP=wasm",
                      "-sALLOW_MEMORY_GROWTH=0", "-sINITIAL_MEMORY=2097152", "-sSTACK_SIZE=262144",
-                     *INCLUDES, generated, CORE, "-lm", "-o", wasm], work)
+                     *INCLUDES, generated, *providers, "-lm", "-o", wasm], work)
                 check(name + " compiled Wasm", ["node", "--no-warnings", SDK / "tests/basic/run-wasi.mjs", wasm],
                       expected, work)
             if dialect == "c89" and opts.ack_sdk:
                 for model, runner in models:
                     image = work / ("app.com" if model.startswith("cpm") else "app.out")
-                    run([opts.ack_sdk / "bin/ack", "-m" + model, "-.c", *INCLUDES, "-o", image, generated, CORE],
+                    run([opts.ack_sdk / "bin/ack", "-m" + model, "-.c", *INCLUDES, "-o", image, generated, *providers],
                         work, env=dict(os.environ, ACKDIR=str(opts.ack_sdk)))
                     check(name + " " + model, [runner, image], expected, work)
 

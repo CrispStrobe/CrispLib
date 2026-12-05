@@ -21,5 +21,9 @@ with tempfile.TemporaryDirectory() as directory:
                     '-Wextra', '-Werror', '-I', ROOT / 'include', fixture, source, '-o',
                     program], check=True)
     subprocess.run([program], input='\n'.join(rows) + '\n', text=True, check=True)
+    subprocess.run([os.environ.get('CC', 'cc'), '-std=c89', '-pedantic-errors', '-I',
+                    ROOT / 'include', fixture.with_name('combined.c'), source,
+                    ROOT / 'c/core/prng.c', '-o', program], check=True)
+    subprocess.run([program], check=True)
 print('Checked both C interfaces for all 119,988 valid months and invalid-input controls')
 success('crisp.calendar', 'c', source, fixture, __file__)

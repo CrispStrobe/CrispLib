@@ -13,4 +13,5 @@ for (const args of [[2000.5, 2], [true, 2], [2000, "2"], [2000, null], [NaN, 2],
     }
     throw Error("invalid arguments accepted");
 }
+if (crispLib.prngNext(crispLib.daysInMonth(2000, 2)) !== 4959) throw Error("calendar-seeded PRNG");
 console.log("calendar OK");

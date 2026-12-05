@@ -37,6 +37,7 @@ begin
       if (status <> 0) or (found <> 1) or (pos <> ord(i <> j)) then ok := false
     end;
   ok := ok and (clprngnext(clprngnext(2)) = 28213);
+  ok := ok and (clprngnext(clmonthdays(2000, 2)) = 4959);
   bytes[1] := '0'; bytes[2] := '0'; bytes[3] := 'f'; bytes[4] := 'F';
   clhexdecode(bytes, 4, bytes, 2, pos, status);
   ok := ok and (status = 0) and (pos = 2) and (ord(bytes[1]) = 0) and (ord(bytes[2]) = 255);

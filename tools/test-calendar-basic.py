@@ -50,9 +50,9 @@ def browser(opts, work):
 def replay(opts, work):
     app, generated, exe = work / "check.bas", work / "check.c", work / "check"
     cli = ["node", opts.basic / "bin/crispbasic.mjs", "compile", app, "--emit-c", "-o", generated]
-    def emit(compact=False, target="native"):
+    def emit(compact=False, target="native", additional_flags=()):
         flags = ["--numeric-profile", "portable-integer"] if compact else []
-        run([*cli, "--allow-crisplib-calendar", "--target", target, *flags], work)
+        run([*cli, "--allow-crisplib-calendar", "--target", target, *flags, *additional_flags], work)
     if opts.basic_native:
         shim = work / "calendar.so"
         flags = ["-DCL_BBCSDL_CLANG_DISPATCH"] if opts.clang_dispatch else []
@@ -95,6 +95,16 @@ def replay(opts, work):
                 run([ack / "bin/ack", "-m" + model, "-.c", *includes, "-o", image, generated, core],
                     work, env=dict(os.environ, ACKDIR=str(ack)))
                 check(name + " " + model, [runner, image], expected, work)
+    # A PRNG-derived month feeds the calendar; the length seeds the next draw.
+    app.write_text("10 m%=1+(FNclprngnext(1) MOD 12)\n"
+                   "20 d%=FNcldaysinmonth(2024,m%):PRINT ;d%\n"
+                   "30 PRINT ;FNclprngnext(d%):END\n")
+    for compact in (False, True):
+        emit(compact, additional_flags=["--allow-crisplib-prng"])
+        dialect = "c89" if compact else "c99"
+        run([opts.cc, "-std=" + dialect, "-pedantic-errors", *includes,
+             generated, core, SDK / "c/core/prng.c", "-lm", "-o", exe], work)
+        check("calendar and PRNG " + dialect, [exe], [30, 5130], work)
     app.write_text('10 PRINT ;FNcldaysinmonth(0,"bad")\n20 END\n')
     emit()
     run([opts.cc, "-std=c99", *includes, generated, core, "-lm", "-o", exe], work)
