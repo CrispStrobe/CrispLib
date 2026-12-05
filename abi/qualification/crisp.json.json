@@ -1,0 +1,93 @@
+{
+  "common": [
+    "include/crisp/types.h",
+    "include/crisp/json.h",
+    "tests/vectors/json.tsv",
+    "vendor/jsmn/LICENSE",
+    "vendor/jsmn/jsmn.h",
+    "vendor/jsmn/provenance.json"
+  ],
+  "consumers": {
+    "c": [
+      "tests/json-c/combined.c"
+    ],
+    "pascal": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/json-abi.h",
+      "bindings/ack/json-external.p.inc",
+      "bindings/ack/json_adapter.c",
+      "pascal/core/json-type.p.inc",
+      "tests/ack-pascal/modules.p",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "tools/test-ack-pascal-modules.py"
+    ],
+    "modula2": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/CrispJSON.def",
+      "bindings/ack/CrispTypes.def",
+      "bindings/ack/json-abi.h",
+      "bindings/ack/json_adapter.c",
+      "tests/ack-modules/all.mod",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "tools/test-ack-modules.py"
+    ],
+    "ack-basic": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/json-abi.h",
+      "bindings/ack/json_adapter.c",
+      "tests/ack-modules/all.bas",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "tools/test-ack-modules.py"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/json.coh",
+      "bindings/cowgol/em22/json.coh",
+      "bindings/cowgol/em44/json.coh",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/json-cowgol/combined.cow",
+      "tools/cowgol_replay.py"
+    ],
+    "crispbasic": [
+      "bindings/basic/json-frontend.patch",
+      "bindings/basic/json-interpreter.bas",
+      "bindings/basic/json-interpreter.c",
+      "bindings/basic/json-rich.h",
+      "bindings/shared/json-stage.h",
+      "tests/basic/run-wasi.mjs",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-hex-basic-logo.py"
+    ],
+    "crisplogo": [
+      "bindings/logo/json-frontend.patch",
+      "bindings/logo/json-interpreter.c",
+      "bindings/logo/json-number.h",
+      "bindings/shared/json-stage.h",
+      "tests/basic/run-wasi.mjs",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-hex-basic-logo.py"
+    ],
+    "brickwright-javascript": [
+      "bindings/brickwright/json.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py"
+    ],
+    "brickwright-python": [
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py",
+      "bindings/brickwright/json.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py"
+    ]
+  }
+}

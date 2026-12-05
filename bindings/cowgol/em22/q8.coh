@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+sub ClQ8MulSat(a: int16, b: int16): (result: int16) is
+    @asm "loe ", b;
+    @asm "loe ", a;
+    @asm "cal $cl_q8_mul_sat";
+    @asm "asp 4";
+    @asm "lfr 2";
+    @asm "ste ", result;
+end sub;

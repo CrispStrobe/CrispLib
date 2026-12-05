@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "base64.coh";
+var source: uint8[16];
+var dest: uint8[16];
+var expected: uint8[16];
+var status: uint8;
+var written: uint16;
+sub Probe(length: uint16, capacity: uint16, wantStatus: uint8, count: uint16) is
+    var i: uint8 := 0;
+    while i < @sizeof dest loop
+        dest[i] := 210;
+        i := i + 1;
+    end loop;
+    (status, written) := ClBase64Decode(&source[0], length, &dest[0], capacity);
+    if status != wantStatus or written != count then ExitWithError(); end if;
+    i := 0;
+    while i < @sizeof dest loop
+        var want: uint8 := 210;
+        if (i as uint16) < count then want := expected[i]; end if;
+        if dest[i] != want then ExitWithError(); end if;
+        i := i + 1;
+    end loop;
+end sub;
+
+source[0] := 'A'; source[1] := 'P'; source[2] := '8'; source[3] := '=';
+(status, written) := ClBase64Decode(&source[0], 4, &source[1], 2);
+if status != 1 or written != 0 or source[1] != 'P' then ExitWithError(); end if;
+(status, written) := ClBase64Decode(&source[0], 4, &source[0], 2);
+if status != 0 or written != 2 or source[0] != 0 or source[1] != 255 or
+   source[2] != '8' or source[3] != '=' then ExitWithError(); end if;
+
+# Cross the 8-bit length/capacity/count boundary and verify the untouched tail.
+var large: uint8[344];
+var result: uint8[259];
+var j: uint16 := 0;
+while j < @sizeof large loop
+    large[j] := '/';
+    j := j + 1;
+end loop;
+result[258] := 181;
+(status, written) := ClBase64Decode(&large[0], 344, &result[0], 258);
+if status != 0 or written != 258 or result[258] != 181 then ExitWithError(); end if;
+j := 0;
+while j < written loop
+    if result[j] != 255 then ExitWithError(); end if;
+    j := j + 1;
+end loop;

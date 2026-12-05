@@ -1,0 +1,12 @@
+(*$F*)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispBase64;
+IMPORT CrispTypes;
+TYPE Block = CrispTypes.ByteBlock;
+PROCEDURE clb64decode(VAR source: Block;
+    length: INTEGER;
+    VAR dest: Block;
+    capacity: INTEGER;
+    VAR written: INTEGER;
+    VAR status: INTEGER);
+END CrispBase64.

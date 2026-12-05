@@ -1,0 +1,25 @@
+{
+  "name": "inih",
+  "upstream": "https://github.com/benhoyt/inih",
+  "tag": "r63",
+  "revision": "611ab51f8dd7ec583543815b0de693495045fbf8",
+  "license": "BSD-3-Clause",
+  "upstreamFiles": {
+    "ini.c": "49635826cc1ae71209ba88cdad0640d7d1a079779ee24c521efd1e06f4a60633",
+    "ini.h": "db3995229183d50d42cb675bf048f04525aed857fe3e4e39a54a1d7dd2f0f2e9",
+    "LICENSE.txt": "9ae3b39e83e9158e44b67733baa3bb2d84e80efdcfb14a5820210a42c7abdf7f"
+  },
+  "files": {
+    "ini.c": "3fa26458b711645cbae2e1097699164785e6e297c7096b585cca2f52f22795ee",
+    "ini.h": "45a1e07d4f30dd8cb9729c7d2e1da5a47291e52a00fedeb8c4cebd94f457175e",
+    "LICENSE.txt": "9ae3b39e83e9158e44b67733baa3bb2d84e80efdcfb14a5820210a42c7abdf7f"
+  },
+  "patch": "freestanding.patch",
+  "patchSha256": "f3ceb30153eca0933c0583a072d90413af198cfc9b6871b8a8dc382a81df846a",
+  "patchPurpose": "Limit the private provider to the upstream stream parser, remove hosted file/string and assertion dependencies, use bounded ASCII helpers, and initialize the empty section without an implicit library call.",
+  "excluded": "C++ wrapper, examples, tests, packaging, build files and all other repository files.",
+  "runtimeDependencies": [],
+  "standardHeaders": [
+    "stddef.h"
+  ]
+}
