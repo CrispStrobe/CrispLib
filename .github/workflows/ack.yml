@@ -54,3 +54,5 @@ jobs:
         run: python3 tools/test-q8-fractions.py --target em22 --target em44
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require pascal modula2 ack-basic
+      - name: Rebuild, relocate and execute the standalone Pascal CRC package
+        run: python3 tests/pascal/test-em44-package.py --ack "$ACKDIR" --em-package "$CRISP_EM_PACKAGE"

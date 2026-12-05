@@ -32,6 +32,8 @@ python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/base6
 
 ## Pascal variant SDK for Brickwright
 
+The standalone EM44 CRC-16 package supplies the provider source, symbol declarations and an editable example for ACK Pascal. Its package test compares two independent builds, runs the original and edited examples on native and Wasm-hosted EM44, and checks compiler diagnostics against the original source lines. [Package qualification](reports/2026-12-05/pascal-em44-package.md)
+
 Follow the existing stack in order. [#13](https://github.com/CrispStrobe/CrispLib/pull/13) supplies standalone EM44 CRC and [#14](https://github.com/CrispStrobe/CrispLib/pull/14) adds C89. The [route catalog #15](https://github.com/CrispStrobe/CrispLib/pull/15) and [P5 #16](https://github.com/CrispStrobe/CrispLib/pull/16) both build on #14. Coordinate with the [ACK producer plan](https://github.com/CrispStrobe/ack/blob/main/PLAN.md#ack-pascal-deliverables-for-brickwright) and [Brickwright Code-tab plan](https://github.com/CrispStrobe/brickwright/blob/main/PLAN.md#pascal-variants-in-the-code-tab).
 
 | Task | Finish when |
