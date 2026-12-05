@@ -34,6 +34,10 @@ The C providers compile as C89. Pascal also has an independent implementation of
 
 The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. The PRNG and decoder records also fingerprint their headers, vectors, adapters and replay helpers. The [five-module report](reports/2026-12-05/hex.md) links the 45 catalog records, the three downstream revisions and the commands for reproducing the checks. The [development plan](PLAN.md) tracks the remaining resource and third-party admission work.
 
+### Editable Pascal checksum on ACK EM44
+
+Build the [standalone Pascal package](reports/2026-12-05/pascal-em44-package.md) with `python3 tools/build-pascal-crc.py standalone.zip`, or build the [C89 provider package](reports/2026-12-05/pascal-em44-c89-package.md) with `python3 tools/build-pascal-crc.py --provider c89 linked.zip`. Both archives include an editable `checksum.p` and a map back to the supplier sources. The second archive also contains the C implementation, Pascal calling adapter and compiler request. Both print `10673` for `123456789` and `14736` after changing the final digit to `8`. Brickwright's [standalone editor integration](https://github.com/CrispStrobe/brickwright/pull/2318) uses the first package. The second requires an ACK browser package advertising EM44 Pascal C provider v1.
+
 ## Licensing
 
 Original CrispLib code is [MIT-licensed](LICENSE). The [CrispBASIC patch](bindings/basic/LICENSE.frontend) retains its BSD-3-Clause notice and the [CrispLogo patch](bindings/logo/LICENSE.frontend) retains its MIT notice. Third-party components must retain their own reviewed permissive licenses and notices. No copyleft or non-commercial dependencies in production distributions; external development/reference tools are assessed separately. See the licensing and provenance policy in the plan.

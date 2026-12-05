@@ -2,8 +2,8 @@
 // The Python SDK replay supplies independently executed native reference cases over stdin.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {readFile, realpath} from 'node:fs/promises';
+import {resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const [, , compilerPath, sdkPath] = process.argv;
@@ -12,14 +12,23 @@ const {createCompiler, getCompilerCapabilities} = await import(new URL('ack.mjs'
 const {createEmRunner} = await import(new URL('em.mjs', baseURL));
 const capabilities = await getCompilerCapabilities({baseURL});
 assert.equal(capabilities.targetDetails.em44?.pascalCProviderVersion, 1, 'EM44 needs Pascal C provider v1');
-const route = JSON.parse(await readFile(resolve(sdkPath, 'abi/pascal/crc16-em44-c89.json')));
+const root = await realpath(sdkPath);
+async function member(path) {
+    const absolute = await realpath(resolve(root, path));
+    assert.ok(absolute.startsWith(root + sep), 'SDK member outside extracted directory');
+    return readFile(absolute, 'utf8');
+}
+const routePath = 'abi/pascal/crc16-em44-c89.json';
+const manifest = await member(routePath);
+assert.equal(manifest, await readFile(new URL('../../' + routePath, import.meta.url), 'utf8'));
+const route = JSON.parse(manifest);
 const files = {};
 for (const [name, path] of Object.entries(route.compilerFiles)) {
-    files[name] = await readFile(resolve(sdkPath, path), 'utf8');
+    files[name] = await member(path);
 }
 const fixtureIncludes = {};
 for (const path of ['pascal/core/crc16-type.p.inc', 'bindings/ack/crc16-external.p.inc']) {
-    fixtureIncludes[path.split('/').pop()] = await readFile(resolve(sdkPath, path), 'utf8');
+    fixtureIncludes[path.split('/').pop()] = await member(path);
 }
 const chunks = [];
 for await (const chunk of process.stdin) chunks.push(chunk);

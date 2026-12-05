@@ -9,7 +9,7 @@ import re
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-from catalog_evidence import ROOT, file_record, unique_keys
+from catalog_evidence import ROOT, unique_keys
 
 ROUTE = 'abi/pascal/crc16-em44.json'
 
@@ -31,7 +31,8 @@ def members(root, provider='standalone-pascal'):
     route_bytes = (root / route_path).read_bytes()
     route = json.loads(route_bytes, object_pairs_hook=unique_keys)
     module = json.loads((root / 'abi/modules/crc16.json').read_bytes())
-    if route['schemaVersion'] != 1 or (route['module'], route['abiMajor']) != (module['id'], module['abiMajor']):
+    if type(route['schemaVersion']) is not int or route['schemaVersion'] != 1 or (
+            route['module'], route['abiMajor']) != (module['id'], module['abiMajor']):
         raise ValueError('Unsupported Pascal package schema or module ABI')
     mixed = provider == 'c89'
     identity = (C89_ID, 'ack-em44-pascal-c-v1') if mixed else ('standalone-pascal', None)
@@ -50,9 +51,13 @@ def members(root, provider='standalone-pascal'):
             raise ValueError('Invalid ACK Pascal compiler request or provider files')
     inputs = {}
     for path, sha in route['inputs'].items():
-        if file_record(root, path) != {'path': path, 'sha256': sha}:
+        member = (root / path).resolve()
+        if not member.is_relative_to(root) or member.relative_to(root).as_posix() != path:
+            raise ValueError(f'Invalid Pascal package input path: {path}')
+        data = member.read_bytes()
+        if hashlib.sha256(data).hexdigest() != sha:
             raise ValueError(f'Stale Pascal package input: {path}')
-        inputs[path] = (root / path).read_bytes()
+        inputs[path] = data
     template = route['template']
     lines = []
     spans = []
@@ -83,7 +88,7 @@ def members(root, provider='standalone-pascal'):
             spans.append(dict(firstLine=start, lastLine=start+len(fragment)-1, path=origin, sourceLine=origin_line))
         lines.extend(fragment)
     if used != set(inputs):
-        raise ValueError('Unused Pascal package input')
+        raise ValueError('Missing or unused Pascal package input')
     source = ''.join(lines).encode()
     if hashlib.sha256(source).hexdigest() != route['sourceSha256']:
         raise ValueError('Composed checksum.p differs from route sourceSha256')

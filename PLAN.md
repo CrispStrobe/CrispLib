@@ -359,9 +359,8 @@ Track each consumer route against a named frontend revision, provider, test prog
 
 The standalone Pascal EM44 source package is the first bounded delivery for CLIB-PAS-01/02/04.
 Its [route record](abi/pascal/crc16-em44.json) and [relocated compile, execution and line-map receipt](reports/2026-12-05/pascal-em44-package.md)
-cover one library/provider/model. Continue with the independently linked C89 provider, EM22 packages,
-and the generic multi-route validator and negative fixtures in [the Pascal SDK plan](https://github.com/CrispStrobe/CrispLib/pull/8).
-[Brickwright #2318](https://github.com/CrispStrobe/brickwright/pull/2318) owns the Code tab and its end-to-end acceptance.
+cover the standalone provider. [The C89 package and offline Chromium replay](reports/2026-12-05/pascal-em44-c89-package.md)
+qualify the linked provider on EM44. Its ZIP includes the editable caller, generated foreign declarations, C adapter, actual provider, headers, vectors and an ACK compiler request. [Brickwright #2318](https://github.com/CrispStrobe/brickwright/pull/2318) covers the standalone Code and SB3 path. For the linked editor route, pin a released compiler exposing the [ACK #172](https://github.com/CrispStrobe/ack/pull/172) capability, then verify Code Run, green flag, edited source, provider selection and fresh-project reopening. EM22 packaging and the generic multi-route validator are tracked in [the Pascal SDK plan](https://github.com/CrispStrobe/CrispLib/pull/8).
 
 Each consumer runs a decoder fixture and a program that calls all five modules. The [decoder PR](https://github.com/CrispStrobe/CrispLib/pull/5) targets `main` and carries the earlier search, sort and PRNG revisions that the default branch lacked at intake.
 
