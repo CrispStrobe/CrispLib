@@ -2,7 +2,7 @@
 
 Calendar 1.1 adds an integer predicate to the existing Gregorian module. It accepts civil years 1–9999. The C89 and standalone Pascal implementations reuse their respective month-length functions. The [public API](../../docs/calendar.md) lists the calls for all nine consumers. The [28 date vectors](../../tests/vectors/date-valid.tsv) exercise year bounds, leap centuries, month ends, and invalid values in each argument. The [37 month-length cases](../../tests/vectors/calendar.tsv) still exercise the original entry points.
 
-The [catalog snapshot](date-validation-sixteen-modules.jsonl) validates all 144 pairs across 16 modules and nine consumers. This integration generated 114 distinct records, including every calendar row. The remaining 30 are the matching CrispBASIC and CrispLogo records for the other 15 modules from the [previous snapshot](isqrt-sixteen-modules.jsonl). The snapshot records local executions. Each PR reports its hosted CI separately.
+The [catalog snapshot](date-validation-sixteen-modules.jsonl) validates all 144 pairs across 16 modules and nine consumers. This integration generated 114 distinct records, including every calendar row. The remaining 30 are the matching CrispBASIC and CrispLogo records for the other 15 modules from the [previous snapshot](isqrt-sixteen-modules.jsonl). The snapshot records local executions. Changing the stored result for 1900-02-29 in a temporary SDK copy caused the catalog verifier to reject the old calendar evidence. Each PR reports its hosted CI separately.
 
 | Installed consumer | Revision used in supplier CI and local replay | Review |
 | --- | --- | --- |
@@ -20,6 +20,8 @@ The [catalog snapshot](date-validation-sixteen-modules.jsonl) validates all 144 
 | CrispBASIC | 98 checks passed across BBCSDL, rich C99, compact C89, WASI, EM22, EM44, Linux i386, CP/M-80 and the packaged browser interpreter. Thirteen checks ran in fresh Chromium sessions. A native BBCSDL program loaded calendar, GCD and integer square root together. Its three printed values were 29, 1 and 0. The library definitions occupy distinct line numbers. |
 | CrispLogo | 101 checks passed across the interpreter, generated C99/C89, WASI, EM22, EM44, Linux i386, CP/M-80 and the packaged browser interpreter. Eleven checks ran in fresh Chromium sessions. Passing the result of validating 2000-02-29 into CRC-16 produced bytes 241 and 209. |
 | Brickwright JavaScript and Python | The installed and separately injected worker SDKs each passed 64 fresh offline Chromium sessions, covering both languages and all 16 modules. Both console languages accepted 2000-02-29 and rejected 1900-02-29. Invalid types raised a type error and out-of-range integers returned zero, including values that would wrap to valid Wasm arguments. The normal console suite also passed its 36 lessons. |
+
+The updated BASIC frontend also rebuilt and staged its interpreter with the earlier month-only SDK. It printed 29 for February 2000 in Chromium. When given that earlier receipt for the new date-capable runtime, packaging rejected the input mismatch.
 
 ### Pascal-P5
 
