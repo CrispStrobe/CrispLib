@@ -68,7 +68,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/brickwright
-          ref: 25f4a8be75c6f19d2a3abe4f1da577d83598a4ab
+          ref: 3d5070623d31d55ce03739fb3ab46cfadffbad9c
           path: checkouts/installed-brickwright
           sparse-checkout: |
             overlay/scratch-gui/src/lib/code-execution-workers.js

@@ -52,6 +52,34 @@ def check_placements(encode):
                     raise ValueError(f'incorrect overlap handling for length {length} at {source}, {target}')
 
 
+def check_16bit_counts(compiler, flags, work):
+    # Use real buffers at the arithmetic limit. A complete EM22 program
+    # cannot also hold a 65,534-byte destination in its 64 KiB address space.
+    narrow_header = work / 'crisp/types.h'
+    narrow_header.parent.mkdir()
+    header = (ROOT / 'include/crisp/types.h').read_text()
+    declaration = 'typedef size_t cl_size;'
+    if header.count(declaration) != 1:
+        raise ValueError('cannot construct the 16-bit count probe')
+    narrow_header.write_text(header.replace(declaration, 'typedef cl_u16 cl_size;'))
+    library = work / 'encoder16.so'
+    subprocess.run([compiler, '-I', work, *flags[1:], '-std=c89', '-O2', '-fPIC', '-shared',
+                    SOURCE, '-o', library], check=True)
+    encode = ct.CDLL(str(library)).cl_hex_encode
+    count_type = ct.c_uint16
+    encode.argtypes = [POINTER, count_type, POINTER, count_type, ct.POINTER(count_type)]
+    encode.restype = ct.c_int
+    for length in (32767, 32768):
+        raw = bytes(i % 256 for i in range(length))
+        before = raw + b'Z' * (65536 - length)
+        data = (BYTE * len(before)).from_buffer_copy(before)
+        written = count_type(99)
+        result = encode(data, length, data, 65535, ct.byref(written))
+        expected = (0, 65534, raw.hex().encode('ascii') + b'ZZ') if length == 32767 else (2, 0, before)
+        if (result, written.value, bytes(data)) != expected:
+            raise ValueError(f'incorrect 16-bit encoding boundary for {length} bytes')
+
+
 def main():
     compiler = os.environ.get('CC', 'clang')
     flags = [compiler, '-Wall', '-Wextra', '-Werror', '-pedantic-errors', '-I', ROOT / 'include']
@@ -92,6 +120,7 @@ def main():
             if expected:
                 check_separate(encode, raw, len(expected) - 1, 2, b'')
         check_placements(encode)
+        check_16bit_counts(compiler, flags, work)
     success('crisp.hex_encode', 'c', SOURCE, FIXTURE, __file__)
     print('Passed shared vectors, 65,792 single bytes and ordered pairs, large buffers, and 1,001 buffer placements')
 

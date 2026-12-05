@@ -158,13 +158,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/crispbasic
-          ref: 4cc4bf672020aa1cce7a94b45778d637d314c128
+          ref: 25fc6dbebdd6c78240d31d2f364113552facbc7b
           path: checkouts/hex-encode-basic
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: 9463cd8a806a3186eee4bcea1e43da8cbb489731
+          ref: c0ffb947414f2701abafeccce66336aec025c894
           path: checkouts/hex-encode-logo
           persist-credentials: false
       - name: Exercise the installed hexadecimal encoder and decoder round trip
