@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+from _crisplib import crc16_byte
+
+
+def crc16(data, state=65535):
+    """Return CRC-16/CCITT-FALSE for an iterable of octets."""
+    if isinstance(state, bool) or not isinstance(state, int):
+        raise TypeError("state must be an integer")
+    if state < 0 or state > 65535:
+        raise ValueError("state is out of range")
+    for octet in data:
+        state = crc16_byte(state, octet)
+    return state

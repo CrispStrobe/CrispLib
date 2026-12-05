@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: MIT */
+(function () {
+    "use strict";
+    var step;
+    function integer(value, maximum, name) {
+        if (!Number.isInteger(value) || value < 0 || value > maximum) {
+            throw new RangeError(name + " must be an integer from 0 to " + maximum);
+        }
+        return value;
+    }
+    function crc16Byte(state, octet) {
+        integer(state, 65535, "state");
+        integer(octet, 255, "octet");
+        if (!step) {
+            var bytes = Uint8Array.from(atob("@CRC16_WASM@"), function (c) {
+                return c.charCodeAt(0);
+            });
+            step = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.cl_crc16_byte;
+        }
+        return step(state, octet);
+    }
+    function crc16(bytes, state) {
+        if (state === undefined) state = 65535;
+        integer(state, 65535, "state");
+        for (var octet of bytes) state = crc16Byte(state, octet);
+        return state;
+    }
+    Object.defineProperty(self, "crispLib", {
+        value: Object.freeze({abiMajor: 1, crc16Byte: crc16Byte, crc16: crc16})
+    });
+})();

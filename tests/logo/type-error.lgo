@@ -1,0 +1,2 @@
+print clcrc16hi 256 "bad 0
+print "unexpected

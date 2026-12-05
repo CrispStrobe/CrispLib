@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "crc16.coh";
+
+var state: uint16 := CL_CRC16_INITIAL;
+print_hex_i16(state);
+print_nl();
+var byte: uint8 := '1';
+while byte <= '9' loop
+    state := ClCrc16Byte(state, byte);
+    byte := byte + 1;
+end loop;
+print_hex_i16(state);
+print_nl();
+
+state := ClCrc16Byte(CL_CRC16_INITIAL, 0);
+state := ClCrc16Byte(state, 0x80);
+state := ClCrc16Byte(state, 0xff);
+print_hex_i16(state);
+print_nl();

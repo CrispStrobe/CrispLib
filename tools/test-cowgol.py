@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Compile and execute a Cowgol consumer against the selected CrispLib provider."""
+import argparse
+import os
+from pathlib import Path
+from catalog_evidence import success
+import subprocess
+import sys
+import tempfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "tests/cowgol/crc16.cow"
+BINDINGS = ROOT / "bindings/cowgol"
+CORE = ROOT / "c/core/crc16.c"
+EXPECTED = b"ffff\n29b1\nc9f4\n"
+CGEN_FLAGS = ["-std=gnu99", "-fno-strict-aliasing", "-fwrapv", "-O1"]
+
+
+def run(command, directory, env=None):
+    process = subprocess.run(command, cwd=directory, env=env, capture_output=True,
+                             timeout=180)
+    if process.returncode:
+        sys.stderr.buffer.write(process.stdout + process.stderr)
+        raise SystemExit(f"{command[0]} exited {process.returncode}")
+    return process.stdout
+
+
+def check_missing_provider(command, work, env=None):
+    process = subprocess.run(command, cwd=work, env=env, capture_output=True, timeout=180)
+    if process.returncode == 0 or b"cl_crc16_byte" not in process.stdout + process.stderr:
+        raise SystemExit("Linking without the provider should report the missing cl_crc16_byte")
+
+
+def cgen(args, work):
+    generated = work / "main.c"
+    run([sys.executable, args.cowgol / "bin/cowgol", "--emit", "c",
+         "-I", BINDINGS / "cgen", "-o", generated, FIXTURE], work)
+    wasm = args.route == "wasm"
+    compiler = args.emcc if wasm else args.cc
+    provider = work / "crc16.o"
+    run([compiler, "-std=c89", "-pedantic-errors", "-I", ROOT / "include",
+         "-c", CORE, "-o", provider], work)
+    binary = work / ("fixture.js" if wasm else "fixture")
+    link = [compiler, *CGEN_FLAGS, "-I", ROOT / "include",
+            "-include", "crisp/crc16.h", generated]
+    check_missing_provider([*link, "-o", binary], work)
+    run([*link, provider, "-o", binary], work)
+    return run([args.node, binary] if wasm else [binary], work)
+
+
+def em(args, work):
+    target = args.route.removesuffix("-wasm")
+    model = "em22" if target in ("em22", "cpm", "msdos86") else "em44"
+    ack = args.ack / "bin/ack"
+    env = {**os.environ, "ACKDIR": str(args.ack)}
+    # Compile C separately so ACK resolves the real public headers and the
+    # Cowgol driver consumes the exact compact module produced for its model.
+    provider = work / "crc16.k"
+    run([ack, "-m" + target, "-c.k", "-I" + str(ROOT / "include"),
+         "-o", provider, CORE], work, env)
+    binary = work / "fixture"
+    link = [sys.executable, args.cowgol / "scripts/build-em.py",
+            "--model", model, "--target", target, "--ack", ack, "-I", BINDINGS / model]
+    check_missing_provider([*link, "-o", binary, FIXTURE], work, env)
+    run([*link, "--link", provider, "-o", binary, FIXTURE], work, env)
+    if args.route.endswith("-wasm"):
+        return run([args.node, ROOT / "tests/ack/run-em.mjs", args.runner_package, binary], work)
+    if args.route == "linux386":
+        command = [args.qemu_i386, binary] if args.qemu_i386 else [binary]
+        return run(command, work, env)
+    if args.route == "msdos86":
+        return run([args.node, ROOT / "tests/cowgol/run-dos.mjs", args.brickwright_gui, binary], work)
+    if args.route == "cpm":
+        return run([args.node, ROOT / "tests/cowgol/run-cpm.mjs", args.runner_package, binary], work)
+    return run([args.ack / "lib/ack/em_int", binary], work, env)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("route", choices=["cgen", "wasm", "em44", "em22", "linux386", "cpm", "msdos86",
+                                          "em44-wasm", "em22-wasm"])
+    parser.add_argument("--cowgol", type=Path, required=True, help="extracted Cowgol desktop SDK for cgen/wasm, source checkout for EM")
+    parser.add_argument("--cc", default="clang", help="host C compiler for Cowgol Cgen")
+    parser.add_argument("--ack", type=Path, help="ACK installation with bin/ack")
+    parser.add_argument("--qemu-i386", help="user-mode runner when i386 ELF execution is unavailable")
+    parser.add_argument("--runner-package", "--cpm-package", type=Path, help="Brickwright static/ack-wasm-cpm directory")
+    parser.add_argument("--brickwright-gui", type=Path, help="Brickwright overlay/scratch-gui with bw-board installed")
+    parser.add_argument("--emcc", default="emcc")
+    parser.add_argument("--node", default="node")
+    args = parser.parse_args()
+    args.cowgol = args.cowgol.resolve()
+    uses_em = args.route not in ("cgen", "wasm")
+    if uses_em:
+        if args.ack is None:
+            parser.error("EM routes require --ack")
+        args.ack = args.ack.resolve()
+    if args.route == "cpm" or args.route.endswith("-wasm"):
+        if args.runner_package is None:
+            parser.error(f"{args.route} needs --runner-package")
+        args.runner_package = args.runner_package.resolve()
+    if args.route == "msdos86":
+        if args.brickwright_gui is None:
+            parser.error("msdos86 needs --brickwright-gui")
+        args.brickwright_gui = args.brickwright_gui.resolve()
+    with tempfile.TemporaryDirectory(prefix="crisplib-cowgol-") as temporary:
+        work = Path(temporary)
+        output = em(args, work) if uses_em else cgen(args, work)
+        expected = EXPECTED.replace(b"\n", b"\r\n") if args.route in ("cpm", "msdos86") else EXPECTED
+        if output != expected:
+            raise SystemExit(f"{args.route}: expected {expected!r}, got {output!r}")
+    success("crisp.crc16", "cowgol", CORE, FIXTURE, __file__)
+    print(f"Cowgol {args.route} CRC-16: {output.decode().splitlines()}")
+
+
+if __name__ == "__main__":
+    main()

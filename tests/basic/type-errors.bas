@@ -1,0 +1,16 @@
+PROCbadstate
+PROCbadbyte
+PRINT ;FNclcrc16(65536,0)
+PRINT ;FNclcrc16(65535,0.5)
+END
+DEF PROCbadstate
+ON ERROR LOCAL PRINT ;ERR:ENDPROC
+PRINT ;FNclcrc16(STRING$(32,"x"),FNside)
+ENDPROC
+DEF PROCbadbyte
+ON ERROR LOCAL PRINT ;ERR:ENDPROC
+PRINT ;FNclcrc16(65535,STRING$(32,"x"))
+ENDPROC
+DEF FNside
+PRINT "unexpected second argument"
+=42

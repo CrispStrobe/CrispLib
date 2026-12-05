@@ -1,0 +1,84 @@
+name: Cowgol CRC16 consumers
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop-and-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Start a fresh execution record
+        run: echo "CRISPLIB_EVIDENCE=$(mktemp "$RUNNER_TEMP/crisplib-evidence.XXXXXXXX")" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify and extract Cowgol SDK 0.1.0
+        run: |
+          sdk="$RUNNER_TEMP/cowgol-sdk"
+          archive=cowgol-sdk-0.1.0-linux-x86_64.zip
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/CrispStrobe/cowgol/releases/download/cowgol-sdk-v0.1.0/$archive"
+          echo "44c51aa85db8c1b27f0a56e9d44f857a1eaf15faa02d5e0df110210b85412cbc  $archive" | sha256sum -c
+          unzip -q "$archive" -d "$sdk"
+          python3 "$sdk/bin/cowgol" --verify
+          echo "COWGOL_SDK=$sdk" >> "$GITHUB_ENV"
+      - name: Run a linked native application
+        run: python3 tools/test-cowgol.py cgen --cowgol "$COWGOL_SDK"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: emscripten-core/emsdk
+          ref: 6f5f24bb9f054458008a460357f4c012f5808513
+          path: .tools/emsdk
+          persist-credentials: false
+      - name: Run a linked Wasm application in Node
+        run: |
+          .tools/emsdk/emsdk install 4.0.23
+          .tools/emsdk/emsdk activate 4.0.23
+          source .tools/emsdk/emsdk_env.sh
+          python3 tools/test-cowgol.py wasm --cowgol "$COWGOL_SDK"
+      - name: Require execution evidence for every catalog module
+        run: python3 tools/check-catalog.py --require cowgol
+
+  ack-and-retro:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-ack
+      - uses: ./.github/actions/setup-crc-runners
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: CrispStrobe/cowgol
+          ref: b84c89c26694bdb34fba1f37517949404ff2f1ff
+          path: .tools/cowgol
+          persist-credentials: false
+      - name: Build the EM44 and EM22 stages
+        working-directory: .tools/cowgol
+        env:
+          CC: clang
+          HOSTCC: clang
+          AR: llvm-ar
+          LUA: lua5.4
+        run: |
+          sudo apt-get install -y --no-install-recommends lua5.4 llvm
+          python3 scripts/build-native.py -j4 \
+            bin/cowfe-for-em-with-ncgen bin/cowbe-for-em-with-ncgen bin/cowlink-for-em-with-ncgen \
+            bin/cowfe-for-em22-with-ncgen bin/cowbe-for-em22-with-ncgen bin/cowlink-for-em22-with-ncgen \
+            bin/cowwrap-with-ncgen
+      - name: Run EM, Linux i386, CP/M and DOS consumers
+        run: |
+          common=(--cowgol .tools/cowgol --ack "$ACKDIR")
+          python3 tools/test-cowgol.py em44 "${common[@]}"
+          python3 tools/test-cowgol.py em22 "${common[@]}"
+          python3 tools/test-cowgol.py em44-wasm "${common[@]}" --runner-package "$CRISP_EM_PACKAGE"
+          python3 tools/test-cowgol.py em22-wasm "${common[@]}" --runner-package "$CRISP_EM_PACKAGE"
+          python3 tools/test-cowgol.py linux386 "${common[@]}" --qemu-i386 qemu-i386
+          python3 tools/test-cowgol.py cpm "${common[@]}" --runner-package "$CRISP_EM_PACKAGE"
+          python3 tools/test-cowgol.py msdos86 "${common[@]}" --brickwright-gui "$CRISP_BRICK_GUI"

@@ -1,0 +1,89 @@
+name: BASIC and Logo consumers
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Start a fresh execution record
+        run: echo "CRISPLIB_EVIDENCE=$(mktemp "$RUNNER_TEMP/crisplib-evidence.XXXXXXXX")" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 607e95dde7c47a33eaa050f81e917cf92b1635ff
+          path: checkouts/crispbasic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: df8f7d521f8d43fb8a05ca278546bf44097bc55d
+          path: checkouts/logo
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: rtrussell/BBCSDL
+          ref: 6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f
+          path: checkouts/BBCSDL
+          persist-credentials: false
+      - name: Build the native BASIC interpreter
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+        run: |
+          if ! command -v nasm >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y nasm
+          fi
+          node checkouts/crispbasic/scripts/build-native.mjs
+      - uses: ./.github/actions/setup-ack
+      - name: Check out the Emscripten installer for rich Wasm and Logo
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: emscripten-core/emsdk
+          ref: 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+          path: checkouts/emsdk-logo
+          persist-credentials: false
+      - name: Install Emscripten 4.0.23
+        run: |
+          checkouts/emsdk-logo/emsdk install 4.0.23
+          checkouts/emsdk-logo/emsdk activate 4.0.23
+      - name: Run both consumers on native, WASI, EM22, EM44, Linux i386 and CP/M
+        run: |
+          source checkouts/emsdk-logo/emsdk_env.sh
+          python3 tools/test-basic-logo.py --basic checkouts/crispbasic --logo checkouts/logo \
+            --basic-native checkouts/crispbasic/.build/crispbasic-native --clang-dispatch \
+            --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" \
+            --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+      - name: Check out the restricted BASIC interpreter's pinned installer
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: emscripten-core/emsdk
+          ref: a7c808831a666cc903fedb906c171a718cd97341
+          path: checkouts/emsdk-basic
+          persist-credentials: false
+      - name: Build the stock BASIC browser interpreter
+        env:
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+        run: |
+          checkouts/emsdk-basic/emsdk install 3.1.64
+          checkouts/emsdk-basic/emsdk activate 3.1.64
+          source checkouts/emsdk-basic/emsdk_env.sh
+          node checkouts/crispbasic/scripts/build-wasm.mjs
+      - name: Run BASIC and Logo in real Chromium workers
+        run: |
+          source checkouts/emsdk-logo/emsdk_env.sh
+          python3 -m venv "$RUNNER_TEMP/browser-test"
+          "$RUNNER_TEMP/browser-test/bin/pip" install playwright==1.62.0
+          "$RUNNER_TEMP/browser-test/bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-basic-logo-browser.py \
+            --basic checkouts/crispbasic --logo checkouts/logo \
+            --basic-wasm checkouts/crispbasic/.build/wasm --emcc "$(command -v emcc)"
+      - name: Require execution evidence for every catalog module
+        run: python3 tools/check-catalog.py --require crispbasic crisplogo

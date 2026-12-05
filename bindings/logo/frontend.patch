@@ -1,0 +1,216 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ac099dd..f56fd07 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -753,3 +753,11 @@ if(BUILD_FOR_HOST AND UNIX AND NOT EMSCRIPTEN)
+     target_include_directories(logoc PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+     target_link_libraries(logoc PRIVATE logo_core logo_devices m)
+ endif()
++
++# The optional CrispLib host integration uses sources from the caller's SDK checkout.
++if(BUILD_FOR_HOST AND CRISPLIB_ROOT)
++    target_sources(logo_core PRIVATE
++        "${CRISPLIB_ROOT}/bindings/logo/interpreter.c" "${CRISPLIB_ROOT}/c/core/crc16.c")
++    target_include_directories(logo_core PRIVATE "${CRISPLIB_ROOT}/include")
++    target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO=1)
++endif()
+diff --git a/compiler/compact.c b/compiler/compact.c
+index 233b110..1e53067 100644
+--- a/compiler/compact.c
++++ b/compiler/compact.c
+@@ -37,6 +37,7 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
+             fprintf(errors, "%s:%u:%u: compact C89 requires an exact integer from -32767 to 32767\n",
+                     filename, node->line, node->column);
+             return false;
++        case LC_CRC16_HI: case LC_CRC16_LO:
+         case LC_WORD: case LC_VAR: case LC_CALL: case LC_NEG: case LC_REPCOUNT:
+         case LC_PRINT: case LC_MAKE: case LC_LOCAL: case LC_LOCALMAKE:
+         case LC_OUTPUT: case LC_STOP: case LC_IF: case LC_REPEAT:
+@@ -109,6 +110,10 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
+         repeat_value(e->out, loop);
+         fputc(')', e->out);
+         break;
++    case LC_CRC16_HI: case LC_CRC16_LO:
++        fprintf(e->out, "cl_logo_report(v[%d], v[%d], v[%d], %d)",
++                slot, slot + 1, slot + 2, node->op == LC_CRC16_HI);
++        break;
+     case LC_CALL:
+         fprintf(e->out, "procedure%d(", node->proc);
+         repeat_value(e->out, loop);
+@@ -202,6 +207,12 @@ bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename,
+     if (!validate(program, filename, errors)) return false;
+     if (fwrite(lc_compact_runtime, 1, sizeof lc_compact_runtime, out) != sizeof lc_compact_runtime)
+         return false;
++    for (int i = 1; i <= program->node_count; ++i) {
++        if (program->nodes[i].op == LC_CRC16_HI || program->nodes[i].op == LC_CRC16_LO) {
++            fputs("\n#include \"bindings/logo/compact.h\"\n", out);
++            break;
++        }
++    }
+     CompactEmitter e = { out, program, 1 };
+     fputs("\n/* Compiled Logo procedures */\n", out);
+     for (int i = 0; i < program->proc_count; ++i) {
+diff --git a/compiler/compiler.h b/compiler/compiler.h
+index e2461b2..3faac83 100644
+--- a/compiler/compiler.h
++++ b/compiler/compiler.h
+@@ -20,7 +20,8 @@ typedef enum {
+     LC_CLEARSCREEN, LC_HIDETURTLE, LC_SHOWTURTLE, LC_LOCALMAKE,
+     LC_NE, LC_EMPTY_P, LC_LIST_P, LC_WORD_P, LC_NUMBER_P, LC_COUNT, LC_ITEM,
+     LC_MAKE_LIST, LC_SENTENCE, LC_READWORD, LC_LOWERCASE, LC_NOT, LC_MEMBER_P, LC_IFELSE,
+-    LC_RANDOM, LC_RERANDOM, LC_SETPOS, LC_SETPC, LC_SETBG, LC_FULLSCREEN, LC_WINDOW, LC_WRAP
++    LC_RANDOM, LC_RERANDOM, LC_SETPOS, LC_SETPC, LC_SETBG, LC_FULLSCREEN, LC_WINDOW, LC_WRAP,
++    LC_CRC16_HI, LC_CRC16_LO
+ } LcOp;
+ 
+ typedef struct {
+diff --git a/compiler/emit.c b/compiler/emit.c
+index 149c4ae..c8da593 100644
+--- a/compiler/emit.c
++++ b/compiler/emit.c
+@@ -133,7 +133,7 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
+     }
+ 
+     int a = n->first, b = e->program->nodes[a].next;
+-    if (n->op == LC_VAR || n->op == LC_CALL || n->op == LC_EMPTY_P ||
++    if (n->op == LC_CRC16_HI || n->op == LC_CRC16_LO || n->op == LC_VAR || n->op == LC_CALL || n->op == LC_EMPTY_P ||
+         n->op == LC_COUNT || n->op == LC_ITEM || n->op == LC_NUMBER_P ||
+         n->op == LC_MAKE_LIST || n->op == LC_SENTENCE ||
+         n->op == LC_RANDOM || n->op == LC_READWORD || n->op == LC_LOWERCASE || n->op == LC_NOT || n->op == LC_MEMBER_P ||
+@@ -221,6 +221,10 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
+         string_literal(e->out, n->text);
+         fprintf(e->out, ", value%d))", a);
+         break;
++    case LC_CRC16_HI: case LC_CRC16_LO:
++        fprintf(e->out, "cl_logo_report(run, value%d, value%d, value%d, %d)",
++                a, b, e->program->nodes[b].next, n->op == LC_CRC16_HI);
++        break;
+     case LC_ITEM:
+         fputs("lg_item(run, ", e->out);
+         string_literal(e->out, n->text);
+@@ -422,13 +426,14 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
+ {
+     Emitter e = { .out = out, .program = program };
+     bool lists = false, empty_list = false, readword = false;
+-    bool seeded_random = false, stages_inputs = false;
++    bool seeded_random = false, stages_inputs = false, crc16 = false;
+     for (int i = 1; i <= program->node_count; i++) {
+         LcOp op = program->nodes[i].op;
+         if (op == LC_LIST) {
+             lists = true;
+             if (!program->nodes[i].first) empty_list = true;
+         }
++        if (op == LC_CRC16_HI || op == LC_CRC16_LO) crc16 = true;
+         if (op == LC_READWORD) readword = true;
+         if (op == LC_RERANDOM) seeded_random = true;
+         if (program->nodes[i].stages_inputs) stages_inputs = true;
+@@ -443,6 +448,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
+         if (fwrite(lc_pcg_runtime, 1, sizeof lc_pcg_runtime, out) != sizeof lc_pcg_runtime) return false;
+     }
+     if (fwrite(lc_runtime, 1, sizeof lc_runtime, out) != sizeof lc_runtime) return false;
++    if (crc16) fputs("\n#include \"bindings/logo/rich.h\"\n", out);
+     if (empty_list) fputs("\nstatic const LgValue lg_nil[] = { { .kind = LG_NO_OUTPUT } };\n", out);
+     fputs("\n/* Logo program */\n", out);
+     for (int i = 0; i < program->proc_count; i++) {
+diff --git a/compiler/frontend.c b/compiler/frontend.c
+index 22c7328..97df2c9 100644
+--- a/compiler/frontend.c
++++ b/compiler/frontend.c
+@@ -145,6 +145,9 @@ typedef struct {
+ } Builtin;
+ 
+ static const Builtin builtins[] = {
++#ifdef CRISPLIB_LOGO
++    {"clcrc16hi", LC_CRC16_HI, 3, false}, {"clcrc16lo", LC_CRC16_LO, 3, false},
++#endif
+     {"sum", LC_ADD, 2, false}, {"difference", LC_SUB, 2, false},
+     {"product", LC_MUL, 2, false}, {"quotient", LC_DIV, 2, false},
+     {"repcount", LC_REPCOUNT, 0, false},
+@@ -260,6 +263,8 @@ static int call(Parser *p, CallForm form, unsigned depth, bool tail)
+         *next = input;
+         next = &p->program->nodes[input].next;
+     }
++    if ((op == LC_CRC16_HI || op == LC_CRC16_LO) && i != 3)
++        fail_at(p, token, "CRC reporter needs three inputs");
+     if (op == LC_RANDOM && i == 0)
+         fail_at(p, token, "RANDOM needs one input");
+     if (op == LC_IF || op == LC_IFELSE || op == LC_REPEAT) {
+@@ -331,7 +336,8 @@ static int primary(Parser *p, unsigned depth, bool tail)
+             const Primitive *prim = primitive_find_n(p->token.start, p->token.length);
+             LcOp op;
+             if (builtin && (builtin->op == LC_MAKE_LIST || builtin->op == LC_SENTENCE ||
+-                            builtin->op == LC_RANDOM))
++                            builtin->op == LC_RANDOM || builtin->op == LC_CRC16_HI ||
++                            builtin->op == LC_CRC16_LO))
+                 inner = call(p, PAREN_REPORTER, depth + 1, false);
+             else if (prim && (prim->default_args != 0 ||
+                               !infix(lexer_peek_token(&p->lexer).type, &op)))
+diff --git a/core/primitives.c b/core/primitives.c
+index 97b6f96..192ccb5 100644
+--- a/core/primitives.c
++++ b/core/primitives.c
+@@ -84,6 +84,10 @@ void primitives_init(void)
+     primitives_exceptions_init();
+     primitives_logical_init();
+     primitives_bitwise_init();
++#ifdef CRISPLIB_LOGO
++    extern void cl_logo_register_crc16(void);
++    cl_logo_register_crc16();
++#endif
+     primitives_variables_init();
+     primitives_words_lists_init();
+     primitives_procedures_init();
+diff --git a/docs/LOGO-COMPILER.md b/docs/LOGO-COMPILER.md
+index 38345e1..ee88568 100644
+--- a/docs/LOGO-COMPILER.md
++++ b/docs/LOGO-COMPILER.md
+@@ -429,3 +429,30 @@ static ES module emitter. The target must preserve binary32 arithmetic,
+ numeric-word coercion, caller mutation and error locations. Measure the
+ helpers, frame storage and output size of an EM44 prototype on these same
+ programs before choosing a smaller ACK target.
++
++## Optional CrispLib checksum reporters
++
++Set `CRISPLIB_ROOT` to an absolute [CrispLib SDK checkout](https://github.com/CrispStrobe/CrispLib)
++when configuring the host interpreter and compiler. Both `clcrc16hi hi lo octet`
++and `clcrc16lo hi lo octet` take three integer bytes and return one byte of
++the next CRC-16/CCITT-FALSE state. Start with 255 for each state byte and
++compute both results using the original pair before updating it. Integer inputs
++outside 0…255 return −1. This representation fits the compact integer model.
++
++```sh
++cmake --preset=host -DCRISPLIB_ROOT="$SDK"
++cmake --build --preset=host --target logo logoc
++build-host/logoc --target c89 checksum.lgo -o checksum.c
++clang -std=c89 -I"$SDK" -I"$SDK/include" checksum.c "$SDK/c/core/crc16.c" -lm -o checksum
++```
++
++Use `--target c99` and `-std=c99` for the rich route. Programs that use
++neither reporter compile without SDK headers. See the SDK's `tests/logo`
++for a runnable streaming example.
++
++The browser interpreter uses its separate admitted-source build. To enable the
++same C-backed reporters, stage the five named SDK inputs under `core/crisplib`
++as described in the SDK's `docs/basic-logo.md`, then run
++`python3 scripts/build_wasm.py --with-crisplib-crc16`. The normal build
++requires no CrispLib inputs. The build receipt records the two extra translation
++units, all transitive headers and the opt-in flags.
+diff --git a/tests/test_compiler.py b/tests/test_compiler.py
+index 84ae9a0..d6bc412 100644
+--- a/tests/test_compiler.py
++++ b/tests/test_compiler.py
+@@ -33,6 +33,14 @@ class CompilerTests(unittest.TestCase):
+         self.moved = self.cwd / "relocated C99"
+         self.moved.mkdir()
+ 
++    def test_unused_crisplib_does_not_add_sdk_headers(self):
++        self.source.write_text('print 42\n')
++        for target in ("c89", "c99"):
++            with self.subTest(target=target):
++                result = execute([COMPILER, "--target", target, self.source, "-o", self.generated], self.cwd)
++                self.assertEqual(result.returncode, 0, result.stderr)
++                self.assertNotIn("bindings/logo/", self.generated.read_text())
++
+     def compile_logo(self):
+         return execute([COMPILER, self.source, "-o", self.generated], self.cwd)
+ 

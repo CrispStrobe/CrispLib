@@ -1,0 +1,22 @@
+to feed :octet
+localmake "next.hi clcrc16hi :hi :lo :octet
+make "lo clcrc16lo :hi :lo :octet
+make "hi :next.hi
+end
+make "hi 255
+make "lo 255
+print :hi
+print :lo
+repeat 9 [feed 48 + repcount]
+print :hi
+print :lo
+make "hi 255
+make "lo 255
+feed 0
+feed 128
+feed 255
+print :hi
+print :lo
+print clcrc16hi 256 0 0
+print (clcrc16lo 0 -1 0)
+print clcrc16hi 0 0 256
