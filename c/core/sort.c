@@ -3,6 +3,12 @@
 
 int cl_sort_i16_after(int left, int right)
 {
+    /* The ACK 8080 signed compare can overflow for opposite-sign operands.
+     * Resolve that case first so the final comparison stays within range. */
+    if (left < 0 && right >= 0)
+        return 0;
+    if (left >= 0 && right < 0)
+        return 1;
     return left > right;
 }
 
