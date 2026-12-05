@@ -1,0 +1,23 @@
+10 REM MIT license
+20 GOSUB 10000
+30 FOR T% = 0 TO 15
+40 FOR U% = 0 TO 15
+50 A% = 16 * T% + U%
+60 R% = -1
+70 IF T% > 9 THEN 100
+80 IF U% > 9 THEN 100
+90 R% = 10 * T% + U%
+100 CALL clbbcddecode(A%,A%)
+110 IF A% <> R% THEN 900
+120 NEXT U%
+130 NEXT T%
+140 A% = 35
+150 CALL clbbcddecode(A%,H%)
+160 A% = 89
+170 CALL clbbcddecode(A%,M%)
+180 IF H% * 60 + M% <> 1439 THEN 900
+190 GOSUB 6000
+200 PRINT "BCD OK"
+210 END
+900 PRINT "BCD FAILED"
+910 END
