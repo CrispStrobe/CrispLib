@@ -4,31 +4,31 @@ CrispLib owns the portable C89 and standalone classical Pascal providers, their 
 
 ## Start here
 
-**First unclaimed task — fingerprint the CRC-16 binding inputs (CLIB06/16).** Use [the hex inventory](abi/qualification/crisp.hex.json) as the example. Add a CRC-16 inventory under `abi/qualification/` and reference it from the [module descriptor](abi/modules/crc16.json). Reuse the catalog validator and existing replays. Finish when all nine CRC rows pass with fresh records and changing a recorded adapter or vector makes its old record fail. Repeat for [search](abi/modules/search.json) and [sort](abi/modules/sort.json) in separate increments.
+**Next unclaimed task — fingerprint the search binding inputs (CLIB06/16).** CRC-16 already has [PR #26](https://github.com/CrispStrobe/CrispLib/pull/26). Use its inventory and the [hex inventory](abi/qualification/crisp.hex.json) as examples. Add the search inventory under `abi/qualification/` and reference it from the [search descriptor](abi/modules/search.json). Run all nine search replays, then change one vector and one adapter separately and confirm each invalidates the saved evidence. Take [sort](abi/modules/sort.json) in its own increment.
 
 From the repository root, check the starting revision before editing. The second command validates a saved run and its source hashes. After an implementation change, run the affected [workflow commands](.github/workflows) to produce fresh evidence.
 
 ```sh
 python3 tools/generate-ack-bindings.py --check
-python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/base64_encode-ten-modules.jsonl
+python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/bcd_decode-eleven-modules.jsonl
 ```
 
 ## Work already in review
 
 | Continue the existing work | Next action |
 | --- | --- |
-| [CRC-8](https://github.com/CrispStrobe/CrispLib/pull/12), [Gregorian month length](https://github.com/CrispStrobe/CrispLib/pull/17), [GCD](https://github.com/CrispStrobe/CrispLib/pull/18), [hex encoder](https://github.com/CrispStrobe/CrispLib/pull/20), [population count](https://github.com/CrispStrobe/CrispLib/pull/21) | Check the supplier and its linked frontend PRs before editing. Reconcile intervening modules, rebuild any changed worker bundle and rerun CI on the revisions that will merge. |
-| [Base64 decoder pin repair](https://github.com/CrispStrobe/CrispLib/pull/19) | Replay the installed Logo decoder at the corrected immutable pin and record the result on the existing draft. |
-| [Integer square root branch](https://github.com/CrispStrobe/CrispLib/tree/work/isqrt-consumers) | Before extending integer math, compare its C, Pascal and Logo sources with current main. Run its vectors and identify missing consumer bindings before opening a supplier PR. |
+| [Five-module integration #12](https://github.com/CrispStrobe/CrispLib/pull/12) | CRC-8, Gregorian month length, GCD, hex encoding and population count are now together. Check its supplier and linked consumer branches before changing shared bindings or regenerating the worker. |
+| [Base64 decoder pin repair #19](https://github.com/CrispStrobe/CrispLib/pull/19) | Replay the installed Logo decoder at the corrected immutable pin and record the result on the existing draft. |
+| [Integer square root #23](https://github.com/CrispStrobe/CrispLib/pull/23), [date validation #24](https://github.com/CrispStrobe/CrispLib/pull/24), [ceiling division #25](https://github.com/CrispStrobe/CrispLib/pull/25) | Follow their existing PRs for frontend pins, integration tests and status. |
+| [Packed BCD #27](https://github.com/CrispStrobe/CrispLib/pull/27) | Coordinate the three [frontend revisions](reports/2026-12-05/bcd_decode.md). If a queued module lands first, regenerate Brickwright's two SDK copies from the combined supplier tree, replay both consoles and refresh the catalog on that revision. |
 
 ## Next deliverables
 
 | Task | Finish when |
 | --- | --- |
-| **Package the hex codecs offline** (CLIB02/03/13/15). After #20 lands, package both C providers, headers, Pascal sources, descriptors and notices. | Two clean builds produce identical contents. From a relocated unpacked SDK, C and Pascal each encode two bytes and decode them back. Removing a provider or changing a file yields a diagnostic naming the affected input. |
-| **Measure adapter workspace** (CLIB05/08/16). Start with the INI binding on EM22 and CP/M-80. After #18 lands, measure GCD and its division helper on zero and a longest remainder chain. | Record stack high-water marks for the baseline, direct C caller and language adapter separately. Report static workspace, exact capacity and the first rejected input. [Existing stack probes](tools/measure-ini-stack.py) |
+| **Package the hex codecs offline** (CLIB02/03/13/15). After the encoder lands via #12, package both C providers, headers, Pascal sources, descriptors and notices. | Two clean builds produce identical contents. From a relocated unpacked SDK, C and Pascal each encode two bytes and decode them back. Removing a provider or changing a file yields a diagnostic naming the affected input. |
+| **Measure adapter workspace** (CLIB05/08/16). Start with the INI binding on EM22 and CP/M-80. After GCD lands via #12, measure GCD and its division helper on zero and a longest remainder chain. | Record stack high-water marks for the baseline, direct C caller and language adapter separately. Report static workspace, exact capacity and the first rejected input. [Existing stack probes](tools/measure-ini-stack.py) |
 | **Verify signed comparison on 8080** (CLIB04/12). Run the [sort reproducer](docs/sort-ack-cowgol.md#executed-coverage) in ACK with −32768 and 32767 in both orders. | Branches and stored Boolean results agree on the 8080 runner. Rerun the CrispLib sort and search fixtures before retiring the sign guard. |
-| **Validate Gregorian dates** (CLIB02/03/05). After #17 lands, implement day validation using its month-length routine. | All nine callers agree on month ends, leap-century boundaries and invalid year, month and day values. |
 
 ## Pascal variant SDK for Brickwright
 
