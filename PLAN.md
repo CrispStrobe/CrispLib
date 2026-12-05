@@ -1,6 +1,6 @@
 # CrispLib — shared portable libraries and Pascal SDK
 
-**Status:** two micro-profile modules exercised across all nine consumers, 2026-12-05. CRC-16/CCITT-FALSE and signed 16-bit lower-bound search cover the first increments of CLIB01–06 and CLIB16. The broader milestones remain open. Existing capabilities in the related compiler repositories are foundations, not evidence that CrispLib has been implemented or qualified. The former CrispLib project is now CrispLibCat; its history, files and releases are separate from this project.
+**Status:** three micro-profile modules exercised across all nine consumers, 2026-12-05. CRC-16/CCITT-FALSE, signed 16-bit lower-bound search and bounded range sort cover the first increments of CLIB01–06 and CLIB16. The broader milestones remain open. Existing capabilities in the related compiler repositories are foundations, not evidence that CrispLib has been implemented or qualified. The former CrispLib project is now CrispLibCat; its history, files and releases are separate from this project.
 
 ## 1. Purpose and scope
 
@@ -357,21 +357,24 @@ Track each consumer route against a named frontend revision, provider, test prog
 
 ### Implemented modules and acceptance for the next increment
 
-[CRC-16, supplier PR #1](https://github.com/CrispStrobe/CrispLib/pull/1) and [signed lower-bound search, supplier PR #2](https://github.com/CrispStrobe/CrispLib/pull/2) run through all nine consumer entry points. The [CRC guide](docs/crc16.md) and [search guide](docs/search.md) give the C contracts. Search exercises signed array layout, repeated values, independent position and hit results, and a zero-length input. The standalone Pascal routines can run on targets without a mixed-language linker.
+[CRC-16 (#1)](https://github.com/CrispStrobe/CrispLib/pull/1), [lower-bound search (#2)](https://github.com/CrispStrobe/CrispLib/pull/2) and [bounded range sort (#3)](https://github.com/CrispStrobe/CrispLib/pull/3) have each executed in all nine consumers. See the [qualification report](reports/2026-12-05/README.md), [CRC guide](docs/crc16.md), [search guide](docs/search.md) and [sort guide](docs/sort.md).
 
 | Work item | Evidence delivered | Remaining acceptance condition |
 | --- | --- | --- |
-| CLIB01/02/03 | Strict C89 implementations and independent Pascal providers. Search matched 69,711 host oracle cases, including all 65,536 signed keys and a position above 65,535. | Record target RAM and stack reservations per provider and exercise mutation of a caller-owned buffer. |
-| CLIB04/05 | Pascal, Modula-2 and ACK BASIC search ran on seven execution routes. Cowgol exercised element pointers and slices. CrispBASIC and Logo ran shared vectors through their compilers and interpreters. | Qualify the next ABI shape. Keep route-specific limits visible, especially the CP/M startup stack for Logo reader calls. |
-| CLIB06/16 | Two machine-readable descriptors, nine consumer-specific receipts per module, independent expected results and missing-provider checks on linked routes. | Generate repeatable bindings for a common subset and reject incompatible argument and result models. |
-| CLIB14/17 | Brickwright’s JavaScript and Skulpt console workers ran both freestanding providers offline. Its CP/M, DOS and EM runners also execute compiled guest programs. | Qualify installation, library selection and source stepping in the interactive IDE. |
-| CLIB15 | Original MIT sources and retained upstream notices for the frontend patches. | Apply file- and dependency-level admission to the first third-party import. |
+| CLIB01/02/03 | Strict C89 and standalone Pascal implementations. Search matched 69,711 host oracle cases. Sort matched 27,082, including every subrange of small arrays over three signed values. ACK direct C tests measure archive extraction and compare complete images with the baseline. | Extend measured target RAM and stack budgets to language adapters. Exercise a second, independently bounded output buffer. |
+| CLIB04/05 | Writable slices, guards around caller storage, wide-value refusal and missing-provider controls. Four ACK sort callers passed on seven routes. Cowgol and both BASIC/Logo frontends exercised the same twelve vectors. | Qualify output capacity and the returned written length. Keep per-route limits and immutable-container behavior visible. |
+| CLIB06/16 | The versioned [ACK procedure schema](abi/bindings/ack-v1.json) drives Pascal and Modula-2 declarations for all three modules. C compilation checks their adapter prototypes. CI checks reproducibility and refuses unsupported widths and output shapes. | Extend the schema for an input/output-buffer pair, and prove the generated adapter on both EM models. |
+| CLIB14/17 | All three modules ran in fresh offline Brickwright JavaScript and Skulpt workers. The SDK rebuild matched both copies in the downstream Code tab. | Qualify installation, library selection and source stepping in the interactive IDE. |
+| CLIB15 | Original MIT sources and retained frontend notices for the three modules. | Apply file- and dependency-level admission to the first third-party import. |
 
 For each new module, add a descriptor under `abi/modules`, exercise it through each of the nine required entry points, and record the frontend, target, provider, command and result. Use independent expected answers, boundary and error cases, and an omitted-provider check on linked routes. Add the module to the integrated catalog once its consumer rows execute. A target-specific API may provide a tested unsupported-capability result on machines lacking the service.
 
 **Downstream adoption.** The CRC frontend changes are in [CrispBASIC #92](https://github.com/CrispStrobe/crispbasic/pull/92), [CrispLogo #36](https://github.com/CrispStrobe/CrispLogo/pull/36) and [Brickwright #2288](https://github.com/CrispStrobe/brickwright/pull/2288). The follow-on search changes are in [CrispBASIC #93](https://github.com/CrispStrobe/crispbasic/pull/93), [CrispLogo #37](https://github.com/CrispStrobe/CrispLogo/pull/37) and [Brickwright #2289](https://github.com/CrispStrobe/brickwright/pull/2289). Each targets its corresponding CRC integration branch.
 
-**Next implementation increment.** Start CLIB06 with the scalar parameters and result types already shared by the two modules. Generate declarations for at least two bindings, compare them with the exercised signatures, and include rejection tests for an unsupported width or output shape. Then add bounded in-place signed 16-bit sorting under CLIB02/03/05. That module should exercise writable arrays, define empty and single-element behavior, preserve elements outside the selected range, and compare every consumer against independent sorted vectors. The current search providers all read their inputs.
+The sort consumer PRs build on their respective search branches: [CrispBASIC #95](https://github.com/CrispStrobe/crispbasic/pull/95), [CrispLogo #38](https://github.com/CrispStrobe/CrispLogo/pull/38) and [Brickwright #2295](https://github.com/CrispStrobe/brickwright/pull/2295).
+
+**Next bounded increment (CLIB02/03/05/06).** Implement hexadecimal byte decoding into caller-provided storage. Specify case handling, odd length, invalid digits, overlapping buffers, output capacity and the validity of output and written length on failure. Generate the bounded-buffer declarations and test independently on EM22 and EM44. Include embedded zero bytes, high bytes, exact capacity and a buffer one element too short. Accept the module after the same nine consumer entries pass independent vectors. Separately, CLIB09/15 can prepare the pinned file and dependency inventory for the first third-party parser.
+
 
 ### Execution order and first vertical slice
 

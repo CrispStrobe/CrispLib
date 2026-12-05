@@ -7,10 +7,11 @@ Use this module to sort part of a sequence and keep its surrounding elements in 
 ```c
 #include <crisp/sort.h>
 
-cl_i16 values[] = {90, 4, -2, 4, 1, -90};
-
-/* Within a function */
-cl_status status = cl_sort_i16(values, 6, 1, 5);
+int main(void)
+{
+    cl_i16 values[] = {90, 4, -2, 4, 1, -90};
+    return cl_sort_i16(values, 6, 1, 5);
+}
 ```
 
 Pass a writable, aligned array of `count` elements and indices satisfying `0 <= first <= limit <= count <= 32767`. The elements are signed integers from −32,768 through 32,767. Pass `NULL` only for a zero count. The function returns `CL_OK` on success. Empty ranges and singleton ranges succeed without writes. An invalid count, range, or null pointer with a nonzero count returns `CL_INVALID_ARGUMENT` before any access to the buffer. The caller supplies its actual capacity, including when using an interior pointer. C cannot discover the allocation size from that pointer.
@@ -30,6 +31,8 @@ Compile the [provider](../c/core/sort.c) and add `include/` to the compiler's he
 | CrispBASIC | The routine at line 62000 sorts a range of the integer array `cldata%()`. It validates the logical count and uses insertion sort in frontend-owned storage. Compilers and the native interpreter call the C ordering primitive. The restricted browser interpreter uses a BASIC comparison. |
 | CrispLogo | `clsort` uses the caller's reader and writer. Each element is a signed high byte and an unsigned low byte, which keeps the full i16 range representable on compact Logo. `clsortlist` in rich Logo preserves the original list and places the result in `clsorted`. |
 | Brickwright JavaScript and Python | `crispLib.sortI16(values, first, limit)` accepts a dense writable array or an Int16Array. `crisplib.sort_i16(values, first, limit)` accepts a Python list. Both validate, call C in Wasm and copy the selected range back. [Worker examples and memory budget](brickwright.md) |
+
+See the [ACK and Cowgol examples and measured images](sort-ack-cowgol.md) and [BASIC and Logo examples and build instructions](sort-basic-logo.md).
 
 The 32,767-element limit belongs to the C entry point. Each language adapter also enforces the limits of its own storage. The 16-element ACK blocks, array-backed BASIC storage, Logo readers, and Wasm worker copies have distinct budgets. The BASIC and Logo routines use O(*k*²) comparisons in the worst case. The rich Logo list writer constructs new lists. Its allocation and traversal costs depend on the list length.
 

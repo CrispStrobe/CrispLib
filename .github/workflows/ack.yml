@@ -29,8 +29,8 @@ jobs:
             --target em44-wasm --target em22-wasm --em-package "$CRISP_EM_PACKAGE"
       - name: Run the signed array modules in all ACK languages and runners
         run: |
-          for module in search sort; do
-            python3 "tools/test-${module}-ack.py" \
+          for replay in tools/test-search-ack.py tools/test-sort-ack.py tools/measure-sort-ack.py; do
+            python3 "$replay" \
               --target em44 --target em22 --target linux386 --target cpm --target msdos86 \
               --target em44-wasm --target em22-wasm
           done

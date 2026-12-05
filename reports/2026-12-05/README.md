@@ -1,8 +1,29 @@
 # Execution records, 5 December 2026
 
-## CRC-16 and signed lower-bound search
+## Bounded sort, search and CRC-16
 
-The [combined execution record](search-and-crc16.jsonl) covers two modules and nine consumers per module. Each entry comes from an actual replay and identifies the primary C source, language fixture and replay script by SHA-256. The target combinations exercised by those replays are listed below.
+The [three-module execution record](sort-search-crc16.jsonl) contains one fresh passing row for each of the 27 module/consumer pairs. Each row identifies the primary C source, consumer fixture and replay script by SHA-256. The rows are deduplicated across target runs. The table lists the separately exercised routes.
+
+```sh
+python3 tools/check-catalog.py --evidence reports/2026-12-05/sort-search-crc16.jsonl --require-all
+python3 tools/generate-ack-bindings.py --check
+```
+
+| Sort consumer | Result |
+| --- | --- |
+| Native C | Clang 19.1.7 built the public API under C89, C99 and C11. The C89 shared library matched Python’s `sorted()` in 27,082 range cases. The longest input had 32,767 elements. [Host link and stack measurements](../../docs/sort.md#host-qualification-and-link-cost) |
+| ACK C, standalone Pascal, Pascal/C, Modula-2 and ACK BASIC | Each of four language callers passed on EM22 and EM44 in native and Wasm-hosted interpreters, Linux i386 in QEMU, CP/M-80 and DOS86. Three direct C image variants also executed on all seven routes. The unused archive left each baseline image byte-identical. [Image sizes and reproducer](../../docs/sort-ack-cowgol.md#executed-coverage) |
+| Cowgol | Nine routes passed, covering native Cgen with alignment checks, application Wasm and the seven ACK executions. The test sorts an interior slice, crosses index 255 and checks neighboring values. Removing the C provider failed to link on all nine routes. |
+| CrispBASIC and CrispLogo | Twelve shared vectors ran on nine routes per language, including native interpreters, rich C99/compact C89 host applications, Node/WASI, EM22, EM44, Linux i386, CP/M-80 and Chromium interpreter workers. The restricted BASIC worker runs the BASIC ordering provider. The CP/M sort examples used a 4 KiB startup stack. [Frontend build and storage details](../../docs/sort-basic-logo.md) |
+| Brickwright JavaScript and Python | Chromium 151.0.7922.34 ran all three modules twice per language in fresh offline workers. Both the supplier-injected SDK and the installed downstream integration passed. The installed SDK matched a fresh build. Its sort module has 617 bytes and zero imports. [Worker commands and SDK digest](../../docs/brickwright.md) |
+
+The CP/M-80 extrema case initially failed in both Pascal/C and Cowgol. A direct signed comparison on this target put 32767 before −32768. The corrected C provider resolves opposite signs before comparing the remaining values. The final replays above use the [corrected provider revision](https://github.com/CrispStrobe/CrispLib/commit/08c26a51778de3a2a2a24c6f5822eb4b8474a530).
+
+The [CrispLib PR](https://github.com/CrispStrobe/CrispLib/pull/3) targets the search branch. Frontend changes are in [CrispBASIC #95](https://github.com/CrispStrobe/crispbasic/pull/95), [CrispLogo #38](https://github.com/CrispStrobe/CrispLogo/pull/38) and [Brickwright #2295](https://github.com/CrispStrobe/brickwright/pull/2295). The records describe local executions on the listed hosts, interpreters and emulators.
+
+## Earlier CRC-16 and signed lower-bound search checkpoint
+
+At [search revision 942ab904](https://github.com/CrispStrobe/CrispLib/tree/942ab904cd0d10dc0ec537fba107e38b28bbd953), the [combined execution record](search-and-crc16.jsonl) covers two modules and nine consumers per module. Each entry comes from an actual replay and identifies the primary C source, language fixture and replay script by SHA-256. The target combinations exercised by those replays are listed below.
 
 ```sh
 python3 tools/check-catalog.py --evidence reports/2026-12-05/search-and-crc16.jsonl --require-all
