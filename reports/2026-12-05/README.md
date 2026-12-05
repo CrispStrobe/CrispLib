@@ -1,6 +1,6 @@
 # Execution records, 5 December 2026
 
-The [eight-module Q8.8 report](q8.md) records all nine consumers, the independent Pascal implementation and the exhaustive C arithmetic oracle. The [seven-module INI report](ini.md) covers bounded configuration lookup, small-target stack and linked code costs, and the installed frontend revisions. The [JSON report](json.md) records the six-module tokenizer milestone, and the [hexadecimal report](hex.md) records the five-module decoder milestone. The PRNG results below describe the earlier four-module baseline.
+The [CRC-8 report](crc8.md) records a streaming checksum across all nine consumers, with [nine source-bound receipts](crc8-consumers.jsonl). The [Base64 report](base64.md) covers the decoder baseline. The [eight-module Q8.8 report](q8.md) records all nine consumers, the independent Pascal implementation and the exhaustive C arithmetic oracle. The [seven-module INI report](ini.md) covers bounded configuration lookup, small-target stack and linked code costs, and the installed frontend revisions. The [JSON report](json.md) records the six-module tokenizer milestone, and the [hexadecimal report](hex.md) records the five-module decoder milestone. The PRNG results below describe the earlier four-module baseline.
 
 ## Explicit-state PRNG and four-module integration
 
