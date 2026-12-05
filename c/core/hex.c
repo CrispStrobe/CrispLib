@@ -51,7 +51,7 @@ cl_status cl_hex_decode(const cl_u8 *src, cl_size length,
                 return CL_INVALID_ARGUMENT;
     }
     for (i = 0; i < count; ++i)
-        dst[i] = (cl_u8)cl_hex_pair(src[2*i], src[2*i + 1]);
+        dst[i] = (cl_u8)cl_hex_pair(src[2 * i], src[2 * i + 1]);
     *written = count;
     return CL_OK;
 }
