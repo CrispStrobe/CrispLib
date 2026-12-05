@@ -10,7 +10,7 @@ From the repository root, check the starting revision before editing. The second
 
 ```sh
 python3 tools/generate-ack-bindings.py --check
-python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/date-validation-sixteen-modules.jsonl
+python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/ceildiv-seventeen-modules.jsonl
 ```
 
 ## Work already in review
@@ -21,6 +21,7 @@ python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/date-
 | [Base64 decoder pin repair](https://github.com/CrispStrobe/CrispLib/pull/19) | Replay the installed Logo decoder at the corrected immutable pin and record the result on the existing draft. |
 | [Integer square root #23](https://github.com/CrispStrobe/CrispLib/pull/23) | Merge the [three frontend PRs and supplier](reports/2026-12-05/isqrt.md#installed-revisions) as their applicable CI passes. If a pin changes, replay that frontend and refresh the catalog snapshot. |
 | [Gregorian date validation #24](https://github.com/CrispStrobe/CrispLib/pull/24) | Merge the [frontends and supplier](reports/2026-12-05/date-validation.md) when their GitHub checks pass. Retarget the supplier to main after #23 lands. |
+| [Ceiling division #25](https://github.com/CrispStrobe/CrispLib/pull/25) | Merge the [three frontend PRs](reports/2026-12-05/ceildiv.md#installed-revisions) as their checks pass. After #24 reaches main, retarget #25 and verify the rebuilt worker and the 153 catalog pairs on the merge candidate. |
 
 ## Next deliverables
 
