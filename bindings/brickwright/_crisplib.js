@@ -25,6 +25,25 @@ var $builtinmodule = function () {
             return new Sk.builtin.tuple([new Sk.builtin.int_(result.position),
                 result.found ? Sk.builtin.bool.true$ : Sk.builtin.bool.false$]);
         }),
+        sort_i16: new Sk.builtin.func(function (values, first, limit) {
+            Sk.builtin.pyCheckArgsLen("sort_i16", arguments.length, 3, 3);
+            if (!(values instanceof Sk.builtin.list)) {
+                throw new Sk.builtin.TypeError("values must be a list");
+            }
+            var length = values.v.length;
+            if (length > 32767) throw new Sk.builtin.ValueError("too many elements");
+            var start = argument(first, length, "first");
+            var end = argument(limit, length, "limit", start);
+            var numbers = new Int16Array(length);
+            for (var i = 0; i < length; ++i) {
+                numbers[i] = argument(values.v[i], 32767, "element", -32768);
+            }
+            self.crispLib.sortI16(numbers, start, end);
+            if (end - start > 1) {
+                for (var j = start; j < end; ++j) values.v[j] = new Sk.builtin.int_(numbers[j]);
+            }
+            return Sk.builtin.none.none$;
+        }),
         crc16_byte: new Sk.builtin.func(function (state, octet) {
             Sk.builtin.pyCheckArgsLen("crc16_byte", arguments.length, 2, 2);
             return new Sk.builtin.int_(self.crispLib.crc16Byte(

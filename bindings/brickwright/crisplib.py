@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-from _crisplib import crc16_byte, lower_bound_i16
+from _crisplib import crc16_byte, lower_bound_i16, sort_i16
 
 
 def crc16(data, state=65535):
