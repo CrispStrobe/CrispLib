@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Execute the eight native Pascal modules and compose them with the C tokenizer and INI reader in mixed applications."""
+"""Run composed applications against standalone, C-backed and mixed Pascal providers."""
 import os
 from pathlib import Path
 import subprocess
@@ -13,17 +13,19 @@ def exercise(args, target, mode, directory):
     machine = target.removesuffix('-wasm')
     flags = [args.ack / 'bin/ack', '-m' + machine, '-.p', '-I' + str(ROOT / 'include'),
              '-I' + str(ROOT / 'pascal/core'), '-I' + str(BINDINGS)]
-    includes = {'standalone': ['crc16.p.inc', 'search.p.inc', 'sort.p.inc', 'prng.p.inc', 'hex.p.inc', 'q8.p.inc', 'base64.p.inc', 'base64encode.p.inc'],
-                'mixed': ['crc16-external.p.inc', 'search-external.p.inc', 'sort.p.inc', 'prng-external.p.inc', 'hex.p.inc', 'json-external.p.inc', 'ini-external.p.inc', 'q8.p.inc', 'base64.p.inc', 'base64encode.p.inc'],
+    includes = {'standalone': ['bcd_decode.p.inc', 'crc16.p.inc', 'search.p.inc', 'sort.p.inc', 'prng.p.inc', 'hex.p.inc', 'q8.p.inc', 'base64.p.inc', 'base64encode.p.inc'],
+                'mixed': ['bcd_decode.p.inc', 'crc16-external.p.inc', 'search-external.p.inc', 'sort.p.inc', 'prng-external.p.inc', 'hex.p.inc', 'json-external.p.inc', 'ini-external.p.inc', 'q8.p.inc', 'base64.p.inc', 'base64encode.p.inc'],
                 'C-backed': ['crisplib-external.p.inc']}
     (directory / 'providers.p.inc').write_text(
         '{ Select the providers used in this application. }\n' + ''.join(f'#include "{filename}"\n' for filename in includes[mode]))
+    if mode != 'C-backed':
+        flags.append('-DCRISP_BCD_PASCAL')
     if mode != 'standalone':
         flags.append('-DCRISP_C_PARSERS')
     flags.append('-I' + str(directory))
     sources = [ROOT / 'tests/ack-pascal/modules.p']
     adapters = {'crc16': 'crc', 'search': 'search', 'sort': 'sort', 'prng': 'prng', 'hex': 'hex', 'json': 'json', 'ini': 'ini', 'q8': 'q8', 'base64': 'base64',
-                'base64_encode': 'base64encode'}
+                'base64_encode': 'base64encode', 'bcd_decode': 'bcd_decode'}
     external = {'standalone': [], 'mixed': ['crc16', 'search', 'prng', 'json', 'ini'], 'C-backed': adapters}
     for module in external[mode]:
         sources.extend([BINDINGS / (adapters[module] + '_adapter.c'), ROOT / 'c/core' / (module + '.c')])
@@ -35,7 +37,7 @@ def exercise(args, target, mode, directory):
     newline = b'\r\n' if target in ('cpm', 'msdos86') else b'\n'
     if result.stdout != b'PASCAL MODULES OK' + newline or result.stderr:
         raise ValueError(f'{target}: unexpected Pascal output {result}')
-    count = 8 if mode == 'standalone' else 10
+    count = 9 if mode == 'standalone' else 11
     print(f'{target}: {mode} Pascal passed with {count} modules, {image.stat().st_size} bytes')
 
 
