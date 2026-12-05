@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+sub ClSortI16(values: [int16], count: uint16, first: uint16, limit: uint16): (status: uint8) is
+    var cCount: uint32 := count as uint32;
+    var cFirst: uint32 := first as uint32;
+    var cLimit: uint32 := limit as uint32;
+    var cStatus: int32;
+    @asm "loe ", cLimit;
+    @asm "loe ", cFirst;
+    @asm "loe ", cCount;
+    @asm "loe ", values;
+    @asm "cal $cl_sort_i16";
+    @asm "asp 16";
+    @asm "lfr 4";
+    @asm "ste ", cStatus;
+    status := cStatus as uint8;
+end sub;

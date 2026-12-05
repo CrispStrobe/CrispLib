@@ -1,0 +1,7 @@
+(*$F*)
+(* SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispSort;
+TYPE Values = ARRAY [0..15] OF INTEGER;
+PROCEDURE clsort(VAR values: Values; count, first, limit: INTEGER;
+                 VAR status: INTEGER);
+END CrispSort.
