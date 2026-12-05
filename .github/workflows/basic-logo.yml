@@ -157,7 +157,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: e8ef9bb5db2c9d4e834af88219cb9b696f5601c2
+          ref: 053a64f300c5f31d8c9f7e835a91cd57ad1c68d8
           path: checkouts/gcd-logo
           persist-credentials: false
       - name: Run GCD through the BASIC native and restricted interpreters and generated programs
@@ -178,6 +178,8 @@ jobs:
         run: |
           source checkouts/emsdk-logo/emsdk_env.sh
           "$RUNNER_TEMP/browser-test/bin/python" tools/test-gcd-logo.py --logo checkouts/gcd-logo \
-            --browser --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR"
+            --browser --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" \
+            --ack-boot "$ACKDIR/share/ack/cpm/boot.s" --i386-runner "$(command -v qemu-i386)" \
+            --cpm-runner "$ACK_CPM_EMU"
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require crispbasic crisplogo
