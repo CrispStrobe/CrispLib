@@ -1,0 +1,8 @@
+(*$F*)
+(* SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispCRC;
+TYPE Block = ARRAY [0..15] OF CHAR;
+PROCEDURE clcrcstep(VAR hi, lo: INTEGER; octet: INTEGER; VAR status: INTEGER);
+PROCEDURE clcrcblock(VAR hi, lo: INTEGER; VAR bytes: Block;
+                     length: INTEGER; VAR status: INTEGER);
+END CrispCRC.
