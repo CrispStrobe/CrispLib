@@ -24,23 +24,41 @@ class Token(ct.Structure):
 
 def verify_inventory():
     manifest = json.loads((VENDOR / 'provenance.json').read_text())
-    if set(p.name for p in VENDOR.iterdir()) != set(manifest['files']) | {'provenance.json'}:
+    approved = {'LICENSE', 'jsmn.h'}
+    if manifest['license'] != 'MIT' or set(manifest['files']) != approved:
+        raise ValueError('unexpected jsmn license or admitted files')
+    if set(p.name for p in VENDOR.iterdir()) != approved | {'provenance.json'}:
         raise ValueError('unexpected jsmn source inventory')
+    bom = json.loads((ROOT / 'licenses/jsmn.spdx.json').read_text())
+    package, = bom['packages']
+    shipped = {Path(f['fileName']).name: f for f in bom['files']}
+    if (package['licenseDeclared'] != 'MIT' or package['licenseConcluded'] != 'MIT' or
+            package['downloadLocation'] != 'git+' + manifest['upstream'] + '.git@' + manifest['revision'] or
+            set(shipped) != approved):
+        raise ValueError('SPDX package differs from the admission record')
+    digests = []
     for name, digest in manifest['files'].items():
         content = (VENDOR / name).read_bytes()
-        if hashlib.sha256(content).hexdigest() != digest:
-            raise ValueError(f'pinned upstream digest mismatch for {name}')
-
-
-    for patch in reversed(manifest['patches']):
-        name = patch['file']
-        content = (VENDOR / name).read_bytes()
-        before, after = patch['original'].encode(), patch['replacement'].encode()
-        if content.count(after) != patch['occurrences']:
-            raise ValueError(f'unexpected portability patch for {name}')
-        restored = content.replace(after, before)
-        if hashlib.sha256(restored).hexdigest() != manifest['upstreamFiles'][name]:
-            raise ValueError(f'patched {name} does not reproduce the pinned upstream file')
+        sha1 = hashlib.sha1(content).hexdigest()
+        sha256 = hashlib.sha256(content).hexdigest()
+        expected = {'SHA1': sha1, 'SHA256': sha256}
+        file = shipped[name]
+        checksums = {c['algorithm']: c['checksumValue'] for c in file['checksums']}
+        if (sha256 != digest or file['fileName'] != './vendor/jsmn/' + name or
+                file['licenseConcluded'] != 'MIT' or checksums != expected):
+            raise ValueError(f'pinned source or SPDX inventory mismatch for {name}')
+        digests.append(sha1)
+        for patch in reversed(manifest['patches']):
+            if patch['file'] == name:
+                before, after = patch['original'].encode(), patch['replacement'].encode()
+                if content.count(after) != patch['occurrences']:
+                    raise ValueError(f'unexpected portability patch for {name}')
+                content = content.replace(after, before)
+        if hashlib.sha256(content).hexdigest() != manifest['upstreamFiles'][name]:
+            raise ValueError(f'{name} does not reproduce the pinned upstream file')
+    code = hashlib.sha1(''.join(sorted(digests)).encode()).hexdigest()
+    if package['packageVerificationCode']['packageVerificationCodeValue'] != code:
+        raise ValueError('incorrect SPDX package verification code')
 
 
 def span_oracle(value, start=0, key=False):

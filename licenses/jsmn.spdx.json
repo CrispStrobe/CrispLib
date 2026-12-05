@@ -1,0 +1,87 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "CrispLib-admitted-jsmn",
+  "documentNamespace": "https://github.com/CrispStrobe/CrispLib/spdx/jsmn-fb9aa7b57e88c736d0d4faca70c181823f289183331c772672fb733a85e4f38f",
+  "creationInfo": {
+    "created": "2026-12-05T00:00:00Z",
+    "creators": [
+      "Organization: CrispStrobe"
+    ]
+  },
+  "documentDescribes": [
+    "SPDXRef-jsmn"
+  ],
+  "packages": [
+    {
+      "name": "jsmn",
+      "SPDXID": "SPDXRef-jsmn",
+      "versionInfo": "25647e692c7906b96ffd2b05ca54c097948e879c+crisplib.1",
+      "downloadLocation": "git+https://github.com/zserge/jsmn.git@25647e692c7906b96ffd2b05ca54c097948e879c",
+      "filesAnalyzed": true,
+      "packageVerificationCode": {
+        "packageVerificationCodeValue": "f01b80d6d8e7d18d5fd6157d619c1512e6e28ef9"
+      },
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "licenseInfoFromFiles": [
+        "MIT"
+      ],
+      "copyrightText": "Copyright (c) 2010 Serge Zaitsev",
+      "sourceInfo": "Admitted header and license. See vendor/jsmn/provenance.json for pristine checksums and the checked-ACK portability edit."
+    }
+  ],
+  "files": [
+    {
+      "fileName": "./vendor/jsmn/jsmn.h",
+      "SPDXID": "SPDXRef-jsmn-header",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "0825a150516f636f123b1050b8007e22bccf4e0d"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "fb9aa7b57e88c736d0d4faca70c181823f289183331c772672fb733a85e4f38f"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "MIT"
+      ],
+      "copyrightText": "Copyright (c) 2010 Serge Zaitsev"
+    },
+    {
+      "fileName": "./vendor/jsmn/LICENSE",
+      "SPDXID": "SPDXRef-jsmn-license",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "7b20de0c23cbc9a17c3af51ddac5c3ad8182f8b1"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4675b94a50d2afe811c52785463c854f1156056632cce17cc7133939eac8ed55"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "MIT"
+      ],
+      "copyrightText": "Copyright (c) 2010 Serge A. Zaitsev"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-jsmn",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-jsmn-header"
+    },
+    {
+      "spdxElementId": "SPDXRef-jsmn",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-jsmn-license"
+    }
+  ]
+}
