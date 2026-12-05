@@ -47,4 +47,4 @@ python3 tools/generate-ack-bindings.py --check
 python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/ini-seven-modules.jsonl
 ```
 
-The [execution records](ini-seven-modules.jsonl) contain one entry per module and language consumer. Their hashes bind the provider, fixture, replay and declared qualification inputs. The table above identifies which routes executed the new INI fixture. The earlier modules also ran as regressions on representative host or guest routes. Hosted CI reruns the applicable matrices.
+The [63 execution records](ini-seven-modules.jsonl) passed the full catalog check for all seven modules and all nine consumers. Each record comes from a replay during this integration. Their hashes bind the provider, fixture, replay and declared qualification inputs. The table above identifies which routes executed the new INI fixture. The earlier modules also ran as regressions on representative host or guest routes. Hosted CI reruns the applicable matrices.
