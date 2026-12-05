@@ -61,7 +61,8 @@ void clbjfield(int *result, const int *field, const int *tokenindex,
     int selector = *field;
     int error;
 
-    if (index < 0 || index >= CL_JSON_MAX_TOKENS || selector < 0 || selector > 3) {
+    if (index < 0 || index >= CL_JSON_MAX_TOKENS ||
+        selector < CL_JSON_FIELD_KIND || selector > CL_JSON_FIELD_CHILDREN) {
         *result = CL_JSON_RANGE;
         return;
     }

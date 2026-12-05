@@ -11,7 +11,7 @@ from ack_array_replay import BINDINGS, ROOT, arguments, runner_for
 
 
 def exercise(args, target, ext, work):
-    fixture = ROOT / ('tests/json-ack/combined.c' if ext == 'c' else 'tests/ack-modules/all.' + ext)
+    fixture = ROOT / ('tests/json-c/combined.c' if ext == 'c' else 'tests/ack-modules/all.' + ext)
     program = work / fixture.name
     adapters = [BINDINGS / 'crc_adapter.c', BINDINGS / 'sort_adapter.c', BINDINGS / 'prng_adapter.c',
                 BINDINGS / 'hex_adapter.c', BINDINGS / 'json_adapter.c']
@@ -28,7 +28,7 @@ def exercise(args, target, ext, work):
     else:
         shutil.copy(fixture, program)
         adapters = []
-        expected = b'C MODULES OK'
+        expected = b'C JSON MODULES OK'
     image = work / 'program'
     env = os.environ | {'ACKDIR': str(args.ack)}
     sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex', 'json')]
