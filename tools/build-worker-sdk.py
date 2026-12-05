@@ -32,6 +32,8 @@ def main():
         search = compile_module("search", "--export=cl_i16_lower_bound,--export=__heap_base,"
                                 "--max-memory=131072,-z,stack-size=1024")
 
+        hex_decoder = compile_module("hex", "--export=cl_hex_decode,--export=__heap_base,"
+                                     "--max-memory=131072,-z,stack-size=1024")
         sort = compile_module("sort", "--export=cl_sort_i16,--export=__heap_base,"
                               "--max-memory=131072,-z,stack-size=1024")
 
@@ -41,6 +43,8 @@ def main():
     worker = worker.replace("@SEARCH_BINDING@", search_binding)
     sort_binding = (BINDINGS / "sort.js.in").read_text().replace("@SORT_WASM@", sort)
     worker = worker.replace("@SORT_BINDING@", sort_binding)
+    hex_binding = (BINDINGS / "hex.js.in").read_text().replace("@HEX_WASM@", hex_decoder)
+    worker = worker.replace("@HEX_BINDING@", hex_binding)
     skulpt = ""
     for name in ("_crisplib.js", "crisplib.py"):
         key = json.dumps("src/lib/" + name)

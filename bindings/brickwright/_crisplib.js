@@ -44,6 +44,25 @@ var $builtinmodule = function () {
             }
             return Sk.builtin.none.none$;
         }),
+        hex_decode_into: new Sk.builtin.func(function (source, output) {
+            Sk.builtin.pyCheckArgsLen("hex_decode_into", arguments.length, 2, 2);
+            if (!(source instanceof Sk.builtin.str) || !(output instanceof Sk.builtin.list)) {
+                throw new Sk.builtin.TypeError("hex_decode_into requires a string and a mutable list");
+            }
+            if (source.v.length > 65534) throw new Sk.builtin.ValueError("source is too long");
+            var bytes = new Uint8Array(Math.min(output.v.length, Math.floor(source.v.length / 2)));
+            var written;
+            try {
+                written = self.crispLib.hexDecodeInto(source.v, bytes);
+            } catch (error) {
+                if (error instanceof SyntaxError || error instanceof RangeError) {
+                    throw new Sk.builtin.ValueError(error.message);
+                }
+                throw error;
+            }
+            for (var i = 0; i < written; ++i) output.v[i] = new Sk.builtin.int_(bytes[i]);
+            return new Sk.builtin.int_(written);
+        }),
         prng_next: new Sk.builtin.func(function (state) {
             Sk.builtin.pyCheckArgsLen("prng_next", arguments.length, 1, 1);
             if (!Sk.builtin.checkInt(state) || state instanceof Sk.builtin.bool) {
