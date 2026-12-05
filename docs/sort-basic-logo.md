@@ -82,3 +82,9 @@ python3 tools/test-sort-basic-logo.py --basic "$BASIC" --logo "$LOGO"
 python3 tools/test-sort-basic-logo.py --browser --basic "$BASIC" --logo "$LOGO" \
     --basic-wasm "$BASIC/.build/wasm" --emcc "$EMCC"
 ```
+
+Add `--combined` to either host or browser command to run a program that sorts
+the two signed extrema, looks up −32768 in the resulting data, and computes
+the CRC-16 of `123456789`. The replay enables the three compiler options
+together. The Logo worker build verifies all fourteen staged SDK files against
+its build receipt. The ordinary sort vectors continue to run with sort alone.
