@@ -68,9 +68,14 @@ def logo_program(rows):
     return "\n".join(lines) + "\n", expected
 
 
-def programs(language):
+def programs(language, combined=False):
     basic = language == "basic"
-    example = [0, 8, -32768, 7, -2, 1, 40000, 1, 1, 1] if basic else [0, -128, 0, 127, 255, 1, 128, 1, 1, 1]
+    if combined:
+        fixture = FIXTURES[language].with_name("combined" + FIXTURES[language].suffix)
+        expected = [0, -32768, 32767, 0, 1, 10673] if basic else [0, -128, 0, 127, 255, 0, 1, 41, 177]
+        yield "combined", fixture.read_text(), expected
+        return
+    example = [0, 8, -32768, 7, -2, 1, 40000, 1, 1, 1, 1, -2] if basic else [0, -128, 0, 127, 255, 1, 128, 1, 1, 1, 1, 127]
     yield "example", FIXTURES[language].read_text(), example
     rows = vectors()
     # Bound each generated application separately for the 64 KiB retro guest.
@@ -83,10 +88,18 @@ def programs(language):
                                1, "[0 2] [0 1] [0 256]", 1, 1]
 
 
-def source(language, caller, provider):
+def source(language, caller, provider, combined=False):
     base = SDK / "bindings" / language
     if language == "basic":
-        return caller + (base / "sort.bas").read_text() + (base / f"sort-{provider}.bas").read_text()
+        for name in (("sort", "search") if combined else ("sort",)):
+            caller += (base / f"{name}.bas").read_text() + (base / f"{name}-{provider}.bas").read_text()
+        if combined and provider != "compiled":
+            # CRC is a BASIC FN on interpreted routes. Reserve lines above the numbered subroutines.
+            fn = (base / f"{provider}.bas").read_text()
+            caller += "".join(f"{65000 + i * 10} {line}\n" for i, line in enumerate(fn.splitlines()))
+        return caller
+    if combined:
+        caller = (base / "search.lgo").read_text() + caller
     return (base / "sort.lgo").read_text() + caller
 
 
@@ -97,35 +110,41 @@ def qualify(language, tree, opts, work):
     app = folder / FIXTURES[language].name
     generated, binary = folder / "program.c", folder / "app"
     cpm = shared["cpm_model"](opts.ack_sdk, opts.ack_boot, folder) if opts.cpm_runner else None
+    modules = ("sort", "search", "crc16") if opts.combined else ("sort",)
+    cores = [SDK / f"c/core/{name}.c" for name in modules]
     if basic:
         if opts.basic_native:
             shim = folder / "shim.so"
             flags = ["-DCL_BBCSDL_CLANG_DISPATCH"] if opts.clang_dispatch else []
             run([opts.cc, "-std=c99", "-fPIC", "-shared", *flags, *INCLUDES,
-                 SDK / "bindings/basic/sort-interpreter.c", CORE, "-o", shim], folder)
+                 *[SDK / "bindings/basic" / ("interpreter.c" if name == "crc16" else f"{name}-interpreter.c")
+                   for name in modules], *cores, "-o", shim], folder)
     else:
         build = folder / "build"
+        roots = ["CRISPLIB_SORT_ROOT"]
+        if opts.combined:
+            roots.extend(["CRISPLIB_ROOT", "CRISPLIB_SEARCH_ROOT"])
         run(["cmake", "-S", tree, "-B", build, "-DBUILD_FOR_HOST=ON",
-             f"-DCMAKE_C_COMPILER={opts.cc}", f"-DCRISPLIB_SORT_ROOT={SDK}"], folder)
+             f"-DCMAKE_C_COMPILER={opts.cc}", *[f"-D{name}={SDK}" for name in roots]], folder)
         run(["cmake", "--build", build, "--target", "logo", "logoc", "--parallel", "4"], folder)
 
     def emit(dialect, target="native", *, refuse=False):
         if basic:
             flags = ["--numeric-profile", "portable-integer"] if dialect == "c89" else []
             if not refuse:
-                flags.append("--allow-crisplib-sort")
+                flags.extend("--allow-crisplib-" + name for name in modules)
             run(["node", tree / "bin/crispbasic.mjs", "compile", app, "--target", target,
                  *flags, "--emit-c", "-o", generated], folder, reject="undefined FNclsortafter" if refuse else None)
         else:
             run([build / "logoc", "--target", dialect, app, "-o", generated], folder)
 
-    for corpus, caller, expected in programs(language):
+    for corpus, caller, expected in programs(language, opts.combined):
         label = f"{language} sort {corpus}"
         if basic and opts.basic_native:
-            app.write_text(source(language, caller, "interpreter"))
+            app.write_text(source(language, caller, "interpreter", opts.combined))
             check(label + " BBCSDL", [opts.basic_native, app], expected, folder,
                   env=dict(os.environ, LD_PRELOAD=str(shim)))
-        app.write_text(source(language, caller, "compiled"))
+        app.write_text(source(language, caller, "compiled", opts.combined))
         if not basic:
             check(label + " interpreter", [build / "logo", app], expected, folder)
         elif corpus == "example":
@@ -135,14 +154,14 @@ def qualify(language, tree, opts, work):
             cc = [opts.cc, "-std=" + dialect, "-pedantic-errors", *INCLUDES, generated]
             if corpus == "example":
                 run([*cc, "-lm", "-o", binary], folder, reject="cl_sort_i16_after")
-            run([*cc, CORE, "-lm", "-o", binary], folder)
+            run([*cc, *cores, "-lm", "-o", binary], folder)
             check(label + " host " + dialect, [binary], expected, folder)
         if opts.emcc:
             emit("c99", "wasm32-wasi")
             wasm = folder / "app.wasm"
             run([opts.emcc, "-std=c99", "-O2", "-sSTANDALONE_WASM=1", "-sSUPPORT_LONGJMP=wasm",
                  "-sALLOW_MEMORY_GROWTH=0", "-sINITIAL_MEMORY=2097152", "-sSTACK_SIZE=262144",
-                 *INCLUDES, generated, CORE, "-lm", "-o", wasm], folder)
+                 *INCLUDES, generated, *cores, "-lm", "-o", wasm], folder)
             check(label + " Node/WASI", ["node", "--no-warnings", SDK / "tests/basic/run-wasi.mjs", wasm],
                   expected, folder)
         if opts.ack_sdk and corpus != "list":
@@ -155,10 +174,11 @@ def qualify(language, tree, opts, work):
                     continue
                 emit("c89", target)
                 image = folder / ("app.com" if model == cpm else "app.out")
-                run([ack / "bin/ack", "-m" + model, "-.c", *INCLUDES, "-o", image, generated, CORE],
+                run([ack / "bin/ack", "-m" + model, "-.c", *INCLUDES, "-o", image, generated, *cores],
                     folder, env=dict(os.environ, ACKDIR=str(ack)))
                 check(label + " ACK " + model, [runner, image], expected, folder)
-    success("crisp.sort", "crisp" + language, CORE, FIXTURES[language], __file__)
+    if not opts.combined:
+        success("crisp.sort", "crisp" + language, CORE, FIXTURES[language], __file__)
 
 
 def browser(trees, opts, work):
@@ -179,19 +199,27 @@ def browser(trees, opts, work):
             inputs["include/crisp/" + name] = SDK / "include/crisp" / name
         for name in ("sort-interpreter.c", "sort-arguments.h", "search-number.h"):
             inputs[name] = SDK / "bindings/logo" / name
+        flags = ["--with-crisplib-sort"]
+        if opts.combined:
+            flags.extend(["--with-crisplib-search", "--with-crisplib-crc16"])
+            for name in ("search", "crc16"):
+                inputs[name + ".c"] = SDK / f"c/core/{name}.c"
+            inputs["include/crisp/crc16.h"] = SDK / "include/crisp/crc16.h"
+            for name in ("interpreter.c", "parts.h", "search-interpreter.c", "search-arguments.h"):
+                inputs[name] = SDK / "bindings/logo" / name
         for name, supplier in inputs.items():
             target = tree / "core/crisplib" / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(supplier, target)
-        run(["python3", "scripts/build_wasm.py", "--with-crisplib-sort", "--emcc", opts.emcc,
+        run(["python3", "scripts/build_wasm.py", *flags, "--emcc", opts.emcc,
              "--work-dir", work / "link", "--output", web / "runtime"], tree)
         receipt = json.loads((web / "runtime/build.json").read_text())
         digests = {item["path"]: item["sha256"] for item in receipt["inputs"]}
         for name, supplier in inputs.items():
             if digests.get("core/crisplib/" + name) != hashlib.sha256(supplier.read_bytes()).hexdigest():
                 raise RuntimeError("missing or incorrect browser runtime source: " + name)
-    cases = [(language, source(language, caller, "standalone"), expected, False)
-             for language in trees for _, caller, expected in programs(language)]
+    cases = [(language, source(language, caller, "standalone", opts.combined), expected, False)
+             for language in trees for _, caller, expected in programs(language, opts.combined)]
     runner["run_workers"](public, cases, opts.chromium)
 
 
@@ -203,6 +231,8 @@ def main():
     parser.add_argument("--cc", default=os.environ.get("CC", "clang"))
     parser.add_argument("--clang-dispatch", action="store_true")
     parser.add_argument("--browser", action="store_true")
+    parser.add_argument("--combined", action="store_true",
+                        help="run one application using CRC, search and sort with all three enabled")
     opts = parser.parse_args()
     if not (opts.basic or opts.logo):
         parser.error("supply --basic or --logo")

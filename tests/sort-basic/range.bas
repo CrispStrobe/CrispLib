@@ -9,4 +9,6 @@
 90 clfirst%=-1:GOSUB 62000:PRINT ;clstatus%
 100 clfirst%=3:cllimit%=2:GOSUB 62000:PRINT ;clstatus%
 110 cln%=5:clfirst%=0:cllimit%=3:GOSUB 62000:PRINT ;clstatus%
-120 END
+120 cln%=4:cldata%(3)=-2:clfirst%=1:cllimit%=-32768:GOSUB 62000
+130 PRINT ;clstatus%:PRINT ;cldata%(3)
+140 END

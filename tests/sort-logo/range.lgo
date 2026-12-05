@@ -27,3 +27,7 @@ clsort 2 2 1
 print :clstatus
 clsort 2 0 3
 print :clstatus
+make "right.h 127
+clsort 2 1 -32767
+print :clstatus
+print :right.h
