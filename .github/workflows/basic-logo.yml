@@ -123,7 +123,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: 7f6957909b2c0a8f1c0ede612a50c3407dafff36
+          ref: f1f14810281800cf052ed12cd3cc493911e17af7
           path: checkouts/installed-logo
           persist-credentials: false
       - name: Run the decoder and JSON tokenizer through the installed frontends and browser packages

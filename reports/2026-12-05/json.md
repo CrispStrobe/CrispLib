@@ -48,5 +48,5 @@ The four GitHub workflows prepare pinned toolchains and run independent replays 
 | --- | --- |
 | CrispLib | [Supplier PR #6](https://github.com/CrispStrobe/CrispLib/pull/6), based on [hex decoder PR #5](https://github.com/CrispStrobe/CrispLib/pull/5) |
 | CrispBASIC | [Frontend and Wasm PR #98](https://github.com/CrispStrobe/crispbasic/pull/98), revision [08fc8458](https://github.com/CrispStrobe/crispbasic/commit/08fc845839ec54779753560eea2d33f7e530b5e9) |
-| CrispLogo | [Compiler, interpreter and browser PR #41](https://github.com/CrispStrobe/CrispLogo/pull/41), revision [7f695790](https://github.com/CrispStrobe/CrispLogo/commit/7f6957909b2c0a8f1c0ede612a50c3407dafff36) |
+| CrispLogo | [Compiler, interpreter and browser PR #41](https://github.com/CrispStrobe/CrispLogo/pull/41), revision [f1f14810](https://github.com/CrispStrobe/CrispLogo/commit/f1f14810281800cf052ed12cd3cc493911e17af7) |
 | Brickwright | [Installed worker PR #2304](https://github.com/CrispStrobe/brickwright/pull/2304), revision [7087be80](https://github.com/CrispStrobe/brickwright/commit/7087be80448fdd8f6658e7197be5462d5b184056) |
