@@ -44,6 +44,15 @@ var $builtinmodule = function () {
             }
             return Sk.builtin.none.none$;
         }),
+        prng_next: new Sk.builtin.func(function (state) {
+            Sk.builtin.pyCheckArgsLen("prng_next", arguments.length, 1, 1);
+            if (!Sk.builtin.checkInt(state) || state instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("state must be an integer");
+            }
+            // Skulpt returns a decimal string for integers beyond the safe Number range.
+            var value = Sk.builtin.asnum$(state);
+            return new Sk.builtin.int_(Number.isInteger(value) ? self.crispLib.prngNext(value) : 0);
+        }),
         crc16_byte: new Sk.builtin.func(function (state, octet) {
             Sk.builtin.pyCheckArgsLen("crc16_byte", arguments.length, 2, 2);
             return new Sk.builtin.int_(self.crispLib.crc16Byte(
