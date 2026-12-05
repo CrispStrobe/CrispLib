@@ -7,7 +7,7 @@ var expected: uint8[16];
 var status: uint8;
 var written: uint16;
 sub Probe(length: uint16, capacity: uint16, wantStatus: uint8, count: uint16) is
-    var i: uint16 := 0;
+    var i: uint8 := 0;
     while i < @sizeof dest loop
         dest[i] := 210;
         i := i + 1;
@@ -17,7 +17,7 @@ sub Probe(length: uint16, capacity: uint16, wantStatus: uint8, count: uint16) is
     i := 0;
     while i < @sizeof dest loop
         var want: uint8 := 210;
-        if i < count then want := expected[i]; end if;
+        if (i as uint16) < count then want := expected[i]; end if;
         if dest[i] != want then ExitWithError(); end if;
         i := i + 1;
     end loop;
