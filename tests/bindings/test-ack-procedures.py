@@ -49,7 +49,7 @@ class Declarations(unittest.TestCase):
 
     def test_compiled_adapter_signatures(self):
         bindings = ROOT / 'bindings/ack'
-        for module, adapter in [('crc16', 'crc'), ('search', 'search'), ('sort', 'sort'), ('prng', 'prng')]:
+        for module, adapter in [('crc16', 'crc'), ('hex', 'hex'), ('search', 'search'), ('sort', 'sort'), ('prng', 'prng')]:
             with self.subTest(module=module):
                 subprocess.run([os.environ.get('CC', 'clang'), '-std=c89', '-pedantic-errors',
                                 '-Wall', '-Werror', '-I', str(ROOT / 'include'), '-include',

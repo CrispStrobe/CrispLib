@@ -9,6 +9,13 @@
         "clcrcblock": [["hi", "octet", "inout"], ["lo", "octet", "inout"], ["bytes", "block", "in"], ["length", "index", "in"], ["status", "status", "out"]]
       }
     },
+    "hex": {
+      "definition": "CrispHex",
+      "block": ["clhexdata", "Block", "octet"],
+      "procedures": {
+        "clhexdecode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
+      }
+    },
     "prng": {
       "definition": "CrispPRNG",
       "functions": {
