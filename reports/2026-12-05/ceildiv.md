@@ -16,6 +16,8 @@ The BASIC and Logo consumer workflows pin [the supplier replay and SDK inputs](h
 
 The hosted BASIC and Logo workflow now replays ceiling division against [CrispLogo 31feccd](https://github.com/CrispStrobe/CrispLogo/commit/31feccd65fb48eacc675d060e1fca262cba9f713), which reconciles #76 with concurrent main changes, including date validation and browser compiler package checks. The immutable revision in the table above and the execution records below remain the original tested snapshot; this follow-up pin requires fresh hosted qualification. No new execution result is claimed here.
 
+A second reconciliation with the now-merged integer-square-root frontend preserves both providers and their browser/package checks. The current workflow pin is [CrispLogo 827c314](https://github.com/CrispStrobe/CrispLogo/commit/827c3144035dbae424cbce84c0a3d2ffbf763f85). Hosted qualification of this revision is pending; the original execution receipts are unchanged.
+
 ## Executions
 
 | Route | Verified behavior |

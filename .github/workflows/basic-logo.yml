@@ -385,7 +385,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: 31feccd65fb48eacc675d060e1fca262cba9f713
+          ref: 827c3144035dbae424cbce84c0a3d2ffbf763f85
           path: checkouts/ceildiv-logo
           persist-credentials: false
       - name: Run ceildiv through both installed compilers, interpreters and browser packages
