@@ -7,6 +7,10 @@ button, and A5 (19) and A4 (18) are SCL and SDA. The I²C fixture uses 4.7 kΩ
 pull-ups to its supply. The motor fixture uses D9, D4 and D5 for the L293D
 enable and two inputs. [CrispLib in Brickwright](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB.md)
 
+[Execution routes and platform coverage](circuit-platforms.md) ·
+[L293D source map, wiring, and complete examples in all five languages](l293d.md) ·
+[API examples by peripheral](circuit-api-examples.md)
+
 ## Consumer bindings
 
 | Consumer | Calling convention |
@@ -49,6 +53,16 @@ instances by passing the bus and address on each operation. The SPI selector is 
 | 23 | intensity | Initialize a MAX7219 raw eight-row display at intensity 0–15. |
 | 24 | MAX7219 register, octet | Update a row or display control register. |
 | 25 | channel, single-ended flag | Read MCP3008 channel 0–7 in single-ended (1) or pseudo-differential (0) mode. |
+| 26 | SCL, SDA, address | Start BH1750 continuous H-resolution mode and wait 180 ms at the default MTreg. |
+| 27 | SCL, SDA, address | Read a whole-lux BH1750 measurement and cache it. |
+| 28 | byte index | Return byte 0 (low) or byte 1 (high) from the valid cached BH1750 sample. Combine with `lo + 256*hi` in a wide integer. |
+| 29 | SCL, SDA, selector | Read AS5600 data. Select 0 raw angle, 1 filtered angle, 2 magnet status, 3 AGC, or 4 magnitude. |
+| 30 | SCL, SDA, address | Initialize a 128×64 SSD1306 in page mode with the internal charge pump. |
+| 31 | SCL × 128 + SDA, address, page × 128 + column, octet | Write a vertical eight-pixel SSD1306 byte, bit 0 at the top. |
+| 32 | SCL, SDA, address | Identify BMP280, select normal ×1 pressure/temperature sampling and wait 10 ms. |
+| 33 | SCL, SDA, address | Read the BMP280 trim registers and a coherent raw sample, then cache the compensated readings. |
+| 34 | selector | Read cached BMP280 temperature in centidegrees plus 4000 (0), or pressure in decapascals (1). |
+| 35 | pin, high milliseconds, frame count | Emit 20 ms RC servo frames with either 1 ms or 2 ms high pulses. Configure the pin as an output. |
 
 Command success is 0. Read operations return their documented value.
 `-1` denotes invalid arguments, `-5` unavailable EM transport, `-3` an
@@ -110,3 +124,11 @@ The new drivers follow the manufacturer's serial timing and register formats.
 · [Microchip AT24C02C](https://ww1.microchip.com/downloads/en/DeviceDoc/AT24C01C-AT24C02C-AT24C04C-AT24C08C-Data-Sheet-20006141A.pdf)
 · [Analog Devices MAX7219](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf)
 · [Microchip MCP3008](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/MCP3004-MCP3008-Data-Sheet-DS20001295.pdf)
+
+
+The environmental and display drivers follow [ROHM BH1750FVI Rev. C](https://cdn.velleman.eu/downloads/29/infosheets/bh1750fvi-e_datasheet.pdf),
+[Bosch BMP280 Rev. 1.26](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf),
+[ams OSRAM AS5600 DS000365](https://ams-osram.com/products/sensors/position-sensors/ams-as5600-position-sensor),
+and [Solomon Systech SSD1306 Rev. 1.1](https://cdn.sparkfun.com/assets/b/2/f/3/8/SSD1306.pdf).
+The servo uses 50 Hz framing. The saved fixture maps 1 ms and 2 ms to its
+endpoints, and physical servo calibration varies by part. [Parallax standard servo](https://www.parallax.com/products/parallax-standard-servo)

@@ -93,10 +93,39 @@ the MCP3008 timing fix at bw-board `a334bedb`. Native C89 vectors passed
 for the exact RTC, DAC, EEPROM and SPI frames.
 [Bindings and transport limits](docs/circuit-peripherals.md)
 
-Next qualify a register-oriented environmental sensor on combined I²C, an
-SSD1306 variant with a bounded image buffer, and a timed actuator or
-pulse sensor. Physical boards and additional execution models require
-their own qualification.
+### Third five-library batch
+
+| Library | ACK EM BASIC | CrispBASIC | CrispLogo | Cowgol | ACK Pascal | Electrical acceptance |
+| --- | --- | --- | --- | --- | --- | --- |
+| BH1750 | Pass | Pass | Pass | Pass | Pass | ADDR high, cycle settle delay, 40,000 lx decoded from the two-byte measurement, NACK |
+| AS5600 | Pass | Pass | Pass | Pass | Pass | 270° raw and filtered readings, magnet status, AGC and magnitude, repeated START |
+| SSD1306 | Pass | Pass | Pass | Pass | Pass | Initialization, page-addressed pixel bytes, last address in page 7 and invalid bounds |
+| BMP280 | Pass | Pass | Pass | Pass | Pass | SDO high, chip ID, trim reads, −12.50 °C and 98,760 Pa, cache invalidation on NACK |
+| RC servo | Pass | Pass | Pass | Pass | Pass | 1 ms and 2 ms high pulses in 20 ms frames, measured shaft movement and Stop |
+
+The offline replay exercises 75 device/language cells, 45 Stop cases,
+five missing-pull-up cases and one ACK instruction limit. The earlier 76
+cases are included. Each has an editable Code Examples variant. The
+five L293D guide programs also run in the same wired Circuit.
+[API examples](docs/circuit-api-examples.md)
+
+### Firmware adapters and physical qualification
+
+| Platform family | First electrical qualification | Work remaining |
+| --- | --- | --- |
+| Pico/RP2040 and RP2350 | CrispBASIC's compiled RP2040 L293D example runs on the bw-board CPU adapter and drives a solved circuit. | Add ACK Pascal, ACK BASIC, Logo and Cowgol routes, qualify RP2350 separately, and link bounded I²C/SPI transports against the same wired fixtures. |
+| Z80/CP/M | ACK Pascal drives a 74HC374 latch on port 0x40 at 7.3728 MHz, with a solved L293D and motor. | Add the other compilers and other explicit board maps. Add input and clock primitives before admitting buses or timed sensors. |
+| AVR and Arduino | The wired Uno host matrix is complete. | Qualify standalone firmware per profile. The native Uno BASIC motor test exposed a procedure/runtime failure on the AVR target. Confirm SRAM and stack requirements. |
+| 6502 and 65C02 | The board catalog has VIA-backed GPIO profiles. | Qualify each pinned VIA and register map with a compiled L293D program, then add bus primitives. |
+| STM32, 8051/STC, ESP8266 and ESP32, nRF51/52, SAMD and newer MCU targets | Logical board profiles and CPU simulators are available on selected targets. | Build hardware bindings for each GPIO/timer implementation, and test transports through named CPU-backed circuits. |
+| 8080, x86, 68k, and other retro or hosted profiles | Platform ports use their own I/O device, bus timing and runtime ABI. | Add a hardware map or a separately named host bridge per deployment. Qualify linked binaries and pin behavior. |
+
+For a new firmware port, start with safe motor ordering and GPIO, then
+add monotonic time and test cancellation or reset. Follow with I²C
+combined transfers, SPI mode 0 and capture. Replay the five consumers per
+supported board route, recording compiler, firmware image and engine pin.
+Physical measurements require the named boards and matching wired parts.
+[Platform notes and replay commands](docs/circuit-platforms.md)
 
 ### Delivery order
 

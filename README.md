@@ -49,9 +49,10 @@ The [catalog](abi/modules) identifies one executable fixture and replay per modu
 
 ## Circuit peripheral libraries
 
-Ten libraries run through Brickwright's wired Uno Circuit in **ACK EM BASIC,
+Fifteen libraries run through Brickwright's wired Uno Circuit in **ACK EM BASIC,
 CrispBASIC, CrispLogo, Cowgol, and ACK Pascal**. Open a CrispLib lesson in
 **Code Examples**, select a language variant, then choose **Run in Circuit**.
+From the Circuit editor, open **Examples → CrispLib Code Examples**.
 The examples provide editable source and wire the corresponding device.
 
 | Library | Qualified behavior |
@@ -66,6 +67,11 @@ The examples provide editable source and wire the corresponding device.
 | AT24C02 EEPROM | Random byte reads, byte writes across the address range, and hardware write protect |
 | MAX7219 LED matrix | Set intensity and scan range, write all eight rows, and select shutdown or display test |
 | MCP3008 ADC | Read single-ended and pseudo-differential inputs as 10-bit codes |
+| BH1750 ambient light sensor | Continuous high-resolution sampling, address strap, whole-lux conversion |
+| AS5600 angle sensor | Raw and filtered angle registers, magnet status, AGC, and magnitude |
+| SSD1306 OLED | Initialize a 128×64 I²C display and write bounded page spans |
+| BMP280 environmental sensor | Trim-based temperature and pressure compensation, including subzero temperature |
+| RC servo | Bounded 20 ms frames, measured 1 ms and 2 ms high times, and simulated shaft travel |
 
 The simulator checks actual GPIO levels, I²C transactions and SPI frames.
 The compiled Circuit routes use ACK EM44. CrispBASIC uses its restricted browser
@@ -73,6 +79,8 @@ interpreter. For source-level use, see the [Circuit bindings, pin maps,
 and return codes](docs/circuit-peripherals.md). For native C, see
 the [GPIO API](docs/gpio.md), [I²C header](include/crisp/i2c_peripherals.h),
 and [SPI header](include/crisp/spi_peripherals.h).
+[API examples for every peripheral](docs/circuit-api-examples.md) ·
+[Platform and hardware-adapter coverage](docs/circuit-platforms.md) ·
 [Qualification matrix and remaining device work](PLAN.md#circuit-peripherals-for-the-five-language-consumers)
 
 ### Editable Pascal checksum on ACK EM44

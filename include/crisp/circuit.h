@@ -29,7 +29,17 @@ enum crisp_circuit_service {
     CL_CIRCUIT_SPI_PINS,      /* clk, mosi, cs, miso (127=transmit-only) */
     CL_CIRCUIT_MATRIX_INIT,   /* intensity */
     CL_CIRCUIT_MATRIX_WRITE,  /* register, octet */
-    CL_CIRCUIT_ADC_READ       /* channel, single-ended flag */
+    CL_CIRCUIT_ADC_READ,      /* channel, single-ended flag */
+    CL_CIRCUIT_LIGHT_START,   /* scl, sda, address */
+    CL_CIRCUIT_LIGHT_READ,    /* scl, sda, address; cache whole lux */
+    CL_CIRCUIT_LIGHT_BYTE,    /* 0=low, 1=high */
+    CL_CIRCUIT_ANGLE_READ,    /* scl, sda, selector */
+    CL_CIRCUIT_OLED_INIT,     /* scl, sda, address */
+    CL_CIRCUIT_OLED_PUT,      /* scl*128+sda, address, page*128+column, octet */
+    CL_CIRCUIT_BMP_START,     /* scl, sda, address */
+    CL_CIRCUIT_BMP_READ,      /* scl, sda, address; cache compensated sample */
+    CL_CIRCUIT_BMP_FIELD,     /* 0=centidegrees+4000, 1=decapascals */
+    CL_CIRCUIT_SERVO          /* pin, high milliseconds, frames */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

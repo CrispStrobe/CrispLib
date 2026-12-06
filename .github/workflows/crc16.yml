@@ -30,6 +30,10 @@ jobs:
         run: |
           cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/i2c_peripherals.c c/core/spi_peripherals.c tests/serial-c/check.c -o "$RUNNER_TEMP/crisp-serial"
           "$RUNNER_TEMP/crisp-serial"
+      - name: Verify C89 sensors, OLED and servo drivers
+        run: |
+          cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/circuit_devices.c tests/devices-c/check.c -o "$RUNNER_TEMP/crisp-devices"
+          "$RUNNER_TEMP/crisp-devices"
       - run: python3 tools/test-calendar-core.py
       - run: python3 tools/test-ceildiv-core.py
       - run: python3 tools/test-isqrt-core.py

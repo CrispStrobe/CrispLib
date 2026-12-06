@@ -2,6 +2,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <crisp/circuit.h>
+#include <crisp/circuit_devices.h>
 #include <crisp/gpio.h>
 #include <crisp/hd44780.h>
 #include <crisp/i2c_peripherals.h>
@@ -164,6 +165,10 @@ static struct spi_pins selected_spi;
 static int spi_ready;
 static unsigned char rtc_fields[CRISP_RTC_FIELDS];
 static int rtc_ready;
+static unsigned lux;
+static int lux_ready;
+static struct crisp_bmp280_sample bmp;
+static int bmp_ready;
 
 static int spi_transfer(void *context, const unsigned char *output, unsigned char *input, int count)
 {
@@ -198,6 +203,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     struct crisp_i2c_byte_bus bus;
     struct crisp_i2c_bus extended;
     int status, temperature;
+    unsigned char octet;
 
     /* Narrow values before marshalling, even when the guest has wide ints. */
     if (a < 0 || a > 32767 || b < 0 || b > 32767 || c < 0 || c > 32767 || d < 0 || d > 32767)
@@ -273,6 +279,41 @@ int clcircuit(int service, int a, int b, int c, int d)
         return c || d ? INVALID : crisp_max7219_write(&spi_bus, a, b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? INVALID : crisp_mcp3008_read(&spi_bus, a, b);
+    case CL_CIRCUIT_LIGHT_START:
+        return d ? INVALID : crisp_bh1750_start(&extended, c);
+    case CL_CIRCUIT_LIGHT_READ:
+        lux_ready = 0;
+        if (d) return INVALID;
+        status = crisp_bh1750_lux(&extended, c, &lux);
+        lux_ready = status == 0;
+        return status;
+    case CL_CIRCUIT_LIGHT_BYTE:
+        return !lux_ready || a > 1 || b || c || d ? INVALID :
+            (int)(a ? lux >> 8 : lux & 255U);
+    case CL_CIRCUIT_ANGLE_READ:
+        return d ? INVALID : crisp_as5600_read(&extended, c);
+    case CL_CIRCUIT_OLED_INIT:
+        return d ? INVALID : crisp_ssd1306_init(&extended, c);
+    case CL_CIRCUIT_OLED_PUT:
+        if (d > 255) return INVALID;
+        pins.scl = a / 128;
+        pins.sda = a % 128;
+        octet = (unsigned char)d;
+        return crisp_ssd1306_page(&extended, b, c / 128, c % 128, &octet, 1);
+    case CL_CIRCUIT_BMP_START:
+        return d ? INVALID : crisp_bmp280_start(&extended, c);
+    case CL_CIRCUIT_BMP_READ:
+        bmp_ready = 0;
+        if (d) return INVALID;
+        status = crisp_bmp280_read(&extended, c, &bmp);
+        bmp_ready = status == 0;
+        return status;
+    case CL_CIRCUIT_BMP_FIELD:
+        return !bmp_ready || a > 1 || b || c || d ? INVALID :
+            (a ? (int)bmp.decapascals : bmp.centidegrees + 4000);
+    case CL_CIRCUIT_SERVO:
+        status = crisp_servo_duty(b);
+        return status < 0 || d ? INVALID : pulse_train(a, status, 20, c);
     default: return INVALID;
     }
 }
