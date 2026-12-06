@@ -346,5 +346,35 @@ jobs:
             "$RUNNER_TEMP/browser-test/bin/python" tools/test-hex_encode-basic-logo.py "${args[@]}" "${extra[@]}" \
               --browser --basic-wasm checkouts/merged-hex-basic/.build/wasm
           done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 60ec96b91a32f59d8680f313c05d1315bd9a6e13
+          path: checkouts/isqrt-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 18e2c18702803fcb6db642e34de43a2501673fab
+          path: checkouts/isqrt-logo
+          persist-credentials: false
+      - name: Run isqrt through both installed compilers, interpreters and browser packages
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_GCD_ROOT: ${{ github.workspace }}
+          CRISPLIB_ISQRT_ROOT: ${{ github.workspace }}
+        run: |
+          node checkouts/isqrt-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/isqrt-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          common=(--emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s"
+                  --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU")
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-isqrt-basic.py "${common[@]}" \
+            --basic checkouts/isqrt-basic --basic-native checkouts/isqrt-basic/.build/crispbasic-native \
+            --clang-dispatch --basic-wasm checkouts/isqrt-basic/.build/wasm
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-isqrt-logo.py "${common[@]}" \
+            --logo checkouts/isqrt-logo --browser
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require crispbasic crisplogo

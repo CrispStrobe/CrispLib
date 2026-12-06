@@ -63,6 +63,12 @@
         "clinifield": [["source", "block", "in"], ["length", "index", "in"], ["capacity", "index", "in"], ["field", "i16", "in"], ["result", "status", "out"]]
       }
     },
+    "isqrt": {
+      "definition": "CrispISqrt",
+      "functions": {
+        "clisqrt": {"parameter": "value", "type": "integer", "returns": "integer"}
+      }
+    },
     "json": {
       "definition": "CrispJSON",
       "block": ["cljsondata", "Text", "octet"],

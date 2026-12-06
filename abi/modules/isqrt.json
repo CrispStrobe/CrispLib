@@ -1,0 +1,93 @@
+{
+  "id": "crisp.isqrt",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/isqrt.c",
+  "header": "crisp/isqrt.h",
+  "includeDirectory": "include",
+  "algorithm": "integer-square-root",
+  "invalidOperandResult": -1,
+  "heapBytes": 0,
+  "symbols": {
+    "scalar": "cl_isqrt"
+  },
+  "qualificationInputs": "abi/qualification/crisp.isqrt.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/isqrt-c/check.c",
+      "replay": "tools/test-isqrt-core.py",
+      "providers": [
+        "c89"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/isqrt-ack/check.p",
+      "replay": "tools/test-isqrt-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-scalar"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/isqrt-ack/check.mod",
+      "replay": "tools/test-isqrt-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/isqrt-ack/check.bas",
+      "replay": "tools/test-isqrt-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/isqrt-cowgol/isqrt.cow",
+      "replay": "tools/test-isqrt-cowgol.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/isqrt-basic/check.bas",
+      "replay": "tools/test-isqrt-basic.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/isqrt-logo/check.lgo",
+      "replay": "tools/test-isqrt-logo.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/isqrt-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/isqrt-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    }
+  },
+  "operands": [
+    "value"
+  ],
+  "resultRange": [
+    0,
+    181
+  ],
+  "inputRange": [
+    0,
+    32767
+  ]
+}

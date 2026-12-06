@@ -30,6 +30,10 @@ The first five modules reached `main` through the [CRC integration](https://gith
 - **Pascal packages.** The ACK EM44 standalone CRC package and Brickwright lesson shared a 2,912-byte editable source. The C89-backed package reproduced the original and edited checksum with a provider-capable ACK compiler. Reopening the edited project in Chromium reproduced the result. The supplier route schema and Pascal-P5 CRC replay were developed on this stack. [Standalone package](https://github.com/CrispStrobe/CrispLib/pull/13) · [C89 package](https://github.com/CrispStrobe/CrispLib/pull/14) · [Route catalog](https://github.com/CrispStrobe/CrispLib/pull/15) · [P5 replay](https://github.com/CrispStrobe/CrispLib/pull/16) · [Edited project replay](https://github.com/CrispStrobe/brickwright/pull/2322)
 - **Hexadecimal output.** The proposed encoder passed round trips through all nine APIs. Native and offline browser-hosted Pascal-P5 compiled the same standalone Pascal programs to byte-identical P-code. The direct CP/M-80 sample grew by 501 image bytes and 28 measured stack bytes. [Pinned encoder report](https://github.com/CrispStrobe/CrispLib/blob/95d842b51456cfff1761de0c7101e833bf8b7c12/reports/2026-12-05/hex_encode.md)
 
+### Integer square root qualification on PR #23
+
+C89 and standalone Pascal now have a checked floor root for inputs 0 through 32,767. Nine consumers executed it. The native and disconnected-browser Pascal-P5 compilers produced the same P-code for the vector table and the edited caller. The full 16-module matrix records 144 verified pairs. [Test report and frontend pins](reports/2026-12-05/isqrt.md) · [Supplier PR](https://github.com/CrispStrobe/CrispLib/pull/23)
+
 ### Five modules combined in PR #12
 
 [PR #12](https://github.com/CrispStrobe/CrispLib/pull/12) carries five modules that were qualified on separate branches. The local ACK runs of the combined C, Modula-2, BASIC and Pascal programs call all of them in one process on EM22 and EM44.

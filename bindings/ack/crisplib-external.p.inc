@@ -8,6 +8,7 @@
 #include "hex-external.p.inc"
 #include "hexencode-external.p.inc"
 #include "ini-external.p.inc"
+#include "isqrt-external.p.inc"
 #include "json-external.p.inc"
 #include "popcount16-external.p.inc"
 #include "prng-external.p.inc"

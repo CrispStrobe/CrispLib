@@ -65,6 +65,8 @@ for (const [name, file] of Object.entries({
     crc8Py: path.join(root, 'tests/crc8-brickwright/check.py'),
     calendarJs: path.join(root, 'tests/calendar-brickwright/check.js'),
     calendarPy: path.join(root, 'tests/calendar-brickwright/check.py'),
+    isqrtJs: path.join(root, 'tests/isqrt-brickwright/check.js'),
+    isqrtPy: path.join(root, 'tests/isqrt-brickwright/check.py'),
     gcdJs: path.join(root, 'tests/gcd-brickwright/check.js'),
     gcdPy: path.join(root, 'tests/gcd-brickwright/check.py'),
     hex_encodeJs: path.join(root, 'tests/hex_encode-brickwright/check.js'),
@@ -110,6 +112,10 @@ const calendarFile = await fs.readFile(path.join(root, 'tests/vectors/calendar.t
 const calendarVectors = calendarFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.calendarJs = 'const calendarVectors = ' + JSON.stringify(calendarVectors) + ';\n' + fixtures.calendarJs;
 fixtures.calendarPy = 'calendar_vectors = ' + JSON.stringify(calendarVectors) + '\n' + fixtures.calendarPy;
+const isqrtFile = await fs.readFile(path.join(root, 'tests/vectors/isqrt.tsv'), 'utf8');
+const isqrtVectors = isqrtFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.isqrtJs = 'const vectors = ' + JSON.stringify(isqrtVectors) + ';\n' + fixtures.isqrtJs;
+fixtures.isqrtPy = 'vectors = ' + JSON.stringify(isqrtVectors) + '\n' + fixtures.isqrtPy;
 const gcdFile = await fs.readFile(path.join(root, 'tests/vectors/gcd.tsv'), 'utf8');
 const gcdVectors = gcdFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').slice(1).map(Number));
 fixtures.gcdJs = 'const vectors = ' + JSON.stringify(gcdVectors) + ';\n' + fixtures.gcdJs;
@@ -202,6 +208,7 @@ try {
             ['base64_encodeJs', javascript], ['base64_encodePy', python],
             ['crc8Js', javascript], ['crc8Py', python],
             ['calendarJs', javascript], ['calendarPy', python],
+            ['isqrtJs', javascript], ['isqrtPy', python],
             ['gcdJs', javascript], ['gcdPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
@@ -226,6 +233,9 @@ try {
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.calendar',
                 'brickwright-' + language, 'c/core/calendar.c', 'tests/calendar-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.isqrt',
+                'brickwright-' + language, 'c/core/isqrt.c', 'tests/isqrt-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.gcd',
                 'brickwright-' + language, 'c/core/gcd.c', 'tests/gcd-brickwright/' + fixture,
