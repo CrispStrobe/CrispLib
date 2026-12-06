@@ -1,0 +1,87 @@
+{
+  "id": "crisp.calendar",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/calendar.c",
+  "header": "crisp/calendar.h",
+  "includeDirectory": "include",
+  "calendar": "proleptic-gregorian",
+  "minYear": 1,
+  "maxYear": 9999,
+  "minMonth": 1,
+  "maxMonth": 12,
+  "invalidScalarResult": 0,
+  "heapBytes": 0,
+  "symbols": {
+    "checked": "cl_days_in_month",
+    "scalar": "cl_calendar_days"
+  },
+  "qualificationInputs": "abi/qualification/crisp.calendar.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/calendar-c/check.c",
+      "replay": "tools/test-calendar-core.py",
+      "providers": [
+        "c89"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/calendar-ack/check.p",
+      "replay": "tools/test-calendar-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-scalar"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/calendar-ack/check.mod",
+      "replay": "tools/test-calendar-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/calendar-ack/check.bas",
+      "replay": "tools/test-calendar-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/calendar-cowgol/calendar.cow",
+      "replay": "tools/test-calendar-cowgol.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/calendar-basic/check.bas",
+      "replay": "tools/test-calendar-basic.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/calendar-logo/check.lgo",
+      "replay": "tools/test-calendar-logo.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/calendar-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/calendar-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    }
+  }
+}

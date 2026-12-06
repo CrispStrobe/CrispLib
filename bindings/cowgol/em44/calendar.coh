@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+sub ClDaysInMonth(year: int32, month: int32): (days: int32) is
+    @asm "loe ", month;
+    @asm "loe ", year;
+    @asm "cal $cl_calendar_days";
+    @asm "asp 8";
+    @asm "lfr 4";
+    @asm "ste ", days;
+end sub;

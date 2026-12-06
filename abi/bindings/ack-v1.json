@@ -1,6 +1,12 @@
 {
   "version": 1,
   "modules": {
+    "calendar": {
+      "definition": "CrispCalendar",
+      "functions": {
+        "clmonthdays": {"parameters": ["year", "month"], "type": "integer", "returns": "integer"}
+      }
+    },
     "base64": {
       "definition": "CrispBase64",
       "block": ["clb64data", "Block", "octet"],
@@ -23,11 +29,30 @@
         "clcrcblock": [["hi", "octet", "inout"], ["lo", "octet", "inout"], ["bytes", "block", "in"], ["length", "index", "in"], ["status", "status", "out"]]
       }
     },
+    "crc8": {
+      "definition": "CrispCRC8",
+      "functions": {
+        "clcrc8": {"parameters": ["state", "octet"], "type": "integer", "returns": "integer"}
+      }
+    },
+    "gcd": {
+      "definition": "CrispGCD",
+      "functions": {
+        "clgcd": {"parameters": ["a", "b"], "type": "integer", "returns": "integer"}
+      }
+    },
     "hex": {
       "definition": "CrispHex",
       "block": ["clhexdata", "Block", "octet"],
       "procedures": {
         "clhexdecode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
+      }
+    },
+    "hexencode": {
+      "definition": "CrispHexEnc",
+      "block": ["clhexencdata", "Block", "octet"],
+      "procedures": {
+        "clhexencode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
       }
     },
     "ini": {
@@ -45,6 +70,12 @@
       "procedures": {
         "cljsontokens": [["source", "block", "in"], ["length", "index", "in"], ["capacity", "index", "in"], ["result", "status", "out"]],
         "cljsontokenfield": [["source", "block", "in"], ["length", "index", "in"], ["tokenindex", "index", "in"], ["field", "index", "in"], ["result", "status", "out"]]
+      }
+    },
+    "popcount16": {
+      "definition": "CrispPop16",
+      "functions": {
+        "clpopcount16": {"parameters": ["high", "low"], "type": "integer", "returns": "integer"}
       }
     },
     "prng": {

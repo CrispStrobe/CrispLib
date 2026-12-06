@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+sub ClGCD(a: int32, b: int32): (resultValue: int32) is
+    if a < 0 or a > 32767 or b < 0 or b > 32767 then
+        resultValue := -1;
+        return;
+    end if;
+    var left := a as int16;
+    var right := b as int16;
+    var result: int16;
+    @asm "loe ", right;
+    @asm "loe ", left;
+    @asm "cal $crisp_gcd";
+    @asm "asp 4";
+    @asm "lfr 2";
+    @asm "ste ", result;
+    resultValue := result as int32;
+end sub;

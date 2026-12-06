@@ -30,4 +30,16 @@ The first five modules reached `main` through the [CRC integration](https://gith
 - **Pascal packages.** The ACK EM44 standalone CRC package and Brickwright lesson shared a 2,912-byte editable source. The C89-backed package reproduced the original and edited checksum with a provider-capable ACK compiler. Reopening the edited project in Chromium reproduced the result. The supplier route schema and Pascal-P5 CRC replay were developed on this stack. [Standalone package](https://github.com/CrispStrobe/CrispLib/pull/13) · [C89 package](https://github.com/CrispStrobe/CrispLib/pull/14) · [Route catalog](https://github.com/CrispStrobe/CrispLib/pull/15) · [P5 replay](https://github.com/CrispStrobe/CrispLib/pull/16) · [Edited project replay](https://github.com/CrispStrobe/brickwright/pull/2322)
 - **Hexadecimal output.** The proposed encoder passed round trips through all nine APIs. Native and offline browser-hosted Pascal-P5 compiled the same standalone Pascal programs to byte-identical P-code. The direct CP/M-80 sample grew by 501 image bytes and 28 measured stack bytes. [Pinned encoder report](https://github.com/CrispStrobe/CrispLib/blob/95d842b51456cfff1761de0c7101e833bf8b7c12/reports/2026-12-05/hex_encode.md)
 
+### Five modules combined in PR #12
+
+[PR #12](https://github.com/CrispStrobe/CrispLib/pull/12) carries five modules that were qualified on separate branches. The local ACK runs of the combined C, Modula-2, BASIC and Pascal programs call all of them in one process on EM22 and EM44.
+
+| Module | Result and evidence |
+| --- | --- |
+| Streaming CRC-8/SMBUS | All nine consumers executed the checked byte-step API. The C and standalone Pascal providers matched all 65,536 transitions against polynomial long division. On CP/M-80 the module added 161 image bytes and 18 measured stack bytes. [Report](reports/2026-12-05/crc8.md) |
+| Gregorian month length | February has 28 days in 1900 and 29 in 2000 for civil years 1–9999, in all nine consumer APIs, with measured ACK link costs. [Report](reports/2026-12-05/calendar.md) |
+| Integer GCD | `gcd(84,30)` gives 6 and `gcd(0,32767)` gives 32767 in all nine languages on the 15-bit profile. [Report](reports/2026-12-05/gcd.md) |
+| Lowercase hexadecimal encoder | All nine public entry points executed a round trip through the existing decoder. Pascal-P5 reproduced the standalone Pascal vectors natively and in disconnected Chromium. [Report](reports/2026-12-05/hex_encode.md) |
+| 16-bit population count | The two-octet API covers the full unsigned word on signed 16-bit frontends. The host C and both ACK Pascal providers passed exhaustive comparisons. The CP/M application added 195 image bytes and 16 measured stack bytes. [Report](reports/2026-12-05/popcount16.md) |
+
 The [original design and candidate surveys](https://github.com/CrispStrobe/CrispLib/blob/1e49185ba2e6a08053ace94a3a82daccec778f0f/PLAN.md) preserve the architectural rationale, library shortlist and earlier handoffs. Open work is in [PLAN.md](PLAN.md).

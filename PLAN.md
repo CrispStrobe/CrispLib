@@ -17,7 +17,7 @@ python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/base6
 
 | Continue the existing work | Next action |
 | --- | --- |
-| [CRC-8](https://github.com/CrispStrobe/CrispLib/pull/12), [Gregorian month length](https://github.com/CrispStrobe/CrispLib/pull/17), [GCD](https://github.com/CrispStrobe/CrispLib/pull/18), [hex encoder](https://github.com/CrispStrobe/CrispLib/pull/20), [population count](https://github.com/CrispStrobe/CrispLib/pull/21) | Check the supplier and its linked frontend PRs before editing. Reconcile intervening modules, rebuild any changed worker bundle and rerun CI on the revisions that will merge. |
+| [Five-module PR #12](https://github.com/CrispStrobe/CrispLib/pull/12): CRC-8, Gregorian month length, GCD, hex encoder and population count, folded from #12, #17, #18, #20 and #21 | Rebuild the Brickwright worker once from this revision and fold the matching Brickwright and frontend PRs onto it. Rerun CI on the revisions that will merge. |
 | [Base64 decoder pin repair](https://github.com/CrispStrobe/CrispLib/pull/19) | Replay the installed Logo decoder at the corrected immutable pin and record the result on the existing draft. |
 | [Integer square root branch](https://github.com/CrispStrobe/CrispLib/tree/work/isqrt-consumers) | Before extending integer math, compare its C, Pascal and Logo sources with current main. Run its vectors and identify missing consumer bindings before opening a supplier PR. |
 
