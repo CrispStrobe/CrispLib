@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "sdkManifestSha256": "336b6df098e54f79fe1b19b3516685a4890d1bdd0a6bca69ad2b348c82317f71",
+  "compilerRequest": {
+    "language": "pascal",
+    "target": "em44",
+    "optimize": 1,
+    "entrypoints": [
+      "checksum.p"
+    ],
+    "output": "checksum.out",
+    "pascalProvider": {
+      "schemaVersion": 1,
+      "id": "crisplib.crc16.c89",
+      "model": "em44",
+      "sources": [
+        "provider/crc_adapter.c",
+        "provider/crc16.c"
+      ]
+    }
+  },
+  "compilerPackageSha256": {
+    "manifest.json": "58bdc4dc423276846aa28354376552f98d40b35d7d3b9510e8e903a26e2acfe4",
+    "ack.mjs": "c7a21e702fb8fc505d762803cec9d74ea378e584b6cb14f1f5c13280534df6a0",
+    "runtime.mjs": "836e6ed032f9ab747285208408c728cf951b512dd858317fcada2dee9b7ea1b9"
+  },
+  "nativeDriverSha256": "b6c8ad1de41ffec86862b3cc6329132e3c18492b9338978deda7fcd2b9dd1dce",
+  "nativeInterpreterSha256": "15b97b5c2b1d64f82804099a205f292bcc489ddb2ddc641886e287158b31f87d",
+  "nativeArgs": [
+    "-mem44",
+    "-O1",
+    "-.p",
+    "-Iprovider/include",
+    "checksum.p",
+    "provider/crc_adapter.c",
+    "provider/crc16.c",
+    "-o",
+    "checksum.out"
+  ],
+  "chromium": {
+    "version": "151.0.7922.34",
+    "offlineWithOriginClosed": true,
+    "runs": [
+      {
+        "stdout": "10673\n",
+        "stderr": "",
+        "exitCode": 0,
+        "model": "em44",
+        "runner": {
+          "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+          "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+        },
+        "name": "original",
+        "bytes": 3509,
+        "imageSha256": "a57af92db7c3319a515dad638e4387f95a304ad2afb51470ccf27d94ba4f8509",
+        "sourceSha256": "d267ed7280d7149157ef17d87b9f68adf658e88c3b91140eb900792e3850909b"
+      },
+      {
+        "stdout": "14736\n",
+        "stderr": "",
+        "exitCode": 0,
+        "model": "em44",
+        "runner": {
+          "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+          "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+        },
+        "name": "edited",
+        "bytes": 3509,
+        "imageSha256": "6f438d228cb11a82a7ed26608cf70cbcb95056c7783d0de4134daf1c72a8ddb8",
+        "sourceSha256": "12ab53f14303f6098126da94aedcd5eaf98526a887fcd4158d9ee323161fff7a"
+      },
+      {
+        "stdout": "10673\n",
+        "stderr": "",
+        "exitCode": 0,
+        "model": "em44",
+        "runner": {
+          "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+          "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+        },
+        "name": "recovered",
+        "bytes": 3509,
+        "imageSha256": "a57af92db7c3319a515dad638e4387f95a304ad2afb51470ccf27d94ba4f8509",
+        "sourceSha256": "d267ed7280d7149157ef17d87b9f68adf658e88c3b91140eb900792e3850909b"
+      }
+    ],
+    "refusals": [
+      {
+        "name": "wrong model",
+        "code": "INVALID_REQUEST",
+        "message": "A Pascal C provider requires one Pascal main and the EM44 target and model"
+      },
+      {
+        "name": "missing provider source",
+        "code": "INVALID_REQUEST",
+        "message": "Provider sources must name supplied .c files under provider/"
+      }
+    ]
+  }
+}

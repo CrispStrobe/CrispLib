@@ -35,6 +35,7 @@ jobs:
       - run: python3 tests/bindings/test-ack-procedures.py
       - run: python3 tools/measure-crc16.py
       - run: python3 tests/catalog/test-coverage.py
+      - run: python3 tests/pascal/test-route-catalog.py
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require c
 

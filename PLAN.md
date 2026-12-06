@@ -38,11 +38,13 @@ Follow the existing stack in order. [#13](https://github.com/CrispStrobe/CrispLi
 
 | Task | Finish when |
 | --- | --- |
-| **CLIB-PAS-01** Integrate #15’s route catalog outside `abi/modules/`. | It validates engine, provider, model and hashes, rejects stale or incompatible rows, and preserves the nine-consumer catalog. |
+| **CLIB-PAS-01** Extend the qualified route catalog to another Pascal engine or model. | Add its descriptor, supplier execution receipt and exact image identity. Validate the package and reject the closest incompatible route. Preserve the nine-consumer catalog. |
 | **CLIB-PAS-02** Extend both CRC packages to EM22. | A relocated sample prints `10673` for `123456789` on native and Wasm-hosted EM22. Missing providers, wrong-model objects and oversized buffers each trigger the expected diagnostic. |
 | **CLIB-PAS-03** Integrate P5 from #16, then qualify one Pascual CRC program. | Record the emitted C dialect, runtime and executed checksum for Pascual, or the smallest failing source and diagnostic. Qualify P6/Pascaline and retro engines individually. |
 | **CLIB-PAS-04** Assemble a release manifest for each qualified package. | A clean offline install verifies hashes, notices, sizes and source maps. Corrupting a member fails verification. |
 | **CLIB-PAS-05** Replay the installed Pascal lesson after Brickwright pins the published provider-capable ACK package. | In disconnected Chromium, run `123456789`, edit the final digit to `8`, save the project and reopen in fresh storage. Require `10673` then `14736`, with the selected dialect and provider preserved. |
+
+Run `python3 tools/pascal_routes.py` to validate the [route catalog](abi/pascal-routes.json) for the standalone and C89 EM44 providers. Each entry binds the module ABI, dialect, provider, target and runner to compiler and image identities and an execution receipt. The [relocated package test](tests/pascal/test-em44-package.py) verifies both native images and checks that editing the caller changes the checksum from 10673 to 14736. The [Pascal-P5 qualification](https://github.com/CrispStrobe/CrispLib/pull/16) supplies a candidate for the next catalog entry once its caller, P-code and P-machine identities are recorded together.
 
 ## Later work, one PR per slice
 
