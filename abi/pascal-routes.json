@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "routes": [
+    {
+      "id": "crisp.crc16/1/ack/classical-pascal/crisplib.crc16.c89/em44/ack-em-int",
+      "descriptor": {
+        "path": "abi/pascal/crc16-em44-c89.json",
+        "sha256": "336b6df098e54f79fe1b19b3516685a4890d1bdd0a6bca69ad2b348c82317f71"
+      },
+      "report": {
+        "path": "reports/2026-12-05/pascal-em44-c89-package.md",
+        "sha256": "33bb691fd1139ef83e40bdde510d9c47321cc4385522e2877528c0365e7f70fe"
+      },
+      "compilerHost": "native-linux-x86_64",
+      "compilerRevision": "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+      "executionHosts": [
+        "native-linux-x86_64",
+        "node-wasm"
+      ],
+      "imageBytes": 3509,
+      "imageSha256": "a57af92db7c3319a515dad638e4387f95a304ad2afb51470ccf27d94ba4f8509"
+    },
+    {
+      "id": "crisp.crc16/1/ack/classical-pascal/standalone-pascal/em44/ack-em-int",
+      "descriptor": {
+        "path": "abi/pascal/crc16-em44.json",
+        "sha256": "d1bf6d6d61383ce9a09c91c9f0bada4680eace25a48d932ebf86b2e176b36829"
+      },
+      "report": {
+        "path": "reports/2026-12-05/pascal-em44-package.md",
+        "sha256": "25e07c3937b37eb40c4a48bf0392bff7353126721b53b08b4727ae2bcc7108b5"
+      },
+      "compilerHost": "native-linux-x86_64",
+      "compilerRevision": "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+      "executionHosts": [
+        "native-linux-x86_64",
+        "node-wasm"
+      ],
+      "imageBytes": 3661,
+      "imageSha256": "31b1f59bb251b6aecdc9d23ee2448edf927184f3ab071b7d6e009d6d1b6699ba"
+    }
+  ]
+}

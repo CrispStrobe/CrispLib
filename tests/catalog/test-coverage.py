@@ -23,6 +23,9 @@ class CoverageTests(unittest.TestCase):
         self.root = Path(temporary.name)
         self.file = self.root / 'abi/modules/crc16.json'
         self.module = json.loads((SDK / 'abi/modules/crc16.json').read_text())
+        # The synthetic fixture deliberately starts without an inventory; tests
+        # attach their own small dependency set independently of production CRC.
+        self.module.pop('qualificationInputs', None)
         paths = {'abi/modules/crc16.json', self.module['source'],
                  str(Path(self.module['includeDirectory']) / self.module['header'])}
         for row in self.module['consumers'].values():
@@ -31,6 +34,7 @@ class CoverageTests(unittest.TestCase):
             target = self.root / path
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SDK / path, target)
+        self.file.write_text(json.dumps(self.module))
         self.rows = checker['catalog'](self.root)['crisp.crc16']
         self.evidence = self.root / 'evidence.jsonl'
         self.evidence.write_text(json.dumps(self.rows['c']) + '\n')
@@ -89,6 +93,34 @@ class CoverageTests(unittest.TestCase):
         manifest.write_text(json.dumps(meta))
         with self.assertRaisesRegex(ValueError, 'stale replay'):
             checker['verify'](checker['catalog'](self.root), self.evidence, {'pascal'})
+
+    def test_real_crc_inventory_covers_every_consumer_and_rejects_stale_records(self):
+        module = json.loads((SDK / 'abi/modules/crc16.json').read_text())
+        inventory = module['qualificationInputs']
+        manifest = json.loads((SDK / inventory).read_text())
+        self.assertEqual(set(manifest['consumers']), set(module['consumers']))
+        paths = {inventory, *manifest['common']}
+        for inputs in manifest['consumers'].values():
+            self.assertTrue(inputs)
+            paths.update(inputs)
+        for path in paths:
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(SDK / path, target)
+        self.file.write_text(json.dumps(module))
+        records = checker['catalog'](self.root)['crisp.crc16']
+        self.evidence.write_text(''.join(json.dumps(row) + '\n' for row in records.values()))
+        checker['verify'](checker['catalog'](self.root), self.evidence, set(records))
+        for consumer, inputs in manifest['consumers'].items():
+            for dependency in (manifest['common'][-1], *inputs):
+                path = self.root / dependency
+                original = path.read_bytes()
+                try:
+                    path.write_bytes(original + b'\nchanged')
+                    with self.assertRaisesRegex(ValueError, 'stale replay'):
+                        checker['verify'](checker['catalog'](self.root), self.evidence, {consumer})
+                finally:
+                    path.write_bytes(original)
 
     def test_changed_provider_invalidates_evidence(self):
         with (self.root / self.module['source']).open('a') as out:

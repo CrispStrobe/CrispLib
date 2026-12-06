@@ -321,7 +321,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: b6ec0c817925c02528358a89230d3d9c1f46b948
+          ref: 74aa0a42988c4dcadb0a178c06e6e40deab3c84c
           path: checkouts/folded-hex-logo
           persist-credentials: false
       - name: Requalify hexadecimal encoding on the merged BASIC and consolidated Logo revisions

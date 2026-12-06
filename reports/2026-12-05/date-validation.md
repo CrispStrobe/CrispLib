@@ -51,7 +51,9 @@ The Brickwright calendar module grew from 318 to 377 bytes and has zero imports 
 
 ```sh
 python3 tools/generate-ack-bindings.py --check
-python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/date-validation-sixteen-modules.jsonl
+source=$(mktemp -d)
+git archive 6456fb6a | tar -xf - -C "$source"
+(cd "$source" && python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/date-validation-sixteen-modules.jsonl)
 python3 tools/test-calendar-core.py
 python3 tools/test-calendar-ack.py --ack "$ACKDIR" --target em22 --target em44
 python3 tools/test-calendar-cowgol.py cgen --cowgol "$COWGOL_SDK"

@@ -61,5 +61,6 @@
       "fixture": "tests/brickwright/check.py",
       "replay": "tools/test-brickwright.mjs"
     }
-  }
+  },
+  "qualificationInputs": "abi/qualification/crisp.crc16.json"
 }

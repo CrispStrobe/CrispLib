@@ -1,0 +1,97 @@
+{
+  "common": [
+    "include/crisp/crc16.h",
+    "include/crisp/types.h",
+    "tests/vectors/crc16.tsv"
+  ],
+  "consumers": {
+    "c": [
+      "tests/size/main.c",
+      "tools/measure-crc16.py"
+    ],
+    "pascal": [
+      ".github/actions/setup-ack/action.yml",
+      ".github/actions/setup-crc-runners/action.yml",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "bindings/ack/crc_adapter.c",
+      "bindings/ack/crc16-abi.h",
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/crc16-external.p.inc",
+      "pascal/core/crc16-type.p.inc",
+      "pascal/core/crc16.p.inc",
+      "pascal/core/crisplib-types.p.inc"
+    ],
+    "modula2": [
+      ".github/actions/setup-ack/action.yml",
+      ".github/actions/setup-crc-runners/action.yml",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "bindings/ack/crc_adapter.c",
+      "bindings/ack/crc16-abi.h",
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/CrispCRC.def",
+      "bindings/ack/CrispTypes.def"
+    ],
+    "ack-basic": [
+      ".github/actions/setup-ack/action.yml",
+      ".github/actions/setup-crc-runners/action.yml",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "bindings/ack/crc_adapter.c",
+      "bindings/ack/crc16-abi.h",
+      "abi/bindings/ack-v1.json"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/crc16.coh",
+      "bindings/cowgol/em22/crc16.coh",
+      "bindings/cowgol/em44/crc16.coh",
+      "tools/cowgol_replay.py",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      ".github/actions/setup-ack/action.yml",
+      ".github/actions/setup-crc-runners/action.yml"
+    ],
+    "crispbasic": [
+      "tools/test-basic-logo-browser.py",
+      "tests/basic/run-wasi.mjs",
+      ".github/actions/setup-ack/action.yml",
+      "bindings/basic/frontend.patch",
+      "bindings/basic/arguments.h",
+      "bindings/basic/interpreter.bas",
+      "bindings/basic/interpreter.c",
+      "bindings/basic/rich.h",
+      "bindings/basic/standalone.bas",
+      "tests/basic/type-errors.bas"
+    ],
+    "crisplogo": [
+      "tools/test-basic-logo-browser.py",
+      "tests/basic/run-wasi.mjs",
+      ".github/actions/setup-ack/action.yml",
+      "bindings/logo/frontend.patch",
+      "bindings/logo/browser.patch",
+      "bindings/logo/compact.h",
+      "bindings/logo/interpreter.c",
+      "bindings/logo/parts.h",
+      "bindings/logo/rich.h",
+      "tests/logo/type-error.lgo"
+    ],
+    "brickwright-javascript": [
+      "bindings/brickwright/worker.js.in",
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package.json",
+      "tests/brickwright/package-lock.json"
+    ],
+    "brickwright-python": [
+      "bindings/brickwright/worker.js.in",
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package.json",
+      "tests/brickwright/package-lock.json"
+    ]
+  }
+}

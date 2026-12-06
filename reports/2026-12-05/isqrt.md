@@ -48,7 +48,9 @@ Run the first two commands from the repository root. The catalog check validates
 
 ```sh
 python3 tools/test-isqrt-core.py
-python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/isqrt-sixteen-modules.jsonl
+source=$(mktemp -d)
+git archive c597bea8 | tar -xf - -C "$source"
+(cd "$source" && python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/isqrt-sixteen-modules.jsonl)
 ```
 
 Use the [pinned P5 tools and image build](https://github.com/CrispStrobe/brickwright/tree/c5ab3e276673a3dd2cf96f874de5ff9983777778/services/pascal-variants/p5) to prepare the P5 images, ACK SDK, browser runtime and native reference. Then run the same sources on both hosts.
