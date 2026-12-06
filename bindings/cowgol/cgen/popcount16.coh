@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+sub ClPopcount16(high: int32, low: int32): (resultValue: int32) is
+    if high < 0 or high > 255 or low < 0 or low > 255 then
+        resultValue := -1;
+        return;
+    end if;
+    @asm resultValue, " = crisp_popcount16((int)", high, ", (int)", low, ");";
+end sub;

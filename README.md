@@ -13,7 +13,7 @@ CrispLib is designed to work with [ACK](https://github.com/CrispStrobe/ack), [Co
 
 ## Status
 
-All five modules run in C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright’s JavaScript and Python consoles.
+The modules in the [SDK catalog](abi/modules) cover C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright’s JavaScript and Python consoles.
 
 | Module | Example | Where to start |
 | --- | --- | --- |
@@ -21,9 +21,19 @@ All five modules run in C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, Cris
 | Signed 16-bit lower-bound search | In `[-9, -2, -2, 7]`, searching for `-2` returns position 1 and a hit. Searching for `3` returns position 3 and a miss. Positions start at zero. | [Search API and frontend examples](docs/search.md) |
 | Signed 16-bit range sort | Sorting indices `[1, 5)` in `[90, 4, -2, 4, 1, -90]` gives `[90, -2, 1, 4, 4, -90]`. | [Sort API and resource costs](docs/sort.md) |
 | Explicit-state pseudorandom generator | Starting at 1 yields 171, 29241, 5826 and 27638. The caller can save and restore any position in the 30,268-state cycle. | [PRNG API and all nine language calls](docs/prng.md) |
+| Gregorian month length | February has 28 days in 1900 and 29 in 2000. Civil years 1–9999 are supported. | [Calendar API in all nine consumers](docs/calendar.md) |
 | Hexadecimal byte decoding | Decode `00aFff` into three bytes (0, 175 and 255) in caller-owned storage. Malformed text or insufficient capacity preserves the destination. | [Hex API and calls in all nine consumers](docs/hex.md) |
+| Greatest common divisor | `gcd(84,30)` gives 6. `gcd(0,32767)` gives 32767. | [GCD calls in all nine consumers](docs/gcd.md) |
+| Lowercase hexadecimal encoding | Encode the bytes 0, 128 and 255 as `0080ff`, including in place. | [Encoder and language calls](docs/hex_encode.md) · [Target measurements](reports/2026-12-05/hex_encode.md) |
+| Bounded JSON tokenization (jsmn) | In `{"names":["Ada"]}`, token 3 covers bytes 11 through 13. Slicing the source at offsets 11 and 14 yields `Ada`. | [Contract, all nine APIs and memory limits](docs/json.md) |
+| Bounded INI lookup (inih) | Read `color` from section `ui` in `[ui]\ncolor=blue`. An exact four-byte destination receives `blue`. | [API, limits and all nine language calls](docs/ini.md) |
+| Signed Q8.8 multiplication | Multiply raw 384 (1.5) by −512 (−2) to get −768 (−3). Half steps round away from zero and overflow saturates. | [Q8.8 API, examples and language calls](docs/q8.md) |
+| Streaming CRC-8/SMBUS | Start at 0 and feed the bytes of `123456789` to get 244 (`0xf4`). | [Byte-step API in all nine languages](docs/crc8.md) |
+| 16-bit population count | The octets 41 and 177 of CRC-16 `0x29b1` contain seven set bits. The two-octet API works with signed 16-bit integers. | [API and all nine calls](docs/popcount16.md) · [Execution and size measurements](reports/2026-12-05/popcount16.md) |
+| Strict Base64 decoding | Decode `AP+A` into the bytes 0, 255 and 128. A noncanonical tail such as `Zh==` leaves the destination untouched. | [Base64 API and consumer limits](docs/base64.md) |
+| Canonical Base64 encoding | Encode the bytes 0 and 255 into `AP8=`. Applications can expand a buffer in place and link the encoder independently. | [Encoder, language calls and limits](docs/base64_encode.md) |
 
-The C providers compile as C89. Pascal also has an independent implementation of each algorithm. The restricted BBC BASIC browser interpreter runs BASIC source. Brickwright’s JavaScript and Skulpt workers load the C providers as freestanding Wasm and run offline.
+The C providers compile as C89. Every module except JSON and INI has an independent Pascal implementation, including Q8.8 multiplication on 16-bit targets. For JSON and INI, Pascal calls the same C provider as the other frontends. The opt-in BASIC browser packages link the selected Base64, Q8.8, JSON and INI providers into the interpreter. Brickwright’s JavaScript and Skulpt workers load the C providers as freestanding Wasm and run offline.
 
 | Consumer | CRC-16 | Signed search | Signed sort |
 | --- | --- | --- | --- |
@@ -32,14 +42,16 @@ The C providers compile as C89. Pascal also has an independent implementation of
 | CrispBASIC and CrispLogo | [Compiler and interpreter adapters](docs/basic-logo.md) | [Array and reader interfaces, CP/M limits](docs/search-basic-logo.md) | [Array and list routines](docs/sort-basic-logo.md) |
 | Brickwright JavaScript and Python | [Offline worker SDK](docs/brickwright.md) | [Arguments, results and memory budget](docs/search.md#browser-memory-and-cost) | [Sorting in place](docs/brickwright.md#sorting-in-place) |
 
-The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. The PRNG and decoder records also fingerprint their headers, vectors, adapters and replay helpers. The [five-module report](reports/2026-12-05/hex.md) links the 45 catalog records, the three downstream revisions and the commands for reproducing the checks. The [development plan](PLAN.md) tracks the remaining resource and third-party admission work.
+The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. The JSON and INI records fingerprint the upstream source, notice, portability edit, vectors and frontend adapters. The [INI qualification report](reports/2026-12-05/ini.md) records execution routes, downstream revisions, linked image costs and measured application stack. The [Q8.8 qualification report](reports/2026-12-05/q8.md) includes the exhaustive C oracle, the independent Pascal checks and the eight-module consumer replays. The [Base64 qualification report](reports/2026-12-05/base64.md) covers all nine consumers, canonical padding and the measured cost on retro targets. The [encoder report](reports/2026-12-05/base64_encode.md) gives the ten-module results, host oracle, 16-bit overflow check and archive measurements. The [CRC-8 report](reports/2026-12-05/crc8.md) records exhaustive C and Pascal results, all nine consumer replays and retro target costs. The [calendar report](reports/2026-12-05/calendar.md) records the civil-year contract, nine consumer replays and measured link costs. The [GCD report](reports/2026-12-05/gcd.md) records the consumer revisions and linked size measurements. The [development plan](PLAN.md) tracks the next increment.
 
 ### Editable Pascal checksum on ACK EM44
 
 Build the [standalone Pascal package](reports/2026-12-05/pascal-em44-package.md) with `python3 tools/build-pascal-crc.py standalone.zip`, or build the [C89 provider package](reports/2026-12-05/pascal-em44-c89-package.md) with `python3 tools/build-pascal-crc.py --provider c89 linked.zip`. Both archives include an editable `checksum.p` and a map back to the supplier sources. The second archive also contains the C implementation, Pascal calling adapter and compiler request. Both print `10673` for `123456789` and `14736` after changing the final digit to `8`. Brickwright's [standalone editor integration](https://github.com/CrispStrobe/brickwright/pull/2318) uses the first package. The [C89 editor integration](https://github.com/CrispStrobe/brickwright/pull/2322) uses the second package when the installed ACK compiler advertises EM44 Pascal C provider v1.
 
+List the qualified Pascal routes in stable ID order with `python3 tools/pascal_routes.py`. The [supplier index](abi/pascal-routes.json) identifies the native compiler, both execution hosts and the expected image for each provider. Verify a fresh native build against the index and replay it on both interpreters with `python3 tests/pascal/test-em44-package.py --ack "$ACKDIR" --em-package "$CRISP_EM_PACKAGE"`.
+
 ## Licensing
 
-Original CrispLib code is [MIT-licensed](LICENSE). The [CrispBASIC patch](bindings/basic/LICENSE.frontend) retains its BSD-3-Clause notice and the [CrispLogo patch](bindings/logo/LICENSE.frontend) retains its MIT notice. Third-party components must retain their own reviewed permissive licenses and notices. No copyleft or non-commercial dependencies in production distributions; external development/reference tools are assessed separately. See the licensing and provenance policy in the plan.
+Original CrispLib code is [MIT-licensed](LICENSE). The [CrispBASIC patch](bindings/basic/LICENSE.frontend) retains its BSD-3-Clause notice and the [CrispLogo patch](bindings/logo/LICENSE.frontend) retains its MIT notice. The JSON provider includes jsmn under its upstream MIT license. The INI provider includes inih r63 under BSD-3-Clause. The [source inventory](licenses/README.md) records the original and shipped hashes and the required notice. No copyleft or non-commercial dependencies in production distributions; external development/reference tools are assessed separately. See the licensing and provenance policy in the plan.
 
 This is the new CrispLib project, separate from the former repository now named [CrispLibCat](https://github.com/CrispStrobe/CrispLibCat).

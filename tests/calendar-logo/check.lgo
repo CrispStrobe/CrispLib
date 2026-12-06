@@ -1,0 +1,15 @@
+to feb :year
+  output crispdaysinmonth :year 2
+end
+print feb 1900
+print feb 2000
+print feb 2100
+print feb 2400
+print (crispdaysinmonth 1 1)
+print crispdaysinmonth 9999 12
+print crispdaysinmonth 2024 4
+print crispdaysinmonth 0 1
+print crispdaysinmonth 10000 1
+print crispdaysinmonth 2024 0
+print crispdaysinmonth 2024 13
+print crispdaysinmonth (0 - 1) 2

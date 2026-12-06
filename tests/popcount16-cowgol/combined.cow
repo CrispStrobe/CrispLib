@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "popcount16.coh";
+include "prng.coh";
+
+if ClPopcount16(ClPrngNext(1), 255) != 13 then ExitWithError(); end if;
+print("combined OK"); print_nl();

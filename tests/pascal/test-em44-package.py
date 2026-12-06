@@ -18,6 +18,8 @@ from crc_vectors import vector_program
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
+from pascal_routes import catalog, verify_image
+
 spec = importlib.util.spec_from_file_location('pascal_sdk', ROOT / 'tools/build-pascal-crc.py')
 sdk = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sdk)
@@ -71,7 +73,7 @@ def check_package(work, provider):
     return relocated
 
 
-def replay(work, ack, em):
+def replay(work, ack, em, row):
     program = work / 'checksum.p'
     original = program.read_text()
     mapping = json.loads((work / 'checksum.map.json').read_bytes())
@@ -84,6 +86,8 @@ def replay(work, ack, em):
         program.write_text(source)
         result = compile_source()
         assert result.returncode == 0, result.stderr
+        if source == original:
+            verify_image(row, (work / 'checksum.out').read_bytes())
         for runner in [[ack / 'lib/ack/em_int'], ['node', ROOT / 'tests/ack/run-em.mjs', em]]:
             run = subprocess.run([*runner, 'checksum.out'], env=env, cwd=work, capture_output=True, timeout=60)
             assert (run.returncode, run.stdout, run.stderr) == (0, expected, b''), run
@@ -102,7 +106,7 @@ def replay(work, ack, em):
     print(f'Compiler diagnostic checksum.p:{line} maps to {fragment}:{expected_line}')
 
 
-def replay_c89(work, ack, em, wasm_compiler):
+def replay_c89(work, ack, em, wasm_compiler, row):
     route = json.loads((work / sdk.C89_ROUTE).read_bytes())
     program = work / 'checksum.p'
     original = program.read_text()
@@ -129,6 +133,8 @@ def replay_c89(work, ack, em, wasm_compiler):
             result = command([*runner, 'checksum.out'])
             assert (result.stdout.decode(), result.stderr) == (expected, b''), result
         image = (work / 'checksum.out').read_bytes()
+        if name == 'original':
+            verify_image(row, image)
         digest = hashlib.sha256(image).hexdigest()
         print(f'{name}: {len(image)} EM44 bytes, sha256 {digest}, stdout {expected.strip()!r}')
         worker_cases.append(dict(name=name, source=source, expected=expected, imageSha256=digest))
@@ -165,14 +171,17 @@ if __name__ == '__main__':
     parser.add_argument('--em-package', required=True, type=Path)
     parser.add_argument('--wasm-compiler', type=Path, help='also compare images from a provider-capable ACK Wasm package')
     args = parser.parse_args()
+    rows = {row['descriptor']['path']: row for row in catalog(ROOT).values()}
+    assert set(rows) == set(sdk.ROUTES.values()), 'Every indexed descriptor requires a replay'
     with TemporaryDirectory(prefix='crisplib-pascal-sdk-') as temp:
         for provider in sdk.ROUTES:
             base = Path(temp) / provider
             base.mkdir()
             work = check_package(base, provider)
+            row = rows[sdk.ROUTES[provider]]
             if provider == 'c89':
                 replay_c89(work, args.ack.resolve(), args.em_package.resolve(),
-                           args.wasm_compiler.resolve() if args.wasm_compiler else None)
+                           args.wasm_compiler.resolve() if args.wasm_compiler else None, row)
             else:
-                replay(work, args.ack.resolve(), args.em_package.resolve())
+                replay(work, args.ack.resolve(), args.em_package.resolve(), row)
     print('Standalone and C89 EM44 packages passed rebuild, relocation, native/Wasm replay and refusals')

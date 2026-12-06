@@ -28,6 +28,7 @@ class Module:
     missing_symbol: bytes
     basic_missing_symbol: bytes
     output: bytes
+    standalone_pascal: bool = True
 
 
 def runner_for(args, target):
@@ -49,6 +50,8 @@ def run_target(module, target, args, work, count, env):
                '-I' + str(BINDINGS), '-I' + str(ROOT / 'pascal/core')]
     runner = runner_for(args, target)
     for route, ext in SUFFIX.items():
+        if route == 'pascal-only' and not module.standalone_pascal:
+            continue
         directory = work / target / route
         directory.mkdir(parents=True)
         if ext == 'mod':
@@ -66,7 +69,7 @@ def run_target(module, target, args, work, count, env):
         expected = module.output + (b'\r\n' if target in ('cpm', 'msdos86') else b'\n')
         if result.returncode or result.stdout != expected or result.stderr:
             raise RuntimeError(f'{target}/{route}: {result}')
-        if machine == 'em22' and target == machine and route != 'pascal-only':
+        if target in ('em22', 'cpm') and route != 'pascal-only':
             missing = subprocess.run([*options, '-.' + ext, '-o', 'missing.out', main, adapter],
                                      cwd=directory, env=env, capture_output=True, timeout=90)
             symbol = module.basic_missing_symbol if ext == 'bas' else module.missing_symbol

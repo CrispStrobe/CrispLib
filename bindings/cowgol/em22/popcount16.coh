@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+sub ClPopcount16(high: int32, low: int32): (resultValue: int32) is
+    if high < 0 or high > 255 or low < 0 or low > 255 then
+        resultValue := -1;
+        return;
+    end if;
+    var hi := high as int16;
+    var lo := low as int16;
+    var result: int16;
+    @asm "loe ", lo;
+    @asm "loe ", hi;
+    @asm "cal $crisp_popcount16";
+    @asm "asp 4";
+    @asm "lfr 2";
+    @asm "ste ", result;
+    resultValue := result as int32;
+end sub;

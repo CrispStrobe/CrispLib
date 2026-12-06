@@ -1,0 +1,126 @@
+{
+  "common": [
+    "include/crisp/popcount16.h",
+    "tests/vectors/popcount16.tsv"
+  ],
+  "consumers": {
+    "c": [
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "include/crisp/types.h",
+      "tests/popcount16-c/combined.c"
+    ],
+    "pascal": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/popcount16-abi.h",
+      "bindings/ack/popcount16-external.p.inc",
+      "bindings/ack/popcount16_adapter.c",
+      "pascal/core/popcount16.p.inc",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/popcount16_vectors.py",
+      "tests/ack-pascal/modules.p",
+      "tools/test-ack-pascal-modules.py",
+      "tests/popcount16-ack/domain.p",
+      "tools/test-popcount16-domain.py"
+    ],
+    "modula2": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/CrispPop16.def",
+      "bindings/ack/popcount16-abi.h",
+      "bindings/ack/popcount16_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/popcount16_vectors.py",
+      "tools/test-ack-modules.py",
+      "tests/ack-modules/all.mod"
+    ],
+    "ack-basic": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/popcount16-abi.h",
+      "bindings/ack/popcount16_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/popcount16_vectors.py",
+      "tools/test-ack-modules.py",
+      "tests/ack-modules/all.bas"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/popcount16.coh",
+      "bindings/cowgol/cgen/prng.coh",
+      "bindings/cowgol/em22/popcount16.coh",
+      "bindings/cowgol/em22/prng.coh",
+      "bindings/cowgol/em44/popcount16.coh",
+      "bindings/cowgol/em44/prng.coh",
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/popcount16-cowgol/combined.cow",
+      "tools/cowgol_replay.py",
+      "tools/popcount16_vectors.py"
+    ],
+    "crispbasic": [
+      "bindings/basic/popcount16-arguments.h",
+      "bindings/basic/popcount16-interpreter.bas",
+      "bindings/basic/popcount16-interpreter.c",
+      "bindings/basic/popcount16-rich.h",
+      "bindings/basic/prng-arguments.h",
+      "bindings/basic/prng-interpreter.bas",
+      "bindings/basic/prng-interpreter.c",
+      "bindings/basic/prng-rich.h",
+      "bindings/basic/prng-standalone.bas",
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tests/basic/run-wasi.mjs",
+      "tests/popcount16-basic/combined.bas",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-search-basic-logo.py"
+    ],
+    "crisplogo": [
+      "bindings/logo/compact.h",
+      "bindings/logo/popcount16-interpreter.c",
+      "bindings/logo/popcount16-number.h",
+      "bindings/logo/interpreter.c",
+      "bindings/logo/parts.h",
+      "bindings/logo/rich.h",
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "include/crisp/types.h",
+      "tests/basic/run-wasi.mjs",
+      "tests/popcount16-logo/combined.lgo",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-search-basic-logo.py"
+    ],
+    "brickwright-javascript": [
+      "LICENSE",
+      "vendor/inih/LICENSE.txt",
+      "vendor/jsmn/LICENSE",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json",
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "include/crisp/types.h"
+    ],
+    "brickwright-python": [
+      "LICENSE",
+      "vendor/inih/LICENSE.txt",
+      "vendor/jsmn/LICENSE",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json",
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "include/crisp/types.h",
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py"
+    ]
+  }
+}

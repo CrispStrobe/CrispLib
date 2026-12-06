@@ -1,0 +1,86 @@
+{
+  "id": "crisp.ini",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT AND BSD-3-Clause",
+  "source": "c/core/ini.c",
+  "header": "crisp/ini.h",
+  "includeDirectory": "include",
+  "symbols": {
+    "lookup": "cl_ini_lookup",
+    "field": "cl_ini_field"
+  },
+  "heapBytes": 0,
+  "qualificationInputs": "abi/qualification/crisp.ini.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/ini-c/check.c",
+      "replay": "tools/test-ini-core.py",
+      "providers": [
+        "c-inih"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/ini-ack/check.p",
+      "replay": "tools/test-ini-ack.py",
+      "providers": [
+        "c-inih"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/ini-ack/check.mod",
+      "replay": "tools/test-ini-ack.py",
+      "providers": [
+        "c-inih"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/ini-ack/check.bas",
+      "replay": "tools/test-ini-ack.py",
+      "providers": [
+        "c-inih"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/ini-cowgol/ini.cow",
+      "replay": "tools/test-ini-cowgol.py",
+      "providers": [
+        "c-inih"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/ini-basic/lookup.bas",
+      "replay": "tools/test-ini-basic-logo.py",
+      "providers": [
+        "c-inih",
+        "wasm-c-inih"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/ini-logo/lookup.lgo",
+      "replay": "tools/test-ini-basic-logo.py",
+      "providers": [
+        "c-inih",
+        "wasm-c-inih"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/ini-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-inih"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/ini-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-inih"
+      ]
+    }
+  },
+  "inputEncoding": "ASCII section + LF + key + LF + document",
+  "maxBytes": 127,
+  "dependency": "vendor/inih/provenance.json",
+  "maxNameBytes": 31
+}

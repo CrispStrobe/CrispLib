@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+sub ClDaysInMonth(year: int32, month: int32): (days: int32) is
+    if year < 1 or year > 9999 or month < 1 or month > 12 then
+        days := 0;
+        return;
+    end if;
+    var y := year as int16;
+    var m := month as int16;
+    var result: int16;
+    @asm "loe ", m;
+    @asm "loe ", y;
+    @asm "cal $cl_calendar_days";
+    @asm "asp 4";
+    @asm "lfr 2";
+    @asm "ste ", result;
+    days := result as int32;
+end sub;

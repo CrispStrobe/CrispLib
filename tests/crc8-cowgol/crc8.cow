@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "crc8.coh";
+
+sub Probe(state: int16, octet: int16, expected: int16) is
+    if ClCrc8Update(state, octet) != expected then ExitWithError(); end if;
+end sub;
+
+var crc: int16 := 0;
+var digit: int16 := 49;
+while digit <= 57 loop
+    crc := ClCrc8Update(crc, digit);
+    digit := digit + 1;
+end loop;
+if crc != 244 then ExitWithError(); end if;
