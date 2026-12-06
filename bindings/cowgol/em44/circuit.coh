@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+sub ClCircuit(service: int16, a: int16, b: int16, c: int16, d: int16): (result: int16) is
+    var serviceWord: int32 := service as int32;
+    var aWord: int32 := a as int32;
+    var bWord: int32 := b as int32;
+    var cWord: int32 := c as int32;
+    var dWord: int32 := d as int32;
+    var wordResult: int32;
+    @asm "loe ", dWord;
+    @asm "loe ", cWord;
+    @asm "loe ", bWord;
+    @asm "loe ", aWord;
+    @asm "loe ", serviceWord;
+    @asm "cal $clcircuit";
+    @asm "asp 20";
+    @asm "lfr 4";
+    @asm "ste ", wordResult;
+    result := wordResult as int16;
+end sub;

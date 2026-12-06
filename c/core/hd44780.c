@@ -1,0 +1,82 @@
+/* SPDX-License-Identifier: MIT */
+#include <crisp/hd44780.h>
+
+static int valid(const struct crisp_hd44780 *lcd)
+{
+    return lcd && lcd->bus && lcd->bus->write_byte && lcd->delay_ms &&
+        (lcd->backlight == 0 || lcd->backlight == 1) &&
+        ((lcd->address >= 0x20 && lcd->address <= 0x27) ||
+         (lcd->address >= 0x38 && lcd->address <= 0x3f));
+}
+
+static int pulse(const struct crisp_hd44780 *lcd, int nibble, int data)
+{
+    int value = nibble * 16 + lcd->backlight * 8 + data;
+    int status = crisp_pcf8574_write(lcd->bus, lcd->address, value);
+    if (status)
+        return status;
+    status = crisp_pcf8574_write(lcd->bus, lcd->address, value + 4);
+    if (!status)
+        return crisp_pcf8574_write(lcd->bus, lcd->address, value);
+
+    /* A transport failure can leave the actual output state uncertain. */
+    (void)crisp_pcf8574_write(lcd->bus, lcd->address, value);
+    return status;
+}
+
+static int delay_ms(const struct crisp_hd44780 *lcd, int milliseconds)
+{
+    return lcd->delay_ms(lcd->bus->context, milliseconds);
+}
+
+static int send(const struct crisp_hd44780 *lcd, int octet, int data, int wait_ms)
+{
+    int status = pulse(lcd, octet / 16, data);
+    if (status)
+        return status;
+    status = pulse(lcd, octet % 16, data);
+    return status ? status : delay_ms(lcd, wait_ms);
+}
+
+int crisp_hd44780_init(const struct crisp_hd44780 *lcd)
+{
+    static const unsigned char nibbles[] = {3, 3, 3, 2};
+    static const unsigned char delays[] = {5, 1, 1, 1};
+    static const unsigned char commands[] = {0x28, 0x08, 0x01, 0x06, 0x0c};
+    int status, i;
+    if (!valid(lcd))
+        return -1;
+
+    status = delay_ms(lcd, 40);
+    /* Park E low while RW is high before issuing the first instruction.
+     * The expander powers up with E and RW released high. */
+    if (!status)
+        status = crisp_pcf8574_write(lcd->bus, lcd->address, lcd->backlight * 8 + 2);
+    for (i = 0; i < 4 && !status; ++i) {
+        status = pulse(lcd, nibbles[i], 0);
+        if (!status)
+            status = delay_ms(lcd, delays[i]);
+    }
+    for (i = 0; i < 5 && !status; ++i)
+        status = send(lcd, commands[i], 0, commands[i] == 1 ? 2 : 1);
+    return status;
+}
+
+int crisp_hd44780_clear(const struct crisp_hd44780 *lcd)
+{
+    return valid(lcd) ? send(lcd, 0x01, 0, 2) : -1;
+}
+
+int crisp_hd44780_seek(const struct crisp_hd44780 *lcd, int row, int column)
+{
+    if (!valid(lcd) || row < 0 || row > 1 || column < 0 || column >= 16)
+        return -1;
+    return send(lcd, 0x80 + row * 0x40 + column, 0, 1);
+}
+
+int crisp_hd44780_put(const struct crisp_hd44780 *lcd, int octet)
+{
+    if (!valid(lcd) || octet < 0 || octet > 255)
+        return -1;
+    return send(lcd, octet, 1, 1);
+}

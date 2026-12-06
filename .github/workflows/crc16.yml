@@ -17,6 +17,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: python3 tools/check-catalog.py
       - run: python3 tools/test-crc8-core.py
+      - name: Verify C89 button and motor provider
+        run: |
+          cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/gpio.c tests/gpio-c/check.c -o "$RUNNER_TEMP/crisp-gpio"
+          "$RUNNER_TEMP/crisp-gpio"
+      - name: Verify C89 I2C peripheral providers
+        run: |
+          cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/pcf8574.c c/core/hd44780.c tests/i2c-c/check.c -o "$RUNNER_TEMP/crisp-i2c"
+          "$RUNNER_TEMP/crisp-i2c"
       - run: python3 tools/test-calendar-core.py
       - run: python3 tools/test-isqrt-core.py
       - run: python3 tools/test-popcount16-core.py
