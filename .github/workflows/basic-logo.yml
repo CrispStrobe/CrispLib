@@ -310,6 +310,42 @@ jobs:
             --clang-dispatch --basic-wasm checkouts/popcount16-basic/.build/wasm
           "$RUNNER_TEMP/browser-test/bin/python" tools/test-popcount16-logo.py "${common[@]}" \
             --logo checkouts/popcount16-logo --browser
+      # Keep the original reverse-patch checks above as historical qualification;
+      # exercise the actual consolidated Logo and merged BASIC revisions too.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 376737260c167433654647e1b5a8f50866245ab7
+          path: checkouts/merged-hex-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 74aa0a42988c4dcadb0a178c06e6e40deab3c84c
+          path: checkouts/folded-hex-logo
+          persist-credentials: false
+      - name: Requalify hexadecimal encoding on the merged BASIC and consolidated Logo revisions
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_HEX_ENCODE_ROOT: ${{ github.workspace }}
+        run: |
+          node checkouts/merged-hex-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/merged-hex-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          args=(--installed --basic checkouts/merged-hex-basic --logo checkouts/folded-hex-logo
+                --emcc "$(command -v emcc)")
+          for mode in solo combined; do
+            extra=()
+            if [[ "$mode" == combined ]]; then extra=(--combined); fi
+            python3 tools/test-hex_encode-basic-logo.py "${args[@]}" "${extra[@]}" \
+              --basic-native checkouts/merged-hex-basic/.build/crispbasic-native --clang-dispatch \
+              --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+              --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+            "$RUNNER_TEMP/browser-test/bin/python" tools/test-hex_encode-basic-logo.py "${args[@]}" "${extra[@]}" \
+              --browser --basic-wasm checkouts/merged-hex-basic/.build/wasm
+          done
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/crispbasic

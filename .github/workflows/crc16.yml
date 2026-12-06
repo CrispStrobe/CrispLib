@@ -36,6 +36,7 @@ jobs:
       - run: python3 tests/bindings/test-ack-procedures.py
       - run: python3 tools/measure-crc16.py
       - run: python3 tests/catalog/test-coverage.py
+      - run: python3 tests/pascal/test-route-catalog.py
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require c
 
@@ -147,7 +148,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/brickwright
-          ref: 4b455a8d85b516722e978beac1ebc977b901eaec
+          ref: 55ade9c177fd36f134c565d23bc3761ba6b7e292
           path: checkouts/installed-folded
           sparse-checkout: |
             overlay/scratch-gui/src/lib/code-execution-workers.js
