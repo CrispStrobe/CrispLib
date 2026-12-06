@@ -1,0 +1,4 @@
+make "blocks clceildiv 32767 128
+print :blocks
+make "batches clceildiv :blocks 16
+print :batches

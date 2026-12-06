@@ -28,6 +28,12 @@
         "clbcddecode": {"parameter": "value", "type": "integer", "returns": "integer"}
       }
     },
+    "ceildiv": {
+      "definition": "CrispCeilDiv",
+      "functions": {
+        "clceildiv": {"parameters": ["numerator", "denominator"], "type": "integer", "returns": "integer"}
+      }
+    },
     "crc16": {
       "definition": "CrispCRC",
       "block": ["clcrcdata", "Block", "octet"],

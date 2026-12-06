@@ -17,7 +17,7 @@ def exercise(args, target, fixture, expected, work):
                 BINDINGS / 'hex_adapter.c', BINDINGS / 'json_adapter.c', BINDINGS / 'ini_adapter.c', BINDINGS / 'q8_adapter.c', BINDINGS / 'base64_adapter.c',
                 BINDINGS / 'base64encode_adapter.c', BINDINGS / 'crc8_adapter.c', BINDINGS / 'hexencode_adapter.c', BINDINGS / 'popcount16_adapter.c', BINDINGS / 'isqrt_adapter.c', BINDINGS / 'bcddecode_adapter.c']
     if ext == 'mod':
-        for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex', 'CrispJSON', 'CrispINI', 'CrispQ8', 'CrispBase64', 'CrispB64Enc', 'CrispCRC8', 'CrispCalendar', 'CrispGCD', 'CrispHexEnc', 'CrispPop16', 'CrispISqrt', 'CrispBCD'):
+        for name in ('CrispTypes', 'CrispCRC', 'CrispSearch', 'CrispSort', 'CrispPRNG', 'CrispHex', 'CrispJSON', 'CrispINI', 'CrispQ8', 'CrispBase64', 'CrispB64Enc', 'CrispCRC8', 'CrispCalendar', 'CrispGCD', 'CrispHexEnc', 'CrispPop16', 'CrispISqrt', 'CrispCeilDiv', 'CrispBCD'):
             shutil.copy(BINDINGS / (name + '.def'), work)
         shutil.copy(fixture, program)
         adapters.append(BINDINGS / 'search_adapter.c')
@@ -29,11 +29,11 @@ def exercise(args, target, fixture, expected, work):
         adapters = []
     image = work / 'program'
     env = os.environ | {'ACKDIR': str(args.ack)}
-    sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex', 'json', 'ini', 'q8', 'base64', 'base64_encode', 'crc8', 'calendar', 'gcd', 'hex_encode', 'popcount16', 'isqrt')]
+    sources = [ROOT / 'c/core' / (module + '.c') for module in ('crc16', 'search', 'sort', 'prng', 'hex', 'json', 'ini', 'q8', 'base64', 'base64_encode', 'crc8', 'calendar', 'gcd', 'hex_encode', 'popcount16', 'isqrt', 'ceildiv')]
     if ext in ('mod', 'bas'):
         sources.append(ROOT / 'c/core/bcd_decode.c')
         adapters.append(BINDINGS / 'calendar_adapter.c')
-        adapters.append(BINDINGS / 'gcd_adapter.c')
+        adapters.extend([BINDINGS / 'gcd_adapter.c', BINDINGS / 'ceildiv_adapter.c'])
     command = [args.ack / 'bin/ack', '-m' + target.removesuffix('-wasm'), '-.' + ext,
                '-I' + str(ROOT / 'include'), '-I' + str(BINDINGS), '-o', image,
                program, *adapters, *sources]

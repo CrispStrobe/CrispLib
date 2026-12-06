@@ -23,6 +23,7 @@ The modules in the [SDK catalog](abi/modules) cover C, Pascal, Modula-2, ACK BAS
 | Explicit-state pseudorandom generator | Starting at 1 yields 171, 29241, 5826 and 27638. The caller can save and restore any position in the 30,268-state cycle. | [PRNG API and all nine language calls](docs/prng.md) |
 | Gregorian month length and date validation | For civil years 1–9999, get a month’s length or check a date. The predicate returns 0 for 1900-02-29 and 1 for 2000-02-29. | [Calendar API in all nine consumers](docs/calendar.md) |
 | Hexadecimal byte decoding | Decode `00aFff` into three bytes (0, 175 and 255) in caller-owned storage. Malformed text or insufficient capacity preserves the destination. | [Hex API and calls in all nine consumers](docs/hex.md) |
+| Integer ceiling division | A 32,767-byte payload needs 256 blocks of 128 bytes, which fill 16 batches of 16. | [Calls in all nine consumers](docs/ceildiv.md) · [Execution and size measurements](reports/2026-12-05/ceildiv.md) |
 | Integer square root | 32,760 gives 180. The next integer, 32,761, gives 181. | [All nine calls](docs/isqrt.md) · [Executed routes and size measurements](reports/2026-12-05/isqrt.md) |
 | Greatest common divisor | `gcd(84,30)` gives 6. `gcd(0,32767)` gives 32767. | [GCD calls in all nine consumers](docs/gcd.md) |
 | Lowercase hexadecimal encoding | Encode the bytes 0, 128 and 255 as `0080ff`, including in place. | [Encoder and language calls](docs/hex_encode.md) · [Target measurements](reports/2026-12-05/hex_encode.md) |

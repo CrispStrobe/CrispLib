@@ -12,6 +12,20 @@ var $builtinmodule = function () {
         }
         return number;
     }
+    function binaryIntegerFunction(name, operation) {
+        return new Sk.builtin.func(function (a, b) {
+            Sk.builtin.pyCheckArgsLen(name, arguments.length, 2, 2);
+            if (!Sk.builtin.checkInt(a) || a instanceof Sk.builtin.bool ||
+                !Sk.builtin.checkInt(b) || b instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError(name + " requires two integers");
+            }
+            // Skulpt represents very large integers as decimal strings here.
+            var left = Sk.builtin.asnum$(a);
+            var right = Sk.builtin.asnum$(b);
+            if (!Number.isInteger(left) || !Number.isInteger(right)) return new Sk.builtin.int_(-1);
+            return new Sk.builtin.int_(operation(left, right));
+        });
+    }
     function dateInteger(value) {
         if (!Sk.builtin.checkInt(value) || value instanceof Sk.builtin.bool) {
             throw new Sk.builtin.TypeError("calendar arguments must be integers");
@@ -178,18 +192,8 @@ var $builtinmodule = function () {
             var number = Sk.builtin.asnum$(value);
             return new Sk.builtin.int_(Number.isInteger(number) ? self.crispLib.isqrt(number) : -1);
         }),
-        gcd: new Sk.builtin.func(function (a, b) {
-            Sk.builtin.pyCheckArgsLen("gcd", arguments.length, 2, 2);
-            if (!Sk.builtin.checkInt(a) || a instanceof Sk.builtin.bool ||
-                !Sk.builtin.checkInt(b) || b instanceof Sk.builtin.bool) {
-                throw new Sk.builtin.TypeError("gcd requires two integers");
-            }
-            // Skulpt represents very large integers as decimal strings here.
-            var left = Sk.builtin.asnum$(a);
-            var right = Sk.builtin.asnum$(b);
-            if (!Number.isInteger(left) || !Number.isInteger(right)) return new Sk.builtin.int_(-1);
-            return new Sk.builtin.int_(self.crispLib.gcd(left, right));
-        }),
+        gcd: binaryIntegerFunction("gcd", self.crispLib.gcd),
+        ceil_div: binaryIntegerFunction("ceil_div", self.crispLib.ceilDiv),
         popcount16: new Sk.builtin.func(function (high, low) {
             Sk.builtin.pyCheckArgsLen("popcount16", arguments.length, 2, 2);
             if (!Sk.builtin.checkInt(high) || high instanceof Sk.builtin.bool ||

@@ -1,0 +1,10 @@
+to blocks :bytes :size
+  output clceildiv :bytes :size
+end
+print blocks 0 128
+print blocks 128 128
+print blocks 129 128
+print blocks 32767 1
+print blocks 32767 32767
+print blocks 14 0
+print blocks (0 - 1) 3
