@@ -160,7 +160,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/brickwright
-          ref: a75b0bf5010eaecf9135e08965342f403f85076b
+          ref: 62df384ba5f6628f6581904b9504e0b4b3931fc7
           path: checkouts/installed-isqrt
           sparse-checkout: |
             overlay/scratch-gui/src/lib/code-execution-workers.js
