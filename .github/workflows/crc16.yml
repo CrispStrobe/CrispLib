@@ -189,7 +189,7 @@ jobs:
         run: |
           export CRISPLIB_EVIDENCE
           CRISPLIB_EVIDENCE=$(mktemp)
-          WASM_CC="$PWD/checkouts/emsdk/upstream/bin/clang"
+          export WASM_CC="$PWD/checkouts/emsdk/upstream/bin/clang"
           python3 tools/build-worker-sdk.py --cc "$WASM_CC" "$RUNNER_TEMP/crisplib-folded.mjs"
           node tools/test-brickwright.mjs --integrated --brickwright checkouts/installed-folded \
             --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/crisplib-folded.mjs" \
