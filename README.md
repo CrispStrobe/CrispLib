@@ -58,7 +58,7 @@ The examples provide editable source and wire the corresponding device.
 | --- | --- |
 | Button and GPIO | Digital input and output, active-low button debounce, measured LED current |
 | LED PWM | Finite pulse trains with whole-millisecond timing, including 0% and 100% duty |
-| L293D motor channel | Forward, reverse, coast, and brake, with enable low during direction changes |
+| [L293D motor channel](docs/l293d.md) | Forward, reverse, coast, and brake, with enable low during direction changes |
 | PCF8574 GPIO expander | Port latch writes, pin reads, and address straps |
 | HD44780 character LCD | Initialize, clear, position the cursor, and write to both rows through a PCF8574 backpack |
 | DS3231 real-time clock | Read a time snapshot, adjust fields, inspect oscillator status, and read signed temperature |
