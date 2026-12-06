@@ -4,13 +4,14 @@ CrispLib owns the portable C89 and standalone classical Pascal providers, their 
 
 ## Start here
 
-**First unclaimed task — fingerprint the CRC-16 binding inputs (CLIB06/16).** Use [the hex inventory](abi/qualification/crisp.hex.json) as the example. Add a CRC-16 inventory under `abi/qualification/` and reference it from the [module descriptor](abi/modules/crc16.json). Reuse the catalog validator and existing replays. Finish when all nine CRC rows pass with fresh records and changing a recorded adapter or vector makes its old record fail. Repeat for [search](abi/modules/search.json) and [sort](abi/modules/sort.json) in separate increments.
+**CLIB06/16 — CRC-16 qualification inputs.** The nine-consumer inventory and stale-receipt regression are implemented in `work/crc16-qualification-inputs`. Require fresh passing CI on that revision before closing. Next, repeat for [search](abi/modules/search.json) and [sort](abi/modules/sort.json) in separate increments.
 
-From the repository root, check the starting revision before editing. The second command validates a saved run and its source hashes. After an implementation change, run the affected [workflow commands](.github/workflows) to produce fresh evidence.
+From the repository root, check the starting revision before editing. The second command validates catalog metadata. Run the affected [workflow commands](.github/workflows) to produce fresh evidence, then validate it with `--require-all --evidence PATH` (combined records from the same revision). Historical reports are evidence for their original revision, not this one.
 
 ```sh
 python3 tools/generate-ack-bindings.py --check
-python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/ceildiv-seventeen-modules.jsonl
+python3 tools/check-catalog.py
+python3 tests/catalog/test-coverage.py
 ```
 
 ## Work already in review
@@ -19,9 +20,7 @@ python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/ceild
 | --- | --- |
 | [Five-module PR #12](https://github.com/CrispStrobe/CrispLib/pull/12): CRC-8, Gregorian month length, GCD, hex encoder and population count, folded from #12, #17, #18, #20 and #21 | Rebuild the Brickwright worker once from this revision and fold the matching Brickwright and frontend PRs onto it. Rerun CI on the revisions that will merge. |
 | [Base64 decoder pin repair](https://github.com/CrispStrobe/CrispLib/pull/19) | Replay the installed Logo decoder at the corrected immutable pin and record the result on the existing draft. |
-| [Integer square root #23](https://github.com/CrispStrobe/CrispLib/pull/23) | Merge the [three frontend PRs and supplier](reports/2026-12-05/isqrt.md#installed-revisions) as their applicable CI passes. If a pin changes, replay that frontend and refresh the catalog snapshot. |
-| [Gregorian date validation #24](https://github.com/CrispStrobe/CrispLib/pull/24) | Merge the [frontends and supplier](reports/2026-12-05/date-validation.md) when their GitHub checks pass. Retarget the supplier to main after #23 lands. |
-| [Ceiling division #25](https://github.com/CrispStrobe/CrispLib/pull/25) | Merge the [three frontend PRs](reports/2026-12-05/ceildiv.md#installed-revisions) as their checks pass. After #24 reaches main, retarget #25 and verify the rebuilt worker and the 153 catalog pairs on the merge candidate. |
+| [Integer square root #23](https://github.com/CrispStrobe/CrispLib/pull/23), [Gregorian validation #24](https://github.com/CrispStrobe/CrispLib/pull/24), [ceiling division #25](https://github.com/CrispStrobe/CrispLib/pull/25) | Reconcile the supplier and linked frontend PRs. Replay each changed pin and refresh the catalog evidence before merging. |
 
 ## Next deliverables
 
@@ -30,18 +29,23 @@ python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/ceild
 | **Package the hex codecs offline** (CLIB02/03/13/15). After the encoder in #12 lands, package both C providers, headers, Pascal sources, descriptors and notices. | Two clean builds produce identical contents. From a relocated unpacked SDK, C and Pascal each encode two bytes and decode them back. Removing a provider or changing a file yields a diagnostic naming the affected input. |
 | **Measure adapter workspace** (CLIB05/08/16). Start with the INI binding on EM22 and CP/M-80. After GCD in #12 lands, measure GCD and its division helper on zero and a longest remainder chain. | Record stack high-water marks for the baseline, direct C caller and language adapter separately. Report static workspace, exact capacity and the first rejected input. [Existing stack probes](tools/measure-ini-stack.py) |
 | **Verify signed comparison on 8080** (CLIB04/12). Run the [sort reproducer](docs/sort-ack-cowgol.md#executed-coverage) in ACK with −32768 and 32767 in both orders. | Branches and stored Boolean results agree on the 8080 runner. Rerun the CrispLib sort and search fixtures before retiring the sign guard. |
+| **Finish Gregorian date validation** (CLIB02/03/05). Continue #24, do not implement a duplicate. | All nine callers agree on month ends, leap-century boundaries and invalid year, month and day values. |
 
 ## Pascal variant SDK for Brickwright
+
+The standalone EM44 CRC-16 package supplies the provider source, symbol declarations and an editable example for ACK Pascal. Its package test compares two independent builds, runs the original and edited examples on native and Wasm-hosted EM44, and checks compiler diagnostics against the original source lines. [Package qualification](reports/2026-12-05/pascal-em44-package.md) The C89 package adds the linked provider, declarations, headers, vectors and an ACK compiler request. Its offline Chromium replay compares the original and edited programs with native ACK. [C89 qualification](reports/2026-12-05/pascal-em44-c89-package.md)
 
 Follow the existing stack in order. [#13](https://github.com/CrispStrobe/CrispLib/pull/13) supplies standalone EM44 CRC and [#14](https://github.com/CrispStrobe/CrispLib/pull/14) adds C89. The [route catalog #15](https://github.com/CrispStrobe/CrispLib/pull/15) and [P5 #16](https://github.com/CrispStrobe/CrispLib/pull/16) both build on #14. Coordinate with the [ACK producer plan](https://github.com/CrispStrobe/ack/blob/main/PLAN.md#ack-pascal-deliverables-for-brickwright) and [Brickwright Code-tab plan](https://github.com/CrispStrobe/brickwright/blob/main/PLAN.md#pascal-variants-in-the-code-tab).
 
 | Task | Finish when |
 | --- | --- |
-| **CLIB-PAS-01** Integrate #15’s route catalog outside `abi/modules/`. | It validates engine, provider, model and hashes, rejects stale or incompatible rows, and preserves the nine-consumer catalog. |
+| **CLIB-PAS-01** Extend the qualified route catalog to another Pascal engine or model. | Add its descriptor, supplier execution receipt and exact image identity. Validate the package and reject the closest incompatible route. Preserve the nine-consumer catalog. |
 | **CLIB-PAS-02** Extend both CRC packages to EM22. | A relocated sample prints `10673` for `123456789` on native and Wasm-hosted EM22. Missing providers, wrong-model objects and oversized buffers each trigger the expected diagnostic. |
 | **CLIB-PAS-03** Integrate P5 from #16, then qualify one Pascual CRC program. | Record the emitted C dialect, runtime and executed checksum for Pascual, or the smallest failing source and diagnostic. Qualify P6/Pascaline and retro engines individually. |
 | **CLIB-PAS-04** Assemble a release manifest for each qualified package. | A clean offline install verifies hashes, notices, sizes and source maps. Corrupting a member fails verification. |
 | **CLIB-PAS-05** Replay the installed Pascal lesson after Brickwright pins the published provider-capable ACK package. | In disconnected Chromium, run `123456789`, edit the final digit to `8`, save the project and reopen in fresh storage. Require `10673` then `14736`, with the selected dialect and provider preserved. |
+
+Run `python3 tools/pascal_routes.py` to validate the [route catalog](abi/pascal-routes.json) for the standalone and C89 EM44 providers. Each entry binds the module ABI, dialect, provider, target and runner to compiler and image identities and an execution receipt. The [relocated package test](tests/pascal/test-em44-package.py) verifies both native images and checks that editing the caller changes the checksum from 10673 to 14736. The [Pascal-P5 qualification](https://github.com/CrispStrobe/CrispLib/pull/16) supplies a candidate for the next catalog entry once its caller, P-code and P-machine identities are recorded together.
 
 ## Later work, one PR per slice
 

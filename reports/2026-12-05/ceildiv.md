@@ -50,7 +50,9 @@ The baseline and unused-archive executables were byte-identical on all seven run
 ```sh
 python3 tools/generate-ack-bindings.py --check
 python3 tools/test-ceildiv-core.py
-python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/ceildiv-seventeen-modules.jsonl
+source=$(mktemp -d)
+git archive e00d182c | tar -xf - -C "$source"
+(cd "$source" && python3 tools/check-catalog.py --require-all --evidence reports/2026-12-05/ceildiv-seventeen-modules.jsonl)
 python3 tools/test-ceildiv-ack.py --ack "$ACKDIR" --target em22 --target em44
 python3 tools/test-ceildiv-cowgol.py cgen --cowgol "$COWGOL_SDK"
 python3 tools/test-ceildiv-p5.py --ackdir "$ACKDIR" --p5-tools "$P5TOOLS" \
