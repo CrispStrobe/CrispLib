@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+sub ClCeilDiv(a: int32, b: int32): (resultValue: int32) is
+    @asm "loe ", b;
+    @asm "loe ", a;
+    @asm "cal $cl_ceildiv";
+    @asm "asp 8";
+    @asm "lfr 4";
+    @asm "ste ", resultValue;
+end sub;
