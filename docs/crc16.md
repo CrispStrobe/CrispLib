@@ -78,3 +78,7 @@ The host tests compare the fixed vectors to Python's independent
 of the 65,536 possible incoming states. Each compiler/worker replay uses
 real language source. Hardware costs, especially reserved stack and
 address-space-specific budgets, require separate measurements.
+
+## Qualification receipts
+
+The [CRC-16 input inventory](../abi/qualification/crisp.crc16.json) binds all nine catalog consumers to SHA-256 hashes of the shared headers and vectors and their respective adapters, replay helpers and worker inputs. The existing replays emit these hashes after execution. `python3 tests/catalog/test-coverage.py` exercises stale receipt rejection; synthetic catalog tests are not execution evidence. Historical JSONL records without the inventory remain historical; regenerate records by running the four CI workflows on the exact candidate revision. No change to the CRC API or target ABI is required.

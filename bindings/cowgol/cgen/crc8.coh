@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+sub ClCrc8Update(state: int16, octet: int16): (result: int16) is
+    @asm result, " = crisp_crc8_update(", state, ", ", octet, ");";
+end sub;

@@ -1,0 +1,85 @@
+{
+  "id": "crisp.gcd",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/gcd.c",
+  "header": "crisp/gcd.h",
+  "includeDirectory": "include",
+  "algorithm": "euclidean",
+  "minOperand": 0,
+  "maxOperand": 32767,
+  "bothZeroResult": 0,
+  "invalidOperandResult": -1,
+  "heapBytes": 0,
+  "symbols": {
+    "scalar": "crisp_gcd"
+  },
+  "qualificationInputs": "abi/qualification/crisp.gcd.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/gcd-c/check.c",
+      "replay": "tools/test-gcd-core.py",
+      "providers": [
+        "c89"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/gcd-ack/check.p",
+      "replay": "tools/test-gcd-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-scalar"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/gcd-ack/check.mod",
+      "replay": "tools/test-gcd-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/gcd-ack/check.bas",
+      "replay": "tools/test-gcd-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/gcd-cowgol/gcd.cow",
+      "replay": "tools/test-gcd-cowgol.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/gcd-basic/check.bas",
+      "replay": "tools/test-gcd-basic.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/gcd-logo/check.lgo",
+      "replay": "tools/test-gcd-logo.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/gcd-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/gcd-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    }
+  }
+}

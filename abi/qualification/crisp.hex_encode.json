@@ -1,0 +1,110 @@
+{
+  "common": [
+    "include/crisp/hex_encode.h",
+    "include/crisp/types.h",
+    "tests/vectors/hex_encode.tsv",
+    "c/core/hex.c",
+    "include/crisp/hex.h"
+  ],
+  "consumers": {
+    "c": [
+      "tests/hex_encode-c/combined.c"
+    ],
+    "pascal": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/hexencode-abi.h",
+      "bindings/ack/hexencode_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/hex_vectors.py",
+      "tools/generate-ack-bindings.py",
+      "bindings/ack/hexencode-external.p.inc",
+      "pascal/core/hexencode-type.p.inc",
+      "pascal/core/hexencode.p.inc",
+      "pascal/core/crisplib-types.p.inc",
+      "tests/ack-pascal/modules.p",
+      "tools/test-ack-pascal-modules.py"
+    ],
+    "modula2": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/hexencode-abi.h",
+      "bindings/ack/hexencode_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/hex_vectors.py",
+      "tools/generate-ack-bindings.py",
+      "bindings/ack/CrispHexEnc.def",
+      "bindings/ack/CrispTypes.def",
+      "tests/ack-modules/all.mod",
+      "tools/test-ack-modules.py"
+    ],
+    "ack-basic": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/hexencode-abi.h",
+      "bindings/ack/hexencode_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/hex_vectors.py",
+      "tools/generate-ack-bindings.py",
+      "tests/ack-modules/all.bas",
+      "tools/test-ack-modules.py"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/hex_encode.coh",
+      "bindings/cowgol/em22/hex_encode.coh",
+      "bindings/cowgol/em44/hex_encode.coh",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/hex_encode-cowgol/combined.cow",
+      "tools/cowgol_replay.py",
+      "tools/hex_vectors.py"
+    ],
+    "crispbasic": [
+      "bindings/shared/hex_encode-stage.h",
+      "tests/basic/run-wasi.mjs",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-q8-basic-logo.py",
+      "bindings/basic/hex_encode-frontend.patch",
+      "bindings/basic/hex_encode-rich.h",
+      "bindings/basic/hex_encode-interpreter.c",
+      "bindings/basic/hex_encode-interpreter.bas",
+      "tools/test-base64-basic-logo.py",
+      "tests/hex_encode-basic/combined.bas"
+    ],
+    "crisplogo": [
+      "bindings/shared/hex_encode-stage.h",
+      "tests/basic/run-wasi.mjs",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-q8-basic-logo.py",
+      "bindings/logo/hex_encode-frontend.patch",
+      "bindings/logo/hex_encode-number.h",
+      "bindings/logo/hex_encode-interpreter.c",
+      "tests/hex_encode-logo/combined.lgo",
+      "tools/test-base64-basic-logo.py"
+    ],
+    "brickwright-javascript": [
+      "bindings/brickwright/hex_encode.js.in",
+      "bindings/brickwright/hex.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json",
+      "bindings/brickwright/base64_encode.js.in"
+    ],
+    "brickwright-python": [
+      "bindings/brickwright/hex_encode.js.in",
+      "bindings/brickwright/hex.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json",
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py",
+      "bindings/brickwright/base64_encode.js.in"
+    ]
+  }
+}

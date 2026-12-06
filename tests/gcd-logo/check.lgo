@@ -1,0 +1,9 @@
+to commonfactor :width :height
+  output (crispgcd :width :height)
+end
+print commonfactor 84 30
+print (crispgcd 32767 0)
+print crispgcd 0 0
+print crispgcd (0 - 1) 7
+print crispgcd 10946 17711
+print crispgcd (crispgcd 84 30) 4

@@ -75,6 +75,14 @@
 450 C%=2
 460 CALL clbb64(CLV%(0),N%,CLV%(0),C%,W%,S%)
 470 IF (S% <> 0) OR (W% <> 2) THEN 900
+471 N%=W%
+472 C%=4
+473 CALL clbhen(CLV%(0),N%,CLV%(0),C%,W%,S%)
+474 IF (S% <> 0) OR (W% <> 4) OR (CLV%(2) <> 102) THEN 900
+475 N%=W%
+476 C%=2
+477 CALL clbhex(CLV%(0),N%,CLV%(0),C%,W%,S%)
+478 IF (S% <> 0) OR (W% <> 2) THEN 900
 480 H%=255
 490 L%=255
 500 FOR V%=0 TO W%-1
@@ -82,11 +90,36 @@
 520 IF S% <> 0 THEN 900
 530 NEXT V%
 540 IF (H% <> 3) OR (L% <> 255) THEN 900
-541 X%=18
-542 CALL clbbcddecode(X%,X%)
-543 CALL clbprng(X%,X%)
-544 IF X% <> 2052 THEN 900
-550 PRINT "BASIC MODULES OK"
-560 END
+541 R%=0
+542 FOR V%=0 TO W%-1
+543 CALL clbcrc8(R%,CLV%(V%),R%)
+544 NEXT V%
+545 IF R% <> 243 THEN 900
+546 Y% = 2000
+547 M% = 2
+548 CALL clbmonthdays(Y%,M%,D%)
+549 CALL clbprng(D%,X%)
+550 IF X% <> 4959 THEN 900
+551 A% = 48
+552 B% = 18
+553 CALL clbgcd(A%,B%,D%)
+554 CALL clbprng(D%,X%)
+555 IF X% <> 1026 THEN 900
+556 CALL clbpop16(H%,L%,R%)
+557 IF R% <> 10 THEN 900
+558 CALL clbisqrt(R%,R%)
+559 IF R% <> 3 THEN 900
+560 Y% = 2000
+561 M% = 2
+562 D% = 29
+563 CALL clbdatevalid(Y%,M%,D%,R%)
+564 CALL clbprng(R%,R%)
+565 IF R% <> 171 THEN 900
+566 X%=18
+567 CALL clbbcddecode(X%,X%)
+568 CALL clbprng(X%,X%)
+569 IF X% <> 2052 THEN 900
+570 PRINT "BASIC MODULES OK"
+575 END
 900 PRINT "BASIC MODULES FAILED"
 910 END

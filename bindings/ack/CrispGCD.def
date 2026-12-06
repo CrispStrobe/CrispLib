@@ -1,0 +1,5 @@
+(*$F*)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispGCD;
+PROCEDURE clgcd(a, b: INTEGER): INTEGER;
+END CrispGCD.

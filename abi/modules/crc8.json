@@ -1,0 +1,90 @@
+{
+  "id": "crisp.crc8",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/crc8.c",
+  "header": "crisp/crc8.h",
+  "includeDirectory": "include",
+  "symbols": {
+    "update": "crisp_crc8_update"
+  },
+  "heapBytes": 0,
+  "qualificationInputs": "abi/qualification/crisp.crc8.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/crc8-c/check.c",
+      "replay": "tools/test-crc8-core.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/crc8-ack/check.p",
+      "replay": "tools/test-crc8-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-scalar"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/crc8-ack/check.mod",
+      "replay": "tools/test-crc8-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/crc8-ack/check.bas",
+      "replay": "tools/test-crc8-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/crc8-cowgol/crc8.cow",
+      "replay": "tools/test-crc8-cowgol.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/crc8-basic/check.bas",
+      "replay": "tools/test-crc8-basic-logo.py",
+      "providers": [
+        "c-scalar",
+        "wasm-c-scalar"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/crc8-logo/check.lgo",
+      "replay": "tools/test-crc8-basic-logo.py",
+      "providers": [
+        "c-scalar",
+        "wasm-c-scalar"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/crc8-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/crc8-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    }
+  },
+  "width": 8,
+  "polynomial": 7,
+  "initial": 0,
+  "reflectInput": false,
+  "reflectOutput": false,
+  "xorOut": 0,
+  "check": 244,
+  "error": -1
+}

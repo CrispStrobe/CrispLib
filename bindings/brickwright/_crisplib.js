@@ -12,6 +12,14 @@ var $builtinmodule = function () {
         }
         return number;
     }
+    function dateInteger(value) {
+        if (!Sk.builtin.checkInt(value) || value instanceof Sk.builtin.bool) {
+            throw new Sk.builtin.TypeError("calendar arguments must be integers");
+        }
+        // Large Skulpt integers are returned as decimal strings. Zero is outside every date field.
+        var number = Sk.builtin.asnum$(value);
+        return Number.isInteger(number) ? number : 0;
+    }
     function byteDecoder(name, decode, maximum, groupChars, groupBytes) {
         return new Sk.builtin.func(function (source, output) {
             Sk.builtin.pyCheckArgsLen(name, arguments.length, 2, 2);
@@ -33,6 +41,19 @@ var $builtinmodule = function () {
             return new Sk.builtin.int_(written);
         });
     }
+    function byteEncoder(name, encode, maximum) {
+        return new Sk.builtin.func(function (source) {
+            Sk.builtin.pyCheckArgsLen(name, arguments.length, 1, 1);
+            if (!(source instanceof Sk.builtin.bytes) && !(source instanceof Sk.builtin.list) &&
+                !(source instanceof Sk.builtin.tuple)) {
+                throw new Sk.builtin.TypeError(name + " requires bytes, a list or a tuple");
+            }
+            if (source.v.length > maximum) throw new Sk.builtin.ValueError("source is too long");
+            var octets = source instanceof Sk.builtin.bytes ? source.v :
+                Uint8Array.from(source.v, function (v) { return argument(v, 255, "octet"); });
+            return new Sk.builtin.str(encode(octets));
+        });
+    }
     function crc16(data, state) {
         argument(state, 65535, "state");
         return Sk.misceval.iterFor(Sk.abstr.iter(data), function (octet, previous) {
@@ -52,6 +73,26 @@ var $builtinmodule = function () {
             var number = Sk.builtin.asnum$(value);
             // Skulpt represents very large integers as decimal strings.
             return new Sk.builtin.int_(Number.isInteger(number) ? self.crispLib.bcdDecode(number) : -1);
+        }),
+        crc8_update: new Sk.builtin.func(function (state, octet) {
+            Sk.builtin.pyCheckArgsLen("crc8_update", arguments.length, 2, 2);
+            if (!Sk.builtin.checkInt(state) || state instanceof Sk.builtin.bool ||
+                !Sk.builtin.checkInt(octet) || octet instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("state and octet must be integers");
+            }
+            var previous = Sk.builtin.asnum$(state);
+            var byte = Sk.builtin.asnum$(octet);
+            // Skulpt renders large Python integers as decimal strings.
+            if (!Number.isInteger(previous) || !Number.isInteger(byte)) return new Sk.builtin.int_(-1);
+            return new Sk.builtin.int_(self.crispLib.crc8Update(previous, byte));
+        }),
+        days_in_month: new Sk.builtin.func(function (year, month) {
+            Sk.builtin.pyCheckArgsLen("days_in_month", arguments.length, 2, 2);
+            return new Sk.builtin.int_(self.crispLib.daysInMonth(dateInteger(year), dateInteger(month)));
+        }),
+        date_valid: new Sk.builtin.func(function (year, month, day) {
+            Sk.builtin.pyCheckArgsLen("date_valid", arguments.length, 3, 3);
+            return new Sk.builtin.int_(self.crispLib.dateValid(dateInteger(year), dateInteger(month), dateInteger(day)));
         }),
         crc16: new Sk.builtin.func(crc16),
         lower_bound_i16: new Sk.builtin.func(function (values, key) {
@@ -120,22 +161,46 @@ var $builtinmodule = function () {
             return new Sk.builtin.int_(self.crispLib.jsonTokenField(text.v, i, f));
         }),
         hex_decode_into: byteDecoder("hex_decode_into", self.crispLib.hexDecodeInto, 65534, 2, 1),
-        base64_encode: new Sk.builtin.func(function (source) {
-            Sk.builtin.pyCheckArgsLen("base64_encode", arguments.length, 1, 1);
-            if (!(source instanceof Sk.builtin.bytes) && !(source instanceof Sk.builtin.list) &&
-                !(source instanceof Sk.builtin.tuple)) {
-                throw new Sk.builtin.TypeError("base64_encode requires bytes, a list or a tuple");
-            }
-            if (source.v.length > 49149) throw new Sk.builtin.ValueError("source is too long");
-            var octets = source instanceof Sk.builtin.bytes ? source.v :
-                Uint8Array.from(source.v, function (v) { return argument(v, 255, "octet"); });
-            return new Sk.builtin.str(self.crispLib.base64Encode(octets));
-        }),
+        hex_encode: byteEncoder("hex_encode", self.crispLib.hexEncode, 32767),
+        base64_encode: byteEncoder("base64_encode", self.crispLib.base64Encode, 49149),
         base64_decode_into: byteDecoder("base64_decode_into", self.crispLib.base64DecodeInto, 65532, 4, 3),
         q8_mul_sat: new Sk.builtin.func(function (a, b) {
             Sk.builtin.pyCheckArgsLen("q8_mul_sat", arguments.length, 2, 2);
             return new Sk.builtin.int_(self.crispLib.q8MulSat(
                 argument(a, 32767, "a", -32768), argument(b, 32767, "b", -32768)));
+        }),
+        isqrt: new Sk.builtin.func(function (value) {
+            Sk.builtin.pyCheckArgsLen("isqrt", arguments.length, 1, 1);
+            if (!Sk.builtin.checkInt(value) || value instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("isqrt requires an integer");
+            }
+            // Skulpt returns a decimal string for integers beyond the safe Number range.
+            var number = Sk.builtin.asnum$(value);
+            return new Sk.builtin.int_(Number.isInteger(number) ? self.crispLib.isqrt(number) : -1);
+        }),
+        gcd: new Sk.builtin.func(function (a, b) {
+            Sk.builtin.pyCheckArgsLen("gcd", arguments.length, 2, 2);
+            if (!Sk.builtin.checkInt(a) || a instanceof Sk.builtin.bool ||
+                !Sk.builtin.checkInt(b) || b instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("gcd requires two integers");
+            }
+            // Skulpt represents very large integers as decimal strings here.
+            var left = Sk.builtin.asnum$(a);
+            var right = Sk.builtin.asnum$(b);
+            if (!Number.isInteger(left) || !Number.isInteger(right)) return new Sk.builtin.int_(-1);
+            return new Sk.builtin.int_(self.crispLib.gcd(left, right));
+        }),
+        popcount16: new Sk.builtin.func(function (high, low) {
+            Sk.builtin.pyCheckArgsLen("popcount16", arguments.length, 2, 2);
+            if (!Sk.builtin.checkInt(high) || high instanceof Sk.builtin.bool ||
+                !Sk.builtin.checkInt(low) || low instanceof Sk.builtin.bool) {
+                throw new Sk.builtin.TypeError("popcount16 requires two integer octets");
+            }
+            // Skulpt returns decimal strings for integers outside the safe Number range.
+            var hi = Sk.builtin.asnum$(high);
+            var lo = Sk.builtin.asnum$(low);
+            if (!Number.isInteger(hi) || !Number.isInteger(lo)) return new Sk.builtin.int_(-1);
+            return new Sk.builtin.int_(self.crispLib.popcount16(hi, lo));
         }),
         prng_next: new Sk.builtin.func(function (state) {
             Sk.builtin.pyCheckArgsLen("prng_next", arguments.length, 1, 1);

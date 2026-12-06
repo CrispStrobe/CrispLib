@@ -20,6 +20,7 @@ begin
   hi := 255; lo := 255;
   clcrcblock(hi, lo, bytes, 9, status);
   ok := ok and (status = 0) and (hi = 41) and (lo = 177);
+  ok := ok and (clpopcount16(hi, lo) = 7);
   keys[0] := -32767; keys[0] := keys[0] - 1;
   keys[1] := -32767; keys[2] := -1; keys[3] := 0; keys[4] := 1;
   keys[5] := 32766; keys[6] := 32767;
@@ -40,6 +41,10 @@ begin
       if (status <> 0) or (found <> 1) or (pos <> ord(i <> j)) then ok := false
     end;
   ok := ok and (clprngnext(clprngnext(2)) = 28213);
+  ok := ok and (clprngnext(clmonthdays(2000, 2)) = 4959);
+  ok := ok and (clprngnext(cldatevalid(2000, 2, 29)) = 171);
+  ok := ok and (clisqrt(clprngnext(1)) = 13);
+  ok := ok and (clgcd(clprngnext(1), 72) = 9);
 #ifdef CRISP_BCD_PASCAL
   ok := ok and (clprngnext(CrispBCDDecode(18)) = 2052);
 #else
@@ -65,7 +70,12 @@ begin
   clb64decode(bytes, pos, bytes, 2, pos, status);
   ok := ok and (status = 0) and (pos = 2);
   hi := 255; lo := 255;
+  clhexencode(bytes, pos, bytes, 4, pos, status);
+  ok := ok and (status = 0) and (pos = 4) and (bytes[3] = 'f');
+  clhexdecode(bytes, pos, bytes, 2, pos, status);
+  ok := ok and (status = 0) and (pos = 2);
   clcrcblock(hi, lo, bytes, pos, status);
   ok := ok and (status = 0) and (hi = 3) and (lo = 255);
+  ok := ok and (clcrc8(clcrc8(0, ord(bytes[1])), ord(bytes[2])) = 243);
   if ok then writeln('PASCAL MODULES OK') else writeln('PASCAL MODULES FAILED')
 end.

@@ -20,6 +20,7 @@ def unique_keys(items):
 
 
 def file_record(root, path):
+    root = root.resolve()
     path = (root / path).resolve()
     if not path.is_file() or not path.is_relative_to(root):
         raise ValueError(f'Expected a file in the SDK: {path}')

@@ -1,26 +1,3 @@
 /* SPDX-License-Identifier: MIT */
-var base64Encoder;
-function base64Encode(source) {
-    if (!(source instanceof Uint8Array)) throw new TypeError("base64Encode requires a Uint8Array");
-    var length = integer(source.length, 49149, "source length");
-    var capacity = Math.ceil(length / 3) * 4;
-    if (!base64Encoder) {
-        var binary = Uint8Array.from(atob("@BASE64_ENCODE_WASM@"), function (c) { return c.charCodeAt(0); });
-        base64Encoder = new WebAssembly.Instance(new WebAssembly.Module(binary)).exports;
-    }
-    var memory = base64Encoder.memory;
-    var writtenPtr = base64Encoder.__heap_base.value;
-    var dataPtr = writtenPtr + 4;
-    var required = dataPtr + capacity;
-    if (required > memory.buffer.byteLength) {
-        memory.grow(Math.ceil((required - memory.buffer.byteLength) / 65536));
-    }
-    // The C provider expands backward in its own memory. The caller's input stays intact.
-    var data = new Uint8Array(memory.buffer, dataPtr, capacity);
-    data.set(source);
-    var status = base64Encoder.cl_base64_encode(dataPtr, length, dataPtr, capacity, writtenPtr);
-    if (status !== 0) throw new Error("unexpected Base64 encoder status " + status);
-    var written = new DataView(memory.buffer).getUint32(writtenPtr, true);
-    if (written !== capacity) throw new Error("unexpected Base64 encoder length " + written);
-    return new TextDecoder().decode(data);
-}
+var base64Encode = byteEncoder("base64Encode", "@BASE64_ENCODE_WASM@", "cl_base64_encode", 49149,
+    function (length) { return Math.ceil(length / 3) * 4; });
