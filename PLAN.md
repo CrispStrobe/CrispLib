@@ -21,6 +21,7 @@ python3 tests/catalog/test-coverage.py
 | [Five-module PR #12](https://github.com/CrispStrobe/CrispLib/pull/12): CRC-8, Gregorian month length, GCD, hex encoder and population count, folded from #12, #17, #18, #20 and #21 | Rebuild the Brickwright worker once from this revision and fold the matching Brickwright and frontend PRs onto it. Rerun CI on the revisions that will merge. |
 | [Base64 decoder pin repair](https://github.com/CrispStrobe/CrispLib/pull/19) | Replay the installed Logo decoder at the corrected immutable pin and record the result on the existing draft. |
 | [Integer square root #23](https://github.com/CrispStrobe/CrispLib/pull/23), [Gregorian validation #24](https://github.com/CrispStrobe/CrispLib/pull/24), [ceiling division #25](https://github.com/CrispStrobe/CrispLib/pull/25) | Reconcile the supplier and linked frontend PRs. Replay each changed pin and refresh the catalog evidence before merging. |
+| [Packed BCD #27](https://github.com/CrispStrobe/CrispLib/pull/27) | Rebuild and replay the integrated worker across both offline consoles. The individual frontend qualifications are recorded at their original pins. [Packed BCD report](reports/2026-12-05/bcd_decode.md) |
 
 ## Next deliverables
 

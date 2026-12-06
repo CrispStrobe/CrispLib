@@ -4,6 +4,10 @@
 
 All nine consumers counted 256 blocks of 128 bytes for a 32,767-byte payload. The host C oracle checked every valid pair, and native and browser Pascal-P5 reproduced the same P-code. The installed and injected Brickwright SDKs each passed 68 fresh offline worker sessions. The 17-module branch snapshot combines 86 fresh execution records and 67 matching earlier records. [Qualification report](reports/2026-12-05/ceildiv.md) · [Catalog snapshot](reports/2026-12-05/ceildiv-seventeen-modules.jsonl)
 
+## 5 December 2026 — packed BCD qualification
+
+The packed BCD decoder passed through all nine consumer entry points. The catalog on its integration branch contains 99 validated module/consumer pairs. This run executed 69 pairs and reused 30 matching records from the preceding ten-module snapshot. The standalone Pascal provider also decoded all 256 bytes in native and browser-hosted Pascal-P5. [Supplier PR #27](https://github.com/CrispStrobe/CrispLib/pull/27) · [Report and revision pins](reports/2026-12-05/bcd_decode.md) · [Catalog records](reports/2026-12-05/bcd_decode-eleven-modules.jsonl)
+
 ## 5 December 2026 — ten modules on main
 
 At [`1e49185`](https://github.com/CrispStrobe/CrispLib/commit/1e49185ba2e6a08053ace94a3a82daccec778f0f), the catalog contained ten modules and 90 passing module/consumer records. The nine entry points were C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo, Brickwright JavaScript and Brickwright Python. Eight modules had standalone classical Pascal implementations. Pascal used the C providers for JSON and INI. Each report identifies the target, runner and downstream revision exercised. [Catalog receipt](reports/2026-12-05/base64_encode-ten-modules.jsonl)

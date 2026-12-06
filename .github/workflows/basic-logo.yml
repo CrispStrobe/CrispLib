@@ -413,5 +413,34 @@ jobs:
             --clang-dispatch --basic-wasm checkouts/ceildiv-basic/.build/wasm
           "$RUNNER_TEMP/browser-test/bin/python" tools/test-ceildiv-logo.py "${common[@]}" \
             --logo checkouts/ceildiv-logo --browser
+      - name: Check out the installed packed BCD frontends
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: ba882eb3f16bb72ba649b6f542f0ac56c8a6eb6a
+          path: checkouts/bcd-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 324b571c640deb371fc5082ccd2b44c66a297ff8
+          path: checkouts/bcd-logo
+          persist-credentials: false
+      - name: Decode packed BCD with both compilers, interpreters and packaged browser runtimes
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_BCD_DECODE_ROOT: ${{ github.workspace }}
+        run: |
+          node checkouts/bcd-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/bcd-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          common=(--emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s"
+                  --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU")
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-bcd_decode-basic.py "${common[@]}" --clang-dispatch \
+            --basic checkouts/bcd-basic --basic-native checkouts/bcd-basic/.build/crispbasic-native \
+            --basic-wasm checkouts/bcd-basic/.build/wasm
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-bcd_decode-logo.py "${common[@]}" --logo checkouts/bcd-logo --browser
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require crispbasic crisplogo

@@ -27,6 +27,7 @@ def main():
                             str(ROOT / "c/core" / (name + ".c")), "-o", str(wasm)], check=True)
             return base64.b64encode(wasm.read_bytes()).decode("ascii")
 
+        bcd = compile_module("bcd_decode", "--export=crisp_bcd_decode,-z,stack-size=0")
         crc = compile_module("crc16", "--export=cl_crc16_byte,-z,stack-size=0")
         crc8 = compile_module("crc8", "--export=crisp_crc8_update,-z,stack-size=0")
         calendar = compile_module("calendar", "--export=cl_calendar_days,--export=cl_date_valid,-z,stack-size=0")
@@ -55,6 +56,7 @@ def main():
                               "--max-memory=131072,-z,stack-size=1024")
 
     worker = (BINDINGS / "worker.js.in").read_text().replace("@CRC16_WASM@", crc)
+    worker = worker.replace("@BCD_DECODE_WASM@", bcd)
     worker = worker.replace("@CRC8_WASM@", crc8)
     worker = worker.replace("@POPCOUNT16_WASM@", popcount16)
     worker = worker.replace("@CEILDIV_WASM@", ceildiv)

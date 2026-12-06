@@ -1,0 +1,9 @@
+to decimal :packed
+output clbcddecode :packed
+end
+print decimal 0
+print decimal 9
+print decimal 66
+print decimal 153
+print decimal 26
+print decimal 161

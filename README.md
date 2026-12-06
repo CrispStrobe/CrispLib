@@ -34,6 +34,7 @@ The modules in the [SDK catalog](abi/modules) cover C, Pascal, Modula-2, ACK BAS
 | 16-bit population count | The octets 41 and 177 of CRC-16 `0x29b1` contain seven set bits. The two-octet API works with signed 16-bit integers. | [API and all nine calls](docs/popcount16.md) · [Execution and size measurements](reports/2026-12-05/popcount16.md) |
 | Strict Base64 decoding | Decode `AP+A` into the bytes 0, 255 and 128. A noncanonical tail such as `Zh==` leaves the destination untouched. | [Base64 API and consumer limits](docs/base64.md) |
 | Canonical Base64 encoding | Encode the bytes 0 and 255 into `AP8=`. Applications can expand a buffer in place and link the encoder independently. | [Encoder, language calls and limits](docs/base64_encode.md) |
+| Packed BCD byte decoding | The clock bytes `0x23` and `0x59` decode to 23 and 59. Either invalid digit or an out-of-range input returns −1. | [All nine calls](docs/bcd_decode.md) · [Executed targets and costs](reports/2026-12-05/bcd_decode.md) |
 
 The C providers compile as C89. Every module except JSON and INI has an independent Pascal implementation, including Q8.8 multiplication on 16-bit targets. For JSON and INI, Pascal calls the same C provider as the other frontends. The opt-in BASIC browser packages link the selected Base64, Q8.8, JSON and INI providers into the interpreter. Brickwright’s JavaScript and Skulpt workers load the C providers as freestanding Wasm and run offline.
 

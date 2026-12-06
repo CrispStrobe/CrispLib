@@ -1,0 +1,94 @@
+{
+  "id": "crisp.bcd_decode",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/bcd_decode.c",
+  "header": "crisp/bcd_decode.h",
+  "includeDirectory": "include",
+  "algorithm": "packed-bcd-byte-decode",
+  "symbols": {
+    "scalar": "crisp_bcd_decode"
+  },
+  "inputRange": [
+    0,
+    255
+  ],
+  "digitRange": [
+    0,
+    9
+  ],
+  "resultRange": [
+    0,
+    99
+  ],
+  "invalidOperandResult": -1,
+  "heapBytes": 0,
+  "qualificationInputs": "abi/qualification/crisp.bcd_decode.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/bcd_decode-c/check.c",
+      "replay": "tools/test-bcd_decode-core.py",
+      "providers": [
+        "c89"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/bcd_decode-ack/check.p",
+      "replay": "tools/test-bcd_decode-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-scalar"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/bcd_decode-ack/check.mod",
+      "replay": "tools/test-bcd_decode-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/bcd_decode-ack/check.bas",
+      "replay": "tools/test-bcd_decode-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/bcd_decode-cowgol/check.cow",
+      "replay": "tools/test-bcd_decode-cowgol.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/bcd_decode-basic/check.bas",
+      "replay": "tools/test-bcd_decode-basic.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/bcd_decode-logo/check.lgo",
+      "replay": "tools/test-bcd_decode-logo.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/bcd_decode-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/bcd_decode-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    }
+  }
+}

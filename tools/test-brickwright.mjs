@@ -49,6 +49,8 @@ if (args.integrated) {
 }
 const fixtures = {};
 for (const [name, file] of Object.entries({
+    bcd_decodeJs: path.join(root, 'tests/bcd_decode-brickwright/check.js'),
+    bcd_decodePy: path.join(root, 'tests/bcd_decode-brickwright/check.py'),
     core: path.join(args.skulpt, 'skulpt.min.js'),
     stdlib: path.join(args.skulpt, 'skulpt-stdlib.js'),
     javascript: path.join(root, 'tests/brickwright/check.js'),
@@ -86,6 +88,10 @@ for (const [name, file] of Object.entries({
     hexJs: path.join(root, 'tests/hex-brickwright/check.js'),
     hexPy: path.join(root, 'tests/hex-brickwright/check.py')
 })) fixtures[name] = await fs.readFile(file, 'utf8');
+const bcdFile = await fs.readFile(path.join(root, 'tests/vectors/bcd_decode.tsv'), 'utf8');
+const bcdVectors = bcdFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.bcd_decodeJs = 'const vectors = ' + JSON.stringify(bcdVectors) + ';\n' + fixtures.bcd_decodeJs;
+fixtures.bcd_decodePy = 'vectors = ' + JSON.stringify(bcdVectors) + '\n' + fixtures.bcd_decodePy;
 const vectorFile = await fs.readFile(path.join(root, 'tests/vectors/search.tsv'), 'utf8');
 const vectors = vectorFile.trimEnd().split('\n').slice(1).map(line => {
     const [, items, key, position, found] = line.split('\t');
@@ -210,6 +216,7 @@ try {
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
             ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python],
             ['iniJs', javascript], ['iniPy', python], ['q8Js', javascript], ['q8Py', python],
+            ['bcd_decodeJs', javascript], ['bcd_decodePy', python],
             ['hex_encodeJs', javascript], ['hex_encodePy', python],
             ['popcount16Js', javascript], ['popcount16Py', python],
             ['base64Js', javascript], ['base64Py', python],
@@ -237,6 +244,9 @@ try {
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.bcd_decode',
+                'brickwright-' + language, 'c/core/bcd_decode.c', 'tests/bcd_decode-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.crc8',
                 'brickwright-' + language, 'c/core/crc8.c', 'tests/crc8-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);

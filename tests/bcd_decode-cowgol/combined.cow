@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "bcd_decode.coh";
+include "prng.coh";
+
+# Derive a reproducible seed from clock register 0x12 (twelve).
+if ClPrngNext(ClBCDDecode(0x12)) != 2052 then ExitWithError(); end if;
+print("combined OK"); print_nl();

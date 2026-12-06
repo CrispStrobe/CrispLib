@@ -1,0 +1,5 @@
+(*$F*)
+(* Generated from abi/bindings/ack-v1.json. SPDX-License-Identifier: MIT *)
+DEFINITION MODULE CrispBCD;
+PROCEDURE clbcddecode(value: INTEGER): INTEGER;
+END CrispBCD.

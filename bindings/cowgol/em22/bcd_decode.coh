@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+sub ClBCDDecode(value: int32): (decoded: int32) is
+    # Reject wide aliases before converting to the provider's 16-bit int.
+    if value < 0 or value > 255 then
+        decoded := -1;
+        return;
+    end if;
+    var argument := value as int16;
+    var result: int16;
+    @asm "loe ", argument;
+    @asm "cal $crisp_bcd_decode";
+    @asm "asp 2";
+    @asm "lfr 2";
+    @asm "ste ", result;
+    decoded := result as int32;
+end sub;

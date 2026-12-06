@@ -16,6 +16,7 @@ jobs:
         run: echo "CRISPLIB_EVIDENCE=$(mktemp "$RUNNER_TEMP/crisplib-evidence.XXXXXXXX")" >> "$GITHUB_ENV"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: python3 tools/check-catalog.py
+      - run: python3 tools/test-bcd_decode-core.py
       - run: python3 tools/test-crc8-core.py
       - run: python3 tools/test-calendar-core.py
       - run: python3 tools/test-ceildiv-core.py
@@ -78,7 +79,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/brickwright
-          ref: 25f4a8be75c6f19d2a3abe4f1da577d83598a4ab
+          ref: 4b12828e93f0de13a88826b1c57919421ae67a82
           path: checkouts/installed-brickwright
           sparse-checkout: |
             overlay/scratch-gui/src/lib/code-execution-workers.js
@@ -184,6 +185,19 @@ jobs:
             packages/scratch-gui/src/lib/crisplib-worker.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - name: Check out the deployed packed BCD worker
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/brickwright
+          ref: 4b12828e93f0de13a88826b1c57919421ae67a82
+          path: checkouts/installed-bcd
+          sparse-checkout: |
+            overlay/scratch-gui/src/lib/code-execution-workers.js
+            overlay/scratch-gui/src/lib/code-execution-session.js
+            overlay/scratch-gui/src/lib/crisplib-worker.js
+            packages/scratch-gui/src/lib/crisplib-worker.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Check out the ceiling division worker
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -230,15 +244,14 @@ jobs:
           replay_installed cce870d63ab725fbbbf9d819c8ec93677c646c9d checkouts/installed-folded
           replay_installed 093fb537841fefd66fe58b9d9674f1342b703fd0 checkouts/installed-isqrt
           replay_installed 5b2c93cb897797b6d51327ac77ebeb6e0a3911c5 checkouts/installed-dates
-      - name: Rebuild the ceiling division worker and replay every module in both consoles
+          replay_installed 99456afd83595e811e6b58c07c7c06b32ecca30b checkouts/installed-bcd
+          replay_installed 62877ea3f8594fcf45ed4eb5accdfedee4df9db5 checkouts/installed-ceildiv
+      - name: Rebuild the combined worker and replay every module offline
         run: |
-          export CRISPLIB_EVIDENCE
-          CRISPLIB_EVIDENCE=$(mktemp)
           export WASM_CC="$PWD/checkouts/emsdk/upstream/bin/clang"
-          python3 tools/build-worker-sdk.py --cc "$WASM_CC" "$RUNNER_TEMP/crisplib-ceildiv.mjs"
-          node tools/test-brickwright.mjs --integrated --brickwright checkouts/installed-ceildiv \
-            --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/crisplib-ceildiv.mjs" \
+          python3 tools/build-worker-sdk.py --cc "$WASM_CC" "$RUNNER_TEMP/crisplib-combined.mjs"
+          node tools/test-brickwright.mjs --brickwright checkouts/brickwright \
+            --skulpt tests/brickwright/node_modules/skulpt/dist --sdk "$RUNNER_TEMP/crisplib-combined.mjs" \
             --playwright tests/brickwright/node_modules/playwright-core/index.mjs
-          python3 tools/check-catalog.py --require brickwright-javascript brickwright-python
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require brickwright-javascript brickwright-python

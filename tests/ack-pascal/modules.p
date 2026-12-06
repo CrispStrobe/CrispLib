@@ -46,6 +46,11 @@ begin
   ok := ok and (clisqrt(clprngnext(1)) = 13);
   ok := ok and (clceildiv(clprngnext(1), 16) = 11);
   ok := ok and (clgcd(clprngnext(1), 72) = 9);
+#ifdef CRISP_BCD_PASCAL
+  ok := ok and (clprngnext(CrispBCDDecode(18)) = 2052);
+#else
+  ok := ok and (clprngnext(clbcddecode(18)) = 2052);
+#endif
   bytes[1] := '0'; bytes[2] := '0'; bytes[3] := 'f'; bytes[4] := 'F';
   clhexdecode(bytes, 4, bytes, 2, pos, status);
   ok := ok and (status = 0) and (pos = 2) and (ord(bytes[1]) = 0) and (ord(bytes[2]) = 255);

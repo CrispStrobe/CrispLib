@@ -69,6 +69,19 @@
         }
         return multiplyQ8(a, b);
     }
+    var decodeBcdByte;
+    function bcdDecode(value) {
+        if (!Number.isInteger(value)) throw new TypeError("value must be an integer");
+        // Wasm's i32 conversion would wrap large values to valid bytes.
+        if (value < 0 || value > 255) return -1;
+        if (!decodeBcdByte) {
+            var bytes = Uint8Array.from(atob("@BCD_DECODE_WASM@"), function (c) {
+                return c.charCodeAt(0);
+            });
+            decodeBcdByte = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.crisp_bcd_decode;
+        }
+        return decodeBcdByte(value);
+    }
     var prngStep;
     function prngNext(state) {
         if (!Number.isInteger(state)) throw new TypeError("state must be an integer");
@@ -179,6 +192,6 @@
     @JSON_BINDING@
     @INI_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, crc8Update: crc8Update, gcd: gcd, isqrt: isqrt, ceilDiv: ceilDiv, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, hexEncode: hexEncode, base64DecodeInto: base64DecodeInto, base64Encode: base64Encode, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat, daysInMonth: daysInMonth, dateValid: dateValid, popcount16: popcount16})
+        value: Object.freeze({abiMajor: 1, bcdDecode: bcdDecode, crc8Update: crc8Update, gcd: gcd, isqrt: isqrt, ceilDiv: ceilDiv, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, hexEncode: hexEncode, base64DecodeInto: base64DecodeInto, base64Encode: base64Encode, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat, daysInMonth: daysInMonth, dateValid: dateValid, popcount16: popcount16})
     });
 })();
