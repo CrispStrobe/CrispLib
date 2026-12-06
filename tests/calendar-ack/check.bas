@@ -4,6 +4,10 @@
 40 M% = 2
 50 CALL clbmonthdays(Y%,M%,Y%)
 60 IF Y% <> 29 THEN 900
+61 D% = Y%
+62 Y% = 1900
+63 CALL clbdatevalid(Y%,M%,D%,D%)
+64 IF D% <> 0 THEN 900
 70 GOSUB 6000
 80 PRINT "CALENDAR OK"
 90 END

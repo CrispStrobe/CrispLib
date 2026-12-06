@@ -34,6 +34,10 @@ The first five modules reached `main` through the [CRC integration](https://gith
 
 C89 and standalone Pascal now have a checked floor root for inputs 0 through 32,767. Nine consumers executed it. The native and disconnected-browser Pascal-P5 compilers produced the same P-code for the vector table and the edited caller. The full 16-module matrix records 144 verified pairs. [Test report and frontend pins](reports/2026-12-05/isqrt.md) · [Supplier PR](https://github.com/CrispStrobe/CrispLib/pull/23)
 
+### Gregorian date validation on PR #24
+
+All nine calendar consumers executed date validation for years 1–9999. C89 passed 3,959,604 comparisons across every supported month. Native and offline Pascal-P5 agreed on every vector and on an edited leap-century caller. The installed JavaScript and Python worker SDKs added 59 bytes to the calendar Wasm image. The catalog records 114 fresh executions and 30 matching earlier records. [Qualification, frontend PRs and target costs](reports/2026-12-05/date-validation.md) · [Supplier PR](https://github.com/CrispStrobe/CrispLib/pull/24)
+
 ### Five modules combined in PR #12
 
 [PR #12](https://github.com/CrispStrobe/CrispLib/pull/12) carries five modules that were qualified on separate branches. The local ACK runs of the combined C, Modula-2, BASIC and Pascal programs call all of them in one process on EM22 and EM44.

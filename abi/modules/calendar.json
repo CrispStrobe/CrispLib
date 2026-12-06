@@ -1,6 +1,7 @@
 {
   "id": "crisp.calendar",
   "abiMajor": 1,
+  "abiMinor": 1,
   "profile": "micro",
   "license": "MIT",
   "source": "c/core/calendar.c",
@@ -15,7 +16,8 @@
   "heapBytes": 0,
   "symbols": {
     "checked": "cl_days_in_month",
-    "scalar": "cl_calendar_days"
+    "scalar": "cl_calendar_days",
+    "dateValid": "cl_date_valid"
   },
   "qualificationInputs": "abi/qualification/crisp.calendar.json",
   "consumers": {

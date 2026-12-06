@@ -2,13 +2,15 @@
   "common": [
     "include/crisp/calendar.h",
     "include/crisp/types.h",
-    "tests/vectors/calendar.tsv"
+    "tests/vectors/calendar.tsv",
+    "tests/vectors/date-valid.tsv"
   ],
   "consumers": {
     "c": [
       "c/core/prng.c",
       "include/crisp/prng.h",
-      "tests/calendar-c/combined.c"
+      "tests/calendar-c/combined.c",
+      "tools/calendar_vectors.py"
     ],
     "pascal": [
       "abi/bindings/ack-v1.json",
@@ -68,7 +70,8 @@
       "c/core/prng.c",
       "include/crisp/prng.h",
       "bindings/basic/prng-arguments.h",
-      "bindings/basic/prng-rich.h"
+      "bindings/basic/prng-rich.h",
+      "tools/calendar_vectors.py"
     ],
     "crisplogo": [
       "bindings/logo/calendar-interpreter.c",
@@ -82,7 +85,8 @@
       "bindings/logo/compact.h",
       "bindings/logo/rich.h",
       "bindings/logo/interpreter.c",
-      "bindings/logo/parts.h"
+      "bindings/logo/parts.h",
+      "tools/calendar_vectors.py"
     ],
     "brickwright-javascript": [
       "bindings/brickwright/hex.js.in",

@@ -4,7 +4,8 @@
     "calendar": {
       "definition": "CrispCalendar",
       "functions": {
-        "clmonthdays": {"parameters": ["year", "month"], "type": "integer", "returns": "integer"}
+        "clmonthdays": {"parameters": ["year", "month"], "type": "integer", "returns": "integer"},
+        "cldatevalid": {"parameters": ["year", "month", "day"], "type": "integer", "returns": "integer"}
       }
     },
     "base64": {

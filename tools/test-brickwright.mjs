@@ -110,8 +110,10 @@ fixtures.crc8Js = 'const vectors = ' + JSON.stringify(crc8Vectors) + ';\n' + fix
 fixtures.crc8Py = 'vectors = ' + JSON.stringify(crc8Vectors) + '\n' + fixtures.crc8Py;
 const calendarFile = await fs.readFile(path.join(root, 'tests/vectors/calendar.tsv'), 'utf8');
 const calendarVectors = calendarFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
-fixtures.calendarJs = 'const calendarVectors = ' + JSON.stringify(calendarVectors) + ';\n' + fixtures.calendarJs;
-fixtures.calendarPy = 'calendar_vectors = ' + JSON.stringify(calendarVectors) + '\n' + fixtures.calendarPy;
+const dateFile = await fs.readFile(path.join(root, 'tests/vectors/date-valid.tsv'), 'utf8');
+const dateVectors = dateFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.calendarJs = `const calendarVectors = ${JSON.stringify(calendarVectors)};\nconst dateVectors = ${JSON.stringify(dateVectors)};\n` + fixtures.calendarJs;
+fixtures.calendarPy = `calendar_vectors = ${JSON.stringify(calendarVectors)}\ndate_vectors = ${JSON.stringify(dateVectors)}\n` + fixtures.calendarPy;
 const isqrtFile = await fs.readFile(path.join(root, 'tests/vectors/isqrt.tsv'), 'utf8');
 const isqrtVectors = isqrtFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.isqrtJs = 'const vectors = ' + JSON.stringify(isqrtVectors) + ';\n' + fixtures.isqrtJs;

@@ -35,3 +35,8 @@ int cl_calendar_days(int year, int month)
 {
     return month_length((unsigned int)year, (unsigned int)month);
 }
+
+int cl_date_valid(int year, int month, int day)
+{
+    return day >= 1 && day <= cl_calendar_days(year, month);
+}

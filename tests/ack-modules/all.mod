@@ -28,6 +28,7 @@ BEGIN
   CrispHex.clhexdecode(bytes, 4, bytes, 2, position, status);
   ok := ok AND (status = 0) AND (position = 2) AND (ORD(bytes[0]) = 0) AND (ORD(bytes[1]) = 255);
   ok := ok AND (CrispPRNG.clprngnext(CrispCalendar.clmonthdays(2000, 2)) = 4959);
+  ok := ok AND (CrispPRNG.clprngnext(CrispCalendar.cldatevalid(2000, 2, 29)) = 171);
   text[0] := CHR(10); text[1] := 'n'; text[2] := CHR(10);
   text[3] := 'n'; text[4] := '='; text[5] := '2';
   CrispINI.clinifield(text, 6, 1, 0, position);

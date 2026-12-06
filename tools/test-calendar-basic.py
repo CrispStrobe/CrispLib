@@ -9,6 +9,7 @@ import runpy
 import shutil
 import tempfile
 
+from calendar_vectors import date_cases
 from catalog_evidence import success
 
 shared = runpy.run_path(str(Path(__file__).with_name("test-basic-logo.py")))
@@ -18,7 +19,7 @@ core = SDK / "c/core/calendar.c"
 
 
 def programs():
-    yield "example", fixture.read_text(), [28, 29, 31, 31, 0, 0]
+    yield "example", fixture.read_text(), [28, 29, 31, 31, 0, 0, 1, 0]
     with (SDK / "tests/vectors/calendar.tsv").open() as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     for start in range(0, len(rows), 8):
@@ -26,8 +27,15 @@ def programs():
         lines = [f"{10 * i} PRINT ;FNcldaysinmonth({r['year']},{r['month']})"
                  for i, r in enumerate(group, 1)]
         yield f"vectors-{start//8+1}", "\n".join([*lines, "900 END", ""]), [int(r["days"]) for r in group]
+    dates = date_cases()
+    for start in range(0, len(dates), 8):
+        group = dates[start:start + 8]
+        lines = [f"{10 * i} PRINT ;FNcldatevalid({year},{month},{day})"
+                 for i, (year, month, day, _) in enumerate(group, 1)]
+        yield f"date-{start}", "\n".join([*lines, "900 END", ""]), [row[3] for row in group]
     yield "rich", ("10 PRINT ;FNcldaysinmonth(2024.5,2):PRINT ;FNcldaysinmonth(2024,2.5)\n"
-                   "20 PRINT ;FNcldaysinmonth(67560,2):PRINT ;FNcldaysinmonth(2024,65538)\n30 END\n"), [0]*4
+                   "20 PRINT ;FNcldaysinmonth(67560,2):PRINT ;FNcldaysinmonth(2024,65538)\n"
+                   "30 PRINT ;FNcldatevalid(2000,2,29.5):PRINT ;FNcldatevalid(2000,2,65565)\n40 END\n"), [0]*6
 
 
 def browser(opts, work):
@@ -43,6 +51,7 @@ def browser(opts, work):
         raise RuntimeError("Calendar release license differs from the supplier")
     cases = [("basic", source, expected, False) for _, source, expected in programs()]
     cases.append(("basic", '10 ON ERROR PRINT ;ERR:END\n20 PRINT ;FNcldaysinmonth(0,"bad")\n', [6], False))
+    cases.append(("basic", '10 ON ERROR PRINT ;ERR:END\n20 PRINT ;FNcldatevalid(0,2,"bad")\n', [6], False))
     worker = runpy.run_path(str(Path(__file__).with_name("test-basic-logo-browser.py")))
     worker["run_workers"](public, cases, opts.chromium)
 
@@ -98,17 +107,18 @@ def replay(opts, work):
     # A PRNG-derived month feeds the calendar; the length seeds the next draw.
     app.write_text("10 m%=1+(FNclprngnext(1) MOD 12)\n"
                    "20 d%=FNcldaysinmonth(2024,m%):PRINT ;d%\n"
-                   "30 PRINT ;FNclprngnext(d%):END\n")
+                   "30 PRINT ;FNclprngnext(d% * FNcldatevalid(2024,m%,d%)):END\n")
     for compact in (False, True):
         emit(compact, additional_flags=["--allow-crisplib-prng"])
         dialect = "c89" if compact else "c99"
         run([opts.cc, "-std=" + dialect, "-pedantic-errors", *includes,
              generated, core, SDK / "c/core/prng.c", "-lm", "-o", exe], work)
         check("calendar and PRNG " + dialect, [exe], [30, 5130], work)
-    app.write_text('10 PRINT ;FNcldaysinmonth(0,"bad")\n20 END\n')
-    emit()
-    run([opts.cc, "-std=c99", *includes, generated, core, "-lm", "-o", exe], work)
-    run([exe], work, reject="type mismatch")
+    for expression in ('FNcldaysinmonth(0,"bad")', 'FNcldatevalid(0,2,"bad")'):
+        app.write_text(f'10 PRINT ;{expression}\n20 END\n')
+        emit()
+        run([opts.cc, "-std=c99", *includes, generated, core, "-lm", "-o", exe], work)
+        run([exe], work, reject="type mismatch")
 
 
 def main():

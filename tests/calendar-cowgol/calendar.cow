@@ -6,6 +6,14 @@ sub Probe(year: int32, month: int32, expected: int32) is
     if ClDaysInMonth(year, month) != expected then ExitWithError(); end if;
 end sub;
 
+sub DateProbe(year: int32, month: int32, day: int32, expected: int32) is
+    if ClDateValid(year, month, day) != expected then ExitWithError(); end if;
+end sub;
+
+DateProbe(65537, 2, 1, 0);
+DateProbe(2000, 65538, 1, 0);
+DateProbe(2000, 2, 65537, 0);
+DateProbe(2000, 2, -65535, 0);
 Probe(-65535, 2, 0);
 Probe(65537, 2, 0);
 Probe(2000, 65538, 0);
