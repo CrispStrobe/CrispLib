@@ -12,6 +12,10 @@ The [module](../../docs/ceildiv.md) counts the blocks required for a nonnegative
 
 The BASIC and Logo consumer workflows pin [the supplier replay and SDK inputs](https://github.com/CrispStrobe/CrispLib/tree/d5c90cdcff5355a69f3b9c2fd8bc149874656f22). Brickwright's generated worker can be reproduced from [its supplier revision](https://github.com/CrispStrobe/CrispLib/tree/45660cec85a6232e8901056aa0d7f9de900a02a2). Hosted check status and merge progress are available on the four PRs. [Supplier PR #25](https://github.com/CrispStrobe/CrispLib/pull/25)
 
+### Follow-up qualification (6 December 2026)
+
+The hosted BASIC and Logo workflow now replays ceiling division against [CrispLogo 31feccd](https://github.com/CrispStrobe/CrispLogo/commit/31feccd65fb48eacc675d060e1fca262cba9f713), which reconciles #76 with concurrent main changes, including date validation and browser compiler package checks. The immutable revision in the table above and the execution records below remain the original tested snapshot; this follow-up pin requires fresh hosted qualification. No new execution result is claimed here.
+
 ## Executions
 
 | Route | Verified behavior |
