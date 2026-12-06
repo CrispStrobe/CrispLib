@@ -142,6 +142,14 @@ jobs:
           ref: 365f0ce7214b425a18449a93962dd8ef75e57348
           path: checkouts/crc8-logo
           persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 5ddbb7aac531e297fa24f5d2e3357f741f760807
+          path: checkouts/base64-decoder-logo
+          persist-credentials: false
+      - name: Replay strict Base64 on the repaired decoder frontend
+        run: python3 tools/test-base64-basic-logo.py --installed --logo checkouts/base64-decoder-logo
       - name: Replay both installed frontend revisions
         shell: bash
         env:
