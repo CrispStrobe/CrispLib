@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Build the standalone EM44 CRC example and line map as a reproducible SDK ZIP."""
+"""Build a relocatable EM44 Pascal CRC example and line map as a reproducible SDK ZIP."""
 import argparse
 import hashlib
 import json
@@ -9,36 +9,70 @@ import re
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-from catalog_evidence import ROOT, file_record
+from catalog_evidence import ROOT, unique_keys
 
 ROUTE = 'abi/pascal/crc16-em44.json'
 
 
-def members(root):
-    route_bytes = (root / ROUTE).read_bytes()
-    route = json.loads(route_bytes)
+C89_ROUTE = 'abi/pascal/crc16-em44-c89.json'
+ROUTES = {'standalone-pascal': ROUTE, 'c89': C89_ROUTE}
+C89_ID = 'crisplib.crc16.c89'
+C89_FILES = {
+    'checksum.p': 'checksum.p',
+    'provider/crc_adapter.c': 'bindings/ack/crc_adapter.c',
+    'provider/crc16.c': 'c/core/crc16.c',
+    'provider/include/crisp/crc16.h': 'include/crisp/crc16.h',
+    'provider/include/crisp/types.h': 'include/crisp/types.h',
+}
+
+
+def members(root, provider='standalone-pascal'):
+    route_path = ROUTES[provider]
+    route_bytes = (root / route_path).read_bytes()
+    route = json.loads(route_bytes, object_pairs_hook=unique_keys)
     module = json.loads((root / 'abi/modules/crc16.json').read_bytes())
-    if route['schemaVersion'] != 1 or (route['module'], route['abiMajor']) != (module['id'], module['abiMajor']):
+    if type(route['schemaVersion']) is not int or route['schemaVersion'] != 1 or (
+            route['module'], route['abiMajor']) != (module['id'], module['abiMajor']):
         raise ValueError('Unsupported Pascal package schema or module ABI')
+    mixed = provider == 'c89'
+    identity = (C89_ID, 'ack-em44-pascal-c-v1') if mixed else ('standalone-pascal', None)
     if (route['engine'], route['provider'], route['foreignAbi'], route['target'],
         route['wordBytes'], route['pointerBytes'], route['artifactFormat'], route['runner']) != (
-        'ack', 'standalone-pascal', None, 'em44', 4, 4, 'ack-linked-em', 'ack-em-int'):
+        'ack', *identity, 'em44', 4, 4, 'ack-linked-em', 'ack-em-int'):
         raise ValueError('Unsupported Pascal engine, provider, foreign ABI or execution model')
+    if mixed:
+        expected_request = {
+            'language': 'pascal', 'target': 'em44', 'optimize': 1, 'entrypoints': ['checksum.p'],
+            'output': 'checksum.out', 'pascalProvider': {
+                'schemaVersion': 1, 'id': C89_ID, 'model': 'em44',
+                'sources': [name for name in C89_FILES if name.endswith('.c')]}
+        }
+        if route['compilerRequest'] != expected_request or route['compilerFiles'] != C89_FILES:
+            raise ValueError('Invalid ACK Pascal compiler request or provider files')
     inputs = {}
     for path, sha in route['inputs'].items():
-        if file_record(root, path) != {'path': path, 'sha256': sha}:
+        member = (root / path).resolve()
+        if not member.is_relative_to(root) or member.relative_to(root).as_posix() != path:
+            raise ValueError(f'Invalid Pascal package input path: {path}')
+        data = member.read_bytes()
+        if hashlib.sha256(data).hexdigest() != sha:
             raise ValueError(f'Stale Pascal package input: {path}')
-        inputs[path] = (root / path).read_bytes()
+        inputs[path] = data
     template = route['template']
     lines = []
     spans = []
     used = {template}
+    if mixed:
+        used.update(set(C89_FILES.values()) - {'checksum.p'})
+        used.update(('tests/ack/check.p', 'tests/vectors/crc16.tsv'))
     for number, line in enumerate(inputs[template].decode().splitlines(keepends=True), 1):
         directive = re.fullmatch(r'#include "([^"]+)"\n', line)
         origin = template
         origin_line = number
         if directive:
             origin = directive[1]
+            if mixed and origin == 'pascal/core/crc16.p.inc':
+                origin = 'bindings/ack/crc16-external.p.inc'
             if origin not in inputs or origin == template:
                 raise ValueError(f'Unregistered Pascal package include: {origin}')
             used.add(origin)
@@ -54,17 +88,17 @@ def members(root):
             spans.append(dict(firstLine=start, lastLine=start+len(fragment)-1, path=origin, sourceLine=origin_line))
         lines.extend(fragment)
     if used != set(inputs):
-        raise ValueError('Unused Pascal package input')
+        raise ValueError('Missing or unused Pascal package input')
     source = ''.join(lines).encode()
     if hashlib.sha256(source).hexdigest() != route['sourceSha256']:
         raise ValueError('Composed checksum.p differs from route sourceSha256')
     mapping = dict(version=1, file='checksum.p', sourceSha256=route['sourceSha256'], spans=spans)
-    return {**inputs, ROUTE: route_bytes, 'checksum.p': source,
+    return {**inputs, route_path: route_bytes, 'checksum.p': source,
             'checksum.map.json': (json.dumps(mapping, indent=2) + '\n').encode()}
 
 
-def build(root, output):
-    files = members(root)
+def build(root, output, provider='standalone-pascal'):
+    files = members(root, provider)
     # Write a complete archive before replacing an existing output on retry.
     with TemporaryDirectory(dir=output.parent) as temp:
         staging = Path(temp) / 'package.zip'
@@ -77,8 +111,8 @@ def build(root, output):
         staging.replace(output)
 
 
-def verify(root, package):
-    expected = members(root)
+def verify(root, package, provider='standalone-pascal'):
+    expected = members(root, provider)
     with ZipFile(package) as archive:
         if sorted(archive.namelist()) != sorted(expected):
             raise ValueError('Missing, duplicate or unexpected Pascal package member')
@@ -90,9 +124,10 @@ def verify(root, package):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('package', type=Path)
+    parser.add_argument('--provider', choices=ROUTES, default='standalone-pascal')
     parser.add_argument('--verify', action='store_true', help='check all members against the supplier sources')
     args = parser.parse_args()
     if args.verify:
-        verify(ROOT, args.package)
+        verify(ROOT, args.package, args.provider)
     else:
-        build(ROOT, args.package)
+        build(ROOT, args.package, args.provider)

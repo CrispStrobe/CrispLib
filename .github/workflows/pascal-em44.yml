@@ -1,0 +1,77 @@
+name: Offline Pascal C89 provider
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/pascal-em44.yml'
+      - '.github/actions/setup-ack/**'
+      - 'abi/pascal/**'
+      - 'abi/modules/crc16.json'
+      - 'pascal/**'
+      - 'bindings/ack/crc*'
+      - 'c/core/crc16.c'
+      - 'include/crisp/**'
+      - 'tests/pascal/**'
+      - 'tests/ack/check.p'
+      - 'tests/ack/run-em.mjs'
+      - 'tests/vectors/crc16.tsv'
+      - 'tools/build-pascal-crc.py'
+      - 'tools/catalog_evidence.py'
+      - 'LICENSE'
+permissions:
+  contents: read
+concurrency:
+  group: pascal-em44-provider-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-ack
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check out the candidate compiler interface
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/ack
+          ref: f7c64b6163c7a17caedbdcd2064f9e93c5cae6f8
+          path: .tools/ack-provider
+          persist-credentials: false
+          sparse-checkout: wasm
+      - name: Reproduce the test package from released stages and the candidate interface
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download brickwright-wasm-734ac2999c30323dda7d699130ee4fa4abbd3ff5 \
+            --repo CrispStrobe/ack --pattern ack-wasm.zip --dir "$RUNNER_TEMP"
+          python3 tests/pascal/stage-ack-c89-candidate.py "$RUNNER_TEMP/ack-wasm.zip" .tools/ack-provider "$RUNNER_TEMP/candidate"
+      - name: Compare native and Node worker images and run the full EM interpreter
+        run: |
+          python3 tests/pascal/test-em44-package.py --ack "$ACKDIR" \
+            --em-package "$RUNNER_TEMP/candidate" --wasm-compiler "$RUNNER_TEMP/candidate"
+      - name: Reopen the compiler offline in Chromium and replay the public SDK
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pascal-browser"
+          "$RUNNER_TEMP/pascal-browser/bin/pip" install playwright==1.62.0
+          "$RUNNER_TEMP/pascal-browser/bin/playwright" install --with-deps chromium --only-shell
+          receipts="$RUNNER_TEMP/pascal-crc-sdk"
+          mkdir -p "$receipts"
+          python3 tools/build-pascal-crc.py "$receipts/crc16-em44-standalone.zip"
+          python3 tools/build-pascal-crc.py --provider c89 "$receipts/crc16-em44-c89.zip"
+          python3 tools/build-pascal-crc.py --verify "$receipts/crc16-em44-standalone.zip"
+          python3 tools/build-pascal-crc.py --verify --provider c89 "$receipts/crc16-em44-c89.zip"
+          python3 -m zipfile -e "$receipts/crc16-em44-c89.zip" "$RUNNER_TEMP/relocated"
+          "$RUNNER_TEMP/pascal-browser/bin/python" tests/pascal/test-em44-c89-browser.py \
+            "$RUNNER_TEMP/relocated" "$RUNNER_TEMP/candidate" --ack "$ACKDIR" --receipt "$receipts/chromium.json"
+          (cd "$receipts" && sha256sum *.zip chromium.json > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pascal-crc-em44-sdk
+          path: ${{ runner.temp }}/pascal-crc-sdk/
+          if-no-files-found: error

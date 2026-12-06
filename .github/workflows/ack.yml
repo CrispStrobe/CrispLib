@@ -70,5 +70,5 @@ jobs:
           python3 tools/measure-popcount16-stack.py --target em22 --target em44 --target cpm
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require pascal modula2 ack-basic
-      - name: Rebuild, relocate and execute the standalone Pascal CRC package
+      - name: Rebuild, relocate and execute both Pascal CRC packages
         run: python3 tests/pascal/test-em44-package.py --ack "$ACKDIR" --em-package "$CRISP_EM_PACKAGE"
