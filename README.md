@@ -60,3 +60,5 @@ List the qualified Pascal routes in stable ID order with `python3 tools/pascal_r
 Original CrispLib code is [MIT-licensed](LICENSE). The [CrispBASIC patch](bindings/basic/LICENSE.frontend) retains its BSD-3-Clause notice and the [CrispLogo patch](bindings/logo/LICENSE.frontend) retains its MIT notice. The JSON provider includes jsmn under its upstream MIT license. The INI provider includes inih r63 under BSD-3-Clause. The [source inventory](licenses/README.md) records the original and shipped hashes and the required notice. No copyleft or non-commercial dependencies in production distributions; external development/reference tools are assessed separately. See the licensing and provenance policy in the plan.
 
 This is the new CrispLib project, separate from the former repository now named [CrispLibCat](https://github.com/CrispStrobe/CrispLibCat).
+
+See the [Circuit peripheral bindings](docs/circuit-peripherals.md) for GPIO, software PWM, L293D, PCF8574 and HD44780.

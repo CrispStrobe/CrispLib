@@ -39,7 +39,7 @@ instances by passing the bus and address on each operation.
 | 13 | None | Clear the display and return the cursor to home. |
 
 Command success is 0. Read operations return their documented value.
-`-1` denotes invalid arguments, `-2` unavailable EM transport, `-3` an
+`-1` denotes invalid arguments, `-5` unavailable EM transport, `-3` an
 I²C NACK, and `-4` a held bus. CrispBASIC's native pin functions report
 invalid arguments as BASIC errors. Initialize the LCD again after a failed
 LCD transfer.

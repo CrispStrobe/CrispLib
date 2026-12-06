@@ -31,6 +31,85 @@ python3 tests/catalog/test-coverage.py
 | **Verify signed comparison on 8080** (CLIB04/12). Run the [sort reproducer](docs/sort-ack-cowgol.md#executed-coverage) in ACK with −32768 and 32767 in both orders. | Branches and stored Boolean results agree on the 8080 runner. Rerun the CrispLib sort and search fixtures before retiring the sign guard. |
 | **Finish Gregorian date validation** (CLIB02/03/05). Continue #24, do not implement a duplicate. | All nine callers agree on month ends, leap-century boundaries and invalid year, month and day values. |
 
+## Circuit peripherals for the five language consumers
+
+### Inventory and scope
+
+Surveyed 2026-12-06 against Brickwright `910290648`, its installed Circuits Editor pin `bw-circuit-ui 72173f3` and engine pin `bw-board b63701e5`. The current engine head `e3ecbb82` is 48 commits ahead of the installed pin. The standalone editor currently tests against `bw-board da447ee8`; use both package combinations when changing a shared contract.
+
+The editor's [sidebar](https://github.com/CrispStrobe/bw-circuit-ui/blob/72173f3/src/components/PartPalette.jsx) has 191 entries, representing 154 distinct literal kinds across 18 categories. The installed engine pin returns 304 registered kinds and 31 additional built-ins. The two counts describe different surfaces. The sidebar counts include variants and placement aids. The registry includes internal device stages and devices reachable through a saved example, import or direct netlist. Some palette entries resolve through aliases, solver stamps, board connectors or wiring-only parts outside that raw engine union. `bw-parts` supplies art and terminal geometry. Check electrical reachability, behavior, visible readout and language execution for the specific part variant before saying it is supported. [Palette and engine coverage](https://github.com/CrispStrobe/bw-circuit-ui/blob/72173f3/test/palette-engine-coverage.test.js) · [Device behavior census](https://github.com/CrispStrobe/bw-board/blob/b63701e5/DEVICE-CENSUS.md)
+
+| Part family | Observed editor or engine coverage | CrispLib opportunity and dependency |
+| --- | --- | --- |
+| Switches and simple outputs | Sidebar button, switch, DIP, keypad, LED, RGB LED, buzzer and speaker. Engine also models digital sensors such as reed, Hall, touch, PIR and tilt. | Shared GPIO read/write and debounce, then matrix scan and quadrature. LED and relay loads reuse GPIO. Tones and RGB dimming need a timed output backend. |
+| Analog sensors | Sidebar TMP36, thermistor, LDR, thermocouple and soil/gas inputs. Engine also models analog light, force/flex, Hall and accelerometer parts, multiplexers and MCP3008. | Portable integer conversions for TMP36 and dividers, with ADC reference and units explicit. Use a named ADC backend or MCP3008 over SPI. Raw/relative readings are sufficient for uncalibrated stimuli. |
+| Pulse and single-wire sensors | Sidebar triggered ultrasonic and DHT22. Engine includes DHT11, DS18B20 and other pulse-output variants. | Ultrasonic trigger/echo and timed input first. Separate DHT pulse decoding and Dallas 1-Wire reset, presence, ROM and CRC contracts. Qualify timeouts and checksum against the exact device. |
+| I²C sensors and converters | Engine models BMP280, TCS34725, BH1750, INA219, VL53L0X, MPU6050, SGP30, VEML7700 and AS5600. MCP4725 is in the sidebar. Many sensor kinds are engine or example candidates without direct sidebar entries. | After I²C, start with a small register-based sensor or DAC. Then BMP280 compensation, INA219 calibration, color and motion. Defer VL53L0X initialization/address changes and SGP30 timing until their model subsets and primary references are verified. |
+| Actuators and motor control | Sidebar relay, L293D, servo, DC/gearmotor, vibration motor and encoder motor. Engine has H-bridge behavior and additional stepper/solenoid models. | Servo pulse output, H-bridge direction/enable/PWM, quadrature and stepper sequencing. Distinguish voltage-driven loads from firmware-facing control pins. Test stop, enable polarity and missed encoder edges. |
+| Displays and LED drivers | Sidebar parallel and I²C character LCD, clock display, SSD1306, MAX7219, NeoPixel, raw LED matrices, bargraph and seven-segment variants. Engine also has ST7920, SPI/parallel ILI9341 variants and retro video devices. | 74HC595 and segment encoding, then HD44780/PCF8574, MAX7219 and SSD1306 with bounded buffers. TM1637 uses its own two-wire protocol. WS2812 needs a qualified waveform backend. ILI9341/ST7920 follow with bounded streaming. TMS9918 and other retro video use target-specific ports. |
+| Time, storage and expansion | Sidebar PCF8574, generic EEPROM, AT24C64 and shift register. Engine adds DS3231, DS1302 and AT24C02. Processor buses model VIA/PPI, UARTs and memory devices. | PCF8574 first, then DS3231 and exact AT24C variants. Share BCD/calendar only from a qualified provider. Keep DS1302's three-wire transport, EEPROM page geometry and processor address maps explicit. |
+| Communication and audio modules | Sidebar IR transmitter/receiver, remote and PS/2. Engine adds UART-backed HC-05 and DFPlayer, nRF24, RF433, PS/2 mouse and sound parts. | UART frame and byte-stream helpers, then small command codecs where model behavior is observable. IR and PS/2 require timed capture/drive. RF433 needs a named modulation/frame profile. Qualify radio and audio claims against what each model exposes. |
+| Circuit infrastructure | Rails, breadboards, passives, bare transistors, op-amps, gates, optics, RF components, instruments and wiring-only parts. | Cover these with circuit fixtures, diagnostics and example circuits. Digital logic gets a driver when firmware actually speaks to it, such as a shift register or a keypad encoder. |
+
+### Five-library completion gate
+
+Complete the work in this order. A checked cell requires the authored program
+to run on a saved, wired Circuit through its real runtime. Pure host-vector
+tests and console replays are useful during development. For completion, each
+library also needs negative-case coverage, measured pin or device behavior,
+cleanup on Stop, and a disconnected Chromium replay of the installed route.
+Use `b63701e5` as the engine comparison baseline and freeze the adopted
+engine, compiler and provider revisions in the execution record.
+
+| Library | ACK EM BASIC | CrispBASIC | CrispLogo | Cowgol | ACK Pascal | Electrical acceptance |
+| --- | --- | --- | --- | --- | --- | --- |
+| Button and GPIO | Pass | Pass | Pass | Pass | Pass | Contact bounce and released/pressed reads, debounce vectors, measured LED current and invalid pin |
+| LED/GPIO PWM | Pass | Pass | Pass | Pass | Pass | Period/high time, steady 0% and 100%, invalid values and Stop |
+| L293D motor channel | Pass | Pass | Pass | Pass | Pass | Signed shaft motion, coast, brake, disable-before-direction and release |
+| PCF8574 expander | Pass | Pass | Pass | Pass | Pass | Address straps, released input and driven output, NACK and stuck bus |
+| HD44780 character LCD | Pass | Pass | Pass | Pass | Pass | Initialization from reset, addressed text, error propagation and repeat initialization |
+
+The 6 December 2026 receipt covers Brickwright's wired Uno host route.
+The four compiled consumers use the ACK EM44 Circuit host with the scoped
+`/dev/bw-circuit` transport. CrispBASIC uses the restricted BBC BASIC
+WASM interpreter with simulation ABI 3. All 25 cells and 16 additional
+Chromium checks passed. The simulator used the existing bw-board
+`b63701e5` and bw-circuit-ui `72173f3` pins. Native C89 GPIO and I²C
+vectors also passed. [Circuit ABI](docs/circuit-peripherals.md)
+
+The next I²C slice is a register-oriented sensor or RTC, with combined
+transfers where its datasheet calls for repeated START. Physical boards
+and additional execution models require their own qualification.
+
+### Delivery order
+
+1. **GPIO and time (CLIB07/08).** Start with the Arduino Uno button/resistor/LED bench already represented in Brickwright tests. Package one reusable GPIO/debounce operation and an editable CrispBASIC lesson. Use the existing digital GPIO and millisecond clock. Capture a released and a pressed input, an LED transition at a measured simulation time and an invalid-pin result. Include the same contract with a scripted transport for all five languages. Require a second language to drive the same circuit through the shared session before treating its interface as stable.
+2. **I²C and the first driver.** Prove open-drain low/release and solved readback at controlled microsecond timing. Use the existing PCF8574 pin-edge model for byte write and read, then add interrupt behavior as a separate slice. Check pull-ups, address pins, START, STOP, ACK/NACK, repeated START, bounded clock stretch and recovery at the bus layer. State which cases the target/model supports. Add one display slice (I²C HD44780 with an explicit backpack wiring) and one sensor or time slice (DS3231 or BH1750, depending on repeatable installed fixtures). Build EEPROM separately with page-boundary and power/reset cases.
+3. **SPI and measured inputs.** Qualify chip-select, mode, bit order and multi-byte transfer with MAX7219 and MCP3008 separately. Pair TMP36 with a measured reference and prove raw ADC and converted values against independent vectors. Add SSD1306 or parallel HD44780 as separate workloads. Report ROM/RAM, stack, transfer limits and timeout behavior on the compact profile before choosing buffers.
+4. **Timed outputs and capture.** Add one servo route and a motor/encoder route. Follow with trigger/echo ultrasonic, then DHT and Dallas 1-Wire. Leave NeoPixel and tightly timed multiplexing until the clock and waveform capture are proven at the required resolution. Use a firmware timer, PIO or verified batched waveform facility where the host cannot meet an edge deadline.
+5. **Grow by protocol and variant.** Admit more of the table one device at a time. Add a catalog row naming the exact kind, interface, pin mapping, model revision, driver and supported features, oracle, and executed language/target cells. Promote engine-only parts through editor placement or a supported sample route when wiring and readout are proven. A device slice is complete when all five frontends run its portable vectors and each can operate the device on at least one named Circuit route. Record a blocked language cell with its exact missing capability and keep that device open. Additional targets can qualify independently.
+
+### Bindings and runtime contracts
+
+CrispLib owns bounded freestanding C89 providers, independent vectors, module descriptors and language bindings. Keep register encoding, compensation, calibration and debounce algorithms host-independent. Start with the transport operations the first device needs. The runtime adapter supplies logical pins, monotonic time and, in later slices, the admitted ADC, bus and pulse operations. Keep transport identity and device state per instance. Use caller-owned bounded storage, integer status values and byte or word pairs for quantities that exceed EM22 or compact Logo's numeric range. Define error behavior for unavailable capability, timeout, NACK, invalid arguments and short buffers. One stateful operation should execute once even when its result is returned as multiple bytes. Use fake transport vectors and wire-backed tests against the same public binding.
+
+| Consumer | Existing starting point | Hardware-facing milestone |
+| --- | --- | --- |
+| ACK EM BASIC | EM22/EM44 console and CrispLib ACK BASIC declarations/replays. | Link a C89 provider via the existing generated declarations and prove calls on an explicit Circuit-capable EM profile. Qualify MS-style BASIC argument and result marshalling on both models. |
+| CrispBASIC | Code → Circuit digital GPIO with explicit whole-millisecond time and ownership. CrispLib has separate BASIC interpreter and compiled adapters. | Use the installed Circuit host first. Qualify the compiler's C89 provider link and native emitter separately. Add only the timing/transport operations proved by the next device. |
+| CrispLogo | Interpreter and rich/compact compiler bindings for pure CrispLib providers. Brickwright's compact Logo EM console candidate is PR #2436. | Add a shared semantic binding for interpreter and compiler. Prove a Circuit host or Pico firmware callback with the same vectors. Check that the narrow numeric profile can report every admitted status and result. |
+| Cowgol | Cgen and EM22/EM44 bindings, plus CP/M/DOS and hosted console routes. The documented imported Wasm application path refuses GPIO and timing. | Use the typed `.coh` and provider link first. Qualify an explicit EM Circuit transport with ACK, then a named native board path if needed. PRs #2441 and #2284 provide upstream integration context. |
+| ACK Pascal | Standalone Pascal and linked C89 EM44 packages have execution evidence. EM22 and installed Code provider selection have their own pending work. | Qualify C89 transport via the packaged provider link and the same EM circuit session as ACK BASIC. Keep the standalone Pascal surface available for pure functions and qualify its hardware adapter separately if needed. |
+
+A pure function replay in all five languages is the portable-provider gate. Each advertised hardware cell additionally needs actual pin or bus activity through a named simulator or board. Preserve the existing nine-consumer catalog for portable modules and attach hardware admission to route evidence. Reuse the [CRC-16 qualification inputs](abi/qualification/crisp.crc16.json), [ACK binding generator](tools/generate-ack-bindings.py) and [Pascal route catalog](abi/pascal-routes.json).
+
+### Sources and test evidence
+
+- Implement register maps, pin behavior and timing from the exact manufacturer's documentation. Keep revision, sections, vectors and chip/module variant in the admission record. For the first devices use [NXP UM10204](https://www.nxp.com/docs/en/user-guide/UM10204.pdf), [TI PCF8574](https://www.ti.com/lit/ds/symlink/pcf8574.pdf), [ADI DS3231](https://www.analog.com/en/products/ds3231.html), [ADI TMP36](https://www.analog.com/en/products/tmp36.html), [Microchip AT24C01C/02C](https://ww1.microchip.com/downloads/en/DeviceDoc/AT24C01C-AT24C02C-I2C-Compatible-Two-Wire-Serial-EEPROM-1Kbit-2Kbit-20006111A.pdf) and [Microchip MCP3008](https://www.microchip.com/en-us/product/mcp3008). Capture board wiring assumptions separately from the chip spec.
+- Prefer small original providers. Evaluate MIT/BSD/Apache-2.0 implementations as independent oracles or as ports where they save work. Before using one, freeze its revision, inspect per-file licenses and dependencies, record whether it runs externally or ships, and carry required notices and hashes for shipped code. Derive expected frames, BCD values and waveform tolerances independently from datasheets or measured hardware. For BMP280, use Bosch's revision 1.26 register and compensation examples as the reference. Adafruit's MIT BMP280 implementation is an oracle candidate. Review its dependency licenses and compare its compensation outputs with Bosch's vectors before use. [Bosch BMP280 datasheet](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf) · [Adafruit BMP280 at 4af9a4e](https://github.com/adafruit/Adafruit_BMP280_Library/tree/4af9a4e49a7e2134def094aa0b7dc5a94387155c)
+- Test core with deterministic byte, error and timing vectors and a scripted transport. Test the device model by driving solver pins under power and injecting environmental stimuli at a known simulated time. Run the real compiled or interpreted caller through the selected transport. Compare byte trace, waveform and observed device state. Include unpowered/disconnected cases, late data, reset, two instances and cancellation. Measure stack, linked bytes and per-device state on EM22 and the first native profile.
+- Use [Brickwright's Circuit integration plan](https://github.com/CrispStrobe/brickwright/blob/main/PLAN.md) for run ownership, offline Chromium replay and board/adapter qualification. Bring one matching physical board and a second independent observation path into the evidence before claiming hardware equivalence.
+
 ## Pascal variant SDK for Brickwright
 
 The standalone EM44 CRC-16 package supplies the provider source, symbol declarations and an editable example for ACK Pascal. Its package test compares two independent builds, runs the original and edited examples on native and Wasm-hosted EM44, and checks compiler diagnostics against the original source lines. [Package qualification](reports/2026-12-05/pascal-em44-package.md) The C89 package adds the linked provider, declarations, headers, vectors and an ACK compiler request. Its offline Chromium replay compares the original and edited programs with native ACK. [C89 qualification](reports/2026-12-05/pascal-em44-c89-package.md)
@@ -52,7 +131,6 @@ Run `python3 tools/pascal_routes.py` to validate the [route catalog](abi/pascal-
 - **ABI and generated bindings (CLIB01/04/06/18).** Describe EM22, EM44 and a native host in machine-readable profiles. Generate one public declaration and its API documentation from the schema. Verify widths, argument passing and a rejected model mismatch with actual compilers.
 - **Pascal modules and C99 (CLIB10/12).** Start with one source-mapped Pascal import and a duplicate or cyclic import test. For C99, take one feature needed by an admitted provider, add its smallest failing program to ACK and rerun strict C89.
 - **New providers (CLIB09/11/15).** Audit one C or Pascal candidate slice, such as a PicoMath routine. Record per-file provenance, linked dependencies and resource limits. Admit it only after independent vectors run on a named target and its distribution includes the required notices.
-- **Hardware and simulation (CLIB07/08).** Start with one GPIO pin and a timed transition. Compare a deterministic Brickwright trace with a named board or emulator and test the unavailable-pin result. Qualify UART, then additional 6502, AVR or STC targets separately.
 - **Release inventory (CLIB13/15).** Generate a software bill of materials from one assembled SDK, including compiler-injected startup code, runtime libraries, examples and assets. Check every distributed file against its hash and notice. A missing or unreviewed entry must fail packaging.
 - **Installation and debugging (CLIB13/14/16/17).** Start with one packaged module. Install from a local cache, show only compatible providers, step into and out of its source, stop, edit and rerun offline. Record the target, runtime and package revision.
 
