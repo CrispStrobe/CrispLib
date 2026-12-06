@@ -37,7 +37,6 @@ instances by passing the bus and address on each operation. The SPI selector is 
 | 11 | row, column | Move the cursor to a zero-based row and column. |
 | 12 | character octet | Write one character. |
 | 13 | None | Clear the display and return the cursor to home. |
-
 | 14 | SCL, SDA | Read one coherent DS3231 snapshot at 0x68. |
 | 15 | field index | Read a decimal field from the last successful snapshot. Indices 0–6 are seconds, minutes, hours, weekday, day, month, and two-digit year. |
 | 16 | SCL, SDA, field index, decimal value | Adjust one DS3231 register. Hours use 0–23. |
