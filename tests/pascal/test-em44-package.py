@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Build twice, relocate, validate and compile the public Pascal packages."""
 import argparse
-import csv
 import hashlib
 import importlib.util
 import json
@@ -14,6 +13,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
+
+from crc_vectors import vector_program
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -103,43 +104,6 @@ def replay(work, ack, em, row):
     span = next(span for span in mapping['spans'] if span['firstLine'] <= line <= span['lastLine'])
     assert (span['path'], span['sourceLine'] + line - span['firstLine']) == (fragment, expected_line)
     print(f'Compiler diagnostic checksum.p:{line} maps to {fragment}:{expected_line}')
-
-
-def vector_program(work, editor):
-    """Run each published vector through the byte and bounded-block entry points."""
-    program = [editor[:editor.index('procedure printCrc')], """procedure checkVectors;
-var hi, lo, blockHi, blockLo, status, count, errors: integer; bytes: clcrcdata;
-  procedure flush;
-  begin
-    status := -1;
-    clcrcblock(blockHi, blockLo, bytes, count, status);
-    if status <> 0 then errors := errors + 1;
-    count := 0
-  end;
-  procedure feed(octet: integer);
-  begin
-    status := -1;
-    clcrcstep(hi, lo, octet, status);
-    if status <> 0 then errors := errors + 1;
-    count := count + 1;
-    bytes[count] := chr(octet);
-    if count = 16 then flush
-  end;
-begin"""]
-    expected = []
-    with (work / 'tests/vectors/crc16.tsv').open() as data:
-        for row in csv.DictReader(data, delimiter='\t'):
-            seed = int(row['seed_hex'], 16)
-            octets = bytes.fromhex(row['input_hex'])
-            program.extend([f'  hi := {seed >> 8}; lo := {seed & 255};',
-                            '  blockHi := hi; blockLo := lo; errors := 0; count := 0;'])
-            program.extend(f'  feed({octet});' for octet in octets)
-            if not octets or len(octets) % 16:
-                program.append('  flush;')
-            program.append("  writeln(hi * 256 + lo:1, ' ', blockHi * 256 + blockLo:1, ' ', errors:1);")
-            crc = int(row['expected_hex'], 16)
-            expected.append(f'{crc} {crc} 0\n')
-    return '\n'.join([*program, 'end;', 'begin checkVectors end.', '']), ''.join(expected)
 
 
 def replay_c89(work, ack, em, wasm_compiler, row):

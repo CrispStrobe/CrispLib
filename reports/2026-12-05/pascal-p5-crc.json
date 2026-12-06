@@ -1,0 +1,45 @@
+{
+  "p5Revision": "f730c1c03de861dfcf1a88c7b320268c3a456bcc",
+  "ackRevision": "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+  "engineImages": {
+    "pcom.em": {
+      "bytes": 76209,
+      "sha256": "c3f25d4de80cfcc0f5b0923ca8ef0d2c5ce3dd7ff1b36b23e82a495bd12a2d46"
+    },
+    "pint.em": {
+      "bytes": 99724,
+      "sha256": "986e238924f27beb525e139e55c51f565a1262b9a7cf8f82b501d942b4c78370"
+    }
+  },
+  "inputs": {
+    "pascal/examples/crc16-p5.p.in": "fd204cf91cba4101aed5d84457fc899ecbb377829869287d64ef986478e97710",
+    "pascal/core/crc16-type.p.inc": "0fffdad4d09f0d563c1221747b272e7d75d8f20fb5c278c1f280c4ca8e4e7d43",
+    "pascal/core/crc16.p.inc": "939e461d87533444dadb571c58afc56e987d7b0b214fe1a9073f4ce4814d5184",
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14",
+    "tests/vectors/crc16.tsv": "fb71c68acce0d16afaf96be04e941a7192d90f3fa77a893f854744399242dd64"
+  },
+  "cases": {
+    "original": {
+      "sourceSha256": "e51b70df6bf9714d422d73a8e8dc64348e8052118cdd1efc7348e02a61c9761a",
+      "pcodeSha256": "24baa54939cc5d57344510938fa91718699ed28ab0781fbe3138607580050367",
+      "pcodeBytes": 5290,
+      "stdout": "10673\n"
+    },
+    "edited": {
+      "sourceSha256": "d6a10be5e9c55b4fac01c25d836965480f3a170b3eaa6c12a6ac8c50c9db8ab7",
+      "pcodeSha256": "ab0e6451db09a6e03adfe606cb2b6e154d28d18e3e0371a292e5fce141fa9ca3",
+      "pcodeBytes": 5290,
+      "stdout": "14736\n"
+    },
+    "vectors": {
+      "sourceSha256": "3606d091cfb8941d53f47e61ddf4251441d9238a34b9129b244f500e89165ccb",
+      "pcodeSha256": "b3e6bf1686c8676849febc5f887bdc27d34e9b0b9cddd598e0fa454a28e628a1",
+      "pcodeBytes": 28392,
+      "stdout": "65535 65535 0\n10673 10673 0\n0 0 0\n6960 6960 0\n16317 16317 0\n12739 12739 0\n47801 47801 0\n"
+    },
+    "unsupportedCaller": {
+      "sourceSha256": "b68d13820a3f9cdece1d81da42c7fe90ec6d5fbf7022ba005d163b86bec04666",
+      "line": 50
+    }
+  }
+}
