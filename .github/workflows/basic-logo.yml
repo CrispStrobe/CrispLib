@@ -190,7 +190,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: 999966dca3151f5a0e6d47002a5b06edc05fb405
+          ref: 8d82b1de61c6f41a622ad579f8c26fcf0d7308e5
           path: checkouts/calendar-logo
           persist-credentials: false
       - name: Run Gregorian month length and date validation in both installed frontends and browser packages

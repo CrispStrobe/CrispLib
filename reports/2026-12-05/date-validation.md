@@ -17,7 +17,7 @@ The historical local execution snapshot above remains source-bound; it is not re
 | Consumer | Hosted replay pin | Reason |
 | --- | --- | --- |
 | CrispBASIC | [275aff11](https://github.com/CrispStrobe/crispbasic/commit/275aff1174ba9cc3f8183a083c6a7083db9b2503) | Actual #119 main merge; includes intervening compiler CLI/target changes. |
-| CrispLogo | [999966dc](https://github.com/CrispStrobe/CrispLogo/commit/999966dca3151f5a0e6d47002a5b06edc05fb405) | Reconciled #75 head on main's prerequisite history, including compiler and LF-normalization changes. |
+| CrispLogo | [8d82b1de](https://github.com/CrispStrobe/CrispLogo/commit/8d82b1de61c6f41a622ad579f8c26fcf0d7308e5) | Actual #75 main merge; its qualified head was `999966dc`. Concurrent main changes include JavaScript export and desktop qualification updates; fresh hosted replay is required. |
 | Brickwright | [837e1687](https://github.com/CrispStrobe/brickwright/commit/837e16879549a9696a9896347230ba33874ba29c) | Actual #2381 main merge; installed SDK and overlay workers remain identical, and calendar and square-root regressions are retained. |
 
 These refreshed pins require successful hosted BASIC/Logo and C core/Brickwright replays before the supplier PR is merged. No new local execution result is claimed here.
