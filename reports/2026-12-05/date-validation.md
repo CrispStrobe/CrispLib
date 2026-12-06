@@ -4,11 +4,23 @@ Calendar 1.1 adds an integer predicate to the existing Gregorian module. It acce
 
 The [catalog snapshot](date-validation-sixteen-modules.jsonl) validates all 144 pairs across 16 modules and nine consumers. This integration generated 114 distinct records, including every calendar row. The remaining 30 are the matching CrispBASIC and CrispLogo records for the other 15 modules from the [previous snapshot](isqrt-sixteen-modules.jsonl). The snapshot records local executions. Changing the stored result for 1900-02-29 in a temporary SDK copy caused the catalog verifier to reject the old calendar evidence. Each PR reports its hosted CI separately.
 
-| Installed consumer | Revision used in supplier CI and local replay | Review |
+| Installed consumer | Revision used in original local replay | Review |
 | --- | --- | --- |
 | CrispBASIC | [1611b705](https://github.com/CrispStrobe/crispbasic/commit/1611b705067437df9b32f3b5753df5a969cacbc9) | [#119](https://github.com/CrispStrobe/crispbasic/pull/119) |
 | CrispLogo | [002a467b](https://github.com/CrispStrobe/CrispLogo/commit/002a467bc74aea4fda5f2b45a8b7ebaab7778950) | [#75](https://github.com/CrispStrobe/CrispLogo/pull/75) |
 | Brickwright | [59cf7f5d](https://github.com/CrispStrobe/brickwright/commit/59cf7f5db0f8b1b2d12e569a50acd96862b6eb60) | [#2381](https://github.com/CrispStrobe/brickwright/pull/2381) |
+
+## Hosted integration refresh (6 December 2026)
+
+The historical local execution snapshot above remains source-bound; it is not relabelled as evidence for newer commits. The installed-frontend workflow pins now target the following revisions for fresh hosted replay:
+
+| Consumer | Hosted replay pin | Reason |
+| --- | --- | --- |
+| CrispBASIC | [275aff11](https://github.com/CrispStrobe/crispbasic/commit/275aff1174ba9cc3f8183a083c6a7083db9b2503) | Actual #119 main merge; includes intervening compiler CLI/target changes. |
+| CrispLogo | [999966dc](https://github.com/CrispStrobe/CrispLogo/commit/999966dca3151f5a0e6d47002a5b06edc05fb405) | Reconciled #75 head on main's prerequisite history, including compiler and LF-normalization changes. |
+| Brickwright | [837e1687](https://github.com/CrispStrobe/brickwright/commit/837e16879549a9696a9896347230ba33874ba29c) | Actual #2381 main merge; installed SDK and overlay workers remain identical, and calendar and square-root regressions are retained. |
+
+These refreshed pins require successful hosted BASIC/Logo and C core/Brickwright replays before the supplier PR is merged. No new local execution result is claimed here.
 
 ## Executed programs
 
