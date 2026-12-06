@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-from _crisplib import base64_decode_into, base64_encode, crc8_update, crc16_byte, date_valid, days_in_month, gcd, hex_decode_into, hex_encode, ini_lookup, isqrt, json_token_field, json_tokens, lower_bound_i16, popcount16, prng_next, q8_mul_sat, sort_i16
+from _crisplib import base64_decode_into, base64_encode, bcd_decode, crc8_update, crc16_byte, date_valid, days_in_month, gcd, hex_decode_into, hex_encode, ini_lookup, isqrt, json_token_field, json_tokens, lower_bound_i16, popcount16, prng_next, q8_mul_sat, sort_i16
 
 
 def crc16(data, state=65535):
