@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "gcd.coh";
+include "prng.coh";
+
+if ClGCD(ClPrngNext(1), 72) != 9 then ExitWithError(); end if;
+print("combined OK"); print_nl();

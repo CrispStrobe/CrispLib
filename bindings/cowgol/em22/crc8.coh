@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+sub ClCrc8Update(state: int16, octet: int16): (result: int16) is
+    @asm "loe ", octet;
+    @asm "loe ", state;
+    @asm "cal $crisp_crc8_update";
+    @asm "asp 4";
+    @asm "lfr 2";
+    @asm "ste ", result;
+end sub;

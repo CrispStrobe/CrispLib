@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "calendar.coh";
+include "prng.coh";
+
+if ClDateValid(1900, 2, ClDaysInMonth(2000, 2)) != 0 then ExitWithError(); end if;
+if ClPrngNext(ClDaysInMonth(2000, 2)) != 4959 then ExitWithError(); end if;
+print("combined OK"); print_nl();

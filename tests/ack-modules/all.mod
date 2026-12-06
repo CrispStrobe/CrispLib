@@ -1,6 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
 MODULE all;
-IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex, CrispJSON, CrispINI, CrispQ8, CrispBase64;
+IMPORT CrispCRC, CrispSort, CrispSearch, CrispPRNG, CrispHex, CrispJSON, CrispINI, CrispQ8, CrispBase64, CrispB64Enc, CrispCRC8, CrispCalendar, CrispGCD, CrispHexEnc;
+FROM CrispISqrt IMPORT clisqrt;
+FROM CrispPop16 IMPORT clpopcount16;
 FROM InOut IMPORT WriteString, WriteLn;
 VAR values: CrispSort.Values; bytes: CrispCRC.Block; text: CrispJSON.Text;
     i: CARDINAL; hi, lo, status, position, found: INTEGER;
@@ -25,6 +27,8 @@ BEGIN
   bytes[0] := '0'; bytes[1] := '0'; bytes[2] := 'f'; bytes[3] := 'F';
   CrispHex.clhexdecode(bytes, 4, bytes, 2, position, status);
   ok := ok AND (status = 0) AND (position = 2) AND (ORD(bytes[0]) = 0) AND (ORD(bytes[1]) = 255);
+  ok := ok AND (CrispPRNG.clprngnext(CrispCalendar.clmonthdays(2000, 2)) = 4959);
+  ok := ok AND (CrispPRNG.clprngnext(CrispCalendar.cldatevalid(2000, 2, 29)) = 171);
   text[0] := CHR(10); text[1] := 'n'; text[2] := CHR(10);
   text[3] := 'n'; text[4] := '='; text[5] := '2';
   CrispINI.clinifield(text, 6, 1, 0, position);
@@ -32,13 +36,24 @@ BEGIN
   text[0] := '['; text[1] := '1'; text[2] := ']';
   CrispJSON.cljsontokens(text, 3, position-48, status);
   ok := ok AND (status = 2);
+  ok := ok AND (CrispGCD.clgcd(CrispPRNG.clprngnext(1), 72) = 9);
   ok := ok AND (CrispQ8.clq8mul(status, -192) = -2);
-  bytes[0] := 'A'; bytes[1] := 'P'; bytes[2] := '8'; bytes[3] := '=';
-  CrispBase64.clb64decode(bytes, 4, bytes, 2, position, status);
+  bytes[0] := CHR(0); bytes[1] := CHR(255);
+  CrispB64Enc.clb64encode(bytes, 2, bytes, 4, position, status);
+  ok := ok AND (status = 0) AND (position = 4) AND (bytes[0] = 'A') AND
+        (bytes[1] = 'P') AND (bytes[2] = '8') AND (bytes[3] = '=');
+  CrispBase64.clb64decode(bytes, position, bytes, 2, position, status);
+  ok := ok AND (status = 0) AND (position = 2);
+  CrispHexEnc.clhexencode(bytes, position, bytes, 4, position, status);
+  ok := ok AND (status = 0) AND (position = 4) AND (bytes[2] = 'f');
+  CrispHex.clhexdecode(bytes, position, bytes, 2, position, status);
   ok := ok AND (status = 0) AND (position = 2);
   hi := 255; lo := 255;
   CrispCRC.clcrcblock(hi, lo, bytes, position, status);
   ok := ok AND (status = 0) AND (hi = 3) AND (lo = 255);
+  ok := ok AND (CrispCRC8.clcrc8(CrispCRC8.clcrc8(0, ORD(bytes[0])), ORD(bytes[1])) = 243);
+  ok := ok AND (clisqrt(CrispPRNG.clprngnext(1)) = 13);
+  ok := ok AND (clpopcount16(hi, lo) = 10);
   IF ok THEN WriteString('M2 MODULES OK') ELSE WriteString('M2 MODULES FAILED') END;
   WriteLn
 END all.

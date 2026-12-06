@@ -1,0 +1,83 @@
+{
+  "id": "crisp.base64_encode",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/base64_encode.c",
+  "header": "crisp/base64_encode.h",
+  "includeDirectory": "include",
+  "encoding": "binary octets to canonical padded standard Base64 (ASCII)",
+  "symbols": {
+    "encode": "cl_base64_encode"
+  },
+  "heapBytes": 0,
+  "qualificationInputs": "abi/qualification/crisp.base64_encode.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/base64_encode-c/check.c",
+      "replay": "tools/test-base64_encode-core.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/base64_encode-ack/check.p",
+      "replay": "tools/test-base64_encode-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-buffer"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/base64_encode-ack/check.mod",
+      "replay": "tools/test-base64_encode-ack.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/base64_encode-ack/check.bas",
+      "replay": "tools/test-base64_encode-ack.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/base64_encode-cowgol/encode.cow",
+      "replay": "tools/test-base64_encode-cowgol.py",
+      "providers": [
+        "c-buffer"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/base64_encode-basic/encode.bas",
+      "replay": "tools/test-base64_encode-basic-logo.py",
+      "providers": [
+        "c-buffer",
+        "wasm-c-buffer"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/base64_encode-logo/encode.lgo",
+      "replay": "tools/test-base64_encode-basic-logo.py",
+      "providers": [
+        "c-buffer",
+        "wasm-c-buffer"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/base64_encode-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-buffer"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/base64_encode-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-buffer"
+      ]
+    }
+  }
+}

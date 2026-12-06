@@ -1,0 +1,6 @@
+make "crc 0
+repeat 9 [make "crc crispcrc8 :crc (48 + repcount)]
+print :crc
+print crispcrc8 0 0
+print crispcrc8 256 0
+print crispcrc8 0 (0 - 1)

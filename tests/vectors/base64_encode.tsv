@@ -1,0 +1,20 @@
+name	source_hex	capacity	status	output_hex
+empty		0	0	
+empty-room		16	0	
+f	66	4	0	5a673d3d
+fo	666f	4	0	5a6d383d
+foo	666f6f	4	0	5a6d3976
+foob	666f6f62	8	0	5a6d397659673d3d
+fooba	666f6f6261	8	0	5a6d3976596d453d
+foobar	666f6f626172	8	0	5a6d3976596d4679
+zero	00	16	0	41413d3d
+high	ff	4	0	2f773d3d
+high-pair	ffef	4	0	2f2b383d
+binary	00ff80	4	0	41502b41
+ones	ffffff	4	0	2f2f2f2f
+check	313233343536373839	12	0	4d54497a4e4455324e7a6735
+full	6162636465666768696a6b6c	16	0	59574a6a5a47566d5a326870616d7473
+one-short	666f6f	3	2	
+two-tail-short	6162636465	7	2	
+no-room	00	0	2	
+fixed-block-limit	6162636465666768696a6b6c6d	16	2	

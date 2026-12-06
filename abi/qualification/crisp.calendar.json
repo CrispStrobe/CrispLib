@@ -1,0 +1,112 @@
+{
+  "common": [
+    "include/crisp/calendar.h",
+    "include/crisp/types.h",
+    "tests/vectors/calendar.tsv",
+    "tests/vectors/date-valid.tsv"
+  ],
+  "consumers": {
+    "c": [
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tests/calendar-c/combined.c",
+      "tools/calendar_vectors.py"
+    ],
+    "pascal": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/calendar-abi.h",
+      "bindings/ack/calendar_adapter.c",
+      "tools/calendar_vectors.py",
+      "tools/ack_array_replay.py",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "bindings/ack/calendar-external.p.inc",
+      "pascal/core/calendar.p.inc"
+    ],
+    "modula2": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/calendar-abi.h",
+      "bindings/ack/calendar_adapter.c",
+      "tools/calendar_vectors.py",
+      "tools/ack_array_replay.py",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "bindings/ack/CrispCalendar.def"
+    ],
+    "ack-basic": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/calendar-abi.h",
+      "bindings/ack/calendar_adapter.c",
+      "tools/calendar_vectors.py",
+      "tools/ack_array_replay.py",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/calendar.coh",
+      "bindings/cowgol/em22/calendar.coh",
+      "bindings/cowgol/em44/calendar.coh",
+      "tools/cowgol_replay.py",
+      "tools/calendar_vectors.py",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tests/calendar-cowgol/combined.cow",
+      "bindings/cowgol/cgen/prng.coh",
+      "bindings/cowgol/em22/prng.coh",
+      "bindings/cowgol/em44/prng.coh"
+    ],
+    "crispbasic": [
+      "bindings/basic/calendar-arguments.h",
+      "bindings/basic/calendar-interpreter.bas",
+      "bindings/basic/calendar-interpreter.c",
+      "bindings/basic/calendar-rich.h",
+      "tools/test-basic-logo.py",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-search-basic-logo.py",
+      "tests/basic/run-wasi.mjs",
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "bindings/basic/prng-arguments.h",
+      "bindings/basic/prng-rich.h",
+      "tools/calendar_vectors.py"
+    ],
+    "crisplogo": [
+      "bindings/logo/calendar-interpreter.c",
+      "bindings/logo/calendar-number.h",
+      "tools/test-basic-logo.py",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-search-basic-logo.py",
+      "tests/basic/run-wasi.mjs",
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "bindings/logo/compact.h",
+      "bindings/logo/rich.h",
+      "bindings/logo/interpreter.c",
+      "bindings/logo/parts.h",
+      "tools/calendar_vectors.py"
+    ],
+    "brickwright-javascript": [
+      "bindings/brickwright/hex.js.in",
+      "bindings/brickwright/search.js.in",
+      "bindings/brickwright/sort.js.in",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "c/core/prng.c",
+      "include/crisp/prng.h"
+    ],
+    "brickwright-python": [
+      "bindings/brickwright/hex.js.in",
+      "bindings/brickwright/search.js.in",
+      "bindings/brickwright/sort.js.in",
+      "bindings/brickwright/worker.js.in",
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py",
+      "tools/build-worker-sdk.py",
+      "c/core/prng.c",
+      "include/crisp/prng.h"
+    ]
+  }
+}

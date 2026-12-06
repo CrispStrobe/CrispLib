@@ -1,0 +1,3 @@
+/* SPDX-License-Identifier: MIT */
+var hexEncode = byteEncoder("hexEncode", "@HEX_ENCODE_WASM@", "cl_hex_encode", 32767,
+    function (length) { return length * 2; });

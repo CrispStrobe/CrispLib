@@ -1,0 +1,4 @@
+; SPDX-License-Identifier: MIT
+make "side clisqrt 32767
+print clcrc16hi 255 255 :side
+print clcrc16lo 255 255 :side

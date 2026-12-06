@@ -1,0 +1,125 @@
+{
+  "common": [
+    "include/crisp/isqrt.h",
+    "tests/vectors/isqrt.tsv"
+  ],
+  "consumers": {
+    "c": [
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tests/isqrt-c/combined.c",
+      "tools/isqrt_vectors.py"
+    ],
+    "pascal": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/isqrt-abi.h",
+      "bindings/ack/isqrt-external.p.inc",
+      "bindings/ack/isqrt_adapter.c",
+      "pascal/core/isqrt.p.inc",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/isqrt_vectors.py",
+      "tests/ack-pascal/modules.p",
+      "tools/test-ack-pascal-modules.py",
+      "tests/isqrt-ack/domain.p",
+      "tools/test-isqrt-domain.py"
+    ],
+    "modula2": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/CrispISqrt.def",
+      "bindings/ack/isqrt-abi.h",
+      "bindings/ack/isqrt_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/isqrt_vectors.py",
+      "tools/test-ack-modules.py",
+      "tests/ack-modules/all.mod"
+    ],
+    "ack-basic": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/isqrt-abi.h",
+      "bindings/ack/isqrt_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/isqrt_vectors.py",
+      "tools/test-ack-modules.py",
+      "tests/ack-modules/all.bas"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/isqrt.coh",
+      "bindings/cowgol/cgen/prng.coh",
+      "bindings/cowgol/em22/isqrt.coh",
+      "bindings/cowgol/em22/prng.coh",
+      "bindings/cowgol/em44/isqrt.coh",
+      "bindings/cowgol/em44/prng.coh",
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/isqrt-cowgol/combined.cow",
+      "tools/cowgol_replay.py",
+      "tools/isqrt_vectors.py"
+    ],
+    "crispbasic": [
+      "bindings/basic/isqrt-arguments.h",
+      "bindings/basic/isqrt-interpreter.bas",
+      "bindings/basic/isqrt-interpreter.c",
+      "bindings/basic/isqrt-rich.h",
+      "bindings/basic/gcd-arguments.h",
+      "bindings/basic/gcd-interpreter.bas",
+      "bindings/basic/gcd-interpreter.c",
+      "bindings/basic/gcd-rich.h",
+      "c/core/gcd.c",
+      "include/crisp/gcd.h",
+      "tests/basic/run-wasi.mjs",
+      "tests/isqrt-basic/combined.bas",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-search-basic-logo.py"
+    ],
+    "crisplogo": [
+      "bindings/logo/compact.h",
+      "bindings/logo/isqrt-interpreter.c",
+      "bindings/logo/isqrt-number.h",
+      "bindings/logo/interpreter.c",
+      "bindings/logo/parts.h",
+      "bindings/logo/rich.h",
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "include/crisp/types.h",
+      "tests/basic/run-wasi.mjs",
+      "tests/isqrt-logo/combined.lgo",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-search-basic-logo.py"
+    ],
+    "brickwright-javascript": [
+      "LICENSE",
+      "vendor/inih/LICENSE.txt",
+      "vendor/jsmn/LICENSE",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json",
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "include/crisp/types.h"
+    ],
+    "brickwright-python": [
+      "LICENSE",
+      "vendor/inih/LICENSE.txt",
+      "vendor/jsmn/LICENSE",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json",
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "include/crisp/types.h",
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py"
+    ]
+  }
+}

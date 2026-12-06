@@ -121,39 +121,268 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/crispbasic
-          ref: 3a84c78753621e7b6ca5b36b6c3b765df701661e
+          ref: 7ca60aaa5bf0ae04d8dd93367c6d33f2a657352c
           path: checkouts/installed-basic
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CrispStrobe/CrispLogo
-          ref: 5ddbb7aac531e297fa24f5d2e3357f741f760807
+          ref: 8bdcfcfb100add84c939ed7317291dfa3c011359
           path: checkouts/installed-logo
           persist-credentials: false
-      - name: Run hex, JSON, INI, Q8.8 and Base64 through the installed frontends and browser packages
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: a8c6785da24de87d24ff2036962b38b6de5cefa1
+          path: checkouts/crc8-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 365f0ce7214b425a18449a93962dd8ef75e57348
+          path: checkouts/crc8-logo
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 5ddbb7aac531e297fa24f5d2e3357f741f760807
+          path: checkouts/base64-decoder-logo
+          persist-credentials: false
+      - name: Replay strict Base64 on the repaired decoder frontend
+        run: python3 tools/test-base64-basic-logo.py --installed --logo checkouts/base64-decoder-logo
+      - name: Replay both installed frontend revisions
         shell: bash
         env:
           CC: clang
           CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
         run: |
-          git -C checkouts/installed-basic apply --reverse --check "$GITHUB_WORKSPACE/bindings/basic/base64-frontend.patch"
-          git -C checkouts/installed-logo apply --reverse --check "$GITHUB_WORKSPACE/bindings/logo/base64-frontend.patch"
-          node checkouts/installed-basic/scripts/build-native.mjs
-          (source checkouts/emsdk-basic/emsdk_env.sh && CRISPLIB_JSON_ROOT="$GITHUB_WORKSPACE" CRISPLIB_INI_ROOT="$GITHUB_WORKSPACE" CRISPLIB_Q8_ROOT="$GITHUB_WORKSPACE" CRISPLIB_BASE64_ROOT="$GITHUB_WORKSPACE" node checkouts/installed-basic/scripts/build-wasm.mjs)
+          replay_installed() {
+            local basic="$1" logo="$2" module_env="$3" module_patch="$4"
+            shift 4
+            git -C "$basic" apply --reverse --check "$GITHUB_WORKSPACE/bindings/basic/$module_patch-frontend.patch"
+            git -C "$logo" apply --reverse --check "$GITHUB_WORKSPACE/bindings/logo/$module_patch-frontend.patch"
+            node "$basic/scripts/build-native.mjs"
+            (
+              source checkouts/emsdk-basic/emsdk_env.sh
+              export CRISPLIB_JSON_ROOT="$GITHUB_WORKSPACE" CRISPLIB_INI_ROOT="$GITHUB_WORKSPACE"
+              export CRISPLIB_Q8_ROOT="$GITHUB_WORKSPACE" CRISPLIB_BASE64_ROOT="$GITHUB_WORKSPACE"
+              env "$module_env=$GITHUB_WORKSPACE" node "$basic/scripts/build-wasm.mjs"
+            )
+            (
+              source checkouts/emsdk-logo/emsdk_env.sh
+              args=(--installed --basic "$basic" --logo "$logo"
+                    --emcc "$(command -v emcc)")
+              for mode in solo combined; do
+                extra=()
+                if [[ "$mode" == combined ]]; then extra=(--combined); fi
+                for module in "$@"; do
+                  python3 "tools/test-${module}-basic-logo.py" "${args[@]}" "${extra[@]}" \
+                    --basic-native "$basic/.build/crispbasic-native" --clang-dispatch \
+                    --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+                    --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+                  "$RUNNER_TEMP/browser-test/bin/python" "tools/test-${module}-basic-logo.py" "${args[@]}" "${extra[@]}" \
+                    --browser --basic-wasm "$basic/.build/wasm"
+                done
+              done
+            )
+          }
+          replay_installed checkouts/installed-basic checkouts/installed-logo \
+            CRISPLIB_BASE64_ENCODE_ROOT base64_encode hex json ini q8 base64 base64_encode
+          replay_installed checkouts/crc8-basic checkouts/crc8-logo CRISPLIB_CRC8_ROOT crc8 crc8
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 275aff1174ba9cc3f8183a083c6a7083db9b2503
+          path: checkouts/calendar-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 8d82b1de61c6f41a622ad579f8c26fcf0d7308e5
+          path: checkouts/calendar-logo
+          persist-credentials: false
+      - name: Run Gregorian month length and date validation in both installed frontends and browser packages
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_CALENDAR_ROOT: ${{ github.workspace }}
+        run: |
+          node checkouts/calendar-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/calendar-basic/scripts/build-wasm.mjs)
           source checkouts/emsdk-logo/emsdk_env.sh
-          args=(--installed --basic checkouts/installed-basic --logo checkouts/installed-logo
+          args=(--ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s"
+                --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+                --emcc "$(command -v emcc)")
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-calendar-basic.py --basic checkouts/calendar-basic \
+            --basic-native checkouts/calendar-basic/.build/crispbasic-native --clang-dispatch \
+            --basic-wasm checkouts/calendar-basic/.build/wasm "${args[@]}"
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-calendar-logo.py --logo checkouts/calendar-logo \
+            --browser "${args[@]}"
+      - name: Check out the installed GCD frontends
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: bb2fb97ef8d7fdd0ad1dbadb6e518aaaf328bfc5
+          path: checkouts/gcd-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 053a64f300c5f31d8c9f7e835a91cd57ad1c68d8
+          path: checkouts/gcd-logo
+          persist-credentials: false
+      - name: Run GCD through the BASIC native and restricted interpreters and generated programs
+        env:
+          CC: clang
+          CRISPLIB_GCD_ROOT: ${{ github.workspace }}
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+        run: |
+          source checkouts/emsdk-basic/emsdk_env.sh
+          node checkouts/gcd-basic/scripts/build-native.mjs
+          node checkouts/gcd-basic/scripts/build-wasm.mjs
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-gcd-basic.py --basic checkouts/gcd-basic \
+            --basic-native checkouts/gcd-basic/.build/crispbasic-native --clang-dispatch \
+            --basic-wasm checkouts/gcd-basic/.build/wasm --emcc "$(command -v emcc)" \
+            --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+            --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+      - name: Run GCD through the Logo interpreters and generated C programs
+        run: |
+          source checkouts/emsdk-logo/emsdk_env.sh
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-gcd-logo.py --logo checkouts/gcd-logo \
+            --browser --emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" \
+            --ack-boot "$ACKDIR/share/ack/cpm/boot.s" --i386-runner "$(command -v qemu-i386)" \
+            --cpm-runner "$ACK_CPM_EMU"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 25fc6dbebdd6c78240d31d2f364113552facbc7b
+          path: checkouts/hex-encode-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 58ce12f58794151483958e7f4d88c48e07a02ab0
+          path: checkouts/hex-encode-logo
+          persist-credentials: false
+      - name: Exercise the installed hexadecimal encoder and decoder round trip
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_HEX_ENCODE_ROOT: ${{ github.workspace }}
+        run: |
+          git -C checkouts/hex-encode-basic apply --reverse --check "$GITHUB_WORKSPACE/bindings/basic/hex_encode-frontend.patch"
+          git -C checkouts/hex-encode-logo apply --reverse --check "$GITHUB_WORKSPACE/bindings/logo/hex_encode-installed-frontend.patch"
+          node checkouts/hex-encode-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/hex-encode-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          args=(--installed --basic checkouts/hex-encode-basic --logo checkouts/hex-encode-logo
                 --emcc "$(command -v emcc)")
           for mode in solo combined; do
             extra=()
             if [[ "$mode" == combined ]]; then extra=(--combined); fi
-            for module in hex json ini q8 base64; do
-              python3 "tools/test-${module}-basic-logo.py" "${args[@]}" "${extra[@]}" \
-                --basic-native checkouts/installed-basic/.build/crispbasic-native --clang-dispatch \
-                --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
-                --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
-              "$RUNNER_TEMP/browser-test/bin/python" "tools/test-${module}-basic-logo.py" "${args[@]}" "${extra[@]}" \
-                --browser --basic-wasm checkouts/installed-basic/.build/wasm
-            done
+            python3 tools/test-hex_encode-basic-logo.py "${args[@]}" "${extra[@]}" \
+              --basic-native checkouts/hex-encode-basic/.build/crispbasic-native --clang-dispatch \
+              --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+              --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+            "$RUNNER_TEMP/browser-test/bin/python" tools/test-hex_encode-basic-logo.py "${args[@]}" "${extra[@]}" \
+              --browser --basic-wasm checkouts/hex-encode-basic/.build/wasm
           done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 71b577141b5ef0a12eb76ce01e2871f46b04e0c8
+          path: checkouts/popcount16-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 0851fb1f599cb08042507a1b2a90eb59e1ec8ebd
+          path: checkouts/popcount16-logo
+          persist-credentials: false
+      - name: Run popcount16 through both installed compilers, interpreters and browser packages
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_POPCOUNT16_ROOT: ${{ github.workspace }}
+        run: |
+          node checkouts/popcount16-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/popcount16-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          common=(--emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s"
+                  --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU")
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-popcount16-basic.py "${common[@]}" \
+            --basic checkouts/popcount16-basic --basic-native checkouts/popcount16-basic/.build/crispbasic-native \
+            --clang-dispatch --basic-wasm checkouts/popcount16-basic/.build/wasm
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-popcount16-logo.py "${common[@]}" \
+            --logo checkouts/popcount16-logo --browser
+      # Keep the original reverse-patch checks above as historical qualification;
+      # exercise the actual consolidated Logo and merged BASIC revisions too.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 376737260c167433654647e1b5a8f50866245ab7
+          path: checkouts/merged-hex-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 74aa0a42988c4dcadb0a178c06e6e40deab3c84c
+          path: checkouts/folded-hex-logo
+          persist-credentials: false
+      - name: Requalify hexadecimal encoding on the merged BASIC and consolidated Logo revisions
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_HEX_ENCODE_ROOT: ${{ github.workspace }}
+        run: |
+          node checkouts/merged-hex-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/merged-hex-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          args=(--installed --basic checkouts/merged-hex-basic --logo checkouts/folded-hex-logo
+                --emcc "$(command -v emcc)")
+          for mode in solo combined; do
+            extra=()
+            if [[ "$mode" == combined ]]; then extra=(--combined); fi
+            python3 tools/test-hex_encode-basic-logo.py "${args[@]}" "${extra[@]}" \
+              --basic-native checkouts/merged-hex-basic/.build/crispbasic-native --clang-dispatch \
+              --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s" \
+              --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU"
+            "$RUNNER_TEMP/browser-test/bin/python" tools/test-hex_encode-basic-logo.py "${args[@]}" "${extra[@]}" \
+              --browser --basic-wasm checkouts/merged-hex-basic/.build/wasm
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/crispbasic
+          ref: 60ec96b91a32f59d8680f313c05d1315bd9a6e13
+          path: checkouts/isqrt-basic
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLogo
+          ref: 18e2c18702803fcb6db642e34de43a2501673fab
+          path: checkouts/isqrt-logo
+          persist-credentials: false
+      - name: Run isqrt through both installed compilers, interpreters and browser packages
+        shell: bash
+        env:
+          CC: clang
+          CRISP_BASIC_UPSTREAM: ${{ github.workspace }}/checkouts/BBCSDL
+          CRISPLIB_GCD_ROOT: ${{ github.workspace }}
+          CRISPLIB_ISQRT_ROOT: ${{ github.workspace }}
+        run: |
+          node checkouts/isqrt-basic/scripts/build-native.mjs
+          (source checkouts/emsdk-basic/emsdk_env.sh && node checkouts/isqrt-basic/scripts/build-wasm.mjs)
+          source checkouts/emsdk-logo/emsdk_env.sh
+          common=(--emcc "$(command -v emcc)" --ack-sdk "$ACKDIR" --ack-boot "$ACKDIR/share/ack/cpm/boot.s"
+                  --i386-runner "$(command -v qemu-i386)" --cpm-runner "$ACK_CPM_EMU")
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-isqrt-basic.py "${common[@]}" \
+            --basic checkouts/isqrt-basic --basic-native checkouts/isqrt-basic/.build/crispbasic-native \
+            --clang-dispatch --basic-wasm checkouts/isqrt-basic/.build/wasm
+          "$RUNNER_TEMP/browser-test/bin/python" tools/test-isqrt-logo.py "${common[@]}" \
+            --logo checkouts/isqrt-logo --browser
       - name: Require execution evidence for every catalog module
         run: python3 tools/check-catalog.py --require crispbasic crisplogo

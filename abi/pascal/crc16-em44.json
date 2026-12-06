@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "module": "crisp.crc16",
+  "abiMajor": 1,
+  "engine": "ack",
+  "dialect": "classical-pascal",
+  "libraryProfile": "p0",
+  "provider": "standalone-pascal",
+  "foreignAbi": null,
+  "target": "em44",
+  "artifactFormat": "ack-linked-em",
+  "wordBytes": 4,
+  "pointerBytes": 4,
+  "runner": "ack-em-int",
+  "requiredFeatures": [
+    "packed char array",
+    "conformant array parameter",
+    "var integer parameters",
+    "ord",
+    "div",
+    "mod"
+  ],
+  "operations": [
+    "clcrcstep",
+    "clcrcblock"
+  ],
+  "template": "pascal/examples/crc16-em44.p.in",
+  "sourceSha256": "b68d13820a3f9cdece1d81da42c7fe90ec6d5fbf7022ba005d163b86bec04666",
+  "inputs": {
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14",
+    "pascal/core/crc16-type.p.inc": "0fffdad4d09f0d563c1221747b272e7d75d8f20fb5c278c1f280c4ca8e4e7d43",
+    "pascal/core/crc16.p.inc": "939e461d87533444dadb571c58afc56e987d7b0b214fe1a9073f4ce4814d5184",
+    "pascal/examples/crc16-em44.p.in": "060ad1d7c99b04d0d997aba2952e37af61f89d2933aeeeb8a2cf895b889da1d6"
+  }
+}

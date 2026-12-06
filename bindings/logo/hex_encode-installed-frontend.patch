@@ -1,0 +1,305 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -810,10 +810,16 @@ if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_INI_ROOT)
+     target_include_directories(logo_core PRIVATE "${CRISPLIB_INI_ROOT}" "${CRISPLIB_INI_ROOT}/include")
+     target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_INI=1)
+ endif()
+-
+ if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_Q8_ROOT)
+     target_sources(logo_core PRIVATE
+         "${CRISPLIB_Q8_ROOT}/bindings/logo/q8-interpreter.c" "${CRISPLIB_Q8_ROOT}/c/core/q8.c")
+     target_include_directories(logo_core PRIVATE "${CRISPLIB_Q8_ROOT}/include")
+     target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_Q8=1)
+ endif()
++
++if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_HEX_ENCODE_ROOT)
++    target_sources(logo_core PRIVATE
++        "${CRISPLIB_HEX_ENCODE_ROOT}/bindings/logo/hex_encode-interpreter.c" "${CRISPLIB_HEX_ENCODE_ROOT}/c/core/hex_encode.c")
++    target_include_directories(logo_core PRIVATE "${CRISPLIB_HEX_ENCODE_ROOT}" "${CRISPLIB_HEX_ENCODE_ROOT}/include")
++    target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_HEX_ENCODE=1)
++endif()
+diff --git a/compiler/compact.c b/compiler/compact.c
+--- a/compiler/compact.c
++++ b/compiler/compact.c
+@@ -49,6 +49,7 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
+             return false;
+         case LC_Q8_MUL:
+         case LC_INI_FIELD: case LC_INI_PUT:
++        case LC_HEX_ENCODE_READ: case LC_HEX_ENCODE_PUT:
+         case LC_JSON_FIELD: case LC_JSON_PUT: case LC_JSON_TOKENS:
+         case LC_HEX_COUNT:
+         case LC_HEX_PAIR:
+@@ -140,6 +141,10 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
+         fprintf(e->out, "c_num(%s(c_integer(v[%d]), c_integer(v[%d])))",
+                 node->op == LC_INI_PUT ? "cl_front_ini_put" : "cl_front_ini_field", slot, slot + 1);
+         break;
++    case LC_HEX_ENCODE_READ: case LC_HEX_ENCODE_PUT:
++        fprintf(e->out, "c_num(%s(c_integer(v[%d]), c_integer(v[%d])))",
++                node->op == LC_HEX_ENCODE_PUT ? "cl_front_hex_encode_put" : "cl_front_hex_encode_read", slot, slot + 1);
++        break;
+     case LC_JSON_FIELD: case LC_JSON_PUT: case LC_JSON_TOKENS:
+         fprintf(e->out, "c_num(%s(c_integer(v[%d]), c_integer(v[%d])))",
+                 node->op == LC_JSON_PUT ? "cl_front_json_put" :
+@@ -303,6 +308,12 @@ bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename,
+             break;
+         }
+     }
++    for (int i = 1; i <= program->node_count; ++i) {
++        if (program->nodes[i].op == LC_HEX_ENCODE_READ || program->nodes[i].op == LC_HEX_ENCODE_PUT) {
++            fputs("\n#include \"bindings/shared/hex_encode-stage.h\"\n", out);
++            break;
++        }
++    }
+     CompactEmitter e = { out, program, 1 };
+     fputs("\n/* Compiled Logo procedures */\n", out);
+     for (int i = 0; i < program->proc_count; ++i) {
+diff --git a/compiler/compiler.h b/compiler/compiler.h
+--- a/compiler/compiler.h
++++ b/compiler/compiler.h
+@@ -21,7 +21,8 @@ typedef enum {
+     LC_NE, LC_EMPTY_P, LC_LIST_P, LC_WORD_P, LC_NUMBER_P, LC_COUNT, LC_ITEM,
+     LC_MAKE_LIST, LC_SENTENCE, LC_READWORD, LC_LOWERCASE, LC_NOT, LC_MEMBER_P, LC_IFELSE,
+     LC_RANDOM, LC_RERANDOM, LC_SETPOS, LC_SETPC, LC_SETBG, LC_FULLSCREEN, LC_WINDOW, LC_WRAP,
+-    LC_CRC16_HI, LC_CRC16_LO, LC_SEARCH_MID, LC_SEARCH_STEP, LC_SORT_INDEX, LC_SORT_AFTER, LC_PRNG_NEXT, LC_HEX_PAIR, LC_HEX_COUNT, LC_JSON_PUT, LC_JSON_TOKENS, LC_JSON_FIELD, LC_INI_PUT, LC_INI_FIELD, LC_Q8_MUL
++    LC_CRC16_HI, LC_CRC16_LO, LC_SEARCH_MID, LC_SEARCH_STEP, LC_SORT_INDEX, LC_SORT_AFTER, LC_PRNG_NEXT, LC_HEX_PAIR, LC_HEX_COUNT, LC_JSON_PUT, LC_JSON_TOKENS, LC_JSON_FIELD, LC_INI_PUT, LC_INI_FIELD, LC_Q8_MUL,
++    LC_HEX_ENCODE_PUT, LC_HEX_ENCODE_READ
+ } LcOp;
+ 
+ typedef struct {
+diff --git a/compiler/emit.c b/compiler/emit.c
+--- a/compiler/emit.c
++++ b/compiler/emit.c
+@@ -159,7 +159,8 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
+     }
+ 
+     int a = n->first, b = e->program->nodes[a].next;
+-    if (n->op == LC_Q8_MUL || n->op == LC_INI_FIELD || n->op == LC_INI_PUT || n->op == LC_JSON_FIELD || n->op == LC_JSON_PUT || n->op == LC_JSON_TOKENS || n->op == LC_HEX_COUNT || n->op == LC_HEX_PAIR || n->op == LC_PRNG_NEXT || n->op == LC_SORT_INDEX || n->op == LC_SORT_AFTER || n->op == LC_SEARCH_MID || n->op == LC_SEARCH_STEP || n->op == LC_CRC16_HI || n->op == LC_CRC16_LO || n->op == LC_VAR || n->op == LC_CALL || n->op == LC_EMPTY_P ||
++    if (n->op == LC_HEX_ENCODE_PUT || n->op == LC_HEX_ENCODE_READ ||
++        n->op == LC_Q8_MUL || n->op == LC_INI_FIELD || n->op == LC_INI_PUT || n->op == LC_JSON_FIELD || n->op == LC_JSON_PUT || n->op == LC_JSON_TOKENS || n->op == LC_HEX_COUNT || n->op == LC_HEX_PAIR || n->op == LC_PRNG_NEXT || n->op == LC_SORT_INDEX || n->op == LC_SORT_AFTER || n->op == LC_SEARCH_MID || n->op == LC_SEARCH_STEP || n->op == LC_CRC16_HI || n->op == LC_CRC16_LO || n->op == LC_VAR || n->op == LC_CALL || n->op == LC_EMPTY_P ||
+         n->op == LC_COUNT || n->op == LC_ITEM || n->op == LC_NUMBER_P ||
+         n->op == LC_MAKE_LIST || n->op == LC_SENTENCE ||
+         n->op == LC_RANDOM || n->op == LC_READWORD || n->op == LC_LOWERCASE || n->op == LC_NOT || n->op == LC_MEMBER_P ||
+@@ -258,6 +259,13 @@ static void expression(Emitter *e, int id, int loop, bool needs_value)
+                 n->op == LC_INI_PUT ? "cl_front_ini_put" : "cl_front_ini_field", op, a, op, b);
+         break;
+     }
++    case LC_HEX_ENCODE_READ: case LC_HEX_ENCODE_PUT: {
++        const char *op = n->op == LC_HEX_ENCODE_PUT ? "clhexeput" : "clhexeread";
++        fprintf(e->out, "lg_num((float)%s(cl_logo_hex_encode_integer(lg_numeric(run, \"%s\", value%d)), "
++                        "cl_logo_hex_encode_integer(lg_numeric(run, \"%s\", value%d))))",
++                n->op == LC_HEX_ENCODE_PUT ? "cl_front_hex_encode_put" : "cl_front_hex_encode_read", op, a, op, b);
++        break;
++    }
+     case LC_JSON_FIELD: case LC_JSON_PUT: case LC_JSON_TOKENS: {
+         const char *op = n->op == LC_JSON_PUT ? "cljsonput" : n->op == LC_JSON_FIELD ? "cljsonfield" : "cljsontokens";
+         fprintf(e->out, "lg_num((float)%s(cl_logo_json_integer(lg_numeric(run, \"%s\", value%d)), "
+@@ -494,6 +502,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
+     Emitter e = { .out = out, .program = program };
+     bool lists = false, empty_list = false, readword = false;
+     bool seeded_random = false, stages_inputs = false, crc16 = false, search = false, sort = false, prng = false, hex = false, json = false, ini = false, q8 = false;
++    bool hex_encode = false;
+     for (int i = 1; i <= program->node_count; i++) {
+         LcOp op = program->nodes[i].op;
+         if (op == LC_LIST) {
+@@ -502,6 +511,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
+         }
+         if (op == LC_Q8_MUL) q8 = true;
+         if (op == LC_INI_FIELD || op == LC_INI_PUT) ini = true;
++        if (op == LC_HEX_ENCODE_READ || op == LC_HEX_ENCODE_PUT) hex_encode = true;
+         if (op == LC_JSON_FIELD || op == LC_JSON_PUT || op == LC_JSON_TOKENS) json = true;
+         if (op == LC_HEX_PAIR || op == LC_HEX_COUNT) hex = true;
+         if (op == LC_PRNG_NEXT) prng = true;
+@@ -524,6 +534,7 @@ bool lc_emit(FILE *out, const LcProgram *program, const char *filename)
+     if (fwrite(lc_runtime, 1, sizeof lc_runtime, out) != sizeof lc_runtime) return false;
+     if (q8) fputs("\n#include \"bindings/logo/q8-rich.h\"\n", out);
+     if (ini) fputs("\n#include \"bindings/logo/ini-number.h\"\n", out);
++    if (hex_encode) fputs("\n#include \"bindings/logo/hex_encode-number.h\"\n", out);
+     if (json) fputs("\n#include \"bindings/logo/json-number.h\"\n", out);
+     if (hex) fputs("\n#include \"bindings/logo/hex-number.h\"\n", out);
+     if (prng) fputs("\n#include \"bindings/logo/prng-number.h\"\n", out);
+diff --git a/compiler/frontend.c b/compiler/frontend.c
+--- a/compiler/frontend.c
++++ b/compiler/frontend.c
+@@ -134,6 +134,9 @@ static const Builtin builtins[] = {
+ #ifdef CRISPLIB_LOGO_INI
+     {"clinifield", LC_INI_FIELD, 2, false}, {"cliniput", LC_INI_PUT, 2, false},
+ #endif
++#ifdef CRISPLIB_LOGO_HEX_ENCODE
++    {"clhexeread", LC_HEX_ENCODE_READ, 2, false}, {"clhexeput", LC_HEX_ENCODE_PUT, 2, false},
++#endif
+ #ifdef CRISPLIB_LOGO_JSON
+     {"cljsonfield", LC_JSON_FIELD, 2, false},
+     {"cljsonput", LC_JSON_PUT, 2, false}, {"cljsontokens", LC_JSON_TOKENS, 2, false},
+@@ -272,6 +275,8 @@ static int call(Parser *p, CallForm form, unsigned depth, bool tail)
+         fail_at(p, token, "clq8mul expects two inputs");
+     if ((op == LC_INI_FIELD || op == LC_INI_PUT) && i != arity)
+         fail_at(p, token, "CrispLib INI reporter expects two inputs");
++    if ((op == LC_HEX_ENCODE_READ || op == LC_HEX_ENCODE_PUT) && i != arity)
++        fail_at(p, token, "CrispLib hexadecimal encoder expects two inputs");
+     if ((op == LC_JSON_FIELD || op == LC_JSON_PUT || op == LC_JSON_TOKENS) && i != arity)
+         fail_at(p, token, "CrispLib JSON reporter expects two inputs");
+     if (op == LC_HEX_COUNT && i != arity)
+@@ -363,6 +368,7 @@ static int primary(Parser *p, unsigned depth, bool tail)
+                             builtin->op == LC_SORT_AFTER || builtin->op == LC_PRNG_NEXT || builtin->op == LC_HEX_PAIR || builtin->op == LC_HEX_COUNT ||
+                             builtin->op == LC_Q8_MUL ||
+                             builtin->op == LC_INI_PUT || builtin->op == LC_INI_FIELD ||
++                            builtin->op == LC_HEX_ENCODE_PUT || builtin->op == LC_HEX_ENCODE_READ ||
+                             builtin->op == LC_JSON_PUT || builtin->op == LC_JSON_TOKENS || builtin->op == LC_JSON_FIELD))
+                 inner = call(p, PAREN_REPORTER, depth + 1, false);
+             else if (prim && (prim->default_args != 0 ||
+diff --git a/core/help.c b/core/help.c
+--- a/core/help.c
++++ b/core/help.c
+@@ -43,5 +43,15 @@ bool help_contains_nocase(const char *haystack, const char *needle)
+ 
+ const char *help_lookup(const char *name)
+ {
++#ifdef CRISPLIB_LOGO_HEX_ENCODE
++    if (strcasecmp(name, "clhexeput") == 0)
++        return "clhexeput :index :byte\n"
++               "Stage up to 63 bytes at consecutive indices. Zero starts a request.\n"
++               "Use index -1 and byte 0 for empty input. Success reports zero.\n";
++    if (strcasecmp(name, "clhexeread") == 0)
++        return "clhexeread :capacity :field\n"
++               "Read lowercase hex as ASCII. Field -1 gives the length.\n"
++               "If capacity is too small, retry after the -2 result.\n";
++#endif
+     int lo = 0;
+     int hi = help_entry_count - 1;
+diff --git a/core/primitives.c b/core/primitives.c
+--- a/core/primitives.c
++++ b/core/primitives.c
+@@ -92,6 +92,10 @@ void primitives_init(void)
+     extern void cl_logo_register_ini(void);
+     cl_logo_register_ini();
+ #endif
++#ifdef CRISPLIB_LOGO_HEX_ENCODE
++    extern void cl_logo_register_hex_encode(void);
++    cl_logo_register_hex_encode();
++#endif
+ #ifdef CRISPLIB_LOGO_JSON
+     extern void cl_logo_register_json(void);
+     cl_logo_register_json();
+diff --git a/scripts/build_wasm.py b/scripts/build_wasm.py
+--- a/scripts/build_wasm.py
++++ b/scripts/build_wasm.py
+@@ -108,6 +108,8 @@ def main():
+     parser.add_argument("--output", type=Path, default=ROOT / "web/runtime")
+     parser.add_argument("--with-crisplib-q8", action="store_true",
+                         help="compile signed Q8.8 multiplication under core/crisplib")
++    parser.add_argument("--with-crisplib-hex-encode", action="store_true",
++                        help="compile bounded lowercase hex encoding under core/crisplib")
+     parser.add_argument("--with-crisplib-ini", action="store_true",
+                         help="compile the bounded inih reader staged under core/crisplib")
+     parser.add_argument("--with-crisplib-json", action="store_true",
+@@ -163,6 +165,9 @@ def main():
+     if args.with_crisplib_q8:
+         sources.extend(("core/crisplib/bindings/logo/q8-interpreter.c", "core/crisplib/c/core/q8.c"))
+         feature_flags.extend(("-DCRISPLIB_LOGO_Q8=1", "-Icore/crisplib", "-Icore/crisplib/include"))
++    if args.with_crisplib_hex_encode:
++        sources.extend(("core/crisplib/bindings/logo/hex_encode-interpreter.c", "core/crisplib/c/core/hex_encode.c"))
++        feature_flags.extend(("-DCRISPLIB_LOGO_HEX_ENCODE=1", "-Icore/crisplib", "-Icore/crisplib/include"))
+     if args.with_crisplib_ini:
+         sources.extend(("core/crisplib/bindings/logo/ini-interpreter.c", "core/crisplib/c/core/ini.c"))
+         feature_flags.extend(("-DCRISPLIB_LOGO_INI=1", "-Icore/crisplib", "-Icore/crisplib/include"))
+@@ -210,7 +215,7 @@ def main():
+         notice_files.append(("vendor/jsmn/LICENSE", "JSMN-LICENSE.txt"))
+     if args.with_crisplib_ini:
+         notice_files.append(("vendor/inih/LICENSE.txt", "INIH-LICENSE.txt"))
+-    if args.with_crisplib_q8 or notice_files:
++    if args.with_crisplib_q8 or args.with_crisplib_hex_encode or notice_files:
+         notice_files.append(("LICENSE", "CRISPLIB-LICENSE.txt"))
+     for source, dest in notice_files:
+         shutil.copyfile(regular(ROOT / "core/crisplib" / source), work / dest)
+diff --git a/scripts/package_browser.py b/scripts/package_browser.py
+--- a/scripts/package_browser.py
++++ b/scripts/package_browser.py
+@@ -71,6 +71,9 @@
+                            "include/crisp/sort.h", "include/crisp/search.h"),
+     "CRISPLIB_LOGO_Q8": ("c/core/q8.c", "bindings/logo/q8-interpreter.c",
+                          "bindings/logo/q8-number.h", "include/crisp/q8.h", "include/crisp/search.h"),
++    "CRISPLIB_LOGO_HEX_ENCODE": ("c/core/hex_encode.c", "bindings/logo/hex_encode-interpreter.c",
++                                "bindings/logo/hex_encode-number.h", "bindings/shared/hex_encode-stage.h",
++                                "include/crisp/hex_encode.h"),
+     "CRISPLIB_LOGO_INI": ("c/core/ini.c", "bindings/logo/ini-interpreter.c",
+                           "bindings/logo/ini-number.h", "bindings/shared/ini-stage.h",
+                           "include/crisp/ini.h", "vendor/inih/ini.c", "vendor/inih/ini.h"),
+@@ -161,6 +164,8 @@ def package_guide(receipt):
+         guide += b"\nThis runtime includes the bounded CrispLib INI reader. Stage the section, key and document with cliniput, then read the value length or bytes with clinifield. See licenses/INIH-LICENSE.txt.\n"
+     if "-DCRISPLIB_LOGO_Q8=1" in receipt["flags"]:
+         guide += b"\nUse clq8mul a b for saturating Q8.8 multiplication. Both inputs and the result are signed integer counts of 1/256.\n"
++    if "-DCRISPLIB_LOGO_HEX_ENCODE=1" in receipt["flags"]:
++        guide += b"\nStage up to 63 bytes with clhexeput index byte. Use clhexeread capacity (-1) for the lowercase hex length and clhexeread capacity index for each ASCII code.\n"
+     return guide
+ 
+ 
+@@ -210,7 +215,7 @@ def check_feature_profile(receipt, input_paths):
+     flags = BUILD_FLAGS.copy()
+     expected = []
+     if sources:
+-        if not sources.intersection({"c/core/json.c", "c/core/ini.c", "c/core/q8.c"}):
++        if not sources.intersection({"c/core/json.c", "c/core/ini.c", "c/core/q8.c", "c/core/hex_encode.c"}):
+             raise ValueError("unreviewed CrispLib browser package profile")
+         required = set()
+         for feature, inputs in CRISPLIB_MODULE_INPUTS.items():
+@@ -220,7 +225,7 @@ def check_feature_profile(receipt, input_paths):
+             if feature != "CRISPLIB_LOGO_INI":
+                 required.add("include/crisp/types.h")
+             flags.append(f"-D{feature}=1")
+-            if feature in ("CRISPLIB_LOGO_JSON", "CRISPLIB_LOGO_INI", "CRISPLIB_LOGO_Q8"):
++            if feature in ("CRISPLIB_LOGO_JSON", "CRISPLIB_LOGO_INI", "CRISPLIB_LOGO_Q8", "CRISPLIB_LOGO_HEX_ENCODE"):
+                 flags.extend(("-Icore/crisplib", "-Icore/crisplib/include"))
+             elif "-Icore/crisplib/include" not in flags:
+                 flags.append("-Icore/crisplib/include")
+diff --git a/tests/test_host_session.c b/tests/test_host_session.c
+--- a/tests/test_host_session.c
++++ b/tests/test_host_session.c
+@@ -329,6 +329,16 @@ void test_ini_request_is_scoped_to_one_program(void)
+     TEST_ASSERT_EQUAL_STRING("-4\n", first.output);
+ }
+ #endif
++#ifdef CRISPLIB_LOGO_HEX_ENCODE
++void test_hex_encode_request_is_scoped_to_one_program(void)
++{
++    create(&first);
++    TEST_ASSERT_EQUAL(LOGO_SESSION_OK, run(&first, "print clhexeput 0 10\n").status);
++    TEST_ASSERT_EQUAL_STRING("0\n", first.output);
++    TEST_ASSERT_EQUAL(LOGO_SESSION_OK, run(&first, "print clhexeput 1 107\n").status);
++    TEST_ASSERT_EQUAL_STRING("-4\n", first.output);
++}
++#endif
+ 
+ #ifdef CRISPLIB_LOGO_JSON
+ void test_json_staging_and_tokens_are_scoped_to_one_program(void)
+@@ -593,6 +603,9 @@ int main(void)
+ #ifdef CRISPLIB_LOGO_INI
+     RUN_TEST(test_ini_request_is_scoped_to_one_program);
+ #endif
++#ifdef CRISPLIB_LOGO_HEX_ENCODE
++    RUN_TEST(test_hex_encode_request_is_scoped_to_one_program);
++#endif
+ #ifdef CRISPLIB_LOGO_JSON
+     RUN_TEST(test_json_staging_and_tokens_are_scoped_to_one_program);
+ #endif
+diff --git a/tests/test_package_browser.py b/tests/test_package_browser.py
+--- a/tests/test_package_browser.py
++++ b/tests/test_package_browser.py
+@@ -96,7 +96,7 @@ def test_exact_inventory_hashes_modes_notices_and_build_binding(self):
+                 selected.append(("JSMN-LICENSE.txt", "vendor/jsmn/LICENSE"))
+             if "-DCRISPLIB_LOGO_INI=1" in runtime_receipt["flags"]:
+                 selected.append(("INIH-LICENSE.txt", "vendor/inih/LICENSE.txt"))
+-            if selected or "-DCRISPLIB_LOGO_Q8=1" in runtime_receipt["flags"]:
++            if selected or set(runtime_receipt["flags"]) & {"-DCRISPLIB_LOGO_Q8=1", "-DCRISPLIB_LOGO_HEX_ENCODE=1"}:
+                 selected.append(("CRISPLIB-LICENSE.txt", "LICENSE"))
+             for name, source in selected:
+                 expected.add("licenses/" + name)
+@@ -225,6 +225,8 @@ def test_optional_notices_match_selected_compilation_profile(self):
+             flag, source, notice = "-DCRISPLIB_LOGO_JSON=1", "vendor/jsmn/jsmn.h", "JSMN-LICENSE.txt"
+         elif "-DCRISPLIB_LOGO_Q8=1" in original["flags"]:
+             flag, source, notice = "-DCRISPLIB_LOGO_Q8=1", "c/core/q8.c", "CRISPLIB-LICENSE.txt"
++        elif "-DCRISPLIB_LOGO_HEX_ENCODE=1" in original["flags"]:
++            flag, source, notice = "-DCRISPLIB_LOGO_HEX_ENCODE=1", "c/core/hex_encode.c", "CRISPLIB-LICENSE.txt"
+         else:
+             original["notices"] = [{"path": "JSMN-LICENSE.txt", "size": 0, "sha256": "0" * 64}]
+             self.write_member(package, path, json.dumps(original).encode())

@@ -57,8 +57,22 @@ for (const [name, file] of Object.entries({
     searchPy: path.join(root, 'tests/search-brickwright/check.py'),
     sortJs: path.join(root, 'tests/sort-brickwright/check.js'),
     sortPy: path.join(root, 'tests/sort-brickwright/check.py'),
+    popcount16Js: path.join(root, 'tests/popcount16-brickwright/check.js'),
+    popcount16Py: path.join(root, 'tests/popcount16-brickwright/check.py'),
     prngJs: path.join(root, 'tests/prng-brickwright/check.js'),
     prngPy: path.join(root, 'tests/prng-brickwright/check.py'),
+    crc8Js: path.join(root, 'tests/crc8-brickwright/check.js'),
+    crc8Py: path.join(root, 'tests/crc8-brickwright/check.py'),
+    calendarJs: path.join(root, 'tests/calendar-brickwright/check.js'),
+    calendarPy: path.join(root, 'tests/calendar-brickwright/check.py'),
+    isqrtJs: path.join(root, 'tests/isqrt-brickwright/check.js'),
+    isqrtPy: path.join(root, 'tests/isqrt-brickwright/check.py'),
+    gcdJs: path.join(root, 'tests/gcd-brickwright/check.js'),
+    gcdPy: path.join(root, 'tests/gcd-brickwright/check.py'),
+    hex_encodeJs: path.join(root, 'tests/hex_encode-brickwright/check.js'),
+    hex_encodePy: path.join(root, 'tests/hex_encode-brickwright/check.py'),
+    base64_encodeJs: path.join(root, 'tests/base64_encode-brickwright/check.js'),
+    base64_encodePy: path.join(root, 'tests/base64_encode-brickwright/check.py'),
     base64Js: path.join(root, 'tests/base64-brickwright/check.js'),
     base64Py: path.join(root, 'tests/base64-brickwright/check.py'),
     q8Js: path.join(root, 'tests/q8-brickwright/check.js'),
@@ -90,6 +104,28 @@ const prngFile = await fs.readFile(path.join(root, 'tests/vectors/prng.tsv'), 'u
 const prngVectors = prngFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.prngJs = 'const vectors = ' + JSON.stringify(prngVectors) + ';\n' + fixtures.prngJs;
 fixtures.prngPy = 'vectors = ' + JSON.stringify(prngVectors) + '\n' + fixtures.prngPy;
+const crc8File = await fs.readFile(path.join(root, 'tests/vectors/crc8.tsv'), 'utf8');
+const crc8Vectors = crc8File.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.crc8Js = 'const vectors = ' + JSON.stringify(crc8Vectors) + ';\n' + fixtures.crc8Js;
+fixtures.crc8Py = 'vectors = ' + JSON.stringify(crc8Vectors) + '\n' + fixtures.crc8Py;
+const calendarFile = await fs.readFile(path.join(root, 'tests/vectors/calendar.tsv'), 'utf8');
+const calendarVectors = calendarFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+const dateFile = await fs.readFile(path.join(root, 'tests/vectors/date-valid.tsv'), 'utf8');
+const dateVectors = dateFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.calendarJs = `const calendarVectors = ${JSON.stringify(calendarVectors)};\nconst dateVectors = ${JSON.stringify(dateVectors)};\n` + fixtures.calendarJs;
+fixtures.calendarPy = `calendar_vectors = ${JSON.stringify(calendarVectors)}\ndate_vectors = ${JSON.stringify(dateVectors)}\n` + fixtures.calendarPy;
+const isqrtFile = await fs.readFile(path.join(root, 'tests/vectors/isqrt.tsv'), 'utf8');
+const isqrtVectors = isqrtFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.isqrtJs = 'const vectors = ' + JSON.stringify(isqrtVectors) + ';\n' + fixtures.isqrtJs;
+fixtures.isqrtPy = 'vectors = ' + JSON.stringify(isqrtVectors) + '\n' + fixtures.isqrtPy;
+const gcdFile = await fs.readFile(path.join(root, 'tests/vectors/gcd.tsv'), 'utf8');
+const gcdVectors = gcdFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').slice(1).map(Number));
+fixtures.gcdJs = 'const vectors = ' + JSON.stringify(gcdVectors) + ';\n' + fixtures.gcdJs;
+fixtures.gcdPy = 'vectors = ' + JSON.stringify(gcdVectors) + '\n' + fixtures.gcdPy;
+const popcountFile = await fs.readFile(path.join(root, 'tests/vectors/popcount16.tsv'), 'utf8');
+const popcountVectors = popcountFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.popcount16Js = 'const vectors = ' + JSON.stringify(popcountVectors) + ';\n' + fixtures.popcount16Js;
+fixtures.popcount16Py = 'vectors = ' + JSON.stringify(popcountVectors) + '\n' + fixtures.popcount16Py;
 const q8File = await fs.readFile(path.join(root, 'tests/vectors/q8.tsv'), 'utf8');
 const q8Vectors = q8File.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.q8Js = 'const q8Vectors = ' + JSON.stringify(q8Vectors) + ';\n' + fixtures.q8Js;
@@ -104,6 +140,15 @@ for (const decoder of ['hex', 'base64']) {
     // JSON escapes embedded NUL and newline in the source for both languages.
     fixtures[decoder + 'Js'] = 'const ' + decoder + 'Vectors = ' + JSON.stringify(rows) + ';\n' + fixtures[decoder + 'Js'];
     fixtures[decoder + 'Py'] = decoder + '_vectors = ' + JSON.stringify(rows) + '\n' + fixtures[decoder + 'Py'];
+}
+// The worker encoder allocates its result. Capacity failures belong to the caller-buffer ABI.
+for (const encoder of ['base64_encode', 'hex_encode']) {
+    const file = await fs.readFile(path.join(root, 'tests/vectors', encoder + '.tsv'), 'utf8');
+    const cases = file.split('\n').slice(1).filter(Boolean).map(line => line.split('\t'))
+        .filter(([, , , status]) => Number(status) === 0)
+        .map(([name, input, , , output]) => [name, [...Buffer.from(input, 'hex')], Buffer.from(output, 'hex').toString('ascii')]);
+    fixtures[encoder + 'Js'] = 'const vectors = ' + JSON.stringify(cases) + ';\n' + fixtures[encoder + 'Js'];
+    fixtures[encoder + 'Py'] = 'vectors = ' + JSON.stringify(cases) + '\n' + fixtures[encoder + 'Py'];
 }
 const jsonFile = await fs.readFile(path.join(root, 'tests/vectors/json.tsv'), 'utf8');
 const jsonVectors = jsonFile.trimEnd().split('\n').slice(1).map(line => {
@@ -159,7 +204,14 @@ try {
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
             ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python],
             ['iniJs', javascript], ['iniPy', python], ['q8Js', javascript], ['q8Py', python],
-            ['base64Js', javascript], ['base64Py', python]
+            ['hex_encodeJs', javascript], ['hex_encodePy', python],
+            ['popcount16Js', javascript], ['popcount16Py', python],
+            ['base64Js', javascript], ['base64Py', python],
+            ['base64_encodeJs', javascript], ['base64_encodePy', python],
+            ['crc8Js', javascript], ['crc8Py', python],
+            ['calendarJs', javascript], ['calendarPy', python],
+            ['isqrtJs', javascript], ['isqrtPy', python],
+            ['gcdJs', javascript], ['gcdPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
                 const session = sessions.createCodeExecutionSession({
@@ -178,8 +230,29 @@ try {
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.crc8',
+                'brickwright-' + language, 'c/core/crc8.c', 'tests/crc8-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.calendar',
+                'brickwright-' + language, 'c/core/calendar.c', 'tests/calendar-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.isqrt',
+                'brickwright-' + language, 'c/core/isqrt.c', 'tests/isqrt-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.gcd',
+                'brickwright-' + language, 'c/core/gcd.c', 'tests/gcd-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.hex_encode',
+                'brickwright-' + language, 'c/core/hex_encode.c', 'tests/hex_encode-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.base64_encode',
+                'brickwright-' + language, 'c/core/base64_encode.c', 'tests/base64_encode-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.base64',
                 'brickwright-' + language, 'c/core/base64.c', 'tests/base64-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.popcount16',
+                'brickwright-' + language, 'c/core/popcount16.c', 'tests/popcount16-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.q8',
                 'brickwright-' + language, 'c/core/q8.c', 'tests/q8-brickwright/' + fixture,
@@ -207,7 +280,8 @@ try {
                 fileURLToPath(import.meta.url)]);
         }
     }
-    console.log('Brickwright offline JavaScript and Skulpt passed CRC, search, sort, PRNG, hex, JSON, INI, Q8.8 multiplication and Base64 in 36 fresh workers; Chromium ' + browser.version());
+    console.log('Brickwright offline JavaScript and Skulpt passed all module fixtures in ' +
+        results.length + ' fresh workers; Chromium ' + browser.version());
 } finally {
     await browser.close();
 }

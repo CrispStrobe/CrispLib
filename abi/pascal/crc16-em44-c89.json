@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "module": "crisp.crc16",
+  "abiMajor": 1,
+  "engine": "ack",
+  "dialect": "classical-pascal",
+  "libraryProfile": "p0",
+  "provider": "crisplib.crc16.c89",
+  "foreignAbi": "ack-em44-pascal-c-v1",
+  "target": "em44",
+  "artifactFormat": "ack-linked-em",
+  "wordBytes": 4,
+  "pointerBytes": 4,
+  "runner": "ack-em-int",
+  "requiredFeatures": [
+    "packed char array",
+    "conformant array parameter",
+    "var integer parameters",
+    "ord",
+    "ACK extern procedures",
+    "8-bit bytes",
+    "exact 16-bit unsigned C type"
+  ],
+  "operations": [
+    "clcrcstep",
+    "clcrcblock"
+  ],
+  "template": "pascal/examples/crc16-em44.p.in",
+  "sourceSha256": "d267ed7280d7149157ef17d87b9f68adf658e88c3b91140eb900792e3850909b",
+  "inputs": {
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14",
+    "bindings/ack/crc16-external.p.inc": "465995b23b75c3574cb121552f3a8776fe217441e20461aff525ad60dc4a0528",
+    "bindings/ack/crc_adapter.c": "c944c969698a7e945d2aa117f55f40ca85ff43d8322f6cbdae9b6d5a76b65180",
+    "c/core/crc16.c": "b407677b1f99ce7174b5d0c8d2d17edca409672612b461fe908b694574e7907c",
+    "include/crisp/crc16.h": "ad0d3451810e4ba06f2938b72a533d2bc4281b64199a1cf208f838f86d9a7d28",
+    "include/crisp/types.h": "63918b3702b0502f695aa34b589bc672fec4f49d86cc4d09120a5a2f1947e214",
+    "pascal/core/crc16-type.p.inc": "0fffdad4d09f0d563c1221747b272e7d75d8f20fb5c278c1f280c4ca8e4e7d43",
+    "pascal/examples/crc16-em44.p.in": "060ad1d7c99b04d0d997aba2952e37af61f89d2933aeeeb8a2cf895b889da1d6",
+    "tests/ack/check.p": "398c878989a04d4eb26bb0f4eb15c47e3f5f2835bd63bb958b1fea2c8b55bfaa",
+    "tests/vectors/crc16.tsv": "fb71c68acce0d16afaf96be04e941a7192d90f3fa77a893f854744399242dd64"
+  },
+  "compilerRequest": {
+    "language": "pascal",
+    "target": "em44",
+    "optimize": 1,
+    "entrypoints": [
+      "checksum.p"
+    ],
+    "output": "checksum.out",
+    "pascalProvider": {
+      "schemaVersion": 1,
+      "id": "crisplib.crc16.c89",
+      "model": "em44",
+      "sources": [
+        "provider/crc_adapter.c",
+        "provider/crc16.c"
+      ]
+    }
+  },
+  "compilerFiles": {
+    "checksum.p": "checksum.p",
+    "provider/crc_adapter.c": "bindings/ack/crc_adapter.c",
+    "provider/crc16.c": "c/core/crc16.c",
+    "provider/include/crisp/crc16.h": "include/crisp/crc16.h",
+    "provider/include/crisp/types.h": "include/crisp/types.h"
+  }
+}
