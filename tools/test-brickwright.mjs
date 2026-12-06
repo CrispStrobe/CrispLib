@@ -49,6 +49,8 @@ if (args.integrated) {
 }
 const fixtures = {};
 for (const [name, file] of Object.entries({
+    bcd_decodeJs: path.join(root, 'tests/bcd_decode-brickwright/check.js'),
+    bcd_decodePy: path.join(root, 'tests/bcd_decode-brickwright/check.py'),
     core: path.join(args.skulpt, 'skulpt.min.js'),
     stdlib: path.join(args.skulpt, 'skulpt-stdlib.js'),
     javascript: path.join(root, 'tests/brickwright/check.js'),
@@ -84,6 +86,10 @@ for (const [name, file] of Object.entries({
     hexJs: path.join(root, 'tests/hex-brickwright/check.js'),
     hexPy: path.join(root, 'tests/hex-brickwright/check.py')
 })) fixtures[name] = await fs.readFile(file, 'utf8');
+const bcdFile = await fs.readFile(path.join(root, 'tests/vectors/bcd_decode.tsv'), 'utf8');
+const bcdVectors = bcdFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.bcd_decodeJs = 'const vectors = ' + JSON.stringify(bcdVectors) + ';\n' + fixtures.bcd_decodeJs;
+fixtures.bcd_decodePy = 'vectors = ' + JSON.stringify(bcdVectors) + '\n' + fixtures.bcd_decodePy;
 const vectorFile = await fs.readFile(path.join(root, 'tests/vectors/search.tsv'), 'utf8');
 const vectors = vectorFile.trimEnd().split('\n').slice(1).map(line => {
     const [, items, key, position, found] = line.split('\t');
@@ -211,6 +217,7 @@ try {
             ['crc8Js', javascript], ['crc8Py', python],
             ['calendarJs', javascript], ['calendarPy', python],
             ['isqrtJs', javascript], ['isqrtPy', python],
+            ['bcd_decodeJs', javascript], ['bcd_decodePy', python],
             ['gcdJs', javascript], ['gcdPy', python]
         ]) {
             for (let attempt = 0; attempt < 2; ++attempt) {
