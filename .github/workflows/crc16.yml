@@ -25,6 +25,10 @@ jobs:
         run: |
           cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/pcf8574.c c/core/hd44780.c tests/i2c-c/check.c -o "$RUNNER_TEMP/crisp-i2c"
           "$RUNNER_TEMP/crisp-i2c"
+      - name: Verify C89 RTC, DAC, EEPROM, LED matrix and ADC drivers
+        run: |
+          cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/i2c_peripherals.c c/core/spi_peripherals.c tests/serial-c/check.c -o "$RUNNER_TEMP/crisp-serial"
+          "$RUNNER_TEMP/crisp-serial"
       - run: python3 tools/test-calendar-core.py
       - run: python3 tools/test-isqrt-core.py
       - run: python3 tools/test-popcount16-core.py

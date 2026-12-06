@@ -4,22 +4,24 @@
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
 #include <crisp/hd44780.h>
+#include <crisp/i2c_peripherals.h>
+#include <crisp/spi_peripherals.h>
 
 enum wire_operation {
-    WIRE_MODE = 1, WIRE_WRITE, WIRE_READ, WIRE_WAIT, WIRE_I2C_READ, WIRE_I2C_WRITE
+    WIRE_MODE = 1, WIRE_WRITE, WIRE_READ, WIRE_WAIT, WIRE_I2C_READ, WIRE_I2C_WRITE,
+    WIRE_I2C_TRANSFER, WIRE_SPI_TRANSFER, WIRE_SERIAL_RESULT
 };
 
 enum { INVALID = -1, UNAVAILABLE = -5 };
 static int descriptor = -1;
 
-static void put16(unsigned char *bytes, int value)
+static void put16(unsigned char *bytes, unsigned v)
 {
-    unsigned v = (unsigned)value;
     bytes[0] = (unsigned char)v;
     bytes[1] = (unsigned char)(v >> 8);
 }
 
-static int request(int operation, int a, int b, int c, int d)
+static int request(int operation, unsigned a, unsigned b, unsigned c, unsigned d)
 {
     unsigned char packet[10], reply[2];
     unsigned value;
@@ -129,16 +131,83 @@ static const struct crisp_i2c_byte_bus lcd_bus = {&lcd_pins, i2c_write, i2c_read
 static struct crisp_hd44780 lcd = {&lcd_bus, 0, 0, i2c_delay};
 static int lcd_ready;
 
+static int read_serial_reply(unsigned char *input, int count)
+{
+    int i, byte;
+    for (i = 0; i < count; ++i) {
+        byte = request(WIRE_SERIAL_RESULT, i, 0, 0, 0);
+        if (byte < 0 || byte > 255)
+            return byte < 0 ? byte : UNAVAILABLE;
+        input[i] = (unsigned char)byte;
+    }
+    return 0;
+}
+
+static int i2c_exchange(void *context, int address, const unsigned char *output,
+    int write_count, unsigned char *input, int read_count)
+{
+    const struct pin_pair *pins = context;
+    int status;
+    if (pins->scl > 127 || pins->sda > 127 || pins->scl == pins->sda ||
+        address < 8 || address > 119 || write_count < 0 || write_count > 2 ||
+        read_count < 0 || read_count > 8 || (!write_count && !read_count) ||
+        (write_count && !output) || (read_count && !input))
+        return INVALID;
+    status = request(WIRE_I2C_TRANSFER, pins->scl * 128 + pins->sda,
+        address * 64 + write_count * 16 + read_count,
+        write_count ? output[0] : 0, write_count == 2 ? output[1] : 0);
+    return status ? status : read_serial_reply(input, read_count);
+}
+
+struct spi_pins { int clock, data, select, receive; };
+static struct spi_pins selected_spi;
+static int spi_ready;
+static unsigned char rtc_fields[CRISP_RTC_FIELDS];
+static int rtc_ready;
+
+static int spi_transfer(void *context, const unsigned char *output, unsigned char *input, int count)
+{
+    const struct spi_pins *pins = context;
+    int status;
+    if (!spi_ready || (count != 2 && count != 3) || !output || (input && pins->receive == 127))
+        return INVALID;
+    status = request(WIRE_SPI_TRANSFER, pins->clock * 128 + pins->data,
+        pins->select * 128 + pins->receive,
+        (unsigned)output[0] * 256U + output[1], count == 3 ? output[2] : 256);
+    return status || !input ? status : read_serial_reply(input, count);
+}
+
+static const struct crisp_spi_bus spi_bus = {&selected_spi, spi_transfer};
+
+static int select_spi(int clk, int mosi, int cs, int miso)
+{
+    if (clk >= 127 || mosi >= 127 || cs >= 127 || miso > 127 ||
+        clk == mosi || clk == cs || mosi == cs || miso == clk || miso == mosi || miso == cs)
+        return INVALID;
+    selected_spi.clock = clk;
+    selected_spi.data = mosi;
+    selected_spi.select = cs;
+    selected_spi.receive = miso;
+    spi_ready = 1;
+    return 0;
+}
+
 int clcircuit(int service, int a, int b, int c, int d)
 {
     struct pin_pair pins;
     struct crisp_i2c_byte_bus bus;
-    int status;
+    struct crisp_i2c_bus extended;
+    int status, temperature;
 
     /* Narrow values before marshalling, even when the guest has wide ints. */
     if (a < 0 || a > 32767 || b < 0 || b > 32767 || c < 0 || c > 32767 || d < 0 || d > 32767)
         return INVALID;
 
+    pins.scl = a;
+    pins.sda = b;
+    extended.context = &pins;
+    extended.exchange = i2c_exchange;
+    extended.delay_ms = i2c_delay;
     switch (service) {
     case CL_CIRCUIT_MODE: return c || d ? INVALID : request(WIRE_MODE, a, b, 0, 0);
     case CL_CIRCUIT_WRITE: return c || d ? INVALID : write_pin(a, b);
@@ -149,8 +218,6 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_MOTOR: return motor(a, b, c, d);
     case CL_CIRCUIT_PCF_READ:
     case CL_CIRCUIT_PCF_WRITE:
-        pins.scl = a;
-        pins.sda = b;
         bus.context = &pins;
         bus.write_byte = i2c_write;
         bus.read_byte = i2c_read;
@@ -172,6 +239,40 @@ int clcircuit(int service, int a, int b, int c, int d)
         return !lcd_ready || b || c || d ? INVALID : crisp_hd44780_put(&lcd, a);
     case CL_CIRCUIT_LCD_CLEAR:
         return !lcd_ready || a || b || c || d ? INVALID : crisp_hd44780_clear(&lcd);
+    case CL_CIRCUIT_RTC_SNAPSHOT:
+        if (c || d) return INVALID;
+        status = crisp_ds3231_snapshot(&extended, rtc_fields);
+        rtc_ready = status == 0;
+        return status;
+    case CL_CIRCUIT_RTC_FIELD:
+        return !rtc_ready || a >= CRISP_RTC_FIELDS || b || c || d ? INVALID : rtc_fields[a];
+    case CL_CIRCUIT_RTC_SET:
+        return crisp_ds3231_set_field(&extended, c, d);
+    case CL_CIRCUIT_RTC_PROPERTY:
+        if (d || c > 2) return INVALID;
+        if (c == 0) return crisp_ds3231_oscillator_stopped(&extended);
+        if (c == 2) return crisp_ds3231_clear_oscillator_flag(&extended);
+        status = crisp_ds3231_temperature(&extended, &temperature);
+        return status ? status : temperature + 512;
+    case CL_CIRCUIT_DAC_WRITE:
+        return crisp_mcp4725_write(&extended, c, d);
+    case CL_CIRCUIT_DAC_READ:
+        return d ? INVALID : crisp_mcp4725_read(&extended, c);
+    case CL_CIRCUIT_EEPROM_READ:
+    case CL_CIRCUIT_EEPROM_WRITE:
+        pins.scl = a / 128;
+        pins.sda = a % 128;
+        if (service == CL_CIRCUIT_EEPROM_WRITE)
+            return crisp_at24c02_write(&extended, b, c, d);
+        return d ? INVALID : crisp_at24c02_read(&extended, b, c);
+    case CL_CIRCUIT_SPI_PINS:
+        return select_spi(a, b, c, d);
+    case CL_CIRCUIT_MATRIX_INIT:
+        return b || c || d ? INVALID : crisp_max7219_init(&spi_bus, a);
+    case CL_CIRCUIT_MATRIX_WRITE:
+        return c || d ? INVALID : crisp_max7219_write(&spi_bus, a, b);
+    case CL_CIRCUIT_ADC_READ:
+        return c || d ? INVALID : crisp_mcp3008_read(&spi_bus, a, b);
     default: return INVALID;
     }
 }

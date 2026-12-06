@@ -77,9 +77,27 @@ Chromium checks passed. The simulator used the existing bw-board
 `b63701e5` and bw-circuit-ui `72173f3` pins. Native C89 GPIO and I²C
 vectors also passed. [Circuit ABI](docs/circuit-peripherals.md)
 
-The next I²C slice is a register-oriented sensor or RTC, with combined
-transfers where its datasheet calls for repeated START. Physical boards
-and additional execution models require their own qualification.
+### Second five-library batch
+
+| Library | ACK EM BASIC | CrispBASIC | CrispLogo | Cowgol | ACK Pascal | Electrical acceptance |
+| --- | --- | --- | --- | --- | --- | --- |
+| DS3231 | Pass | Pass | Pass | Pass | Pass | Repeated START, seven-byte snapshot, leap-day rollover, oscillator-stop flag and negative temperature |
+| MCP4725 | Pass | Pass | Pass | Pass | Pass | A0-selected address, 12-bit register round trip, measured analog output and NACK |
+| AT24C02 | Pass | Pass | Pass | Pass | Pass | Random reads, byte writes on adjacent pages and at address 255, write-protect strap and NACK |
+| MAX7219 | Pass | Pass | Pass | Pass | Pass | Mode 0 register latching, all eight rows, scan limit, intensity and display-test state |
+| MCP3008 | Pass | Pass | Pass | Pass | Pass | Three-byte mode 0 frame, measured divider voltages, full-scale and differential codes |
+
+All 25 combinations passed. The full Chromium replay across both batches
+passed 76 checks, including cancellation during combined I²C and SPI for
+all five consumers. CrispBASIC uses simulation ABI 4. The engine includes
+the MCP3008 timing fix at bw-board `a334bedb`. Native C89 vectors passed
+for the exact RTC, DAC, EEPROM and SPI frames.
+[Bindings and transport limits](docs/circuit-peripherals.md)
+
+Next qualify a register-oriented environmental sensor on combined I²C, an
+SSD1306 variant with a bounded image buffer, and a timed actuator or
+pulse sensor. Physical boards and additional execution models require
+their own qualification.
 
 ### Delivery order
 

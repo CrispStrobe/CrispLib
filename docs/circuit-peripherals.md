@@ -20,7 +20,7 @@ enable and two inputs. [CrispLib in Brickwright](https://github.com/CrispStrobe/
 The EM routines return an integer and take four nonnegative operands.
 Use zero for unused operands. Each EM program can address one LCD instance
 at a time. The standalone C and CrispBASIC libraries can address multiple
-instances by passing the bus and address on each operation.
+instances by passing the bus and address on each operation. The SPI selector is also per EM run.
 
 | Service | Operands | Function |
 | --- | --- | --- |
@@ -38,6 +38,19 @@ instances by passing the bus and address on each operation.
 | 12 | character octet | Write one character. |
 | 13 | None | Clear the display and return the cursor to home. |
 
+| 14 | SCL, SDA | Read one coherent DS3231 snapshot at 0x68. |
+| 15 | field index | Read a decimal field from the last successful snapshot. Indices 0–6 are seconds, minutes, hours, weekday, day, month, and two-digit year. |
+| 16 | SCL, SDA, field index, decimal value | Adjust one DS3231 register. Hours use 0–23. |
+| 17 | SCL, SDA, property | 0 reads oscillator-stop status, 1 reads signed quarter-degrees plus 512, and 2 clears oscillator-stop status. |
+| 18 | SCL, SDA, address, code | Write a normal-mode volatile MCP4725 code, 0–4095. |
+| 19 | SCL, SDA, address | Read the MCP4725 DAC register, 0–4095. |
+| 20 | SCL × 128 + SDA, address, word | Read one AT24C02 byte, address 0x50–0x57, word 0–255. |
+| 21 | SCL × 128 + SDA, address, word, octet | Write one EEPROM byte and allow 5 ms after STOP. |
+| 22 | CLK, MOSI, CS, MISO | Select the SPI pins for the next operation. Use MISO 127 for transmit only. |
+| 23 | intensity | Initialize a MAX7219 raw eight-row display at intensity 0–15. |
+| 24 | MAX7219 register, octet | Update a row or display control register. |
+| 25 | channel, single-ended flag | Read MCP3008 channel 0–7 in single-ended (1) or pseudo-differential (0) mode. |
+
 Command success is 0. Read operations return their documented value.
 `-1` denotes invalid arguments, `-5` unavailable EM transport, `-3` an
 I²C NACK, and `-4` a held bus. CrispBASIC's native pin functions report
@@ -47,13 +60,54 @@ LCD transfer.
 The LCD adapter assumes PCF8574 P0=RS, P1=R/W, P2=E, P3=active-high
 backlight, and P4–P7=D4–D7. It waits between commands and drives the
 enable strobe explicitly. The saved fixture powers the display's backlight
-independently. The simulator transport supports single-controller I²C byte
-transactions with START, ACK/NACK, STOP and a bounded wait for SCL to
-rise. Register-oriented sensors that need combined or repeated-START
-transfers require an extension to this transport.
+independently. The simulator transport supports single-controller I²C with
+a bounded wait for SCL to rise. Combined transfers carry up to two write
+bytes and eight read bytes with a repeated START between directions. The
+controller ACKs intermediate read bytes and NACKs the final byte.
+
+## RTC, DAC, EEPROM, matrix, and ADC
+
+The saved I²C fixture uses Uno A5 for SCL and A4 for SDA with 4.7 kΩ pull-ups.
+DS3231 uses 0x68. The DAC's A0 strap selects 0x61. Its output drives a
+100 kΩ measurement load. EEPROM 0x50 accepts writes and EEPROM 0x51 has
+write protection wired high. An acknowledged EEPROM write can be
+blocked by WP. Read the byte back when confirmation matters.
+
+The DS3231 snapshot returns calendar fields for 2000–2099 in decimal,
+with hours normalized to 24-hour time. Keep a field update within its
+calendar limits. Each field adjustment is a separate register write.
+For temperature, subtract 512 from the Circuit service result and
+divide by four to obtain degrees Celsius. The C function returns signed
+quarters through a separate output parameter.
+
+CrispBASIC includes `i2c-transfer.bas` before the device library.
+These helpers pack the Uno pads as `SCL * 128 + SDA`. The two original
+PCF8574 and HD44780 BASIC helpers use `SCL * 256 + SDA`. Read BASIC RTC
+fields after a successful snapshot and before issuing another serial
+transaction.
+
+For SPI, use D13 for clock, D11 for MOSI, D10 for active-low CS,
+and D12 for MISO on the ADC. A pull-up on CS holds selection inactive
+between frames. The transport uses mode 0, MSB first, with one selection
+per two- or three-byte transfer. CrispBASIC includes `spi-transfer.bas`
+and passes the packed result of `FNclspipins` to the selected library.
+The MAX7219 bench uses transmit-only SPI. MCP3008 returns a raw 10-bit
+code referenced to VREF.
+
+This route qualifies the DS3231 time and temperature registers, volatile
+DAC operation, AT24C02 byte access, a single LED matrix, and MCP3008 mode 0.
+Alarm signalling, DAC EEPROM writes, EEPROM page writes and persistence,
+matrix daisy chains, and physical board operation are separate scopes.
 
 Driver behavior follows the device datasheets, with original MIT-licensed
 provider and binding code. [TI L293D](https://www.ti.com/lit/ds/symlink/l293d.pdf)
 · [NXP PCF8574/PCF8574A](https://www.nxp.com/docs/en/data-sheet/PCF8574_PCF8574A.pdf)
 · [Hitachi HD44780U](https://cdn-shop.adafruit.com/datasheets/HD44780.pdf)
 · [NXP I²C specification](https://www.nxp.com/docs/en/user-guide/UM10204.pdf)
+
+The new drivers follow the manufacturer's serial timing and register formats.
+[Analog Devices DS3231](https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf)
+· [Microchip MCP4725](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/22039d.pdf)
+· [Microchip AT24C02C](https://ww1.microchip.com/downloads/en/DeviceDoc/AT24C01C-AT24C02C-AT24C04C-AT24C08C-Data-Sheet-20006141A.pdf)
+· [Analog Devices MAX7219](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf)
+· [Microchip MCP3008](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/MCP3004-MCP3008-Data-Sheet-DS20001295.pdf)

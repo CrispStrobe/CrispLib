@@ -17,7 +17,19 @@ enum crisp_circuit_service {
     CL_CIRCUIT_LCD_INIT,      /* scl, sda, address, backlight */
     CL_CIRCUIT_LCD_SEEK,      /* row, column */
     CL_CIRCUIT_LCD_PUT,       /* octet */
-    CL_CIRCUIT_LCD_CLEAR
+    CL_CIRCUIT_LCD_CLEAR,
+    CL_CIRCUIT_RTC_SNAPSHOT,  /* scl, sda */
+    CL_CIRCUIT_RTC_FIELD,     /* index from last successful snapshot */
+    CL_CIRCUIT_RTC_SET,       /* scl, sda, field, decimal value */
+    CL_CIRCUIT_RTC_PROPERTY,  /* scl, sda, 0=OSF, 1=temp quarters+512, 2=clear OSF */
+    CL_CIRCUIT_DAC_WRITE,     /* scl, sda, address, 12-bit code */
+    CL_CIRCUIT_DAC_READ,      /* scl, sda, address */
+    CL_CIRCUIT_EEPROM_READ,   /* scl*128+sda, address, word */
+    CL_CIRCUIT_EEPROM_WRITE,  /* scl*128+sda, address, word, octet */
+    CL_CIRCUIT_SPI_PINS,      /* clk, mosi, cs, miso (127=transmit-only) */
+    CL_CIRCUIT_MATRIX_INIT,   /* intensity */
+    CL_CIRCUIT_MATRIX_WRITE,  /* register, octet */
+    CL_CIRCUIT_ADC_READ       /* channel, single-ended flag */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

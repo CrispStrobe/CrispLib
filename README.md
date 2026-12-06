@@ -45,9 +45,33 @@ The C providers compile as C89. Every module except JSON and INI has an independ
 
 The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. The JSON and INI records fingerprint the upstream source, notice, portability edit, vectors and frontend adapters. The [INI qualification report](reports/2026-12-05/ini.md) records execution routes, downstream revisions, linked image costs and measured application stack. The [Q8.8 qualification report](reports/2026-12-05/q8.md) includes the exhaustive C oracle, the independent Pascal checks and the eight-module consumer replays. The [Base64 qualification report](reports/2026-12-05/base64.md) covers all nine consumers, canonical padding and the measured cost on retro targets. The [encoder report](reports/2026-12-05/base64_encode.md) gives the ten-module results, host oracle, 16-bit overflow check and archive measurements. The [CRC-8 report](reports/2026-12-05/crc8.md) records exhaustive C and Pascal results, all nine consumer replays and retro target costs. The [calendar report](reports/2026-12-05/calendar.md) records the civil-year contract, nine consumer replays and measured link costs. The [GCD report](reports/2026-12-05/gcd.md) records the consumer revisions and linked size measurements. The [development plan](PLAN.md) tracks the next increment.
 
-### Circuit GPIO
+## Circuit peripheral libraries
 
-The [GPIO and DC motor API](docs/gpio.md) has a C89 provider and source-level BBC BASIC binding. Brickwright's wired Pico and Uno lessons exercise button debounce, LED output and the four motor modes.
+Ten libraries run through Brickwright's wired Uno Circuit in **ACK EM BASIC,
+CrispBASIC, CrispLogo, Cowgol, and ACK Pascal**. Open a CrispLib lesson in
+**Code Examples**, select a language variant, then choose **Run in Circuit**.
+The examples provide editable source and wire the corresponding device.
+
+| Library | Qualified behavior |
+| --- | --- |
+| Button and GPIO | Digital input and output, active-low button debounce, measured LED current |
+| LED PWM | Finite pulse trains with whole-millisecond timing, including 0% and 100% duty |
+| L293D motor channel | Forward, reverse, coast, and brake, with enable low during direction changes |
+| PCF8574 GPIO expander | Port latch writes, pin reads, and address straps |
+| HD44780 character LCD | Initialize, clear, position the cursor, and write to both rows through a PCF8574 backpack |
+| DS3231 real-time clock | Read a time snapshot, adjust fields, inspect oscillator status, and read signed temperature |
+| MCP4725 DAC | Write and read back a volatile 12-bit code and measure the analog output |
+| AT24C02 EEPROM | Random byte reads, byte writes across the address range, and hardware write protect |
+| MAX7219 LED matrix | Set intensity and scan range, write all eight rows, and select shutdown or display test |
+| MCP3008 ADC | Read single-ended and pseudo-differential inputs as 10-bit codes |
+
+The simulator checks actual GPIO levels, I²C transactions and SPI frames.
+The compiled Circuit routes use ACK EM44. CrispBASIC uses its restricted browser
+interpreter. For source-level use, see the [Circuit bindings, pin maps,
+and return codes](docs/circuit-peripherals.md). For native C, see
+the [GPIO API](docs/gpio.md), [I²C header](include/crisp/i2c_peripherals.h),
+and [SPI header](include/crisp/spi_peripherals.h).
+[Qualification matrix and remaining device work](PLAN.md#circuit-peripherals-for-the-five-language-consumers)
 
 ### Editable Pascal checksum on ACK EM44
 
@@ -60,5 +84,3 @@ List the qualified Pascal routes in stable ID order with `python3 tools/pascal_r
 Original CrispLib code is [MIT-licensed](LICENSE). The [CrispBASIC patch](bindings/basic/LICENSE.frontend) retains its BSD-3-Clause notice and the [CrispLogo patch](bindings/logo/LICENSE.frontend) retains its MIT notice. The JSON provider includes jsmn under its upstream MIT license. The INI provider includes inih r63 under BSD-3-Clause. The [source inventory](licenses/README.md) records the original and shipped hashes and the required notice. No copyleft or non-commercial dependencies in production distributions; external development/reference tools are assessed separately. See the licensing and provenance policy in the plan.
 
 This is the new CrispLib project, separate from the former repository now named [CrispLibCat](https://github.com/CrispStrobe/CrispLibCat).
-
-See the [Circuit peripheral bindings](docs/circuit-peripherals.md) for GPIO, software PWM, L293D, PCF8574 and HD44780.
