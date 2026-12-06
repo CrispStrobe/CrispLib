@@ -110,6 +110,19 @@
         if (!calendarMonthInRange(year, month) || day < 1 || day > 31) return 0;
         return calendarExports().cl_date_valid(year, month, day);
     }
+    var divideUp;
+    function ceilDiv(numerator, denominator) {
+        if (!Number.isInteger(numerator) || !Number.isInteger(denominator)) {
+            throw new TypeError("ceilDiv requires two integers");
+        }
+        // Check wide Numbers before WebAssembly narrows them to i32.
+        if (numerator < 0 || numerator > 32767 || denominator < 1 || denominator > 32767) return -1;
+        if (!divideUp) {
+            var bytes = Uint8Array.from(atob("@CEILDIV_WASM@"), function (c) { return c.charCodeAt(0); });
+            divideUp = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.cl_ceildiv;
+        }
+        return divideUp(numerator, denominator);
+    }
     var squareRoot;
     function isqrt(value) {
         if (!Number.isInteger(value)) throw new TypeError("isqrt requires an integer");
@@ -166,6 +179,6 @@
     @JSON_BINDING@
     @INI_BINDING@
     Object.defineProperty(self, "crispLib", {
-        value: Object.freeze({abiMajor: 1, crc8Update: crc8Update, gcd: gcd, isqrt: isqrt, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, hexEncode: hexEncode, base64DecodeInto: base64DecodeInto, base64Encode: base64Encode, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat, daysInMonth: daysInMonth, dateValid: dateValid, popcount16: popcount16})
+        value: Object.freeze({abiMajor: 1, crc8Update: crc8Update, gcd: gcd, isqrt: isqrt, ceilDiv: ceilDiv, crc16Byte: crc16Byte, crc16: crc16, lowerBoundI16: lowerBoundI16, sortI16: sortI16, prngNext: prngNext, hexDecodeInto: hexDecodeInto, hexEncode: hexEncode, base64DecodeInto: base64DecodeInto, base64Encode: base64Encode, jsonTokens: jsonTokens, jsonTokenField: jsonTokenField, iniLookup: iniLookup, q8MulSat: q8MulSat, daysInMonth: daysInMonth, dateValid: dateValid, popcount16: popcount16})
     });
 })();

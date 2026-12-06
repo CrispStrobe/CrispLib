@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/base64_encode.h>
 #include <crisp/calendar.h>
+#include <crisp/ceildiv.h>
 #include <crisp/gcd.h>
 #include <crisp/base64.h>
 #include <crisp/hex_encode.h>
@@ -34,6 +35,7 @@ int main(void)
     int state;
     int i;
 
+    if (cl_ceildiv(cl_prng_next(1), 16) != 11) return 1;
     if (cl_base64_encode(payload, sizeof(payload) - 1, transport, sizeof(transport), &written) != CL_OK ||
         written != sizeof(transport) || memcmp(transport, encoded, written) != 0)
         return 1;

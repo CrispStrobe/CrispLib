@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "ceildiv.coh";
+
+sub Probe(a: int32, b: int32, expected: int32) is
+    if ClCeilDiv(a, b) != expected then ExitWithError(); end if;
+end sub;
+
+Probe(65537, 2, -1);
+Probe(2, 65537, -1);
+Probe(-65535, 2, -1);

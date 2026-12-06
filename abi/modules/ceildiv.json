@@ -1,0 +1,96 @@
+{
+  "id": "crisp.ceildiv",
+  "abiMajor": 1,
+  "profile": "micro",
+  "license": "MIT",
+  "source": "c/core/ceildiv.c",
+  "header": "crisp/ceildiv.h",
+  "includeDirectory": "include",
+  "algorithm": "ceiling-division",
+  "invalidOperandResult": -1,
+  "heapBytes": 0,
+  "symbols": {
+    "scalar": "cl_ceildiv"
+  },
+  "qualificationInputs": "abi/qualification/crisp.ceildiv.json",
+  "consumers": {
+    "c": {
+      "fixture": "tests/ceildiv-c/check.c",
+      "replay": "tools/test-ceildiv-core.py",
+      "providers": [
+        "c89"
+      ]
+    },
+    "pascal": {
+      "fixture": "tests/ceildiv-ack/check.p",
+      "replay": "tools/test-ceildiv-ack.py",
+      "providers": [
+        "standalone-pascal",
+        "c-scalar"
+      ]
+    },
+    "modula2": {
+      "fixture": "tests/ceildiv-ack/check.mod",
+      "replay": "tools/test-ceildiv-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "ack-basic": {
+      "fixture": "tests/ceildiv-ack/check.bas",
+      "replay": "tools/test-ceildiv-ack.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "cowgol": {
+      "fixture": "tests/ceildiv-cowgol/ceildiv.cow",
+      "replay": "tools/test-ceildiv-cowgol.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crispbasic": {
+      "fixture": "tests/ceildiv-basic/check.bas",
+      "replay": "tools/test-ceildiv-basic.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "crisplogo": {
+      "fixture": "tests/ceildiv-logo/check.lgo",
+      "replay": "tools/test-ceildiv-logo.py",
+      "providers": [
+        "c-scalar"
+      ]
+    },
+    "brickwright-javascript": {
+      "fixture": "tests/ceildiv-brickwright/check.js",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    },
+    "brickwright-python": {
+      "fixture": "tests/ceildiv-brickwright/check.py",
+      "replay": "tools/test-brickwright.mjs",
+      "providers": [
+        "wasm-c-scalar"
+      ]
+    }
+  },
+  "operands": {
+    "numerator": [
+      0,
+      32767
+    ],
+    "denominator": [
+      1,
+      32767
+    ]
+  },
+  "resultRange": [
+    0,
+    32767
+  ]
+}
