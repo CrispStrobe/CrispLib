@@ -352,3 +352,25 @@ stepping and physical board execution remain open in CLIB14 and CLIB08.
 ## Lowercase hexadecimal output
 
 In the JavaScript Stage console, `crispLib.hexEncode(Uint8Array.of(0, 128, 255))` returns `"0080ff"`. In Python, import `hex_encode` from `crisplib` and call `hex_encode([0, 128, 255])` for the same result. Both workers preserve the input and accept at most 32,767 bytes per call. The existing hexadecimal decoder accepts the returned text. [API](hex_encode.md) · [Offline worker results](../reports/2026-12-05/hex_encode.md)
+
+## Calculate how many blocks a payload needs
+
+`crispLib.ceilDiv(numerator, denominator)` in JavaScript and
+`crisplib.ceil_div(numerator, denominator)` in Python round an integer
+quotient up. A final partial block counts as one. An empty payload needs
+zero blocks.
+
+```js
+const blocks = crispLib.ceilDiv(32767, 128);
+console.log(blocks, crispLib.ceilDiv(blocks, 16)); // 256 blocks in 16 batches
+```
+
+```python
+from crisplib import ceil_div
+blocks = ceil_div(32767, 128)
+print(blocks, ceil_div(blocks, 16))  # 256 blocks in 16 batches
+```
+
+Supply a numerator from 0 to 32,767 and a denominator from 1 to 32,767.
+An out-of-range integer, including a zero denominator, returns −1. Booleans,
+strings and fractional values raise `TypeError` in both languages.

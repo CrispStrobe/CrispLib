@@ -49,6 +49,8 @@ if (args.integrated) {
 }
 const fixtures = {};
 for (const [name, file] of Object.entries({
+    bcd_decodeJs: path.join(root, 'tests/bcd_decode-brickwright/check.js'),
+    bcd_decodePy: path.join(root, 'tests/bcd_decode-brickwright/check.py'),
     core: path.join(args.skulpt, 'skulpt.min.js'),
     stdlib: path.join(args.skulpt, 'skulpt-stdlib.js'),
     javascript: path.join(root, 'tests/brickwright/check.js'),
@@ -65,6 +67,8 @@ for (const [name, file] of Object.entries({
     crc8Py: path.join(root, 'tests/crc8-brickwright/check.py'),
     calendarJs: path.join(root, 'tests/calendar-brickwright/check.js'),
     calendarPy: path.join(root, 'tests/calendar-brickwright/check.py'),
+    ceildivJs: path.join(root, 'tests/ceildiv-brickwright/check.js'),
+    ceildivPy: path.join(root, 'tests/ceildiv-brickwright/check.py'),
     isqrtJs: path.join(root, 'tests/isqrt-brickwright/check.js'),
     isqrtPy: path.join(root, 'tests/isqrt-brickwright/check.py'),
     gcdJs: path.join(root, 'tests/gcd-brickwright/check.js'),
@@ -84,6 +88,10 @@ for (const [name, file] of Object.entries({
     hexJs: path.join(root, 'tests/hex-brickwright/check.js'),
     hexPy: path.join(root, 'tests/hex-brickwright/check.py')
 })) fixtures[name] = await fs.readFile(file, 'utf8');
+const bcdFile = await fs.readFile(path.join(root, 'tests/vectors/bcd_decode.tsv'), 'utf8');
+const bcdVectors = bcdFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.bcd_decodeJs = 'const vectors = ' + JSON.stringify(bcdVectors) + ';\n' + fixtures.bcd_decodeJs;
+fixtures.bcd_decodePy = 'vectors = ' + JSON.stringify(bcdVectors) + '\n' + fixtures.bcd_decodePy;
 const vectorFile = await fs.readFile(path.join(root, 'tests/vectors/search.tsv'), 'utf8');
 const vectors = vectorFile.trimEnd().split('\n').slice(1).map(line => {
     const [, items, key, position, found] = line.split('\t');
@@ -114,6 +122,10 @@ const dateFile = await fs.readFile(path.join(root, 'tests/vectors/date-valid.tsv
 const dateVectors = dateFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.calendarJs = `const calendarVectors = ${JSON.stringify(calendarVectors)};\nconst dateVectors = ${JSON.stringify(dateVectors)};\n` + fixtures.calendarJs;
 fixtures.calendarPy = `calendar_vectors = ${JSON.stringify(calendarVectors)}\ndate_vectors = ${JSON.stringify(dateVectors)}\n` + fixtures.calendarPy;
+const ceildivFile = await fs.readFile(path.join(root, 'tests/vectors/ceildiv.tsv'), 'utf8');
+const ceildivVectors = ceildivFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
+fixtures.ceildivJs = 'const vectors = ' + JSON.stringify(ceildivVectors) + ';\n' + fixtures.ceildivJs;
+fixtures.ceildivPy = 'vectors = ' + JSON.stringify(ceildivVectors) + '\n' + fixtures.ceildivPy;
 const isqrtFile = await fs.readFile(path.join(root, 'tests/vectors/isqrt.tsv'), 'utf8');
 const isqrtVectors = isqrtFile.trimEnd().split('\n').slice(1).map(line => line.split('\t').map(Number));
 fixtures.isqrtJs = 'const vectors = ' + JSON.stringify(isqrtVectors) + ';\n' + fixtures.isqrtJs;
@@ -204,12 +216,14 @@ try {
             ['sortJs', javascript], ['sortPy', python], ['prngJs', javascript], ['prngPy', python],
             ['hexJs', javascript], ['hexPy', python], ['jsonJs', javascript], ['jsonPy', python],
             ['iniJs', javascript], ['iniPy', python], ['q8Js', javascript], ['q8Py', python],
+            ['bcd_decodeJs', javascript], ['bcd_decodePy', python],
             ['hex_encodeJs', javascript], ['hex_encodePy', python],
             ['popcount16Js', javascript], ['popcount16Py', python],
             ['base64Js', javascript], ['base64Py', python],
             ['base64_encodeJs', javascript], ['base64_encodePy', python],
             ['crc8Js', javascript], ['crc8Py', python],
             ['calendarJs', javascript], ['calendarPy', python],
+            ['ceildivJs', javascript], ['ceildivPy', python],
             ['isqrtJs', javascript], ['isqrtPy', python],
             ['gcdJs', javascript], ['gcdPy', python]
         ]) {
@@ -230,11 +244,17 @@ try {
     }
     if (process.env.CRISPLIB_EVIDENCE) {
         for (const [language, fixture] of [['javascript', 'check.js'], ['python', 'check.py']]) {
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.bcd_decode',
+                'brickwright-' + language, 'c/core/bcd_decode.c', 'tests/bcd_decode-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.crc8',
                 'brickwright-' + language, 'c/core/crc8.c', 'tests/crc8-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.calendar',
                 'brickwright-' + language, 'c/core/calendar.c', 'tests/calendar-brickwright/' + fixture,
+                fileURLToPath(import.meta.url)]);
+            execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.ceildiv',
+                'brickwright-' + language, 'c/core/ceildiv.c', 'tests/ceildiv-brickwright/' + fixture,
                 fileURLToPath(import.meta.url)]);
             execFileSync('python3', [path.join(root, 'tools/catalog_evidence.py'), 'crisp.isqrt',
                 'brickwright-' + language, 'c/core/isqrt.c', 'tests/isqrt-brickwright/' + fixture,

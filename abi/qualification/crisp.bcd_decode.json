@@ -1,0 +1,112 @@
+{
+  "common": [
+    "include/crisp/bcd_decode.h",
+    "tests/vectors/bcd_decode.tsv"
+  ],
+  "consumers": {
+    "c": [
+      "tools/bcd_decode_vectors.py",
+      "tests/bcd_decode-c/combined.c",
+      "c/core/sort.c",
+      "include/crisp/sort.h",
+      "include/crisp/types.h"
+    ],
+    "pascal": [
+      "tools/bcd_decode_vectors.py",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/bcddecode-abi.h",
+      "bindings/ack/bcddecode_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "pascal/core/bcd_decode.p.inc",
+      "bindings/ack/bcddecode-external.p.inc",
+      "tests/ack-pascal/modules.p",
+      "tools/test-ack-pascal-modules.py"
+    ],
+    "modula2": [
+      "tools/bcd_decode_vectors.py",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/bcddecode-abi.h",
+      "bindings/ack/bcddecode_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "bindings/ack/CrispBCD.def",
+      "bindings/ack/CrispTypes.def",
+      "tests/ack-modules/all.mod",
+      "tools/test-ack-modules.py"
+    ],
+    "ack-basic": [
+      "tools/bcd_decode_vectors.py",
+      "tools/ack_array_replay.py",
+      "tools/generate-ack-bindings.py",
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/bcddecode-abi.h",
+      "bindings/ack/bcddecode_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/ack-modules/all.bas",
+      "tools/test-ack-modules.py"
+    ],
+    "cowgol": [
+      "tools/bcd_decode_vectors.py",
+      "tests/bcd_decode-cowgol/combined.cow",
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tools/cowgol_replay.py",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "bindings/cowgol/cgen/bcd_decode.coh",
+      "bindings/cowgol/cgen/prng.coh",
+      "bindings/cowgol/em22/bcd_decode.coh",
+      "bindings/cowgol/em22/prng.coh",
+      "bindings/cowgol/em44/bcd_decode.coh",
+      "bindings/cowgol/em44/prng.coh"
+    ],
+    "crispbasic": [
+      "tools/test-basic-logo.py",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-search-basic-logo.py",
+      "tests/basic/run-wasi.mjs",
+      "LICENSE",
+      "tests/bcd_decode-basic/combined.bas",
+      "bindings/basic/bcd_decode-arguments.h",
+      "bindings/basic/bcd_decode-interpreter.bas",
+      "bindings/basic/bcd_decode-interpreter.c",
+      "bindings/basic/bcd_decode-rich.h"
+    ],
+    "crisplogo": [
+      "tools/test-basic-logo.py",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-search-basic-logo.py",
+      "tests/basic/run-wasi.mjs",
+      "LICENSE",
+      "tests/bcd_decode-logo/combined.lgo",
+      "bindings/logo/bcd_decode-compact.h",
+      "bindings/logo/bcd_decode-interpreter.c",
+      "bindings/logo/bcd_decode-number.h"
+    ],
+    "brickwright-javascript": [
+      "LICENSE",
+      "vendor/jsmn/LICENSE",
+      "vendor/inih/LICENSE.txt",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json",
+      "bindings/brickwright/worker.js.in"
+    ],
+    "brickwright-python": [
+      "LICENSE",
+      "vendor/jsmn/LICENSE",
+      "vendor/inih/LICENSE.txt",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json",
+      "bindings/brickwright/worker.js.in",
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py"
+    ]
+  }
+}

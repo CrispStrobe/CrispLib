@@ -22,6 +22,18 @@
         "clb64encode": [["source", "block", "in"], ["length", "index", "in"], ["dest", "block", "inout"], ["capacity", "index", "in"], ["written", "index", "out"], ["status", "status", "out"]]
       }
     },
+    "bcddecode": {
+      "definition": "CrispBCD",
+      "functions": {
+        "clbcddecode": {"parameter": "value", "type": "integer", "returns": "integer"}
+      }
+    },
+    "ceildiv": {
+      "definition": "CrispCeilDiv",
+      "functions": {
+        "clceildiv": {"parameters": ["numerator", "denominator"], "type": "integer", "returns": "integer"}
+      }
+    },
     "crc16": {
       "definition": "CrispCRC",
       "block": ["clcrcdata", "Block", "octet"],

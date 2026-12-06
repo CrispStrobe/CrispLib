@@ -23,6 +23,7 @@ The modules in the [SDK catalog](abi/modules) cover C, Pascal, Modula-2, ACK BAS
 | Explicit-state pseudorandom generator | Starting at 1 yields 171, 29241, 5826 and 27638. The caller can save and restore any position in the 30,268-state cycle. | [PRNG API and all nine language calls](docs/prng.md) |
 | Gregorian month length and date validation | For civil years 1–9999, get a month’s length or check a date. The predicate returns 0 for 1900-02-29 and 1 for 2000-02-29. | [Calendar API in all nine consumers](docs/calendar.md) |
 | Hexadecimal byte decoding | Decode `00aFff` into three bytes (0, 175 and 255) in caller-owned storage. Malformed text or insufficient capacity preserves the destination. | [Hex API and calls in all nine consumers](docs/hex.md) |
+| Integer ceiling division | A 32,767-byte payload needs 256 blocks of 128 bytes, which fill 16 batches of 16. | [Calls in all nine consumers](docs/ceildiv.md) · [Execution and size measurements](reports/2026-12-05/ceildiv.md) |
 | Integer square root | 32,760 gives 180. The next integer, 32,761, gives 181. | [All nine calls](docs/isqrt.md) · [Executed routes and size measurements](reports/2026-12-05/isqrt.md) |
 | Greatest common divisor | `gcd(84,30)` gives 6. `gcd(0,32767)` gives 32767. | [GCD calls in all nine consumers](docs/gcd.md) |
 | Lowercase hexadecimal encoding | Encode the bytes 0, 128 and 255 as `0080ff`, including in place. | [Encoder and language calls](docs/hex_encode.md) · [Target measurements](reports/2026-12-05/hex_encode.md) |
@@ -33,6 +34,7 @@ The modules in the [SDK catalog](abi/modules) cover C, Pascal, Modula-2, ACK BAS
 | 16-bit population count | The octets 41 and 177 of CRC-16 `0x29b1` contain seven set bits. The two-octet API works with signed 16-bit integers. | [API and all nine calls](docs/popcount16.md) · [Execution and size measurements](reports/2026-12-05/popcount16.md) |
 | Strict Base64 decoding | Decode `AP+A` into the bytes 0, 255 and 128. A noncanonical tail such as `Zh==` leaves the destination untouched. | [Base64 API and consumer limits](docs/base64.md) |
 | Canonical Base64 encoding | Encode the bytes 0 and 255 into `AP8=`. Applications can expand a buffer in place and link the encoder independently. | [Encoder, language calls and limits](docs/base64_encode.md) |
+| Packed BCD byte decoding | The clock bytes `0x23` and `0x59` decode to 23 and 59. Either invalid digit or an out-of-range input returns −1. | [All nine calls](docs/bcd_decode.md) · [Executed targets and costs](reports/2026-12-05/bcd_decode.md) |
 
 The C providers compile as C89. Every module except JSON and INI has an independent Pascal implementation, including Q8.8 multiplication on 16-bit targets. For JSON and INI, Pascal calls the same C provider as the other frontends. The opt-in BASIC browser packages link the selected Base64, Q8.8, JSON and INI providers into the interpreter. Brickwright’s JavaScript and Skulpt workers load the C providers as freestanding Wasm and run offline.
 

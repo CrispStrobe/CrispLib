@@ -1,0 +1,29 @@
+program checksum(output);
+{ Change the nine characters below, then compile and run the new P-code. }
+const message = '123456789';
+
+#include "pascal/core/crc16-type.p.inc"
+
+#include "pascal/core/crc16.p.inc"
+
+procedure printCrc;
+var text: packed array[1..9] of char;
+    bytes: clcrcdata;
+    hi, lo, i, status: integer;
+begin
+  text := message;
+  for i := 1 to 9 do bytes[i] := text[i];
+  hi := 255;
+  lo := 255;
+  clcrcblock(hi, lo, bytes, 9, status);
+  if status = 0 then writeln(hi * 256 + lo:1)
+  else writeln('Invalid CRC input')
+end;
+
+begin
+  printCrc
+end.
+
+{ CrispLib license
+#include "LICENSE"
+}

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "bcd_decode.coh";
+
+sub Probe(value: int32, expected: int32) is
+    if ClBCDDecode(value) != expected then ExitWithError(); end if;
+end sub;
+
+var tens: int32 := 0;
+while tens < 16 loop
+    var units: int32 := 0;
+    while units < 16 loop
+        var expected: int32 := -1;
+        if tens <= 9 and units <= 9 then expected := 10 * tens + units; end if;
+        Probe(16 * tens + units, expected);
+        units := units + 1;
+    end loop;
+    tens := tens + 1;
+end loop;
+# Both wide values would alias 0x59 if truncated to 16 bits.
+Probe(65625, -1);
+Probe(-65447, -1);

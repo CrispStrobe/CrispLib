@@ -1,0 +1,116 @@
+{
+  "common": [
+    "include/crisp/ceildiv.h",
+    "tests/vectors/ceildiv.tsv"
+  ],
+  "consumers": {
+    "c": [
+      "tools/ceildiv_vectors.py",
+      "tests/ack-modules/all.c",
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tools/test-ack-modules.py"
+    ],
+    "pascal": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/ceildiv-abi.h",
+      "bindings/ack/ceildiv-external.p.inc",
+      "bindings/ack/ceildiv_adapter.c",
+      "pascal/core/ceildiv.p.inc",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/ceildiv_vectors.py",
+      "tests/ack-pascal/modules.p",
+      "tools/test-ack-pascal-modules.py"
+    ],
+    "modula2": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/CrispCeilDiv.def",
+      "bindings/ack/ceildiv-abi.h",
+      "bindings/ack/ceildiv_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/ceildiv_vectors.py",
+      "tools/test-ack-modules.py",
+      "tests/ack-modules/all.mod"
+    ],
+    "ack-basic": [
+      "abi/bindings/ack-v1.json",
+      "bindings/ack/ceildiv-abi.h",
+      "bindings/ack/ceildiv_adapter.c",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tools/ack_array_replay.py",
+      "tools/ceildiv_vectors.py",
+      "tools/test-ack-modules.py",
+      "tests/ack-modules/all.bas"
+    ],
+    "cowgol": [
+      "bindings/cowgol/cgen/ceildiv.coh",
+      "bindings/cowgol/cgen/prng.coh",
+      "bindings/cowgol/em22/ceildiv.coh",
+      "bindings/cowgol/em22/prng.coh",
+      "bindings/cowgol/em44/ceildiv.coh",
+      "bindings/cowgol/em44/prng.coh",
+      "c/core/prng.c",
+      "include/crisp/prng.h",
+      "tests/ack/run-em.mjs",
+      "tests/cowgol/run-cpm.mjs",
+      "tests/cowgol/run-dos.mjs",
+      "tests/ceildiv-cowgol/combined.cow",
+      "tools/cowgol_replay.py",
+      "tools/ceildiv_vectors.py"
+    ],
+    "crispbasic": [
+      "bindings/basic/ceildiv-arguments.h",
+      "bindings/basic/ceildiv-interpreter.bas",
+      "bindings/basic/ceildiv-interpreter.c",
+      "bindings/basic/ceildiv-rich.h",
+      "tests/basic/run-wasi.mjs",
+      "tests/ceildiv-basic/combined.bas",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-search-basic-logo.py",
+      "LICENSE",
+      "tools/ceildiv_vectors.py"
+    ],
+    "crisplogo": [
+      "bindings/logo/ceildiv-interpreter.c",
+      "bindings/logo/ceildiv-number.h",
+      "tests/basic/run-wasi.mjs",
+      "tests/ceildiv-logo/combined.lgo",
+      "tools/test-basic-logo-browser.py",
+      "tools/test-basic-logo.py",
+      "tools/test-search-basic-logo.py",
+      "LICENSE",
+      "tools/ceildiv_vectors.py",
+      "bindings/logo/compact.h",
+      "bindings/logo/rich.h",
+      "bindings/logo/parts.h",
+      "bindings/logo/interpreter.c",
+      "c/core/crc16.c",
+      "include/crisp/crc16.h",
+      "include/crisp/types.h"
+    ],
+    "brickwright-javascript": [
+      "LICENSE",
+      "vendor/inih/LICENSE.txt",
+      "vendor/jsmn/LICENSE",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json"
+    ],
+    "brickwright-python": [
+      "LICENSE",
+      "vendor/inih/LICENSE.txt",
+      "vendor/jsmn/LICENSE",
+      "bindings/brickwright/worker.js.in",
+      "tools/build-worker-sdk.py",
+      "tests/brickwright/package-lock.json",
+      "bindings/brickwright/_crisplib.js",
+      "bindings/brickwright/crisplib.py"
+    ]
+  }
+}

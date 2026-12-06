@@ -42,8 +42,10 @@ jobs:
           python3 tools/test-popcount16-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
           python3 tools/test-ini-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
           python3 tools/test-json-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
+          python3 tools/test-ceildiv-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
           python3 tools/test-gcd-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
           python3 tools/test-hex-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
+          python3 tools/test-bcd_decode-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
           python3 tools/test-calendar-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
           python3 tools/test-prng-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
           python3 tools/test-sort-cowgol.py cgen --sanitize-alignment --cowgol "$COWGOL_SDK"
@@ -71,8 +73,10 @@ jobs:
           python3 tools/test-popcount16-cowgol.py wasm --cowgol "$COWGOL_SDK"
           python3 tools/test-ini-cowgol.py wasm --cowgol "$COWGOL_SDK"
           python3 tools/test-json-cowgol.py wasm --cowgol "$COWGOL_SDK"
+          python3 tools/test-ceildiv-cowgol.py wasm --cowgol "$COWGOL_SDK"
           python3 tools/test-gcd-cowgol.py wasm --cowgol "$COWGOL_SDK"
           python3 tools/test-hex-cowgol.py wasm --cowgol "$COWGOL_SDK"
+          python3 tools/test-bcd_decode-cowgol.py wasm --cowgol "$COWGOL_SDK"
           python3 tools/test-calendar-cowgol.py wasm --cowgol "$COWGOL_SDK"
           python3 tools/test-prng-cowgol.py wasm --cowgol "$COWGOL_SDK"
           python3 tools/test-sort-cowgol.py wasm --cowgol "$COWGOL_SDK"
@@ -112,7 +116,7 @@ jobs:
                   --runner-package "$CRISP_EM_PACKAGE" --brickwright-gui "$CRISP_BRICK_GUI")
           for route in em44 em22 em44-wasm em22-wasm linux386 cpm msdos86; do
             export CRISPLIB_EVIDENCE="$(mktemp)"
-            for replay in tools/test-calendar-cowgol.py tools/test-gcd-cowgol.py tools/test-cowgol.py tools/test-search-cowgol.py tools/test-sort-cowgol.py tools/test-prng-cowgol.py tools/test-hex-cowgol.py tools/test-json-cowgol.py tools/test-ini-cowgol.py tools/test-q8-cowgol.py tools/test-base64-cowgol.py tools/test-crc8-cowgol.py tools/test-base64_encode-cowgol.py tools/test-hex_encode-cowgol.py tools/test-popcount16-cowgol.py tools/test-isqrt-cowgol.py; do
+            for replay in tools/test-bcd_decode-cowgol.py tools/test-ceildiv-cowgol.py tools/test-calendar-cowgol.py tools/test-gcd-cowgol.py tools/test-cowgol.py tools/test-search-cowgol.py tools/test-sort-cowgol.py tools/test-prng-cowgol.py tools/test-hex-cowgol.py tools/test-json-cowgol.py tools/test-ini-cowgol.py tools/test-q8-cowgol.py tools/test-base64-cowgol.py tools/test-crc8-cowgol.py tools/test-base64_encode-cowgol.py tools/test-hex_encode-cowgol.py tools/test-popcount16-cowgol.py tools/test-isqrt-cowgol.py; do
               python3 "$replay" "$route" "${common[@]}"
             done
             python3 tools/check-catalog.py --require cowgol
