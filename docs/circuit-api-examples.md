@@ -1,5 +1,7 @@
 # Circuit API examples
 
+[Device API reference and examples by language](../README.md#circuit-peripheral-libraries)
+
 Open a wired lesson from **Code Examples** or search by part name in
 **Circuit → Examples**. Pick a language, then choose **Run in Circuit**.
 The [platform guide](circuit-platforms.md) names the runtime behind each route.

@@ -49,35 +49,39 @@ The [catalog](abi/modules) identifies one executable fixture and replay per modu
 
 ## Circuit peripheral libraries
 
-Twenty libraries run through Brickwright's wired Circuit simulator in **ACK EM
+Twenty editable peripheral libraries run through Brickwright's wired Circuit simulator in **ACK EM
 BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal**. Open **Circuit →
 Examples**, search for **CrispLib** or a part name, and choose a chip and
 language. The green flag runs the editable source on the wired circuit.
 The same lessons are available from the Code editor's Examples library.
+Each link opens the device reference with arguments, return values, and
+examples in all five languages. The table also includes the native STM32
+SH1106 examples.
 [Simulator targets and voltage restrictions](docs/circuit-platforms.md#circuit-editor-chip-choices)
 
 | Library | Qualified behavior |
 | --- | --- |
-| Button and GPIO | Digital input and output, active-low button debounce, measured LED current |
-| LED PWM | Finite pulse trains with whole-millisecond timing, including 0% and 100% duty |
-| [L293D motor channel](docs/l293d.md) | Forward, reverse, coast, and brake, with enable low during direction changes |
-| PCF8574 GPIO expander | Port latch writes, pin reads, and address straps |
-| [HD44780 character LCD](docs/circuit-api-examples.md#writing-text-to-the-hd44780) | Initialize, clear, position the cursor, and write to both rows through a PCF8574 backpack |
-| DS3231 real-time clock | Read a time snapshot, adjust fields, inspect oscillator status, and read signed temperature |
-| MCP4725 DAC | Write and read back a volatile 12-bit code and measure the analog output |
-| AT24C02 EEPROM | Random byte reads, byte writes across the address range, and hardware write protect |
-| MAX7219 LED matrix | Set intensity and scan range, write all eight rows, and select shutdown or display test |
-| MCP3008 ADC | Read single-ended and pseudo-differential inputs as 10-bit codes |
-| BH1750 ambient light sensor | Continuous high-resolution sampling, address strap, whole-lux conversion |
-| AS5600 angle sensor | Raw and filtered angle registers, magnet status, AGC, and magnitude |
-| SSD1306 OLED | Initialize a 128×64 I²C display and write bounded page spans |
-| BMP280 environmental sensor | Trim-based temperature and pressure compensation, including subzero temperature |
-| RC servo | Bounded 20 ms frames, measured 1 ms and 2 ms high times, and simulated shaft travel |
-| [TCS34725 color sensor](docs/i2c-sensor-snapshots.md) | Clear, red, green, and blue counts from one burst |
-| [INA219 shunt and bus monitor](docs/i2c-sensor-snapshots.md) | Signed shunt voltage code and bus-voltage register |
-| [MPU6050 motion sensor](docs/i2c-sensor-snapshots.md) | A single burst for acceleration, temperature, and gyro |
-| [VEML7700 ambient light sensor](docs/i2c-sensor-snapshots.md) | ALS and white counts at fixed gain and integration |
-| [SGP30 raw gas signals](docs/i2c-sensor-snapshots.md) | Timed raw acquisition and both CRC checks |
+| [Button and GPIO](docs/circuit-api/gpio.md) | Digital input and output, active-low button debounce, measured LED current |
+| [LED PWM](docs/circuit-api/led-pwm.md) | Finite pulse trains with whole-millisecond timing, including 0% and 100% duty |
+| [L293D motor channel](docs/circuit-api/l293d.md) | Forward, reverse, coast, and brake, with enable low during direction changes |
+| [PCF8574 GPIO expander](docs/circuit-api/pcf8574.md) | Port latch writes, pin reads, and address straps |
+| [HD44780 character LCD](docs/circuit-api/hd44780.md) | Initialize, clear, position the cursor, and write to both rows through a PCF8574 backpack |
+| [DS3231 real-time clock](docs/circuit-api/ds3231.md) | Read a time snapshot, adjust fields, inspect oscillator status, and read signed temperature |
+| [MCP4725 DAC](docs/circuit-api/mcp4725.md) | Write and read back a volatile 12-bit code and measure the analog output |
+| [AT24C02 EEPROM](docs/circuit-api/at24c02.md) | Random byte reads, byte writes across the address range, and hardware write protect |
+| [MAX7219 LED matrix](docs/circuit-api/max7219.md) | Set intensity and scan range, write all eight rows, and select shutdown or display test |
+| [MCP3008 ADC](docs/circuit-api/mcp3008.md) | Read single-ended and pseudo-differential inputs as 10-bit codes |
+| [BH1750 ambient light sensor](docs/circuit-api/bh1750.md) | Continuous high-resolution sampling, address strap, whole-lux conversion |
+| [AS5600 angle sensor](docs/circuit-api/as5600.md) | Raw and filtered angle registers, magnet status, AGC, and magnitude |
+| [SSD1306 OLED](docs/circuit-api/oled.md#ssd1306) | Initialize a 128×64 I²C display and write bounded page spans or draw and show a buffered frame |
+| [SH1106 OLED](docs/circuit-api/oled.md#sh1106) | Native STM32 buffered text and a configurable visible column offset |
+| [BMP280 environmental sensor](docs/circuit-api/bmp280.md) | Trim-based temperature and pressure compensation, including subzero temperature |
+| [RC servo](docs/circuit-api/servo.md) | Bounded 20 ms frames, measured 1 ms and 2 ms high times, and simulated shaft travel |
+| [TCS34725 color sensor](docs/circuit-api/tcs34725.md) | Clear, red, green, and blue counts from one burst |
+| [INA219 shunt and bus monitor](docs/circuit-api/ina219.md) | Signed shunt voltage code and bus-voltage register |
+| [MPU6050 motion sensor](docs/circuit-api/mpu6050.md) | A single burst for acceleration, temperature, and gyro |
+| [VEML7700 ambient light sensor](docs/circuit-api/veml7700.md) | ALS and white counts at fixed gain and integration |
+| [SGP30 raw gas signals](docs/circuit-api/sgp30.md) | Timed raw acquisition and both CRC checks |
 
 The simulator checks actual GPIO levels, I²C transactions and SPI frames.
 The compiled Circuit routes use ACK EM44. CrispBASIC uses its restricted browser

@@ -17,29 +17,22 @@ and driver's limits. Tie unused channel enable low. GP0 and GP1 carry
 the UART0 console. [Pico GPIO wiring](pico-gpio-motor.md#wiring) ·
 [TI L293D datasheet](https://www.ti.com/lit/ds/symlink/l293d.pdf)
 
-## API in all five languages
+## API
 
-Begin sets enable low, configures the direction pins, and returns a
-nonnegative motor handle or a negative error. Keep that handle for
-Forward, Reverse, Coast, and Brake. Directions use full drive. Coast
-disables the outputs. Brake drives both outputs low while enabled.
-Each motor command returns zero or a negative status. The provider
-releases enable before changing the direction inputs. [API and C source](stm32-l293d.md#api)
+The [L293D device reference](circuit-api/l293d.md) defines Begin, Forward,
+Reverse, Coast, and Brake. Its five language panels use this same
+interface. The complete programs below show this board's startup,
+GPIO selection, and timing.
 
-| Language | Initialize with GP9, GP4, GP5 | Commands | Complete source |
-| --- | --- | --- | --- |
-| ACK EM BASIC | `CALL clbrpinit(STATUS%)`, then `CALL clbl293dbegin(EN%,IN1%,IN2%,MOTOR%)` | `CALL clbl293dforward(MOTOR%,STATUS%)`, `clbl293dreverse`, `clbl293dcoast`, `clbl293dbrake` | [l293d-ack.bas](../examples/circuit/pico-i2c/l293d-ack.bas) |
-| CrispBASIC | Set `enable%=9: inputA%=4: inputB%=5`, then `GOSUB 1000` | `GOSUB 1100` forward, `1200` reverse, `1300` coast, `1400` brake | [l293d.bas](../examples/circuit/pico-i2c/l293d.bas) |
-| CrispLogo | `make "motor (l293d.begin 9 4 5)` | `(l293d.forward :motor)`, `(l293d.reverse :motor)`, `(l293d.coast :motor)`, `(l293d.brake :motor)` | [l293d.lgo](../examples/circuit/pico-i2c/l293d.lgo) |
-| Cowgol | `var motor := L293DBegin(9, 4, 5);` | `L293DForward(motor)`, `L293DReverse(motor)`, `L293DCoast(motor)`, `L293DBrake(motor)` | [l293d.cow](../examples/circuit/pico-i2c/l293d.cow) |
-| ACK Pascal | Check `crisp_rp2040_circuit_init`, then `motor := crisp_l293d_begin(9, 4, 5)` | `crisp_l293d_forward(motor)`, `crisp_l293d_reverse(motor)`, `crisp_l293d_coast(motor)`, `crisp_l293d_brake(motor)` | [l293d.p](../examples/circuit/pico-i2c/l293d.p) |
+## Language examples
 
-The Pico SDK initializes the provider for CrispBASIC, CrispLogo, and
-Cowgol. The [RP2040 Circuit provider](../c/ports/rp2040/i2c_circuit.c)
-adds services 41 and 42 when built with `CRISP_RP2040_L293D` and linked
-with [l293d_circuit.c](../c/core/l293d_circuit.c). Service 41 rejects GPIO
-reserved by the board or an active bus. The same bus exclusions apply
-when a command is issued on a previously configured channel.
+| Language | Complete firmware source |
+| --- | --- |
+| ACK EM BASIC | [l293d-ack.bas](../examples/circuit/pico-i2c/l293d-ack.bas) |
+| CrispBASIC | [l293d.bas](../examples/circuit/pico-i2c/l293d.bas) |
+| CrispLogo | [l293d.lgo](../examples/circuit/pico-i2c/l293d.lgo) |
+| Cowgol | [l293d.cow](../examples/circuit/pico-i2c/l293d.cow) |
+| ACK Pascal | [l293d.p](../examples/circuit/pico-i2c/l293d.p) |
 
 ## Build and verify
 

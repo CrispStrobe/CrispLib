@@ -11,6 +11,31 @@ enable and two inputs. [CrispLib in Brickwright](https://github.com/CrispStrobe/
 [L293D source map, wiring, and complete examples in all five languages](l293d.md) ·
 [API examples by peripheral](circuit-api-examples.md)
 
+## How the operation IDs work
+
+`clcircuit(operation, a, b, c, d)` is a compact interface between the
+language runtime and the board provider. One imported routine can invoke
+many GPIO, I²C, and SPI operations. A board provider selects the operation
+using the first argument and interprets the other four using that
+operation's signature. Small language runtimes can share the same interface
+even when they support different native calling conventions.
+
+For example, `clcircuit(1, 13, 1, 0, 0)` means Configure Pin, with pin
+13, mode 1 (output), and two unused arguments set to zero.
+`clcircuit(2, 13, 1, 0, 0)` then means Write Pin, with pin 13 and level 1
+(high). The first number selects an operation. The other numbers are
+pin IDs, modes, levels, addresses, or values according to that operation.
+C code can use constants such as `CL_CIRCUIT_MODE` from the
+[public Circuit header](../include/crisp/circuit.h).
+
+For application code, start with the named operations on the
+[device API pages](../README.md#circuit-peripheral-libraries). For example,
+Cowgol's [`L293DForward(motor)`](circuit-api/l293d.md#examples-by-language)
+takes a motor handle and calls the board provider through the shared
+library. Use the table here to read or implement a compact binding.
+The board's provider determines which operation IDs it implements.
+[Target coverage](circuit-platforms.md)
+
 ## Consumer bindings
 
 | Consumer | Calling convention |
@@ -21,12 +46,12 @@ enable and two inputs. [CrispLib in Brickwright](https://github.com/CrispStrobe/
 | Cowgol | Include `circuit.coh` and use `ClCircuit(service, a, b, c, d)`. Use the include matching the EM word size. |
 | ACK Pascal | Declare `function clcircuit(service, a, b, c, d: integer): integer; extern;`. The Circuit compiler links the provider. |
 
-The EM routines return an integer and take four nonnegative operands.
+The EM routines take four nonnegative arguments after the operation ID and return an integer.
 Use zero for unused operands. Each EM program can address one LCD instance
 at a time. The standalone C and CrispBASIC libraries can address multiple
 instances by passing the bus and address on each operation. The SPI selector is also per EM run.
 
-| Service | Operands | Function |
+| Operation ID | Arguments | Function |
 | --- | --- | --- |
 | 1 | pin, mode | Select input (0), output (1), or input with pull-up (2). |
 | 2 | pin, level | Write output low (0) or high (1). |
@@ -66,6 +91,15 @@ instances by passing the bus and address on each operation. The SPI selector is 
 | 36 | SCL × 128 + SDA, address, sensor kind, 0 | Initialize a TCS34725, INA219, MPU6050, or VEML7700. Clear the cached snapshot. |
 | 37 | SCL × 128 + SDA, address, sensor kind, 0 | Read a raw sensor snapshot. Return 0 on success and cache its words. SGP30 raw acquisition uses this service directly. |
 | 38 | field, byte, 0, 0 | Read a cached byte. Byte 0 is low and byte 1 is high. [Sensor kind and field tables](i2c-sensor-snapshots.md) |
+| 39 | packed LCD bus, address, geometry, backlight | Begin a character LCD with geometry 0 (16×2) or 1 (20×4) where the native provider supports it. |
+| 40 | capture flag, 0, 0, 0 | On the STM32 LCD20 firmware, send standard output to the display with 1 or restore serial with 0. |
+| 41 | enable, input 1, input 2, 0 | Configure an L293D channel and return a nonnegative handle. |
+| 42 | handle, command, 0, 0 | Apply coast (0), forward (1), reverse (2), or brake (3) to a configured channel. |
+| 43 | bus, address, controller, RAM column | Begin buffered OLED drawing. Controller 0 selects SSD1306 with column 0. Controller 1 selects SH1106 with a start column of 0–4. |
+| 44 | ink, 0, 0, 0 | Fill the local OLED frame with ink 0 or 1. |
+| 45 | x, y, ink, character octet | Draw one glyph into the local OLED frame. |
+| 46 | 0, 0, 0, 0 | Show the local OLED frame on the panel. |
+| 47 | capture flag, x, y, ink | Route compact native standard output to the OLED frame at a pixel position with 1. Restore serial with four zeros. |
 
 Command success is 0. Read operations return their documented value.
 `-1` denotes invalid arguments, `-5` unavailable EM transport, `-3` an

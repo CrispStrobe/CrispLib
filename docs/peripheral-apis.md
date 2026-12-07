@@ -1,5 +1,7 @@
 # Using CrispLib peripherals with named operations
 
+[Device API reference and examples by language](../README.md#circuit-peripheral-libraries)
+
 Set up the bus and the device once, then call operations named for the
 measurement or action. For an LCD, that means setting the cursor and
 writing a string. For a color sensor, that means beginning the device
