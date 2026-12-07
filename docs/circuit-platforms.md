@@ -216,9 +216,10 @@ firmware releases the motor and prints `MOTOR ERROR`.
 
 ## Native Pico I²C
 
-CrispBASIC, CrispLogo, and Cowgol firmware use the GPIO transport on
-GP5/GP4 for five devices. The simulator replay checks bus edges, device
-outputs, and recovery after a stuck line is released.
+CrispBASIC, CrispLogo, Cowgol, ACK EM BASIC, and ACK Pascal UF2
+firmware use the GPIO transport on GP5/GP4 for five devices. The
+wired RP2040 replay checks bus edges, device outputs, and recovery
+after a stuck line is released.
 [Build and replay the Pico I²C examples](pico-i2c.md)
 
 ## Extend coverage
