@@ -120,6 +120,10 @@ wired Brickwright simulator on both the Eater and G-Pascal maps.
 [Raw I²C sensor snapshots](docs/i2c-sensor-snapshots.md) ·
 [Native W65C22 sensor ROMs](docs/i2c-sensor-snapshots.md#native-w65c22-sensor-roms)
 
+Native W65C22 ROMs drive MAX7219 and MCP3008 over SPI alongside
+BH1750, AS5600, and SSD1306 over I²C in all five languages.
+[W65C22 SPI and I²C wiring, APIs, source, and ROM builds](docs/w65c22-spi-sensors.md)
+
 The native Pico BMP280 and servo example uses fixed-point sensor
 compensation and timed GPIO pulses in all five firmware consumers.
 [Pico BMP280 and servo wiring, API, and examples](docs/pico-bmp-servo.md)

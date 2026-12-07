@@ -32,12 +32,17 @@ int crisp_bh1750_start(const struct crisp_i2c_bus *bus, int address)
 int crisp_bh1750_lux(const struct crisp_i2c_bus *bus, int address, unsigned *lux)
 {
     unsigned char data[2];
+    unsigned raw, quotient;
     int status;
     if (!bus || !bus->exchange || !lux || (address != 0x23 && address != 0x5c))
         return -1;
     status = bus->exchange(bus->context, address, 0, 0, data, 2);
-    if (!status)
-        *lux = (unsigned)(((data[0] * 256UL + data[1]) * 5 + 3) / 6);
+    if (!status) {
+        raw = data[0] * 256U + data[1];
+        quotient = raw / 6U;
+        /* Divide before scaling so the conversion also fits a 16-bit int. */
+        *lux = quotient * 5U + ((raw - quotient * 6U) * 5U + 3U) / 6U;
+    }
     return status;
 }
 
@@ -93,6 +98,7 @@ int crisp_ssd1306_page(const struct crisp_i2c_bus *bus, int address, int page,
     return status;
 }
 
+#ifndef CRISP_I2C_DISPLAY_SENSORS_ONLY
 static long raw20(const unsigned char *bytes)
 {
     return bytes[0] * 4096L + bytes[1] * 16L + bytes[2] / 16;
@@ -269,3 +275,4 @@ int crisp_servo_duty(int pulse_ms)
 {
     return pulse_ms == 1 || pulse_ms == 2 ? pulse_ms * 5 : -1;
 }
+#endif

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* W65C22 PB6 = SCL, PB7 = SDA. ORB is zero for this exclusive port.
+/* W65C22 PB6 = SCL, PB7 = SDA. The ORB latch for PB6 and PB7 is zero.
  * Transfer a complete frame in one call so the CPU keeps clocking across
  * byte boundaries. DDR output drives low, DDR input releases the wire. */
 
@@ -21,6 +21,12 @@
 .text
 #endif
 
+#ifdef CRISP_VIA_SPI
+#include "spi-pins.h"
+#else
+#define CRISP_VIA_SPI_OUTPUTS 0
+#endif
+#define DDR_VALUE(value) value+CRISP_VIA_SPI_OUTPUTS
 #define PORT_B CRISP_VIA_BASE
 #define DDR_B CRISP_VIA_BASE+2
 #define ADDRESS C_SYMBOL(crisp_via_i2c_address)
@@ -73,9 +79,9 @@ via_read_next:
     sta BUFFER,y
     iny
     cpy RX_COUNT
-    lda #0xc0
+    lda #DDR_VALUE(0xc0)
     bcc 1f
-    lda #0x40
+    lda #DDR_VALUE(0x40)
 1:
     sta DDR_B
     eor #0x40
@@ -85,7 +91,7 @@ via_read_next:
     ora #0x40
     sta DDR_B
     /* Release SDA while SCL stays low after the ACK. */
-    lda #0x40
+    lda #DDR_VALUE(0x40)
     sta DDR_B
     cpy RX_COUNT
     bcc via_read_next
@@ -97,13 +103,13 @@ via_failed:
     sta STATUS
 via_finish:
     /* STOP while the clock is high, including after an address NACK. */
-    lda #0xc0
+    lda #DDR_VALUE(0xc0)
     sta DDR_B
-    lda #0x80
+    lda #DDR_VALUE(0x80)
     sta DDR_B
     jsr via_wait_clock
     bcs via_timeout
-    lda #0
+    lda #DDR_VALUE(0)
     sta DDR_B
     jsr via_wait_idle
     bcs via_timeout
@@ -113,7 +119,7 @@ via_finish:
     rts
 
 via_timeout:
-    lda #0
+    lda #DDR_VALUE(0)
     sta DDR_B
     lda #2
     sta STATUS
@@ -123,13 +129,13 @@ via_timeout:
     rts
 
 via_start:
-    lda #0
+    lda #DDR_VALUE(0)
     sta DDR_B
     jsr via_wait_idle
     bcs 1f
-    lda #0x80
+    lda #DDR_VALUE(0x80)
     sta DDR_B
-    lda #0xc0
+    lda #DDR_VALUE(0xc0)
     sta DDR_B
 1:
     rts
@@ -176,9 +182,9 @@ via_send_byte:
     ldx #8
 1:
     asl SHIFT
-    lda #0xc0
+    lda #DDR_VALUE(0xc0)
     bcc 2f
-    lda #0x40
+    lda #DDR_VALUE(0x40)
 2:
     sta DDR_B
     eor #0x40
@@ -191,13 +197,13 @@ via_send_byte:
     bne 1b
 
     /* Release SDA for the receiver's ACK before raising SCL. */
-    lda #0x40
+    lda #DDR_VALUE(0x40)
     sta DDR_B
-    lda #0
+    lda #DDR_VALUE(0)
     sta DDR_B
     jsr via_wait_clock
     bcs 3f
-    lda #0x40
+    lda #DDR_VALUE(0x40)
     bit PORT_B
     sta DDR_B
     bmi 4f
@@ -215,14 +221,14 @@ via_send_byte:
 via_read_byte:
     ldx #8
 1:
-    lda #0
+    lda #DDR_VALUE(0)
     sta DDR_B
     jsr via_wait_clock
     bcs 2f
     lda PORT_B
     asl a
     rol SHIFT
-    lda #0x40
+    lda #DDR_VALUE(0x40)
     sta DDR_B
     dex
     bne 1b

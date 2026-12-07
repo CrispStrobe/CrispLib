@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/w65c22_i2c.h>
 
+#ifdef CRISP_VIA_SPI
+#include "spi-pins.h"
+#endif
+
 #ifndef CRISP_VIA_BASE
 #define CRISP_VIA_BASE 0x6000U
 #endif
@@ -136,7 +140,12 @@ int crisp_w65c22_i2c_bind(struct crisp_i2c_bus *bus, struct crisp_i2c_byte_bus *
     if (!bus || !bytes)
         return CRISP_I2C_GPIO_INVALID;
     DIRECTION_B = 0;
+#ifdef CRISP_VIA_SPI
+    PORT_B = CRISP_VIA_SPI_IDLE;
+    DIRECTION_B = CRISP_VIA_SPI_OUTPUTS;
+#else
     PORT_B = 0;
+#endif
     /* Live inputs, PHI2-driven Timer 2, and GPIO ownership of PB7. */
     AUXILIARY &= 0x5d;
     INTERRUPT_ENABLE = 0x20;

@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: MIT */
+#define CRISP_VIA_SPI_OUTPUTS 0x0f
+#define CRISP_VIA_SPI_IDLE 0x0c
+#define CRISP_VIA_SPI_CLOCK 0x01
+#define CRISP_VIA_SPI_MOSI 0x02
+#define CRISP_VIA_SPI_MISO 0x10
