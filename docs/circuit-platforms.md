@@ -25,7 +25,7 @@ uses separate builds and wiring listed in this guide.
 | Target in the chip picker | Wired simulator coverage |
 | --- | --- |
 | Uno R3, classic Nano, STC89C52RC | Includes the 5 V PCF8574 and HD44780 fixtures. |
-| Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030 | Uses 3.3 V signal wiring. The 5 V PCF8574/HD44780 fixtures and the legacy no-pull-up fault bench are unavailable for these targets. The MAX7219 bench adds a 5 V logic buffer. Motors and servos keep their own supply. |
+| Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030 | Uses 3.3 V signals with a bidirectional level shifter for the 5 V PCF8574 and HD44780 fixtures and a 74HCT245 buffer for MAX7219. The no-pull-up fault lesson keeps its bus unpulled at 3.3 V. Motors and servos keep their own supply. |
 | Z80 / CP/M | Use the separate native examples with the board-specific port wiring. The general chip picker requires a board-specific pin adapter. |
 
 ## Where MAX7219, MCP3008, BH1750, AS5600, and SSD1306 run
@@ -37,7 +37,7 @@ uses separate builds and wiring listed in this guide.
 | Classic Arduino Nano | Native firmware in CrispBASIC, CrispLogo, and Cowgol on the 16 MHz ATmega328P board. Nano-family boards with other chips require a separate target. [AVR guide](atmega328p-spi-sensors.md) |
 | Eater and G-Pascal 65C02 | All five consumers in native ROMs on the W65C22. [VIA guide](w65c22-spi-sensors.md) |
 | micro:bit, STM32, and STC89 | All five languages run these peripherals through the Circuit Editor chip picker. Native firmware replay remains open. |
-| Z80 / CP/M | Native ACK EM BASIC, Cowgol, and ACK Pascal pass on the explicit `$40`/`$41` port adapter. CrispBASIC and CrispLogo native replay remains open. [Z80 guide](z80-spi-sensors.md) |
+| Z80 / CP/M | All five languages pass native replay on the explicit `$40`/`$41` port adapter. [Z80 guide](z80-spi-sensors.md) |
 
 ## Build and replay native L293D firmware
 

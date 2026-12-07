@@ -1,9 +1,8 @@
 # Z80 / CP/M SPI and I²C peripherals
 
-ACK EM BASIC, Cowgol, and ACK Pascal have native CP/M examples for MAX7219,
-MCP3008, BH1750, AS5600, and SSD1306. All three execute 8080-compatible machine
-code on the 7.3728 MHz Z80 in the wired simulator. CrispBASIC and CrispLogo
-native qualification for this fixture is still open.
+ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal have native CP/M
+examples for MAX7219, MCP3008, BH1750, AS5600, and SSD1306. All five execute
+8080-compatible machine code on the 7.3728 MHz Z80 in the wired simulator.
 
 ## Port and power wiring
 
@@ -31,12 +30,16 @@ poll counter bounds failed line recovery on this clock. Sensor delays use
 an independent calibrated millisecond loop.
 [Service operations](circuit-api-examples.md) ·
 [C and assembly port](../c/ports/z80-latch) ·
-[Three language sources](../examples/circuit/z80-spi)
+[Five language sources](../examples/circuit/z80-spi)
 
 ## Build and replay
 
-Set `ACK` to a CP/M-capable native ACK executable and `COWGOL_SOURCE` to the
-Cowgol checkout with its EM22 C-bootstrap tools built. From CrispLib run
+Set `ACK` to a CP/M-capable native ACK executable, `CRISPBASIC` to the compiler
+CLI, `LOGOC` to the Circuit-enabled compact Logo compiler, and `COWGOL_SOURCE`
+to the Cowgol checkout with its EM22 C-bootstrap tools built. The generated
+CrispBASIC and CrispLogo programs use a dedicated 4 KiB stack through the
+example entry point. The stock 512-byte ACK CP/M stack overflowed into static
+data during the mixed-bus workload. From CrispLib run
 
 ```sh
 tools/build-z80-spi-sensors.sh /tmp/crisplib-z80-spi-build
@@ -45,7 +48,7 @@ tools/build-z80-spi-sensors.sh /tmp/crisplib-z80-spi-build
 From Brickwright with the pinned bw-board and bw-circuit-ui installed run
 
 ```sh
-for consumer in ack-basic cowgol pascal; do
+for consumer in ack-basic crispbasic logo cowgol pascal; do
   node scripts/verify-crisplib-spi-sensors-firmware.mjs \
     "/tmp/crisplib-z80-spi-build/$consumer.com" z80
 done

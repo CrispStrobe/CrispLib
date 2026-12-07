@@ -7,6 +7,8 @@ if [ "$#" -ne 1 ]; then
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
+: "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+: "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
 : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 examples=$lib/examples/circuit/z80-spi
@@ -26,6 +28,9 @@ cpm_circuit() {
 
 cpm_circuit -.bas "$examples/spi-sensors-ack.bas" -o "$out/ack-basic.com"
 cpm_circuit -.p "$examples/spi-sensors.p" -o "$out/pascal.com"
+"$CRISPBASIC" compile "$examples/spi-sensors.bas" --target cpm8080 \
+    --allow-crisplib-circuit --emit-c -o crispbasic.c
+"$LOGOC" --target c89 "$examples/spi-sensors.lgo" -o logo.c
 mkdir provider
 cd provider
 cpm_circuit -c
@@ -35,3 +40,9 @@ for file in ./*.o; do
 done
 python3 "$COWGOL_SOURCE/scripts/build-em.py" --model em22 --target cpm --ack "$ACK" -O \
     -I "$lib/bindings/cowgol/em22" "$@" -o "$out/cowgol.com" "$examples/spi-sensors.cow"
+
+cd "$work"
+for consumer in crispbasic logo; do
+    "$ACK" -mcpm -O -ansi -Dmain=crisp_program_main -I"$lib" -I"$lib/include" \
+        "$consumer.c" "$examples/cpm-example-stack.s" provider/*.o -o "$out/$consumer.com"
+done

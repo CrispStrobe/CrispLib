@@ -131,7 +131,7 @@ firmware in CrispBASIC, CrispLogo, and Cowgol.
 [Board-by-board support](docs/circuit-platforms.md#where-max7219-mcp3008-bh1750-as5600-and-ssd1306-run)
 
 The Z80/CP/M port runs the same five SPI and I²C peripherals in native
-ACK EM BASIC, Cowgol, and ACK Pascal programs.
+programs from all five languages.
 [Z80 port wiring, sources, and simulator replay](docs/z80-spi-sensors.md)
 
 The native Pico BMP280 and servo example uses fixed-point sensor
