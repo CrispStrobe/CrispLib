@@ -20,5 +20,8 @@ int crisp_hd44780_init(const struct crisp_hd44780 *lcd);
 int crisp_hd44780_clear(const struct crisp_hd44780 *lcd);
 int crisp_hd44780_seek(const struct crisp_hd44780 *lcd, int row, int column);
 int crisp_hd44780_put(const struct crisp_hd44780 *lcd, int octet);
+/* Write a NUL-terminated string at the current cursor position.
+ * The display's character ROM determines how each byte renders. */
+int crisp_hd44780_text(const struct crisp_hd44780 *lcd, const char *text);
 
 #endif

@@ -38,6 +38,16 @@ IF NOT FNcllcdvalid(pins%, address%, backlight%) THEN =-1
 IF octet% < 0 OR octet% > 255 THEN =-1
 =FNcllcdbyte(pins%, address%, backlight% * 8 + 1, octet%, 1)
 
+DEF FNcllcdtext(pins%, address%, backlight%, text$)
+LOCAL char%, status%
+IF NOT FNcllcdvalid(pins%, address%, backlight%) THEN =-1
+IF LEN(text$) = 0 THEN =0
+FOR char% = 1 TO LEN(text$)
+    status% = FNcllcdput(pins%, address%, backlight%, ASC(MID$(text$, char%, 1)))
+    IF status% THEN =status%
+NEXT char%
+=0
+
 DEF FNcllcdvalid(pins%, address%, backlight%)
 =(pins% >= 0 AND pins% <= 65535) AND FNclpcfvalid(address%) AND (backlight% = 0 OR backlight% = 1)
 

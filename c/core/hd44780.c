@@ -80,3 +80,16 @@ int crisp_hd44780_put(const struct crisp_hd44780 *lcd, int octet)
         return -1;
     return send(lcd, octet, 1, 1);
 }
+
+int crisp_hd44780_text(const struct crisp_hd44780 *lcd, const char *text)
+{
+    int status;
+    if (!valid(lcd) || !text)
+        return -1;
+    while (*text) {
+        status = send(lcd, (unsigned char)*text++, 1, 1);
+        if (status)
+            return status;
+    }
+    return 0;
+}

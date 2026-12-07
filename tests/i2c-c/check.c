@@ -86,6 +86,20 @@ int main(void)
     assert(memcmp(state.octets + sizeof(init), seek_and_put, sizeof(seek_and_put)) == 0);
 
     state.writes = state.waits = 0;
+    assert(crisp_hd44780_text(&lcd, "") == 0);
+    assert(state.writes == 0 && state.waits == 0);
+    assert(crisp_hd44780_text(&lcd, "OK") == 0);
+    assert(state.writes == 12 && state.waits == 2);
+    assert(memcmp(state.octets, seek_and_put + 6, 6) == 0);
+    assert(state.octets[6] == 0x49 && state.octets[9] == 0xb9);
+    assert(crisp_hd44780_text(&lcd, NULL) == -1);
+
+    state.writes = state.waits = 0;
+    state.fail_at = 1;
+    assert(crisp_hd44780_text(&lcd, "OK") == -3);
+    assert(state.writes == 1 && state.waits == 0);
+
+    state.writes = state.waits = 0;
     state.fail_at = 2;
     assert(crisp_hd44780_clear(&lcd) == -3);
     assert(state.writes == 3 && state.octets[2] == 8);

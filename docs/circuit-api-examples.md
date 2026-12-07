@@ -46,3 +46,35 @@ writes zero to two bytes and reads zero to eight bytes with a repeated
 START between phases. `FNserialByte(index%)` reads each cached response
 byte. [SPI helpers](../bindings/basic/spi-transfer.bas) use frames selected by
 `FNclspipins`. Read cached bytes before issuing a new transfer.
+
+## Writing text to the HD44780
+
+In **Circuit → Examples → CrispLib HD44780**, the CrispBASIC lesson positions
+the cursor and calls [`FNcllcdtext`](../bindings/basic/hd44780.bas) with a
+string. The ACK EM BASIC lesson sets `TEXT$`, `ROW%`, and `COLUMN%` and calls
+its `Write TEXT$` subroutine. That subroutine uses `ASC(MID$(TEXT$,INDEX%,1))`
+to send each character through operation 12. CrispLogo, Cowgol, and ACK Pascal
+can use the same cursor and byte operations from the table above in their own
+string loops. Each cell holds a byte interpreted by the LCD's character ROM.
+
+This CrispBASIC excerpt assumes the Uno A5/A4 fixture at I²C address `&27`
+and the helper library included in the example. `PROCcheck` in the lesson
+reports any nonzero result.
+
+```basic
+lcdPins% = 19 * 256 + 18
+lcdAddress% = &27
+backlight% = 0
+PROCcheck(FNcllcdinit(lcdPins%, lcdAddress%, backlight%))
+PROCcheck(FNcllcdseek(lcdPins%, lcdAddress%, backlight%, 0, 0))
+PROCcheck(FNcllcdtext(lcdPins%, lcdAddress%, backlight%, "CRISP"))
+PROCcheck(FNcllcdseek(lcdPins%, lcdAddress%, backlight%, 1, 2))
+PROCcheck(FNcllcdtext(lcdPins%, lcdAddress%, backlight%, "OK"))
+```
+
+The first row starts with `CRISP`. The second starts with two blank cells
+followed by `OK`. `FNcllcdtext` writes from the current cursor and returns the
+first bus error or zero. An empty string writes no bytes. Native C callers
+can use `crisp_hd44780_text(lcd, "CRISP")` with the same cursor behavior and
+a NUL-terminated string. [C API](../include/crisp/hd44780.h) ·
+[C implementation](../c/core/hd44780.c)

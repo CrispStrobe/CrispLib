@@ -125,6 +125,11 @@ add monotonic time and test cancellation or reset. Follow with I²C
 combined transfers, SPI mode 0 and capture. Replay the five consumers per
 supported board route, recording compiler, firmware image and engine pin.
 Physical measurements require the named boards and matching wired parts.
+The Circuit Editor chip picker also qualifies the host-driven pin maps for
+classic Nano, Pico, micro:bit breakout, STM32F030, and STC89C52RC. The next
+native profiles need compiler startup, a concrete pin map, and wired replay
+for all five consumers. [Host targets and restrictions](docs/circuit-platforms.md#circuit-editor-chip-choices)
+
 [Platform notes and replay commands](docs/circuit-platforms.md) · [Native W65C22 GPIO and motor control](docs/w65c22-gpio-motor.md) · [Native W65C22 I²C](docs/w65c22-i2c.md) · [Native Pico GPIO and motor control](docs/pico-gpio-motor.md) · [Native Pico I²C](docs/pico-i2c.md) · [Native Pico SPI and sensors](docs/pico-spi-sensors.md) · [Native Pico BMP280 and servo](docs/pico-bmp-servo.md)
 [Native W65C22 SPI and sensors](docs/w65c22-spi-sensors.md)
 

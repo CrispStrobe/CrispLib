@@ -49,11 +49,12 @@ The [catalog](abi/modules) identifies one executable fixture and replay per modu
 
 ## Circuit peripheral libraries
 
-Fifteen libraries run through Brickwright's wired Uno Circuit in **ACK EM BASIC,
-CrispBASIC, CrispLogo, Cowgol, and ACK Pascal**. Open a CrispLib lesson in
-**Code Examples**, select a language variant, then choose **Run in Circuit**.
-In **Circuit → Examples**, search for **CrispLib** or the part name.
-Choose a language to load both the wired circuit and its editable source.
+Twenty libraries run through Brickwright's wired Circuit simulator in **ACK EM
+BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal**. Open **Circuit →
+Examples**, search for **CrispLib** or a part name, and choose a chip and
+language. The green flag runs the editable source on the wired circuit.
+The same lessons are available from the Code editor's Examples library.
+[Simulator targets and voltage restrictions](docs/circuit-platforms.md#circuit-editor-chip-choices)
 
 | Library | Qualified behavior |
 | --- | --- |
@@ -61,7 +62,7 @@ Choose a language to load both the wired circuit and its editable source.
 | LED PWM | Finite pulse trains with whole-millisecond timing, including 0% and 100% duty |
 | [L293D motor channel](docs/l293d.md) | Forward, reverse, coast, and brake, with enable low during direction changes |
 | PCF8574 GPIO expander | Port latch writes, pin reads, and address straps |
-| HD44780 character LCD | Initialize, clear, position the cursor, and write to both rows through a PCF8574 backpack |
+| [HD44780 character LCD](docs/circuit-api-examples.md#writing-text-to-the-hd44780) | Initialize, clear, position the cursor, and write to both rows through a PCF8574 backpack |
 | DS3231 real-time clock | Read a time snapshot, adjust fields, inspect oscillator status, and read signed temperature |
 | MCP4725 DAC | Write and read back a volatile 12-bit code and measure the analog output |
 | AT24C02 EEPROM | Random byte reads, byte writes across the address range, and hardware write protect |

@@ -14,6 +14,20 @@ qualification result names all three.
 | Eater and G-Pascal 65C02 firmware | Native 32 KiB ROMs from all five languages, 1 MHz CPU, W65C22 at $6000 or $7FF0 | All five pass GPIO, button debounce, digital LED, LED PWM, L293D with Timer 1 fault recovery, and wired I²C and SPI peripherals. [GPIO and motor control](w65c22-gpio-motor.md) · [I²C peripherals](w65c22-i2c.md) · [Sensor snapshots](i2c-sensor-snapshots.md#native-w65c22-sensor-roms) · [SPI and I²C sensors](w65c22-spi-sensors.md) |
 | Physical hardware | Target firmware and the board's electrical interface | The native examples below have simulator coverage. Physical-board qualification is deferred. |
 
+## Circuit Editor chip choices
+
+In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the
+five languages, and use the green flag. Brickwright moves the wires to the target
+pin map and regenerates the source arguments for that board. ACK EM44 and the
+CrispBASIC interpreter drive the virtual GPIO, SPI, and I²C. Native firmware
+uses separate builds and wiring listed in this guide.
+
+| Target in the chip picker | Wired simulator coverage |
+| --- | --- |
+| Uno R3, classic Nano, STC89C52RC | Includes the 5 V PCF8574 and HD44780 fixtures. |
+| Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030 | Uses 3.3 V signal wiring. The 5 V PCF8574/HD44780 fixtures and the legacy no-pull-up fault bench are unavailable for these targets. The MAX7219 bench adds a 5 V logic buffer. Motors and servos keep their own supply. |
+| Z80 / CP/M | Use the separate native examples with the board-specific port wiring. The general chip picker requires a board-specific pin adapter. |
+
 ## Where MAX7219, MCP3008, BH1750, AS5600, and SSD1306 run
 
 | Board | Coverage for all five peripherals |
@@ -22,7 +36,7 @@ qualification result names all three.
 | Arduino Uno R3 | All five consumers through **Run in Circuit**. Native firmware in CrispBASIC, CrispLogo, and Cowgol. [AVR guide](atmega328p-spi-sensors.md) |
 | Classic Arduino Nano | Native firmware in CrispBASIC, CrispLogo, and Cowgol on the 16 MHz ATmega328P board. Nano-family boards with other chips require a separate target. [AVR guide](atmega328p-spi-sensors.md) |
 | Eater and G-Pascal 65C02 | All five consumers in native ROMs on the W65C22. [VIA guide](w65c22-spi-sensors.md) |
-| micro:bit, STM32, and STC89 | The five-peripheral CrispLib adapter and wired firmware replay remain open for these targets. |
+| micro:bit, STM32, and STC89 | All five languages run these peripherals through the Circuit Editor chip picker. Native firmware replay remains open. |
 | Z80 / CP/M | The native qualification covers L293D motor output. SPI and I²C need a board-specific input and bus adapter. |
 
 ## Build and replay native L293D firmware
