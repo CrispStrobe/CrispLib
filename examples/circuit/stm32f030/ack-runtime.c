@@ -29,7 +29,7 @@ void clbcircuit(int *r, const int *d, const int *c, const int *b, const int *a, 
 }
 void clreport(int status)
 {
-#ifdef CRISP_SENSOR_SNAPSHOTS_EXAMPLE
+#if defined(CRISP_SENSOR_SNAPSHOTS_EXAMPLE) || defined(CRISP_TCS34725_EXAMPLE)
     char fault[] = "SENSOR FAULT -0\n";
     const char *line = status ? "SENSOR ERROR\n" : "SENSOR OK\n";
     if (status >= -9 && status < 0) {
@@ -48,6 +48,21 @@ void clreport(int status)
     _exit(status);
 }
 void clbreport(const int *status) { clreport(*status); }
+
+#ifdef CRISP_TCS34725_EXAMPLE
+#include <crisp/tcs34725_circuit.h>
+void clbtcsbegin(int *status, const int *bus)
+{
+    *status = crisp_tcs34725_circuit_begin(*bus);
+}
+void clbtcsreadclear(int *status, int *high, int *low, const int *bus)
+{
+    long counts = crisp_tcs34725_circuit_read_clear(*bus);
+    *status = counts < 0 ? (int)counts : 0;
+    *high = counts < 0 ? 0 : (int)(counts / 256L);
+    *low = counts < 0 ? 0 : (int)(counts % 256L);
+}
+#endif
 
 #ifdef CRISP_GPIO_MOTOR_EXAMPLE
 void clstep(int phase)

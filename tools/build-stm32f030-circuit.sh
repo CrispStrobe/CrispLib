@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -43,6 +43,10 @@ work=$(mktemp -d "$out/$device-build.XXXXXXXX")
 cd "$work"
 
 case "$scenario" in
+    tcs34725)
+        example_define=-DCRISP_TCS34725_EXAMPLE
+        set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
+        ;;
     sensor-snapshots)
         example_define=-DCRISP_SENSOR_SNAPSHOTS_EXAMPLE
         set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
@@ -111,10 +115,15 @@ fi
 sed "s/^\.data4 0x20001000$/.data4 $stack_top/" "$examples/ack-boot.s" > ack-boot.s
 "$ack" -m./stm32.descr -c -o ack-boot.o ack-boot.s
 "$ack" -m./stm32.descr -c -o ack-service.o "$examples/ack-service.s"
-"$ack" -m./stm32.descr -c -I"$port" "$device_define" "$example_define" -DCRISP_ACK_BASIC_RUNTIME -o ack-basic-runtime.o "$examples/ack-runtime.c"
-"$ack" -m./stm32.descr -c -I"$port" "$device_define" "$example_define" -o pascal-runtime.o "$examples/ack-runtime.c"
-"$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/$scenario-ack.bas" ack-basic-runtime.o ack-service.o
-"$ack" -m./stm32.descr -c.out -o pascal.out "$examples/$scenario.p" pascal-runtime.o ack-service.o
+"$ack" -m./stm32.descr -c -I"$port" -I"$lib/include" "$device_define" "$example_define" -DCRISP_ACK_BASIC_RUNTIME -o ack-basic-runtime.o "$examples/ack-runtime.c"
+"$ack" -m./stm32.descr -c -I"$port" -I"$lib/include" "$device_define" "$example_define" -o pascal-runtime.o "$examples/ack-runtime.c"
+ack_device=
+if [ "$scenario" = tcs34725 ]; then
+    ack_device=tcs34725-api.o
+    "$ack" -m./stm32.descr -c -I"$lib/include" -o "$ack_device" "$core/tcs34725_circuit.c"
+fi
+"$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/$scenario-ack.bas" ack-basic-runtime.o ack-service.o ${ack_device:+"$ack_device"}
+"$ack" -m./stm32.descr -c.out -o pascal.out "$examples/$scenario.p" pascal-runtime.o ack-service.o ${ack_device:+"$ack_device"}
 for language in ack-basic pascal; do
     if ! "$ack_bin/asize" "$language.out" | awk -F '[+ ]' 'NR == 1 {ok = NF >= 5 && $3 + $4 <= 2560} END {exit !ok}'; then
         echo "$language exceeds the ACK application RAM window" >&2

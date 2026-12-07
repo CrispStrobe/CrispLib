@@ -1,0 +1,27 @@
+; SPDX-License-Identifier: MIT
+to tcs.begin :bus
+  output (clcircuit 36 :bus 41 1 0)
+end
+
+to tcs.read :bus
+  output (clcircuit 37 :bus 41 1 0)
+end
+
+to tcs.clear.low
+  output (clcircuit 38 0 0 0 0)
+end
+
+to tcs.clear.high
+  output (clcircuit 38 0 1 0 0)
+end
+
+to example
+  make "bus 1
+  if notequalp (tcs.begin :bus) 0 [print "SENSOR-ERROR stop]
+  if notequalp (tcs.read :bus) 0 [print "SENSOR-ERROR stop]
+  if notequalp (tcs.clear.low) 80 [print "SENSOR-ERROR stop]
+  if notequalp (tcs.clear.high) 195 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+example

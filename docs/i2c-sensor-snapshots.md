@@ -160,6 +160,8 @@ releases both lines after each fault.
 
 ## Native STM32 sensor firmware
 
+For a short program with device-specific operations, start with the [TCS34725 quick start](peripheral-apis.md#quick-start-with-the-tcs34725).
+
 In Brickwright, open **Circuit → Examples** and search for **sensor
 snapshots**. Select the STM32F030 or STM32G030 card for your language and
 switch to **Sim mode**. Watch the serial console for `SENSOR OK` after

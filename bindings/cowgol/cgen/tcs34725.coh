@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+# Include circuit.coh before this binding.
+
+sub Tcs34725Begin(bus: int16): (status: int16) is
+    status := ClCircuit(36, bus, 41, 1, 0);
+end sub;
+
+sub Tcs34725ReadClear(bus: int16): (counts: int32) is
+    var status := ClCircuit(37, bus, 41, 1, 0);
+    counts := status as int32;
+    if status == 0 then
+        var low := ClCircuit(38, 0, 0, 0, 0);
+        var high := ClCircuit(38, 0, 1, 0, 0);
+        if low < 0 then
+            counts := low as int32;
+        elseif high < 0 then
+            counts := high as int32;
+        else
+            counts := (high as int32) * 256 + (low as int32);
+        end if;
+    end if;
+end sub;

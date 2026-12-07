@@ -158,6 +158,7 @@ The native Pico BMP280 and servo example uses fixed-point sensor
 compensation and timed GPIO pulses in all five firmware consumers.
 [Pico BMP280 and servo wiring, API, and examples](docs/pico-bmp-servo.md)
 
+[Named peripheral APIs and the TCS34725 quick start](docs/peripheral-apis.md) ·
 [API examples for every peripheral](docs/circuit-api-examples.md) ·
 [Platform and hardware-adapter coverage](docs/circuit-platforms.md) ·
 [Qualification matrix and remaining device work](PLAN.md#circuit-peripherals-for-the-five-language-consumers)

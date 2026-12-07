@@ -32,6 +32,11 @@ python3 tests/catalog/test-coverage.py
 
 ## Circuit peripherals for the five language consumers
 
+The [named peripheral API guide](docs/peripheral-apis.md) defines the application
+calls and tracks the first TCS34725 quick start. Next, qualify named operations
+for the HD44780, including whole-string writes in each language and 20×4
+geometry, then offer a buffered OLED API where the target has sufficient RAM.
+
 ### Inventory and scope
 
 Surveyed 2026-12-06 against Brickwright `910290648`, its installed Circuits Editor pin `bw-circuit-ui 72173f3` and engine pin `bw-board b63701e5`. The current engine head `e3ecbb82` is 48 commits ahead of the installed pin. The standalone editor currently tests against `bw-board da447ee8`; use both package combinations when changing a shared contract.

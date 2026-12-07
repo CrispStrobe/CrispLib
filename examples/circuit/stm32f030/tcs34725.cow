@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "tcs34725.coh";
+
+var bus: int16 := 1;
+if Tcs34725Begin(bus) != 0 then
+    bw_print_text("SENSOR ERROR");
+    ExitWithError();
+end if;
+var counts := Tcs34725ReadClear(bus);
+if counts != 50000 then
+    bw_print_text("SENSOR ERROR");
+    ExitWithError();
+end if;
+bw_print_text("SENSOR OK");
