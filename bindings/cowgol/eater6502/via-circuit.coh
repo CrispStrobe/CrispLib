@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: MIT
+# Port B is reserved for this provider. The Eater console remains on the ACIA.
+include "gpio-motor.coh";
+include "via-timer.coh";
+
+var viaCircuitReady: uint8 := 0;
+
+sub ClViaCircuitInit(): (status: int16) is
+    if viaCircuitReady == 0 then
+        [0x6002 as [uint8]] := 0;
+        [0x600b as [uint8]] := [0x600b as [uint8]] & 0xfd;
+        bw_eater_latch_b := 0;
+        bw_digital_write(8, 0);
+        ClViaTimerInit();
+        viaCircuitReady := 1;
+    end if;
+    status := 0;
+end sub;
+
+sub ViaPortMask(pin: int16): (mask: uint8) is
+    mask := 0;
+    if (pin >= 8) and (pin <= 15) then
+        mask := 1;
+        mask := mask << ((pin as uint8) - 8);
+    end if;
+end sub;
+
+sub ViaWait(milliseconds: int16): (status: int16) is
+    status := ClViaWait(milliseconds as uint16) as int16;
+    if status != 0 then status := -2; end if;
+end sub;
+
+sub ViaPwm(pin: int16, duty: int16, period: int16, cycles: int16): (status: int16) is
+    status := -1;
+    if (duty > 100) or (period == 0) or (cycles == 0) then return; end if;
+    if cycles > 32767 / period then return; end if;
+    var high := (period / 100) * duty + ((period % 100) * duty + 50) / 100;
+    if (high == 0) or (high == period) then
+        var level: int32 := 0;
+        if high != 0 then level := 1; end if;
+        bw_digital_write(pin as int32, level);
+        status := ViaWait(period * cycles);
+        bw_digital_write(pin as int32, 0);
+        return;
+    end if;
+    status := 0;
+    while (cycles > 0) and (status == 0) loop
+        bw_digital_write(pin as int32, 1);
+        status := ViaWait(high);
+        bw_digital_write(pin as int32, 0);
+        if status == 0 then status := ViaWait(period - high); end if;
+        cycles := cycles - 1;
+    end loop;
+end sub;
+
+sub ClViaCircuit(service: int16, a: int16, b: int16, c: int16, d: int16): (status: int16) is
+    status := -1;
+    if (viaCircuitReady == 0) or (a < 0) or (b < 0) or (c < 0) or (d < 0) then return; end if;
+    var mask := ViaPortMask(a);
+    var outputs := [0x6002 as [uint8]];
+    case service is
+        when 1:
+            if (mask == 0) or (b > 1) or (c != 0) or (d != 0) then return; end if;
+            if b == 1 then bw_digital_write(a as int32, 0); end if;
+            bw_pin_mode(a as int32, b as int32);
+            status := 0;
+        when 2:
+            if ((outputs & mask) == 0) or (b > 1) or (c != 0) or (d != 0) then return; end if;
+            bw_digital_write(a as int32, b as int32);
+            status := 0;
+        when 3:
+            if (mask == 0) or (b != 0) or (c != 0) or (d != 0) then return; end if;
+            status := bw_digital_read(a as int32) as int16;
+        when 4:
+            if (b == 0) and (c == 0) and (d == 0) then status := ViaWait(a); end if;
+        when 5:
+            if (c == 0) or (c > 255) or (a >= c * 2) or (b > 1) or (d != 0) then return; end if;
+            var stable := a % 2;
+            if b == stable then
+                status := stable;
+            elseif a / 2 + 1 == c then
+                status := b;
+            else
+                status := a + 2;
+            end if;
+        when 6:
+            if (outputs & mask) != 0 then status := ViaPwm(a, b, c, d); end if;
+        when 7:
+            if ((outputs & mask) != 0) and ((outputs & ViaPortMask(b)) != 0) and ((outputs & ViaPortMask(c)) != 0) then
+                status := ClGpioMotor(a as int32, b as int32, c as int32, d) as int16;
+            end if;
+    end case;
+end sub;

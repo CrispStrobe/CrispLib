@@ -11,7 +11,7 @@ qualification result names all three.
 | Pico/RP2040 firmware | CrispBASIC and ACK Pascal as flash UF2, and Cowgol as a native SRAM image. | All three L293D examples passed at 3.3 V GPIO logic. All five consumers also passed the [native Pico SPI and I²C device replays](#native-pico-i2c-and-spi). |
 | Arduino Uno firmware | CrispBASIC and Cowgol, linked with AVR GCC for ATmega328P | Both compiled L293D examples passed wired CPU simulation at 5 V GPIO logic. |
 | Z80 and CP/M | Native .COM images from ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal | All five L293D examples passed wired CPU simulation on a 7.3728 MHz Z80 with a 74HC374 latch at port 0x40. |
-| Eater 65C02 firmware | Cowgol 32 KiB ROM, 1 MHz CPU, W65C22 at $6000 | The compiled L293D example passed wired CPU simulation at 5 V GPIO logic. A stalled Timer 1 caused firmware to release the motor and report an error. |
+| Eater and G-Pascal 65C02 firmware | Native 32 KiB ROMs from all five languages, 1 MHz CPU, W65C22 at $6000 or $7FF0 | All five pass GPIO, button debounce, digital LED, LED PWM, and L293D control with Timer 1 fault recovery. [W65C22 builds and replay](w65c22-gpio-motor.md) |
 | Physical hardware | Target firmware and the board's electrical interface | The native examples below have simulator coverage. Physical-board qualification is deferred. |
 
 ## Build and replay native L293D firmware

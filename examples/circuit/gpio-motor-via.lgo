@@ -1,0 +1,129 @@
+; SPDX-License-Identifier: MIT
+to check.via :service :a :b :c :d :expected
+  if notequalp (clcircuit :service :a :b :c :d) :expected [
+    make "released (clcircuit 7 10 9 8 0)
+    make "failed 1
+  ]
+end
+
+to qualify.inputs
+  make "packed 1
+  check.via 3 23 0 0 0 -1
+  if equalp :failed 1 [print "VIA-ERROR-2 stop]
+  check.via 1 13 2 0 0 -1
+  if equalp :failed 1 [print "VIA-ERROR-3 stop]
+  check.via 1 13 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-4 stop]
+  check.via 3 13 0 0 0 1
+  if equalp :failed 1 [print "VIA-ERROR-5 stop]
+  check.via 1 11 1 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-6 stop]
+  check.via 2 11 1 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-7 stop]
+  check.via 3 11 0 0 0 1
+  if equalp :failed 1 [print "VIA-ERROR-8 stop]
+  check.via 4 20 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-9 stop]
+  check.via 2 11 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-10 stop]
+  check.via 1 12 1 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-11 stop]
+  check.via 2 12 1 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-12 stop]
+  check.via 4 30 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-13 stop]
+  make "sample (clcircuit 3 13 0 0 0)
+  if notequalp :sample 0 [print "VIA-ERROR-14-INPUT stop]
+  make "packed (clcircuit 5 :packed :sample 3 0)
+  if notequalp :packed 3 [print "VIA-ERROR-14-DEBOUNCE stop]
+  check.via 4 20 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-15 stop]
+  make "sample (clcircuit 3 13 0 0 0)
+  if notequalp :sample 0 [print "VIA-ERROR-16-INPUT stop]
+  make "packed (clcircuit 5 :packed :sample 3 0)
+  if notequalp :packed 5 [print "VIA-ERROR-16-DEBOUNCE stop]
+  check.via 4 20 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-17 stop]
+  make "sample (clcircuit 3 13 0 0 0)
+  if notequalp :sample 0 [print "VIA-ERROR-18-INPUT stop]
+  make "packed (clcircuit 5 :packed :sample 3 0)
+  if notequalp :packed 0 [print "VIA-ERROR-18-DEBOUNCE stop]
+  check.via 2 12 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-19 stop]
+  check.via 4 30 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-20 stop]
+  make "sample (clcircuit 3 13 0 0 0)
+  if notequalp :sample 1 [print "VIA-ERROR-21-INPUT stop]
+  make "packed (clcircuit 5 :packed :sample 3 0)
+  if notequalp :packed 2 [print "VIA-ERROR-21-DEBOUNCE stop]
+  check.via 4 20 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-22 stop]
+  make "sample (clcircuit 3 13 0 0 0)
+  if notequalp :sample 1 [print "VIA-ERROR-23-INPUT stop]
+  make "packed (clcircuit 5 :packed :sample 3 0)
+  if notequalp :packed 4 [print "VIA-ERROR-23-DEBOUNCE stop]
+  check.via 4 20 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-24 stop]
+  make "sample (clcircuit 3 13 0 0 0)
+  if notequalp :sample 1 [print "VIA-ERROR-25-INPUT stop]
+  make "packed (clcircuit 5 :packed :sample 3 0)
+  if notequalp :packed 1 [print "VIA-ERROR-25-DEBOUNCE stop]
+  make "stage 1
+end
+
+to qualify.pwm
+  check.via 6 13 25 80 3 -1
+  if equalp :failed 1 [print "VIA-ERROR-26 stop]
+  check.via 6 11 25 80 3 0
+  if equalp :failed 1 [print "VIA-ERROR-27 stop]
+  check.via 6 11 0 20 1 0
+  if equalp :failed 1 [print "VIA-ERROR-28 stop]
+  check.via 6 11 100 20 2 0
+  if equalp :failed 1 [print "VIA-ERROR-29 stop]
+  check.via 3 11 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-30 stop]
+  make "stage 2
+end
+
+to qualify.motor
+  check.via 7 10 9 8 1 -1
+  if equalp :failed 1 [print "VIA-ERROR-31 stop]
+  check.via 1 10 1 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-32 stop]
+  check.via 1 9 1 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-33 stop]
+  check.via 1 8 1 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-34 stop]
+  check.via 7 10 9 9 1 -1
+  if equalp :failed 1 [print "VIA-ERROR-35 stop]
+  check.via 7 10 9 8 1 0
+  if equalp :failed 1 [print "VIA-ERROR-36 stop]
+  check.via 7 10 9 8 4 -1
+  if equalp :failed 1 [print "VIA-ERROR-37 stop]
+  check.via 4 200 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-38 stop]
+  check.via 7 10 9 8 0 0
+  if equalp :failed 1 [print "VIA-ERROR-39 stop]
+  check.via 4 20 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-40 stop]
+  check.via 7 10 9 8 2 0
+  if equalp :failed 1 [print "VIA-ERROR-41 stop]
+  check.via 4 220 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-42 stop]
+  check.via 7 10 9 8 3 0
+  if equalp :failed 1 [print "VIA-ERROR-43 stop]
+  check.via 4 80 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-44 stop]
+  check.via 7 10 9 8 0 0
+  if equalp :failed 1 [print "VIA-ERROR-45 stop]
+  check.via 3 10 0 0 0 0
+  if equalp :failed 1 [print "VIA-ERROR-46 stop]
+  make "stage 3
+end
+
+make "failed 0
+make "stage 0
+qualify.inputs
+if equalp :stage 1 [qualify.pwm]
+if equalp :stage 2 [qualify.motor]
+if equalp :stage 3 [print "VIA-OK]

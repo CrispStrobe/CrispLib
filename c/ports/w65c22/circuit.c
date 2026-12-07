@@ -1,0 +1,150 @@
+/* SPDX-License-Identifier: MIT */
+#include <limits.h>
+#include <crisp/circuit.h>
+#include <crisp/gpio.h>
+#include <crisp/w65c22_circuit.h>
+
+#ifndef CRISP_VIA_BASE
+#define CRISP_VIA_BASE 0x6000U
+#endif
+#define VIA(register) (*(volatile unsigned char *)(CRISP_VIA_BASE + (register)))
+#define PORT_B VIA(0)
+#define DIRECTION_B VIA(2)
+#define TIMER_LOW VIA(4)
+#define TIMER_HIGH VIA(5)
+#define AUXILIARY VIA(11)
+#define INTERRUPT_FLAGS VIA(13)
+#define INTERRUPT_ENABLE VIA(14)
+#define TIMER_FLAG 0x40
+
+static unsigned char latch;
+static int ready;
+
+int crisp_w65c22_circuit_init(void)
+{
+    if (!ready) {
+        DIRECTION_B = 0;
+        latch = 0;
+        PORT_B = latch;
+        /* Continuous T1, no PB7 takeover, and live input reads on port B. */
+        AUXILIARY = (AUXILIARY & 0x7d) | TIMER_FLAG;
+        INTERRUPT_ENABLE = TIMER_FLAG;
+        ready = 1;
+    }
+    return 0;
+}
+
+static unsigned char mask_for(int pin)
+{
+    return pin < 8 || pin > 15 ? 0 : (unsigned char)(1U << (pin - 8));
+}
+
+static int is_output(unsigned char mask)
+{
+    return (DIRECTION_B & mask) != 0;
+}
+
+static void drive(unsigned char mask, int high)
+{
+    if (high)
+        latch |= mask;
+    else
+        latch &= (unsigned char)~mask;
+    PORT_B = latch;
+}
+
+static int wait_ms(int milliseconds)
+{
+    if (!milliseconds)
+        return 0;
+    /* In free-run mode the period is latch + two PHI2 cycles. */
+    TIMER_LOW = 0xe6;
+    TIMER_HIGH = 3;
+    while (milliseconds--) {
+        unsigned char polls = 255;
+        while (!(INTERRUPT_FLAGS & TIMER_FLAG)) {
+            if (--polls == 0)
+                return -2;
+        }
+        INTERRUPT_FLAGS = TIMER_FLAG;
+    }
+    return 0;
+}
+
+static int pwm(unsigned char mask, int duty, int period, int cycles)
+{
+    int high = crisp_gpio_pwm_on_ms(period, duty);
+    int status = 0;
+    if (high < 0 || !is_output(mask) || cycles < 1 || cycles > 32767 / period)
+        return -1;
+    if (high == 0 || high == period) {
+        drive(mask, high != 0);
+        status = wait_ms(period * cycles);
+    } else {
+        while (cycles-- && !status) {
+            drive(mask, 1);
+            status = wait_ms(high);
+            drive(mask, 0);
+            if (!status)
+                status = wait_ms(period - high);
+        }
+    }
+    drive(mask, 0);
+    return status;
+}
+
+static int motor(unsigned char enable, unsigned char first, unsigned char second, int command)
+{
+    int levels = crisp_motor_levels(command);
+    unsigned char directions = 0;
+    if (levels < 0 || enable == first || enable == second || first == second ||
+        !is_output(enable) || !is_output(first) || !is_output(second))
+        return -1;
+    if (levels & 2) directions |= first;
+    if (levels & 1) directions |= second;
+    drive(enable, 0);
+    latch = (latch & (unsigned char)~(first | second)) | directions;
+    PORT_B = latch;
+    if (levels & 4)
+        drive(enable, 1);
+    return 0;
+}
+
+int clcircuit(int service, int a, int b, int c, int d)
+{
+    unsigned char mask;
+    if (!ready || a < 0 || b < 0 || c < 0 || d < 0)
+        return -1;
+#if INT_MAX > 32767
+    if (a > 32767 || b > 32767 || c > 32767 || d > 32767)
+        return -1;
+#endif
+    mask = mask_for(a);
+    switch (service) {
+    case CL_CIRCUIT_MODE:
+        if (!mask || b > 1 || c || d) return -1;
+        if (b) {
+            drive(mask, 0);
+            DIRECTION_B |= mask;
+        } else {
+            DIRECTION_B &= (unsigned char)~mask;
+        }
+        return 0;
+    case CL_CIRCUIT_WRITE:
+        if (!is_output(mask) || b > 1 || c || d) return -1;
+        drive(mask, b);
+        return 0;
+    case CL_CIRCUIT_READ:
+        return !mask || b || c || d ? -1 : (PORT_B & mask) != 0;
+    case CL_CIRCUIT_WAIT:
+        return b || c || d ? -1 : wait_ms(a);
+    case CL_CIRCUIT_DEBOUNCE:
+        return d ? -1 : crisp_gpio_debounce(a, b, c);
+    case CL_CIRCUIT_PWM:
+        return pwm(mask, b, c, d);
+    case CL_CIRCUIT_MOTOR:
+        return motor(mask, mask_for(b), mask_for(c), d);
+    default:
+        return -1;
+    }
+}

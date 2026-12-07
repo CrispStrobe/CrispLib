@@ -102,6 +102,11 @@ Native Pico GPIO, button debounce, LED PWM, and L293D motor control run
 as UF2 firmware in the wired RP2040 simulator in all five languages.
 [Build commands, wiring, APIs, and source](docs/pico-gpio-motor.md)
 
+The 1 MHz W65C02 and W65C22 replay qualifies native GPIO, push-button
+debounce, a digital LED, LED PWM, and L293D motor control in all five
+languages across the Eater and G-Pascal memory maps.
+[65C02 wiring, API, source, and ROM builds](docs/w65c22-gpio-motor.md)
+
 The TCS34725, INA219, MPU6050, VEML7700, and SGP30 expose raw sensor
 snapshots to all five consumers. Their guide includes the native Pico
 firmware, Uno Circuit examples, field units, and source locations.
