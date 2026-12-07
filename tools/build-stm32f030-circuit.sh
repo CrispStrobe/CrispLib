@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -43,6 +43,11 @@ work=$(mktemp -d "$out/$device-build.XXXXXXXX")
 cd "$work"
 
 case "$scenario" in
+    i2c-peripherals)
+        example_define=-DCRISP_I2C_PERIPHERALS_EXAMPLE
+        set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" \
+            "$core/i2c_peripherals.c"
+        ;;
     spi-sensors)
         example_define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
         set -- "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"

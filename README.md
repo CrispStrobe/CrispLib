@@ -143,8 +143,12 @@ The STM32F030 GPIO bench also runs native button debounce, a digital LED
 and LED PWM, L293D motor control, and servo pulses in all five languages.
 [STM32F030 GPIO, motor, and servo guide](docs/stm32f030-gpio-motor.md)
 
-The STM32G030C6 profile runs both native benches from all five consumers.
+The STM32G030C6 profile also runs both SPI and GPIO benches from all five consumers.
 [STM32G030 wiring, language examples, and firmware builds](docs/stm32g030-circuit.md)
+
+The STM32F030 and STM32G030 I²C benches run the HD44780, PCF8574, DS3231,
+MCP4725, and AT24C02 in all five native languages.
+[STM32 I²C wiring, LCD API, and language examples](docs/stm32-i2c-peripherals.md)
 
 The native Pico BMP280 and servo example uses fixed-point sensor
 compensation and timed GPIO pulses in all five firmware consumers.

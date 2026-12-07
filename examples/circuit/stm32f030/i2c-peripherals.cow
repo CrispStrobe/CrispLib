@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+
+sub Check(got: int16, want: int16) is
+    if got != want then
+        bw_print_text("I2C ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+sub LcdText(row: int16, column: int16, text: [uint8]) is
+    Check(ClCircuit(11, row, column, 0, 0), 0);
+    while [text] != 0 loop
+        Check(ClCircuit(12, [text] as int16, 0, 0, 0), 0);
+        text := @next text;
+    end loop;
+end sub;
+
+var status := ClCircuit(9, 0, 1, 32, 251);
+if status == -2 then
+    bw_print_text("I2C TIMEOUT");
+    Check(ClCircuit(4, 5, 0, 0, 0), 0);
+    status := ClCircuit(9, 0, 1, 32, 251);
+end if;
+if status == -2 then
+    bw_print_text("I2C HELD");
+    Exit();
+end if;
+Check(status, 0);
+Check(ClCircuit(8, 0, 1, 32, 0), 251);
+Check(ClCircuit(8, 0, 1, 33, 0), -3);
+Check(ClCircuit(10, 0, 1, 39, 1), 0);
+Check(ClCircuit(13, 0, 0, 0, 0), 0);
+LcdText(0, 0, "CRISP");
+LcdText(1, 2, "OK");
+Check(ClCircuit(16, 0, 1, 0, 12), 0);
+Check(ClCircuit(14, 0, 1, 0, 0), 0);
+Check(ClCircuit(15, 0, 0, 0, 0), 12);
+Check(ClCircuit(17, 0, 1, 1, 0), 471);
+Check(ClCircuit(18, 0, 1, 97, 3072), 0);
+Check(ClCircuit(19, 0, 1, 97, 0), 3072);
+Check(ClCircuit(21, 1, 80, 255, 195), 0);
+Check(ClCircuit(20, 1, 80, 255, 0), 195);
+Check(ClCircuit(21, 1, 81, 255, 166), 0);
+Check(ClCircuit(20, 1, 81, 255, 0), 255);
+bw_print_text("I2C OK");

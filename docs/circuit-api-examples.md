@@ -49,6 +49,8 @@ byte. [SPI helpers](../bindings/basic/spi-transfer.bas) use frames selected by
 
 ## Writing text to the HD44780
 
+For native F030 and G030 firmware, see the [STM32 LCD API and five language examples](stm32-i2c-peripherals.md#write-text-in-each-language).
+
 In **Circuit → Examples → CrispLib HD44780**, the CrispBASIC lesson positions
 the cursor and calls [`FNcllcdtext`](../bindings/basic/hd44780.bas) with a
 string. The ACK EM BASIC lesson sets `TEXT$`, `ROW%`, and `COLUMN%` and calls

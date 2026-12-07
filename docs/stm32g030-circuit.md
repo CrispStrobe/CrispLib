@@ -11,7 +11,7 @@ flash image.
 | GPIO, motor and servo | Press and release the button. The LED changes duty cycle, the L293D drives the motor in both directions, and the servo visits both endpoints. | [GPIO, debounce, LED PWM, L293D and servo guide](stm32f030-gpio-motor.md) |
 | SPI and I²C | Run the firmware to update the MAX7219 matrix and SSD1306 display and read the MCP3008, BH1750 and AS5600. | [SPI and I²C guide](stm32f030-spi-sensors.md) |
 
-The two benches share the F030 pin assignments and language APIs. The
+The GPIO and SPI/I²C benches share the F030 pin assignments and language APIs. The
 GPIO bench uses PA2–PA7. The sensor bench uses PA0/PA1 for I²C and
 PA2–PA6 for SPI. PA9 is USART1 TX at 115200 baud on both benches. Each
 fixture has its own wiring and firmware.
@@ -23,6 +23,8 @@ exposes the GPIO and USART pins used here. Physical G030 board testing is
 pending. [Shared port registers](../c/ports/stm32f030/stm32-registers.h) ·
 [ST datasheet DS12991](https://www.st.com/resource/en/datasheet/stm32g030f6.pdf) ·
 [ST reference manual RM0454](https://www.st.com/resource/en/reference_manual/rm0454-stm32g0x0-advanced-armbased-32-bit-mcus-stmicroelectronics.pdf)
+
+See the [character LCD and I²C guide](stm32-i2c-peripherals.md) for a third bench covering the HD44780, expander, clock, DAC and EEPROM.
 
 ## Build and replay
 
