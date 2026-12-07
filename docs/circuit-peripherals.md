@@ -77,9 +77,12 @@ The LCD adapter assumes PCF8574 P0=RS, P1=R/W, P2=E, P3=active-high
 backlight, and P4–P7=D4–D7. It waits between commands and drives the
 enable strobe explicitly. The saved fixture powers the display's backlight
 independently. The simulator transport supports single-controller I²C with
-a bounded wait for SCL to rise. Combined transfers carry up to two write
-bytes and eight read bytes with a repeated START between directions. The
-controller ACKs intermediate read bytes and NACKs the final byte.
+a bounded wait for SCL to rise. Combined transfers carry up to three
+write bytes and fifteen read bytes with a repeated START between
+directions. The Pico GPIO transport can also handle larger frames.
+In the BASIC host, a three-byte write appends a zero to the two
+packed bytes. The controller ACKs intermediate read bytes and
+NACKs the final byte.
 
 ## RTC, DAC, EEPROM, matrix, and ADC
 
