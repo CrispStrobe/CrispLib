@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "gpio-motor.coh";
+include "via-timer.coh";
+
+const EN := 10; # PB2
+const IN1 := 9; # PB1
+const IN2 := 8; # PB0
+
+sub Check(status: int8) is
+    if status != 0 then
+        var released := ClGpioMotor(EN, IN1, IN2, 0);
+        bw_print_text("MOTOR ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClGpioMotorInit(EN, IN1, IN2));
+ClViaTimerInit();
+Check(ClGpioMotor(EN, IN1, IN2, 1));
+Check(ClViaWait(200));
+Check(ClGpioMotor(EN, IN1, IN2, 0));
+Check(ClViaWait(20));
+Check(ClGpioMotor(EN, IN1, IN2, 2));
+Check(ClViaWait(220));
+Check(ClGpioMotor(EN, IN1, IN2, 3));
+Check(ClViaWait(80));
+Check(ClGpioMotor(EN, IN1, IN2, 0));
+bw_print_text("MOTOR OK");

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+# Requires the target's Brickwright digital GPIO binding.
+include "brickwright.coh";
+
+sub ClGpioMotorInit(enable: int32, a: int32, b: int32): (status: int8) is
+    status := -1;
+    if (enable == a) or (enable == b) or (a == b) then
+        return;
+    end if;
+    bw_digital_write(enable, 0);
+    bw_digital_write(a, 0);
+    bw_digital_write(b, 0);
+    bw_pin_mode(enable, 1);
+    bw_pin_mode(a, 1);
+    bw_pin_mode(b, 1);
+    status := 0;
+end sub;
+
+sub ClGpioMotor(enable: int32, a: int32, b: int32, command: int16): (status: int8) is
+    status := -1;
+    if (command < 0) or (command > 3) then
+        return;
+    end if;
+    if (enable == a) or (enable == b) or (a == b) then
+        return;
+    end if;
+    var first: int32 := 0;
+    var second: int32 := 0;
+    if command == 1 then first := 1; end if;
+    if command == 2 then second := 1; end if;
+    bw_digital_write(enable, 0);
+    bw_digital_write(a, first);
+    bw_digital_write(b, second);
+    if command != 0 then bw_digital_write(enable, 1); end if;
+    status := 0;
+end sub;

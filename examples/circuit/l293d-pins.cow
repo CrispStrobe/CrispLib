@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "gpio-motor.coh";
+
+# Numeric pins are GP9/GP4/GP5 on Pico and D9/D4/D5 on Uno.
+const EN := 9;
+const IN1 := 4;
+const IN2 := 5;
+
+sub Check(status: int8) is
+    if status != 0 then
+        bw_print_text("MOTOR ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClGpioMotorInit(EN, IN1, IN2));
+Check(ClGpioMotor(EN, IN1, IN2, 1));
+bw_delay(200);
+Check(ClGpioMotor(EN, IN1, IN2, 0));
+bw_delay(20);
+Check(ClGpioMotor(EN, IN1, IN2, 2));
+bw_delay(220);
+Check(ClGpioMotor(EN, IN1, IN2, 3));
+bw_delay(80);
+Check(ClGpioMotor(EN, IN1, IN2, 0));
+bw_digital_write(13, 0);
+bw_pin_mode(13, 1);
+bw_digital_write(13, 1);
+bw_print_text("MOTOR OK");
