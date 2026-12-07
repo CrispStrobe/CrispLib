@@ -17,6 +17,7 @@ lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 examples=$lib/examples/circuit/via-i2c
 port=$lib/c/ports/w65c22
 core=$lib/c/core
+cowgol_host_cc=${COWGOL_HOST_CC:-cc}
 program=${2:-peripherals}
 mkdir -p "$1"
 cd "$1"
@@ -39,10 +40,12 @@ case "$program" in
         exit 2
         ;;
 esac
-set -- "$port/i2c.c" "$core/i2c_gpio.c" "$@"
+set -- "$port/i2c.c" "$@"
+"$cowgol_host_cc" -E -P -x assembler-with-cpp -DCRISP_VIA_ACK_T2 -DCRISP_VIA_BASE=0x7ff0 \
+    "$port/i2c-transfer.S" -o i2c-transfer-ack.s
 ack_via() {
-    "$ACK" -m./via65c02 -ansi -O2 -DCRISP_VIA_BASE=0x7ff0 -DCRISP_VIA_ACK_T2 -DCRISP_I2C_GPIO_CPU_PACES_PINS \
-        -I"$lib/include" "$@" "$port/t2-gpascal.s"
+    "$ACK" -m./via65c02 -ansi -O2 -DCRISP_VIA_BASE=0x7ff0 -DCRISP_VIA_ACK_T2 -DCRISP_VIA_FAST_I2C \
+        -I"$lib/include" "$@" "$port/t2-gpascal.s" i2c-transfer-ack.s
 }
 ack_via -.bas -DCRISP_W65C22_I2C "$examples/$program-ack.bas" \
     "$lib/examples/circuit/via-ack-basic-console.c" "$port/ack-basic.c" "$@" -o "$out/ack-basic.rom"
@@ -56,13 +59,13 @@ fi
 "$CRISPBASIC" compile "$examples/$program.bas" --target eater6502 \
     --allow-crisplib-circuit --emit-c -o crispbasic.c
 "$LOGOC" --target c89 "$examples/$program.lgo" -o logo.c
-cowgol_host_cc=${COWGOL_HOST_CC:-cc}
 python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$program.cow" \
     --bootstrap-cc "$cowgol_host_cc" --cc "$cowgol_host_cc" --profile embedded-console \
     --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o cowgol.c
 for language in crispbasic logo cowgol; do
     "$MOS_EATER_CLANG" -Os -I"$lib" -I"$lib/include" -Dmain=crisp_i2c_program \
         -c "$language.c" -o "$language.o"
-    "$MOS_EATER_CLANG" -Os -I"$lib/include" "$language.o" "$examples/main.c" \
+    "$MOS_EATER_CLANG" -Os -I"$lib/include" -DCRISP_VIA_FAST_I2C -DCRISP_VIA_BASE=0x6000 \
+        "$language.o" "$examples/main.c" "$port/i2c-transfer.S" \
         "$lib/examples/circuit/via-llvm-mos-console.c" "$@" -o "$out/$language.rom"
 done

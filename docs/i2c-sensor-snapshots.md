@@ -104,11 +104,11 @@ translation for the modeled SGP30. A bare SGP30 requires a nominal
 [W65C22 datasheet](https://www.westerndesigncenter.com/wdc/documentation/w65c22.pdf) ·
 [SGP30 datasheet](https://sensirion.com/file/datasheet_sgp30)
 
-The simulator verifies the VEML7700's register transactions. The
-measured VIA clock periods ranged from about 2.6 to 12.4 ms during
-VEML7700 reads. Its 10 kHz minimum calls for a clock period of 100 µs
-or less, so a physical VEML7700 requires a faster bus. Physical
-testing for this batch is deferred.
+The wired Brickwright replay measured VEML7700 clock periods of
+45–91 µs (about 11.0–22.2 kHz) across both VIA maps and all five ROMs.
+That range meets the device's 10 kHz minimum. The replay checks
+configuration writes, register reads, and clocks across byte boundaries.
+Physical-board testing is deferred.
 [VEML7700 datasheet](https://www.vishay.com/docs/84286/veml7700.pdf)
 
 | Consumer | Native 65C02 source | Initialization and sensor calls |
@@ -156,4 +156,4 @@ The verifier decodes the I²C traffic, checks the programmed conversion
 delays, and replays incorrect chip ID, pending conversion, and separate
 corruptions of the two SGP30 CRC octets. It also checks that the controller
 releases both lines after each fault.
-[Brickwright verification and ROM hashes](https://github.com/CrispStrobe/brickwright/blob/e52ec048a46ed160ec80bb6586ebc0785c1794b8/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-65c02-sensor-snapshots)
+[Brickwright verification and ROM hashes](https://github.com/CrispStrobe/brickwright/blob/a0adf97258d37a9dc7f41d4c5751d766dcfdef65/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-65c02-sensor-snapshots)
