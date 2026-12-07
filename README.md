@@ -107,6 +107,11 @@ debounce, a digital LED, LED PWM, and L293D motor control in all five
 languages across the Eater and G-Pascal memory maps.
 [65C02 wiring, API, source, and ROM builds](docs/w65c22-gpio-motor.md)
 
+The W65C22 I²C provider adds native access to PCF8574, HD44780,
+DS3231, MCP4725, and AT24C02. The guide links the five language
+examples and the Brickwright wire-level replay.
+[65C02 I²C wiring, APIs, source, and ROM builds](docs/w65c22-i2c.md)
+
 The TCS34725, INA219, MPU6050, VEML7700, and SGP30 expose raw sensor
 snapshots to all five consumers. Their guide includes the native Pico
 firmware, Uno Circuit examples, field units, and source locations.

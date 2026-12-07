@@ -116,7 +116,7 @@ five L293D guide programs also run in the same wired Circuit.
 | Pico/RP2040 and RP2350 | All five consumers qualify native GPIO, button debounce, LED PWM and L293D drive, coast and brake on RP2040. They exercise PCF8574, HD44780, DS3231, MCP4725, AT24C02, BH1750, AS5600, and SSD1306 over I²C, plus MAX7219 and MCP3008 over GPIO SPI. All five also use fixed-point BMP280 compensation and 20 ms servo frames. | Qualify additional devices and RP2350. |
 | Z80/CP/M | All five languages drive the solved L293D and motor through a 74HC374 at port 0x40 on a 7.3728 MHz Z80. | Qualify other explicit board maps. Add input and clock primitives before admitting buses or timed sensors. |
 | AVR and Arduino | The wired Uno host matrix is complete. Native CrispBASIC and Cowgol L293D firmware pass on the simulated Uno ATmega328P. | Qualify standalone firmware for the other consumers and AVR profiles. |
-| 6502 and 65C02 | All five consumers run native GPIO, a button, digital LED, LED PWM, and L293D motor control through a 1 MHz W65C22. CrispBASIC, CrispLogo, and Cowgol use Eater $6000. ACK EM BASIC and ACK Pascal use G-Pascal $7FF0. All five release the outputs on Timer 1 faults. | Add VIA bus primitives, then qualify I²C/SPI parts and additional pinned VIA maps. |
+| 6502 and 65C02 | All five consumers run native GPIO, a button, digital LED, LED PWM, and L293D motor control through a 1 MHz W65C22. CrispBASIC, CrispLogo, and Cowgol use Eater $6000. ACK EM BASIC and ACK Pascal use G-Pascal $7FF0. All five release the outputs on Timer 1 faults. The VIA I²C provider exercises PCF8574, HD44780, DS3231, MCP4725, and AT24C02. | Qualify VIA SPI and the next I²C devices, then cover additional pinned VIA maps. |
 | STM32, 8051/STC, ESP8266 and ESP32, nRF51/52, SAMD and newer MCU targets | Logical board profiles and CPU simulators are available on selected targets. | Build hardware bindings for each GPIO/timer implementation, and test transports through named CPU-backed circuits. |
 | 8080, x86, 68k, and other retro or hosted profiles | Platform ports use their own I/O device, bus timing and runtime ABI. | Add a hardware map or a separately named host bridge per deployment. Qualify linked binaries and pin behavior. |
 
@@ -125,7 +125,7 @@ add monotonic time and test cancellation or reset. Follow with I²C
 combined transfers, SPI mode 0 and capture. Replay the five consumers per
 supported board route, recording compiler, firmware image and engine pin.
 Physical measurements require the named boards and matching wired parts.
-[Platform notes and replay commands](docs/circuit-platforms.md) · [Native W65C22 GPIO and motor control](docs/w65c22-gpio-motor.md) · [Native Pico GPIO and motor control](docs/pico-gpio-motor.md) · [Native Pico I²C](docs/pico-i2c.md) · [Native Pico SPI and sensors](docs/pico-spi-sensors.md) · [Native Pico BMP280 and servo](docs/pico-bmp-servo.md)
+[Platform notes and replay commands](docs/circuit-platforms.md) · [Native W65C22 GPIO and motor control](docs/w65c22-gpio-motor.md) · [Native W65C22 I²C](docs/w65c22-i2c.md) · [Native Pico GPIO and motor control](docs/pico-gpio-motor.md) · [Native Pico I²C](docs/pico-i2c.md) · [Native Pico SPI and sensors](docs/pico-spi-sensors.md) · [Native Pico BMP280 and servo](docs/pico-bmp-servo.md)
 
 ### I²C sensor snapshots
 
