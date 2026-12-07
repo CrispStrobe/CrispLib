@@ -9,10 +9,21 @@ qualification result names all three.
 | Brickwright **Run in Circuit**, wired Uno | CrispBASIC browser interpreter, plus ACK EM BASIC, CrispLogo, Cowgol and ACK Pascal programs compiled to EM44 | The [Circuit qualification matrix](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) covers all five consumers. Device, wire and clock behavior are simulated. |
 | CrispBASIC named board target | Host WebAssembly with target-specific logical GPIO | Useful for checking pin names and scripts. Electrical circuits use Brickwright's Circuit host or a board simulator. [Named board targets](https://github.com/CrispStrobe/crispbasic/blob/main/BOARD-TARGETS.md) |
 | Pico/RP2040 firmware | CrispBASIC and ACK Pascal as flash UF2, and Cowgol as a native SRAM image. | All three L293D examples passed at 3.3 V GPIO logic. All five consumers also passed the [native Pico SPI and I²C device replays](#native-pico-i2c-and-spi). |
-| Arduino Uno firmware | CrispBASIC and Cowgol, linked with AVR GCC for ATmega328P | Both compiled L293D examples passed wired CPU simulation at 5 V GPIO logic. |
+| Uno R3 and classic Nano firmware | CrispBASIC, CrispLogo, and Cowgol linked with AVR GCC for the 16 MHz ATmega328P | All three pass native SPI and I²C on both board models. CrispBASIC and Cowgol also pass native Uno L293D. [Native Uno and Nano SPI and I²C](atmega328p-spi-sensors.md) |
 | Z80 and CP/M | Native .COM images from ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal | All five L293D examples passed wired CPU simulation on a 7.3728 MHz Z80 with a 74HC374 latch at port 0x40. |
 | Eater and G-Pascal 65C02 firmware | Native 32 KiB ROMs from all five languages, 1 MHz CPU, W65C22 at $6000 or $7FF0 | All five pass GPIO, button debounce, digital LED, LED PWM, L293D with Timer 1 fault recovery, and wired I²C and SPI peripherals. [GPIO and motor control](w65c22-gpio-motor.md) · [I²C peripherals](w65c22-i2c.md) · [Sensor snapshots](i2c-sensor-snapshots.md#native-w65c22-sensor-roms) · [SPI and I²C sensors](w65c22-spi-sensors.md) |
 | Physical hardware | Target firmware and the board's electrical interface | The native examples below have simulator coverage. Physical-board qualification is deferred. |
+
+## Where MAX7219, MCP3008, BH1750, AS5600, and SSD1306 run
+
+| Board | Coverage for all five peripherals |
+| --- | --- |
+| Raspberry Pi Pico / RP2040 | Native UF2 firmware in all five CrispLib consumers on the Pico wiring. Other RP2040 boards need the corresponding pin and power map. [Pico guide](pico-spi-sensors.md) |
+| Arduino Uno R3 | All five consumers through **Run in Circuit**. Native firmware in CrispBASIC, CrispLogo, and Cowgol. [AVR guide](atmega328p-spi-sensors.md) |
+| Classic Arduino Nano | Native firmware in CrispBASIC, CrispLogo, and Cowgol on the 16 MHz ATmega328P board. Nano-family boards with other chips require a separate target. [AVR guide](atmega328p-spi-sensors.md) |
+| Eater and G-Pascal 65C02 | All five consumers in native ROMs on the W65C22. [VIA guide](w65c22-spi-sensors.md) |
+| micro:bit, STM32, and STC89 | The five-peripheral CrispLib adapter and wired firmware replay remain open for these targets. |
+| Z80 / CP/M | The native qualification covers L293D motor output. SPI and I²C need a board-specific input and bus adapter. |
 
 ## Build and replay native L293D firmware
 

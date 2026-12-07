@@ -124,6 +124,11 @@ Native W65C22 ROMs drive MAX7219 and MCP3008 over SPI alongside
 BH1750, AS5600, and SSD1306 over I²C in all five languages.
 [W65C22 SPI and I²C wiring, APIs, source, and ROM builds](docs/w65c22-spi-sensors.md)
 
+Uno R3 and classic Nano also run these five devices as native ATmega328P
+firmware in CrispBASIC, CrispLogo, and Cowgol.
+[Uno and Nano wiring, source, and builds](docs/atmega328p-spi-sensors.md) ·
+[Board-by-board support](docs/circuit-platforms.md#where-max7219-mcp3008-bh1750-as5600-and-ssd1306-run)
+
 The native Pico BMP280 and servo example uses fixed-point sensor
 compensation and timed GPIO pulses in all five firmware consumers.
 [Pico BMP280 and servo wiring, API, and examples](docs/pico-bmp-servo.md)
