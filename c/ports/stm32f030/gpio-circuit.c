@@ -3,6 +3,9 @@
 #include <crisp/circuit.h>
 #include <crisp/circuit_devices.h>
 #include <crisp/gpio.h>
+#ifdef CRISP_L293D_EXAMPLE
+#include <crisp/l293d_circuit.h>
+#endif
 
 #include "stm32-registers.h"
 
@@ -135,6 +138,13 @@ int clcircuit(int service, int a, int b, int c, int d)
         return pulse_train(a, crisp_gpio_pwm_on_ms(c, b), c, d);
     case CL_CIRCUIT_MOTOR:
         return motor(a, b, c, d);
+#ifdef CRISP_L293D_EXAMPLE
+    case CL_CIRCUIT_L293D_BEGIN:
+        return d || !available(a) || !available(b) || !available(c) ?
+            -1 : crisp_l293d_begin(a, b, c);
+    case CL_CIRCUIT_L293D_COMMAND:
+        return c || d ? -1 : crisp_l293d_command(a, b);
+#endif
     case CL_CIRCUIT_SERVO:
         if (d || crisp_servo_duty(b) < 0 || c < 1 || c > 32767 / 20 || set_mode(a, 1))
             return -1;

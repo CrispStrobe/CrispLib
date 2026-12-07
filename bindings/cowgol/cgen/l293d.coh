@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+# Link the generated program with l293d_circuit.c and a Circuit provider.
+sub L293DBegin(enable: int16, input1: int16, input2: int16): (motor: int16) is
+    @asm "extern int crisp_l293d_begin(int, int, int);";
+    @asm motor, " = crisp_l293d_begin(", enable, ", ", input1, ", ", input2, ");";
+end sub;
+
+sub L293DForward(motor: int16): (status: int16) is
+    @asm "extern int crisp_l293d_forward(int);";
+    @asm status, " = crisp_l293d_forward(", motor, ");";
+end sub;
+
+sub L293DReverse(motor: int16): (status: int16) is
+    @asm "extern int crisp_l293d_reverse(int);";
+    @asm status, " = crisp_l293d_reverse(", motor, ");";
+end sub;
+
+sub L293DCoast(motor: int16): (status: int16) is
+    @asm "extern int crisp_l293d_coast(int);";
+    @asm status, " = crisp_l293d_coast(", motor, ");";
+end sub;
+
+sub L293DBrake(motor: int16): (status: int16) is
+    @asm "extern int crisp_l293d_brake(int);";
+    @asm status, " = crisp_l293d_brake(", motor, ");";
+end sub;

@@ -33,10 +33,10 @@ python3 tests/catalog/test-coverage.py
 ## Circuit peripherals for the five language consumers
 
 The [named peripheral API guide](docs/peripheral-apis.md) links to the TCS34725
-quick start and the STM32 HD44780 20×4 examples. Both have simulator coverage
-in all five languages. Apply this interface next to LCD text on the other
-native board providers, OLED drawing and explicit flush, and L293D direction,
-coast, and brake.
+quick start, the STM32 HD44780 20×4 examples, and the [STM32 L293D
+examples](docs/stm32-l293d.md). These have simulator coverage in all five
+languages. Next, carry the named LCD and motor operations to other native
+providers and add OLED drawing with an explicit flush.
 
 ### Inventory and scope
 

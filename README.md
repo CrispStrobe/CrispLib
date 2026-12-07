@@ -143,6 +143,10 @@ The STM32F030 GPIO bench also runs native button debounce, a digital LED
 and LED PWM, L293D motor control, and servo pulses in all five languages.
 [STM32F030 GPIO, motor, and servo guide](docs/stm32f030-gpio-motor.md)
 
+The STM32F030 and STM32G030 have dedicated L293D examples with a handle-based
+API in all five languages.
+[STM32 L293D wiring, named API, and examples](docs/stm32-l293d.md)
+
 The STM32G030C6 profile also runs both SPI and GPIO benches from all five consumers.
 [STM32G030 wiring, language examples, and firmware builds](docs/stm32g030-circuit.md)
 

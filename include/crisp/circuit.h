@@ -44,7 +44,9 @@ enum crisp_circuit_service {
     CL_CIRCUIT_SENSOR_READ,   /* scl*128+sda, address, sensor kind, 0 */
     CL_CIRCUIT_SENSOR_BYTE,   /* field, 0=low or 1=high, 0, 0 */
     CL_CIRCUIT_LCD_BEGIN,     /* scl*128+sda, address, geometry, backlight */
-    CL_CIRCUIT_LCD_STDOUT     /* 1=route stdout to LCD, 0=restore and return write status */
+    CL_CIRCUIT_LCD_STDOUT,    /* 1=route stdout to LCD, 0=restore and return write status */
+    CL_CIRCUIT_L293D_BEGIN,   /* enable, input1, input2, 0 -> motor handle */
+    CL_CIRCUIT_L293D_COMMAND  /* motor handle, command, 0, 0 */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

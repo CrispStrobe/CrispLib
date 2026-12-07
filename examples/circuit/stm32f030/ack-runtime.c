@@ -36,6 +36,8 @@ void clreport(int status)
         fault[14] = '0' - status;
         line = fault;
     }
+#elif defined(CRISP_L293D_EXAMPLE)
+    const char *line = status ? "MOTOR ERROR\n" : "MOTOR OK\n";
 #elif defined(CRISP_LCD20_EXAMPLE)
     const char *line = status ? "LCD ERROR\n" : "LCD OK\n";
 #elif defined(CRISP_I2C_PERIPHERALS_EXAMPLE)
@@ -75,6 +77,24 @@ void clblcdprint(int *status, const struct ack_basic_string *const *message)
 {
     const struct ack_basic_string *value = *message;
     *status = value ? crisp_lcd_write(value->text, value->length) : -1;
+}
+#endif
+
+#ifdef CRISP_L293D_EXAMPLE
+#include <crisp/circuit.h>
+#include <crisp/l293d_circuit.h>
+
+void clbl293dbegin(int *motor, const int *input2, const int *input1, const int *enable)
+{
+    *motor = crisp_l293d_begin(*enable, *input1, *input2);
+}
+void clbl293dforward(int *status, const int *motor) { *status = crisp_l293d_forward(*motor); }
+void clbl293dreverse(int *status, const int *motor) { *status = crisp_l293d_reverse(*motor); }
+void clbl293dcoast(int *status, const int *motor) { *status = crisp_l293d_coast(*motor); }
+void clbl293dbrake(int *status, const int *motor) { *status = crisp_l293d_brake(*motor); }
+void clbl293dwait(int *status, const int *milliseconds)
+{
+    *status = clcircuit(CL_CIRCUIT_WAIT, *milliseconds, 0, 0, 0);
 }
 #endif
 

@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -62,6 +62,10 @@ case "$scenario" in
     spi-sensors)
         example_define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
         set -- "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
+        ;;
+    l293d)
+        example_define=-DCRISP_L293D_EXAMPLE
+        set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/circuit_devices.c" "$core/l293d_circuit.c"
         ;;
     gpio-motor)
         example_define=-DCRISP_GPIO_MOTOR_EXAMPLE
@@ -129,6 +133,7 @@ ack_device=
 case "$scenario" in
     tcs34725) device_api=$core/tcs34725_circuit.c ;;
     lcd20) device_api=$core/lcd_circuit.c ;;
+    l293d) device_api=$core/l293d_circuit.c ;;
     *) device_api= ;;
 esac
 if [ -n "$device_api" ]; then
