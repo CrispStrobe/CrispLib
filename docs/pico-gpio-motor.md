@@ -59,6 +59,8 @@ Mode, write, wait, PWM and motor return 0 on success.
 [L293D commands and implementation](l293d.md) ·
 [Pico GPIO implementation](../c/ports/rp2040/gpio_circuit.c)
 
+For a motor-only program, use the [named Pico L293D API](pico-l293d.md).
+
 ## Build and replay
 
 Follow the [Pico SDK or ACK build commands](pico-i2c.md#build-with-pico-sdk).

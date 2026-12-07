@@ -1,0 +1,42 @@
+; SPDX-License-Identifier: MIT
+to l293d.begin :enable :input1 :input2
+  output (clcircuit 41 :enable :input1 :input2 0)
+end
+
+to l293d.forward :motor
+  output (clcircuit 42 :motor 1 0 0)
+end
+
+to l293d.reverse :motor
+  output (clcircuit 42 :motor 2 0 0)
+end
+
+to l293d.coast :motor
+  output (clcircuit 42 :motor 0 0 0)
+end
+
+to l293d.brake :motor
+  output (clcircuit 42 :motor 3 0 0)
+end
+
+to wait.ms :duration
+  output (clcircuit 4 :duration 0 0 0)
+end
+
+to example
+  make "motor (l293d.begin 9 4 5)
+  if :motor < 0 [print "MOTOR-ERROR stop]
+  if notequalp (wait.ms 40) 0 [print "MOTOR-ERROR stop]
+  if notequalp (l293d.forward :motor) 0 [print "MOTOR-ERROR stop]
+  if notequalp (wait.ms 250) 0 [print "MOTOR-ERROR stop]
+  if notequalp (l293d.coast :motor) 0 [print "MOTOR-ERROR stop]
+  if notequalp (wait.ms 160) 0 [print "MOTOR-ERROR stop]
+  if notequalp (l293d.reverse :motor) 0 [print "MOTOR-ERROR stop]
+  if notequalp (wait.ms 260) 0 [print "MOTOR-ERROR stop]
+  if notequalp (l293d.brake :motor) 0 [print "MOTOR-ERROR stop]
+  if notequalp (wait.ms 120) 0 [print "MOTOR-ERROR stop]
+  if notequalp (l293d.coast :motor) 0 [print "MOTOR-ERROR stop]
+  print "MOTOR-OK
+end
+
+example

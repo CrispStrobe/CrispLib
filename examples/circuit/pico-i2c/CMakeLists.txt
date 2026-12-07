@@ -12,6 +12,7 @@ get_filename_component(CRISPLIB "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 add_executable(crisplib_pico_i2c main.c "${PROGRAM_C}"
     "${CRISPLIB}/c/core/circuit_devices.c"
     "${CRISPLIB}/c/core/gpio.c"
+    "${CRISPLIB}/c/core/l293d_circuit.c"
     "${CRISPLIB}/c/core/spi_peripherals.c"
     "${CRISPLIB}/c/core/i2c_gpio.c"
     "${CRISPLIB}/c/core/pcf8574.c"
@@ -24,7 +25,7 @@ add_executable(crisplib_pico_i2c main.c "${PROGRAM_C}"
     "${CRISPLIB}/c/ports/rp2040/servo.c"
     "${CRISPLIB}/c/ports/rp2040/i2c_circuit.c")
 set_source_files_properties("${PROGRAM_C}" PROPERTIES COMPILE_DEFINITIONS "main=crisp_i2c_program")
-target_compile_definitions(crisplib_pico_i2c PRIVATE CRISP_BMP280_FIXED32=1)
+target_compile_definitions(crisplib_pico_i2c PRIVATE CRISP_BMP280_FIXED32=1 CRISP_RP2040_L293D=1)
 if(CIRCUIT_GPIO_ONLY)
     target_compile_definitions(crisplib_pico_i2c PRIVATE CRISP_CIRCUIT_GPIO_ONLY=1)
 endif()

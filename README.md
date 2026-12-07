@@ -102,6 +102,8 @@ and SSD1306. The same five firmware consumers pass the wired replay.
 Native Pico GPIO, button debounce, LED PWM, and L293D motor control run
 as UF2 firmware in the wired RP2040 simulator in all five languages.
 [Build commands, wiring, APIs, and source](docs/pico-gpio-motor.md)
+The Pico also has dedicated L293D examples with named operations.
+[Pico L293D wiring, API, and examples](docs/pico-l293d.md)
 
 The 1 MHz W65C02 and W65C22 replay qualifies native GPIO, push-button
 debounce, a digital LED, LED PWM, and L293D motor control in all five

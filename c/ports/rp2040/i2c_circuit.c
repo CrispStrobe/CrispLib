@@ -8,6 +8,10 @@
 #include <crisp/rp2040_spi.h>
 #include <crisp/rp2040_servo.h>
 #include "circuit_backend.h"
+#ifdef CRISP_RP2040_L293D
+#include <crisp/l293d_circuit.h>
+#include "gpio_mmio.h"
+#endif
 
 static int board_ready;
 static struct crisp_i2c_gpio gpio;
@@ -34,6 +38,13 @@ static int uses_i2c(int pin)
 {
     return bus.exchange && (pin == gpio.scl || pin == gpio.sda);
 }
+
+#ifdef CRISP_RP2040_L293D
+static int motor_pin(int pin)
+{
+    return pin >= 2 && rp2040_gpio_usable(pin) && !uses_spi(pin) && !uses_i2c(pin);
+}
+#endif
 
 int crisp_rp2040_circuit_init(void)
 {
@@ -80,6 +91,13 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (uses_i2c(a) || uses_spi(a) || uses_i2c(b) || uses_spi(b) || uses_i2c(c) || uses_spi(c))
             return CRISP_I2C_GPIO_INVALID;
         return crisp_rp2040_gpio_service(service, a, b, c, d);
+#ifdef CRISP_RP2040_L293D
+    case CL_CIRCUIT_L293D_BEGIN:
+        return d || !motor_pin(a) || !motor_pin(b) || !motor_pin(c) ?
+            CRISP_I2C_GPIO_INVALID : crisp_l293d_begin(a, b, c);
+    case CL_CIRCUIT_L293D_COMMAND:
+        return c || d ? CRISP_I2C_GPIO_INVALID : crisp_l293d_command(a, b);
+#endif
     case CL_CIRCUIT_WAIT:
         if (bus.delay_ms)
             return b || c || d ? CRISP_I2C_GPIO_INVALID : bus.delay_ms(bus.context, a);
