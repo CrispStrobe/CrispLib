@@ -29,7 +29,14 @@ void clbcircuit(int *r, const int *d, const int *c, const int *b, const int *a, 
 }
 void clreport(int status)
 {
-#ifdef CRISP_I2C_PERIPHERALS_EXAMPLE
+#ifdef CRISP_SENSOR_SNAPSHOTS_EXAMPLE
+    char fault[] = "SENSOR FAULT -0\n";
+    const char *line = status ? "SENSOR ERROR\n" : "SENSOR OK\n";
+    if (status >= -9 && status < 0) {
+        fault[14] = '0' - status;
+        line = fault;
+    }
+#elif defined(CRISP_I2C_PERIPHERALS_EXAMPLE)
     const char *line = status == 2 ? "I2C HELD\n" : status ? "I2C ERROR\n" : "I2C OK\n";
 #elif defined(CRISP_GPIO_MOTOR_EXAMPLE)
     const char *line = status ? "GPIO ERROR\n" : "GPIO OK\n";

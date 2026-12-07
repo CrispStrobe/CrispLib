@@ -30,7 +30,7 @@ uses separate builds and wiring listed in this guide.
 | Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030 | Uses 3.3 V signals with a bidirectional level shifter for the 5 V PCF8574 and HD44780 fixtures and a 74HCT245 buffer for MAX7219. The no-pull-up fault lesson keeps its bus unpulled at 3.3 V. Motors and servos keep their own supply. |
 | Z80 / CP/M | Use the separate native examples with the board-specific port wiring. The general chip picker requires a board-specific pin adapter. |
 
-The separate [STM32 I²C gallery benches](stm32-i2c-peripherals.md) cover HD44780, PCF8574, DS3231, MCP4725 and AT24C02 with native F030 and G030 firmware from all five consumers.
+The separate [STM32 I²C gallery benches](stm32-i2c-peripherals.md) cover HD44780, PCF8574, DS3231, MCP4725 and AT24C02 with native F030 and G030 firmware from all five consumers. The [native STM32 sensor snapshot benches](i2c-sensor-snapshots.md#native-stm32-sensor-firmware) cover TCS34725, INA219, MPU6050, VEML7700 and SGP30 in the same five languages.
 
 ## Where MAX7219, MCP3008, BH1750, AS5600, and SSD1306 run
 

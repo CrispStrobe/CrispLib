@@ -157,3 +157,56 @@ delays, and replays incorrect chip ID, pending conversion, and separate
 corruptions of the two SGP30 CRC octets. It also checks that the controller
 releases both lines after each fault.
 [Brickwright verification and ROM hashes](https://github.com/CrispStrobe/brickwright/blob/a0adf97258d37a9dc7f41d4c5751d766dcfdef65/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-65c02-sensor-snapshots)
+
+## Native STM32 sensor firmware
+
+In Brickwright, open **Circuit → Examples** and search for **sensor
+snapshots**. Select the STM32F030 or STM32G030 card for your language and
+switch to **Sim mode**. Watch the serial console for `SENSOR OK` after
+the firmware validates all five sensors. The board-specific cards include
+their wiring and prebuilt flash images.
+
+Wire PA0 to SCL and PA1 to SDA. Use one 4.7 kΩ pull-up per line to
+3.3 V, with a common ground. PA9 is USART1 TX at 115200 baud, 8-N-1.
+The SGP30 fixture represents a breakout with a regulator and I²C level
+translation. Use the specified 1.8 V supply and I²C levels for a bare
+SGP30. [SGP30 datasheet](https://sensirion.com/file/datasheet_sgp30)
+
+Startup initializes the [STM32 Circuit port](../c/ports/stm32f030/i2c-snapshot-circuit.c)
+and its [GPIO and TIM14 transport](../c/ports/stm32f030/i2c-pins.h). Pass
+`packedPins = 1` to services 36 and 37. For example, initialize the
+TCS34725 with `36,1,41,1,0`, then take a snapshot with `37,1,41,1,0`.
+Use `38,0,0,0,0` and `38,0,1,0,0` to read the low and high octets
+of clear light. On this fixture they are 80 and 195, or 50,000 counts.
+Service 4 accepts milliseconds as its first argument and zeroes for the
+remaining arguments. [All sensor operations and return codes](#calls-and-return-values)
+
+| Language | Read a configured TCS34725 | Complete STM32 example |
+| --- | --- | --- |
+| ACK EM BASIC | Set `OP%=37:A%=1:B%=41:C%=1:D%=0` and `CALL clbcircuit(OP%,A%,B%,C%,D%,R%)`. | [ACK EM BASIC](../examples/circuit/stm32f030/sensor-snapshots-ack.bas) |
+| CrispBASIC | `result% = FNclcircuit(37,1,41,1,0)` | [CrispBASIC](../examples/circuit/stm32f030/sensor-snapshots.bas) |
+| CrispLogo | `make "result (clcircuit 37 1 41 1 0)` | [CrispLogo](../examples/circuit/stm32f030/sensor-snapshots.lgo) |
+| Cowgol | `var result := ClCircuit(37, 1, 41, 1, 0);` | [Cowgol](../examples/circuit/stm32f030/sensor-snapshots.cow) |
+| ACK Pascal | `result := clcircuit(37, 1, 41, 1, 0);` | [ACK Pascal](../examples/circuit/stm32f030/sensor-snapshots.p) |
+
+Use the [STM32 compiler setup](stm32f030-spi-sensors.md#build-and-verify)
+for both boards. The replay verifies every sample byte and checks that
+the firmware reports the correct error and clears stale data on a wrong
+ID, a pending conversion, and either corrupt SGP30 CRC octet. It also
+checks open-drain pin modes, the sensor warm-up waits, and the VEML7700's
+10–100 kHz Standard-mode clock range. Qualification uses the wired
+simulator. [VEML7700 datasheet](https://www.vishay.com/docs/84286/veml7700.pdf)
+
+```sh
+# In CrispLib
+for target in stm32f030 stm32g030; do
+  tools/build-stm32f030-circuit.sh sensor-snapshots "/tmp/sensors-$target" "$target"
+done
+
+# In Brickwright
+for target in stm32f030 stm32g030; do
+  for consumer in ack-basic crispbasic logo cowgol pascal; do
+    node scripts/verify-crisplib-sensor-snapshots.mjs "$target" "/tmp/sensors-$target/$consumer.bin"
+  done
+done
+```

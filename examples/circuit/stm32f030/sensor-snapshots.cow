@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+
+sub Check(got: int16, want: int16) is
+    if got != want then
+        if (got < 0) and (ClCircuit(38, 0, 0, 0, 0) == -1) then
+            bw_print_text("SENSOR FAULT");
+            bw_print_number(got as int32);
+        else
+            bw_print_text("SENSOR ERROR");
+        end if;
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClCircuit(38, 0, 0, 0, 0), -1);
+Check(ClCircuit(36, 1, 41, 1, 0), 0);
+Check(ClCircuit(37, 1, 41, 1, 0), 0);
+Check(ClCircuit(38, 0, 0, 0, 0), 80);
+Check(ClCircuit(38, 0, 1, 0, 0), 195);
+Check(ClCircuit(38, 1, 0, 0, 0), 0);
+Check(ClCircuit(38, 1, 1, 0, 0), 1);
+Check(ClCircuit(38, 2, 0, 0, 0), 11);
+Check(ClCircuit(38, 2, 1, 0, 0), 118);
+Check(ClCircuit(38, 3, 0, 0, 0), 255);
+Check(ClCircuit(38, 3, 1, 0, 0), 255);
+Check(ClCircuit(38, 4, 0, 0, 0), -1);
+Check(ClCircuit(36, 1, 64, 2, 0), 0);
+Check(ClCircuit(37, 1, 64, 2, 0), 0);
+Check(ClCircuit(38, 0, 0, 0, 0), 30);
+Check(ClCircuit(38, 0, 1, 0, 0), 251);
+Check(ClCircuit(38, 1, 0, 0, 0), 130);
+Check(ClCircuit(38, 1, 1, 0, 0), 37);
+Check(ClCircuit(38, 2, 0, 0, 0), -1);
+Check(ClCircuit(36, 1, 104, 3, 0), 0);
+Check(ClCircuit(37, 1, 104, 3, 0), 0);
+Check(ClCircuit(38, 0, 0, 0, 0), 0);
+Check(ClCircuit(38, 0, 1, 0, 0), 16);
+Check(ClCircuit(38, 1, 0, 0, 0), 0);
+Check(ClCircuit(38, 1, 1, 0, 0), 224);
+Check(ClCircuit(38, 2, 0, 0, 0), 0);
+Check(ClCircuit(38, 2, 1, 0, 0), 64);
+Check(ClCircuit(38, 3, 0, 0, 0), 176);
+Check(ClCircuit(38, 3, 1, 0, 0), 79);
+Check(ClCircuit(38, 4, 0, 0, 0), 196);
+Check(ClCircuit(38, 4, 1, 0, 0), 245);
+Check(ClCircuit(38, 5, 0, 0, 0), 150);
+Check(ClCircuit(38, 5, 1, 0, 0), 25);
+Check(ClCircuit(38, 6, 0, 0, 0), 0);
+Check(ClCircuit(38, 6, 1, 0, 0), 0);
+Check(ClCircuit(38, 7, 0, 0, 0), -1);
+Check(ClCircuit(36, 1, 16, 4, 0), 0);
+Check(ClCircuit(37, 1, 16, 4, 0), 0);
+Check(ClCircuit(38, 0, 0, 0, 0), 64);
+Check(ClCircuit(38, 0, 1, 0, 0), 156);
+Check(ClCircuit(38, 1, 0, 0, 0), 0);
+Check(ClCircuit(38, 1, 1, 0, 0), 100);
+Check(ClCircuit(38, 2, 0, 0, 0), -1);
+Check(ClCircuit(37, 1, 88, 5, 0), 0);
+Check(ClCircuit(38, 0, 0, 0, 0), 0);
+Check(ClCircuit(38, 0, 1, 0, 0), 38);
+Check(ClCircuit(38, 1, 0, 0, 0), 0);
+Check(ClCircuit(38, 1, 1, 0, 0), 26);
+Check(ClCircuit(38, 2, 0, 0, 0), -1);
+Check(ClCircuit(37, 1, 105, 3, 0), -3);
+Check(ClCircuit(38, 0, 0, 0, 0), -1);
+Check(ClCircuit(37, 1, 41, 3, 0), -1);
+Check(ClCircuit(37, 2, 41, 1, 0), -1);
+Check(ClCircuit(38, 0, 2, 0, 0), -1);
+bw_print_text("SENSOR OK");

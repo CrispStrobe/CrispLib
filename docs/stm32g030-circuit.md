@@ -24,7 +24,7 @@ pending. [Shared port registers](../c/ports/stm32f030/stm32-registers.h) ·
 [ST datasheet DS12991](https://www.st.com/resource/en/datasheet/stm32g030f6.pdf) ·
 [ST reference manual RM0454](https://www.st.com/resource/en/reference_manual/rm0454-stm32g0x0-advanced-armbased-32-bit-mcus-stmicroelectronics.pdf)
 
-See the [character LCD and I²C guide](stm32-i2c-peripherals.md) for a third bench covering the HD44780, expander, clock, DAC and EEPROM.
+See the [character LCD and I²C guide](stm32-i2c-peripherals.md) for a third bench covering the HD44780, expander, clock, DAC and EEPROM. The [sensor snapshot guide](i2c-sensor-snapshots.md#native-stm32-sensor-firmware) covers the separate color, current, motion, light, and raw gas bench.
 
 ## Build and replay
 

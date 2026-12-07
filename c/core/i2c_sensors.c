@@ -58,7 +58,7 @@ static int mpu_start(const struct crisp_i2c_bus *bus, int address)
 
 int crisp_sensor_init(const struct crisp_i2c_bus *bus, int kind, int address)
 {
-    const unsigned char veml_config[3] = {0, 0, 0};
+    static const unsigned char veml_config[3] = {0, 0, 0};
     unsigned char config[2];
     int status;
     if (!bus || !bus->exchange || !accepts(kind, address))

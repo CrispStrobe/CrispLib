@@ -1,0 +1,76 @@
+; SPDX-License-Identifier: MIT
+to check.sensor :service :a :b :c :expected
+  if equalp :failed 1 [stop]
+  make "actual (clcircuit :service :a :b :c 0)
+  if equalp :actual :expected [stop]
+  make "failed 1
+  if :actual < 0 [
+    if equalp (clcircuit 38 0 0 0 0) -1 [
+      print "SENSOR-FAULT
+      print :actual
+      stop
+    ]
+  ]
+  print "SENSOR-ERROR
+end
+
+to sample.sensors
+  check.sensor 38 0 0 0 -1
+  check.sensor 36 1 41 1 0
+  check.sensor 37 1 41 1 0
+  check.sensor 38 0 0 0 80
+  check.sensor 38 0 1 0 195
+  check.sensor 38 1 0 0 0
+  check.sensor 38 1 1 0 1
+  check.sensor 38 2 0 0 11
+  check.sensor 38 2 1 0 118
+  check.sensor 38 3 0 0 255
+  check.sensor 38 3 1 0 255
+  check.sensor 38 4 0 0 -1
+  check.sensor 36 1 64 2 0
+  check.sensor 37 1 64 2 0
+  check.sensor 38 0 0 0 30
+  check.sensor 38 0 1 0 251
+  check.sensor 38 1 0 0 130
+  check.sensor 38 1 1 0 37
+  check.sensor 38 2 0 0 -1
+  check.sensor 36 1 104 3 0
+  check.sensor 37 1 104 3 0
+  check.sensor 38 0 0 0 0
+  check.sensor 38 0 1 0 16
+  check.sensor 38 1 0 0 0
+  check.sensor 38 1 1 0 224
+  check.sensor 38 2 0 0 0
+  check.sensor 38 2 1 0 64
+  check.sensor 38 3 0 0 176
+  check.sensor 38 3 1 0 79
+  check.sensor 38 4 0 0 196
+  check.sensor 38 4 1 0 245
+  check.sensor 38 5 0 0 150
+  check.sensor 38 5 1 0 25
+  check.sensor 38 6 0 0 0
+  check.sensor 38 6 1 0 0
+  check.sensor 38 7 0 0 -1
+  check.sensor 36 1 16 4 0
+  check.sensor 37 1 16 4 0
+  check.sensor 38 0 0 0 64
+  check.sensor 38 0 1 0 156
+  check.sensor 38 1 0 0 0
+  check.sensor 38 1 1 0 100
+  check.sensor 38 2 0 0 -1
+  check.sensor 37 1 88 5 0
+  check.sensor 38 0 0 0 0
+  check.sensor 38 0 1 0 38
+  check.sensor 38 1 0 0 0
+  check.sensor 38 1 1 0 26
+  check.sensor 38 2 0 0 -1
+  check.sensor 37 1 105 3 -3
+  check.sensor 38 0 0 0 -1
+  check.sensor 37 1 41 3 -1
+  check.sensor 37 2 41 1 -1
+  check.sensor 38 0 2 0 -1
+end
+
+make "failed 0
+sample.sensors
+if equalp :failed 0 [print "SENSOR-OK]
