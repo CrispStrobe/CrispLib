@@ -48,7 +48,10 @@ set -- "$port/i2c_bare.c" "$port/spi_gpio.c" "$port/i2c_circuit.c" "$port/servo.
     "$core/gpio.c" "$core/i2c_sensors.c"
 ack_binding=
 case "$scenario" in
-    l293d) set -- -DCRISP_RP2040_L293D=1 "$@" "$core/l293d_circuit.c" ;;
+    l293d)
+        set -- -DCRISP_RP2040_L293D=1 "$@" "$core/l293d_circuit.c"
+        ack_binding=$lib/bindings/ack/l293d_basic.c
+        ;;
     lcd20)
         set -- "$@" "$core/lcd_circuit.c"
         ack_binding=$lib/bindings/ack/lcd.c

@@ -89,10 +89,11 @@ interpreter. For source-level use, see the [Circuit bindings, pin maps,
 and return codes](docs/circuit-peripherals.md). For native C, see
 the [GPIO API](docs/gpio.md), [I²C header](include/crisp/i2c_peripherals.h),
 and [SPI header](include/crisp/spi_peripherals.h).
-Native L293D firmware runs in the wired Z80/CP/M simulator in all five
-languages. The firmware guide also covers native Pico, Uno, and Eater
-65C02 examples with their qualified compilers.
-[Build commands, pin maps, and simulator evidence](docs/circuit-platforms.md#build-and-replay-native-l293d-firmware)
+The named L293D operations run on the wired Z80/CP/M latch board in all
+five languages. Search for **Z80 L293D motor control** in Brickwright
+**Circuit → Examples**. The device reference links to the five complete
+programs, native build instructions, and other supported boards.
+[L293D functions and examples](docs/circuit-api/l293d.md)
 
 The native Pico I²C examples drive the PCF8574, HD44780, DS3231,
 MCP4725, and AT24C02 in a wired simulation. ACK EM BASIC, CrispBASIC,

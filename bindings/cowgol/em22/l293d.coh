@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+# Requires circuit.coh and the fixed-latch Circuit provider.
+sub L293DBegin(enable: int16, input1: int16, input2: int16): (motor: int16) is
+    motor := ClCircuit(41, enable, input1, input2, 0);
+end sub;
+
+sub L293DForward(motor: int16): (status: int16) is
+    status := ClCircuit(42, motor, 1, 0, 0);
+end sub;
+
+sub L293DReverse(motor: int16): (status: int16) is
+    status := ClCircuit(42, motor, 2, 0, 0);
+end sub;
+
+sub L293DCoast(motor: int16): (status: int16) is
+    status := ClCircuit(42, motor, 0, 0, 0);
+end sub;
+
+sub L293DBrake(motor: int16): (status: int16) is
+    status := ClCircuit(42, motor, 3, 0, 0);
+end sub;

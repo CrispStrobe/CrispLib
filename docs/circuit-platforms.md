@@ -101,6 +101,13 @@ ack -mrp2040 -.p -Iinclude -o /tmp/l293d-pascal.uf2 examples/circuit/l293d-pico.
 
 ### All five languages on Z80/CP/M
 
+In Brickwright, open **Circuit → Examples** and search for **Z80 L293D
+motor control**. Open a language card and switch to **Sim mode**. The
+motor runs forward, coasts, reverses, brakes, then coasts again. The
+program reports `MOTOR OK` on the CP/M console. CrispLogo prints
+`MOTOR-OK`. The [L293D device reference](circuit-api/l293d.md) documents
+the named calls and links to the five complete programs.
+
 Use the 7.3728 MHz Z80 and decode writes to low-byte port `0x40` onto
 the 74HC374 clock. Connect Q2, Q1, and Q0 to EN1, IN1, and IN2. The
 adapter owns all eight latch outputs. Arrange for the motor to stay
@@ -112,6 +119,33 @@ Brickwright replay loads them at `$0100` and supplies the CP/M console
 calls through bw-board's BDOS shim. All routes use an interrupt-free
 busy wait tuned for 7.3728 MHz. The measured motor phase includes time
 the language runtime spends processing the calls around that wait.
+
+For the gallery lessons, set `ACK`, `LOGOC`, `CRISPBASIC`, and
+`COWGOL_SOURCE` to the CP/M-capable ACK, the compact Circuit-enabled
+Logo compiler, the CrispBASIC CLI, and the Cowgol checkout respectively.
+For an ACK build run from its staging directory, set `ACKDIR` to that
+directory.
+The build produces five `.com` files in the requested output directory.
+
+```sh
+tools/build-z80-l293d.sh /tmp/z80-l293d
+```
+
+In the Brickwright checkout, run the wired replay with the corresponding
+consumer name. It checks cold starts, motor direction, timing, safe
+direction changes, and final coast using the gallery schematic.
+
+```sh
+node scripts/verify-crisplib-motor-firmware.mjs z80-gallery /tmp/z80-l293d/pascal.com pascal
+```
+
+The gallery lessons have been tested in simulation. On hardware, a CPU
+reset alone can leave a previously enabled 74HC374 driving the bridge.
+Hold the latch outputs disabled during startup and reset with hardware
+gating, then release them after initialization. The schematic's enable
+pull-down holds the bridge off when the latch outputs are high impedance.
+
+#### Earlier direct-latch examples
 
 Set `CRISPLIB` to an absolute path, set `ACK`, `LOGOC`, and `CRISPBASIC`
 to the respective command paths, and build in an empty directory.
