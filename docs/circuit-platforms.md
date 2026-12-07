@@ -10,7 +10,7 @@ qualification result names all three.
 | CrispBASIC named board target | Host WebAssembly with target-specific logical GPIO | Useful for checking pin names and scripts. Electrical circuits use Brickwright's Circuit host or a board simulator. [Named board targets](https://github.com/CrispStrobe/crispbasic/blob/main/BOARD-TARGETS.md) |
 | Pico/RP2040 firmware | CrispBASIC and ACK Pascal as flash UF2, and Cowgol as a native SRAM image. | All three compiled L293D examples passed wired CPU simulation at 3.3 V GPIO logic. |
 | Arduino Uno firmware | CrispBASIC and Cowgol, linked with AVR GCC for ATmega328P | Both compiled L293D examples passed wired CPU simulation at 5 V GPIO logic. |
-| Z80 and CP/M | Native ACK Pascal .COM for a 7.3728 MHz Z80, with a 74HC374 latch on port 0x40 | The compiled L293D example passed wired CPU simulation. Other I/O decoders and clock rates require separate ports. |
+| Z80 and CP/M | Native .COM images from ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal | All five L293D examples passed wired CPU simulation on a 7.3728 MHz Z80 with a 74HC374 latch at port 0x40. |
 | Eater 65C02 firmware | Cowgol 32 KiB ROM, 1 MHz CPU, W65C22 at $6000 | The compiled L293D example passed wired CPU simulation at 5 V GPIO logic. A stalled Timer 1 caused firmware to release the motor and report an error. |
 | Physical hardware | Target firmware and the board's electrical interface | The native examples below have simulator coverage. Physical-board qualification is deferred. |
 
@@ -68,21 +68,74 @@ ack -mrp2040 -.p -Iinclude -o /tmp/l293d-pascal.uf2 examples/circuit/l293d-pico.
 
 [Pascal example](../examples/circuit/l293d-pico.p) · [RP2040 C adapter](../c/ports/rp2040/l293d.c)
 
-### ACK Pascal on Z80/CP/M
+### All five languages on Z80/CP/M
 
-For the Z80, the decoder selects the latch on writes to low-byte port
-0x40. Connect Q2, Q1, and Q0 to EN1, IN1, and IN2. The adapter owns the
-entire latch and uses an interrupt-free busy wait tuned for 7.3728 MHz.
-Its public ACK routines are `crisp_z80_motor(command)` and
-`crisp_z80_wait(milliseconds)`. The motor command table is shared with the
-[host library](l293d.md#wiring-and-arguments). For physical hardware,
-arrange for the motor to stay disabled while the latch powers up and
-until firmware initializes its value. A 74HC374 has no reset input.
+Use the 7.3728 MHz Z80 and decode writes to low-byte port `0x40` onto
+the 74HC374 clock. Connect Q2, Q1, and Q0 to EN1, IN1, and IN2. The
+adapter owns all eight latch outputs. Arrange for the motor to stay
+disabled at power-up until firmware initializes the latch. A 74HC374
+has no reset input. [TI 74HC374 datasheet](https://www.ti.com/lit/ds/symlink/sn74hc374.pdf)
+
+The `.COM` files execute Z80 or compatible 8080 instructions. The
+Brickwright replay loads them at `$0100` and supplies the CP/M console
+calls through bw-board's BDOS shim. All routes use an interrupt-free
+busy wait tuned for 7.3728 MHz. The measured motor phase includes time
+the language runtime spends processing the calls around that wait.
+
+Set `CRISPLIB` to an absolute path, set `ACK`, `LOGOC`, and `CRISPBASIC`
+to the respective command paths, and build in an empty directory.
+The tested builds used the CP/M target in ACK at
+`3ee81e227289c6e4bb290af3d4a0fd657cbfb395`, CrispLogo at `dec2508` with
+`-DLOGO_ENABLE_CIRCUIT=ON`, CrispBASIC at `bc0f11e`, and Cowgol at
+`c69bbcd`. On macOS, set `AR="$(xcrun --find ar)"` and `CC=clang`
+for Cowgol's host compiler build.
+[ACK build instructions](https://github.com/CrispStrobe/ack/blob/main/README#L57-L97) · [Compact Logo compiler](https://github.com/CrispStrobe/CrispLogo/blob/main/docs/COMPACT-C89.md) · [CrispBASIC compiler support](https://github.com/CrispStrobe/crispbasic/commit/bc0f11e) · [Cowgol CP/M build dependencies](https://github.com/CrispStrobe/cowgol/blob/master/doc/brickwright-retro.md)
 
 ```sh
-ack -mcpm -.p -Iinclude -o /tmp/l293d.com examples/circuit/l293d-z80.p \
-  c/ports/z80-latch/l293d.c c/ports/z80-latch/i80.s c/core/gpio.c
+CRISPLIB=/path/to/CrispLib
+# Link a consumer with the motor and Circuit providers.
+cpm_circuit() {
+  "$ACK" -mcpm -I"$CRISPLIB" -I"$CRISPLIB/include" "$@" \
+    "$CRISPLIB/c/ports/z80-latch/circuit.c" "$CRISPLIB/c/ports/z80-latch/l293d.c" \
+    "$CRISPLIB/c/ports/z80-latch/i80.s" "$CRISPLIB/c/core/gpio.c"
+}
+
+cpm_circuit -.bas -o l293d-ack-basic.com "$CRISPLIB/examples/circuit/l293d-z80-ack.bas"
+
+"$CRISPBASIC" compile "$CRISPLIB/examples/circuit/l293d-z80-crisp.bas" \
+  --target cpm8080 --allow-crisplib-circuit --emit-c -o l293d-crisp.c
+cpm_circuit -ansi -O -o l293d-crispbasic.com l293d-crisp.c
+
+"$LOGOC" --target c89 "$CRISPLIB/examples/circuit/l293d-z80.lgo" -o l293d-logo.c
+cpm_circuit -ansi -O -o l293d-logo.com l293d-logo.c
+
+"$ACK" -mcpm -.p -I"$CRISPLIB/include" -o l293d-pascal.com \
+  "$CRISPLIB/examples/circuit/l293d-z80.p" "$CRISPLIB/c/ports/z80-latch/l293d.c" \
+  "$CRISPLIB/c/ports/z80-latch/i80.s" "$CRISPLIB/c/core/gpio.c"
+
+python3 /path/to/cowgol/scripts/compile-retro.py --target cpmz80 \
+  -I "$CRISPLIB/bindings/cowgol/cpmz80" -o l293d-cowgol.com \
+  "$CRISPLIB/examples/circuit/l293d-z80.cow"
 ```
+
+| Language | Commands and status |
+| --- | --- |
+| ACK EM BASIC | `CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)` copies the signed service result into `RESULT%`. |
+| CrispBASIC | `FNclcircuit(service,a,b,c,d)` is an opt-in compact reporter. Operands outside the signed 16-bit range return −1 before calling the board adapter. |
+| CrispLogo | `(clcircuit service a b c d)` returns a number in the compact C89 profile. The example prints the word `MOTOR-OK` after coasting. |
+| Cowgol | `ClZ80Motor(command)` returns 0 or −1 on an invalid command. `ClZ80Wait(milliseconds)` takes an unsigned 16-bit interval. Zero returns immediately. |
+| ACK Pascal | `crisp_z80_motor(command)` returns 0 or −1 on an invalid command. `crisp_z80_wait(milliseconds)` waits for positive signed 16-bit durations and returns immediately for zero or negative values. |
+
+The three Circuit reporter routes accept service 7 with arguments
+`2,1,0,command` and service 4 with arguments `milliseconds,0,0,0`.
+A valid call returns 0. An unsupported service, bad pin tuple,
+invalid motor command, or negative wait returns −1 without touching
+the latch. Motor commands 0–3 are coast, forward, reverse, and brake.
+[ACK BASIC example](../examples/circuit/l293d-z80-ack.bas) ·
+[CrispBASIC example](../examples/circuit/l293d-z80-crisp.bas) ·
+[CrispLogo example](../examples/circuit/l293d-z80.lgo) ·
+[Cowgol example](../examples/circuit/l293d-z80.cow) ·
+[ACK Pascal example](../examples/circuit/l293d-z80.p)
 
 ### Cowgol on Pico, Uno and Eater 65C02
 
@@ -142,7 +195,11 @@ Run these commands from a Brickwright checkout with its dependencies installed.
 node scripts/verify-crisplib-motor-firmware.mjs pico /tmp/l293d-basic.uf2
 node scripts/verify-crisplib-motor-firmware.mjs pico /tmp/l293d-pascal.uf2
 node scripts/verify-crisplib-motor-firmware.mjs arduino-uno /tmp/l293d-uno.hex
-node scripts/verify-crisplib-motor-firmware.mjs z80-latch /tmp/l293d.com
+# Set CPM_BUILD to the directory holding the five .COM outputs.
+for consumer in ack-basic crispbasic logo cowgol pascal; do
+  node scripts/verify-crisplib-motor-firmware.mjs z80-latch \
+    "$CPM_BUILD/l293d-$consumer.com" "$consumer"
+done
 node scripts/verify-crisplib-motor-firmware.mjs pico-sram /tmp/l293d-cowgol-pico.bin
 node scripts/verify-crisplib-motor-firmware.mjs arduino-uno /tmp/l293d-cowgol-uno.hex
 node scripts/verify-crisplib-motor-firmware.mjs eater6502 /tmp/l293d-cowgol-eater.bin
@@ -150,9 +207,10 @@ node scripts/verify-crisplib-motor-firmware.mjs eater6502 /tmp/l293d-cowgol-eate
 
 Each replay cold-boots twice and checks shaft velocity in both directions,
 enable low during direction changes, braking, coasting, and GPIO voltage.
-The three command intervals have a 1 ms tolerance for Pico and Z80, 2 ms
-for Eater, and 6 ms for Uno. The 8-bit windows include compiled procedure
-overhead. The Eater replay also holds the timer flag low and checks that
+The three command intervals have a 1 ms tolerance for Pico, 2 ms for
+Eater, and 6 ms for Uno. The Z80 tolerance is 1 ms for Pascal and Cowgol,
+2 ms for ACK BASIC, 3 ms for CrispBASIC, and 16 ms for compact Logo.
+These windows include compiled procedure overhead. The Eater replay also holds the timer flag low and checks that
 firmware releases the motor and prints `MOTOR ERROR`.
 [Brickwright firmware acceptance results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-l293d-firmware)
 

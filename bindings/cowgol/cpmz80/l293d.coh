@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+# CP/M Z80, 7.3728 MHz, 74HC374 at low-byte port $40.
+var cl_motor_latch: uint8 := 0;
+
+sub ClZ80LatchWrite(value: uint8) is
+    @asm "ld a, (", value, ")";
+    @asm "out (0x40), a";
+end sub;
+
+sub ClZ80Motor(command: int16): (status: int8) is
+    status := -1;
+    if (command < 0) or (command > 3) then
+        return;
+    end if;
+    var levels: uint8 := 0;
+    if command == 1 then levels := 6; end if;
+    if command == 2 then levels := 5; end if;
+    if command == 3 then levels := 4; end if;
+    ClZ80LatchWrite(cl_motor_latch & 3);
+    ClZ80LatchWrite(levels & 3);
+    if levels & 4 != 0 then ClZ80LatchWrite(levels); end if;
+    cl_motor_latch := levels;
+    status := 0;
+end sub;
+
+sub ClZ80Wait(milliseconds: uint16) is
+    @asm "ld de, (", milliseconds, ")";
+    @asm "ld a, d";
+    @asm "or e";
+    @asm "jr z, cl_motor_wait_done";
+    @asm "cl_motor_wait_next:";
+    @asm "ld bc, 282";
+    @asm "cl_motor_wait_tick:";
+    @asm "dec bc";
+    @asm "ld a, b";
+    @asm "or c";
+    @asm "jr nz, cl_motor_wait_tick";
+    @asm "dec de";
+    @asm "ld a, d";
+    @asm "or e";
+    @asm "jr nz, cl_motor_wait_next";
+    @asm "cl_motor_wait_done:";
+end sub;

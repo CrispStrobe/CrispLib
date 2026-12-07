@@ -1,0 +1,20 @@
+; SPDX-License-Identifier: MIT
+to motor
+  if notequalp (clcircuit 7 2 1 0 1) 0 [motorerror stop]
+  if notequalp (clcircuit 4 200 0 0 0) 0 [motorerror stop]
+  if notequalp (clcircuit 7 2 1 0 0) 0 [motorerror stop]
+  if notequalp (clcircuit 4 20 0 0 0) 0 [motorerror stop]
+  if notequalp (clcircuit 7 2 1 0 2) 0 [motorerror stop]
+  if notequalp (clcircuit 4 220 0 0 0) 0 [motorerror stop]
+  if notequalp (clcircuit 7 2 1 0 3) 0 [motorerror stop]
+  if notequalp (clcircuit 4 80 0 0 0) 0 [motorerror stop]
+  if notequalp (clcircuit 7 2 1 0 0) 0 [motorerror stop]
+  print "MOTOR-OK
+end
+
+to motorerror
+  make "released (clcircuit 7 2 1 0 0)
+  print "MOTOR-ERROR
+end
+
+motor

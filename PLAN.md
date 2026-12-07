@@ -114,7 +114,7 @@ five L293D guide programs also run in the same wired Circuit.
 | Platform family | Firmware simulator evidence | Work remaining |
 | --- | --- | --- |
 | Pico/RP2040 and RP2350 | CrispBASIC and ACK Pascal UF2 images and a Cowgol SRAM image drive a solved L293D circuit on the bw-board RP2040 CPU adapter. | Add ACK EM BASIC and CrispLogo routes, qualify RP2350 separately, and link bounded I²C/SPI transports against the same wired fixtures. |
-| Z80/CP/M | ACK Pascal drives a 74HC374 latch on port 0x40 at 7.3728 MHz, with a solved L293D and motor. | Add the other compilers and other explicit board maps. Add input and clock primitives before admitting buses or timed sensors. |
+| Z80/CP/M | All five languages drive the solved L293D and motor through a 74HC374 at port 0x40 on a 7.3728 MHz Z80. | Qualify other explicit board maps. Add input and clock primitives before admitting buses or timed sensors. |
 | AVR and Arduino | The wired Uno host matrix is complete. Native CrispBASIC and Cowgol L293D firmware pass on the simulated Uno ATmega328P. | Qualify standalone firmware for the other consumers and AVR profiles. |
 | 6502 and 65C02 | Cowgol ROM drives the L293D through the W65C22 on the 1 MHz Eater 65C02 and releases the motor on a timer fault. | Qualify other pinned VIA maps and consumers, then add bus primitives. |
 | STM32, 8051/STC, ESP8266 and ESP32, nRF51/52, SAMD and newer MCU targets | Logical board profiles and CPU simulators are available on selected targets. | Build hardware bindings for each GPIO/timer implementation, and test transports through named CPU-backed circuits. |

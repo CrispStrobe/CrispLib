@@ -79,9 +79,9 @@ interpreter. For source-level use, see the [Circuit bindings, pin maps,
 and return codes](docs/circuit-peripherals.md). For native C, see
 the [GPIO API](docs/gpio.md), [I²C header](include/crisp/i2c_peripherals.h),
 and [SPI header](include/crisp/spi_peripherals.h).
-The native L293D example also runs in wired CPU simulations as CrispBASIC
-firmware on Pico and Uno, ACK Pascal firmware on Pico and Z80/CP/M, and
-Cowgol firmware on Pico, Uno, and Eater 65C02.
+Native L293D firmware runs in the wired Z80/CP/M simulator in all five
+languages. The firmware guide also covers native Pico, Uno, and Eater
+65C02 examples with their qualified compilers.
 [Build commands, pin maps, and simulator evidence](docs/circuit-platforms.md#build-and-replay-native-l293d-firmware)
 
 [API examples for every peripheral](docs/circuit-api-examples.md) ·

@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "l293d.coh";
+
+sub Check(status: int8) is
+    if status != 0 then
+        var released := ClZ80Motor(0);
+        bw_print_text("MOTOR ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClZ80Motor(1));
+ClZ80Wait(200);
+Check(ClZ80Motor(0));
+ClZ80Wait(20);
+Check(ClZ80Motor(2));
+ClZ80Wait(220);
+Check(ClZ80Motor(3));
+ClZ80Wait(80);
+Check(ClZ80Motor(0));
+bw_print_text("MOTOR OK");
