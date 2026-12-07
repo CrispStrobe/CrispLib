@@ -29,7 +29,7 @@ sed 's/-b7:0xF000/-b7:0xFC00/' "$ACK_EATER_DESCR" > via65c02
 set -- "$port/i2c.c" "$port/i2c-circuit.c" "$core/i2c_gpio.c" "$core/i2c_peripherals.c" \
     "$core/pcf8574.c" "$core/hd44780.c"
 ack_via() {
-    "$ACK" -m./via65c02 -ansi -O2 -DCRISP_VIA_BASE=0x7ff0 -DCRISP_VIA_ACK_T2 \
+    "$ACK" -m./via65c02 -ansi -O2 -DCRISP_VIA_BASE=0x7ff0 -DCRISP_VIA_ACK_T2 -DCRISP_I2C_GPIO_CPU_PACES_PINS \
         -I"$lib/include" "$@" "$port/t2-gpascal.s"
 }
 ack_via -.bas -DCRISP_W65C22_I2C "$examples/peripherals-ack.bas" \

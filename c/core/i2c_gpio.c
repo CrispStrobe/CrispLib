@@ -5,6 +5,14 @@
 #define TIMEOUT_US 1000UL
 #define MAX_BYTES 129
 
+/* A 1 MHz W65C22 provider can supply the minimum edge spacing in the
+ * register-access instructions. Millisecond device delays still use the timer. */
+#ifdef CRISP_I2C_GPIO_CPU_PACES_PINS
+#define EDGE_PAUSE(bus) ((void)(bus))
+#else
+#define EDGE_PAUSE(bus) wait_us(bus, HALF_PERIOD_US)
+#endif
+
 static void wait_us(const struct crisp_i2c_gpio *bus, unsigned long interval)
 {
     unsigned long start = bus->micros(bus->context);
@@ -13,7 +21,12 @@ static void wait_us(const struct crisp_i2c_gpio *bus, unsigned long interval)
 
 static int wait_high(const struct crisp_i2c_gpio *bus, int pin)
 {
-    unsigned long start = bus->micros(bus->context);
+    unsigned long start;
+#ifdef CRISP_I2C_GPIO_CPU_PACES_PINS
+    if (bus->read(bus->context, pin))
+        return 0;
+#endif
+    start = bus->micros(bus->context);
     while (!bus->read(bus->context, pin)) {
         if (bus->micros(bus->context) - start >= TIMEOUT_US)
             return CRISP_I2C_GPIO_TIMEOUT;
@@ -24,13 +37,13 @@ static int wait_high(const struct crisp_i2c_gpio *bus, int pin)
 static int start(const struct crisp_i2c_gpio *bus)
 {
     bus->drive_low(bus->context, bus->sda, 0);
-    wait_us(bus, HALF_PERIOD_US);
+    EDGE_PAUSE(bus);
     bus->drive_low(bus->context, bus->scl, 0);
     if (wait_high(bus, bus->scl) || wait_high(bus, bus->sda))
         return CRISP_I2C_GPIO_TIMEOUT;
-    wait_us(bus, HALF_PERIOD_US);
+    EDGE_PAUSE(bus);
     bus->drive_low(bus->context, bus->sda, 1);
-    wait_us(bus, HALF_PERIOD_US);
+    EDGE_PAUSE(bus);
     bus->drive_low(bus->context, bus->scl, 1);
     return 0;
 }
@@ -38,11 +51,11 @@ static int start(const struct crisp_i2c_gpio *bus)
 static int stop(const struct crisp_i2c_gpio *bus)
 {
     bus->drive_low(bus->context, bus->sda, 1);
-    wait_us(bus, HALF_PERIOD_US);
+    EDGE_PAUSE(bus);
     bus->drive_low(bus->context, bus->scl, 0);
     if (wait_high(bus, bus->scl))
         return CRISP_I2C_GPIO_TIMEOUT;
-    wait_us(bus, HALF_PERIOD_US);
+    EDGE_PAUSE(bus);
     bus->drive_low(bus->context, bus->sda, 0);
     return wait_high(bus, bus->sda);
 }
@@ -51,11 +64,11 @@ static int clock_bit(const struct crisp_i2c_gpio *bus, int release)
 {
     int bit;
     bus->drive_low(bus->context, bus->sda, !release);
-    wait_us(bus, HALF_PERIOD_US);
+    EDGE_PAUSE(bus);
     bus->drive_low(bus->context, bus->scl, 0);
     if (wait_high(bus, bus->scl))
         return CRISP_I2C_GPIO_TIMEOUT;
-    wait_us(bus, HALF_PERIOD_US);
+    EDGE_PAUSE(bus);
     bit = bus->read(bus->context, bus->sda);
     bus->drive_low(bus->context, bus->scl, 1);
     return bit;
