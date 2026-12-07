@@ -6,6 +6,7 @@
 #include <crisp/gpio.h>
 #include <crisp/hd44780.h>
 #include <crisp/i2c_peripherals.h>
+#include <crisp/i2c_sensors.h>
 #include <crisp/spi_peripherals.h>
 
 enum wire_operation {
@@ -149,14 +150,20 @@ static int i2c_exchange(void *context, int address, const unsigned char *output,
 {
     const struct pin_pair *pins = context;
     int status;
+    unsigned first = 0, second = 0;
     if (pins->scl > 127 || pins->sda > 127 || pins->scl == pins->sda ||
-        address < 8 || address > 119 || write_count < 0 || write_count > 2 ||
-        read_count < 0 || read_count > 8 || (!write_count && !read_count) ||
+        address < 8 || address > 119 || write_count < 0 || write_count > 3 ||
+        read_count < 0 || read_count > 15 || (!write_count && !read_count) ||
         (write_count && !output) || (read_count && !input))
         return INVALID;
+    if (write_count) first = output[0];
+    if (write_count > 1) second = output[1];
+    if (write_count == 3) {
+        first = first * 256U + second;
+        second = output[2];
+    }
     status = request(WIRE_I2C_TRANSFER, pins->scl * 128 + pins->sda,
-        address * 64 + write_count * 16 + read_count,
-        write_count ? output[0] : 0, write_count == 2 ? output[1] : 0);
+        address * 64 + write_count * 16 + read_count, first, second);
     return status ? status : read_serial_reply(input, read_count);
 }
 
@@ -169,6 +176,7 @@ static unsigned lux;
 static int lux_ready;
 static struct crisp_bmp280_sample bmp;
 static int bmp_ready;
+static struct crisp_sensor_sample sensors;
 
 static int spi_transfer(void *context, const unsigned char *output, unsigned char *input, int count)
 {
@@ -205,6 +213,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     int status, temperature;
     unsigned char octet;
 
+    if (service == CL_CIRCUIT_SENSOR_INIT || service == CL_CIRCUIT_SENSOR_READ)
+        sensors.count = 0;
     /* Narrow values before marshalling, even when the guest has wide ints. */
     if (a < 0 || a > 32767 || b < 0 || b > 32767 || c < 0 || c > 32767 || d < 0 || d > 32767)
         return INVALID;
@@ -311,6 +321,15 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_BMP_FIELD:
         return !bmp_ready || a > 1 || b || c || d ? INVALID :
             (a ? (int)bmp.decapascals : bmp.centidegrees + 4000);
+    case CL_CIRCUIT_SENSOR_BYTE:
+        return c || d ? INVALID : crisp_sensor_byte(&sensors, a, b);
+    case CL_CIRCUIT_SENSOR_INIT:
+    case CL_CIRCUIT_SENSOR_READ:
+        if (a > 16383 || d) return INVALID;
+        pins.scl = a / 128;
+        pins.sda = a % 128;
+        return service == CL_CIRCUIT_SENSOR_INIT ? crisp_sensor_init(&extended, c, b) :
+            crisp_sensor_read(&extended, c, b, &sensors);
     case CL_CIRCUIT_SERVO:
         status = crisp_servo_duty(b);
         return status < 0 || d ? INVALID : pulse_train(a, status, 20, c);

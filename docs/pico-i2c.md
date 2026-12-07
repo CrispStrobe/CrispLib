@@ -106,7 +106,8 @@ PROGRAM="${PROGRAM:-peripherals}"
     "$CRISPLIB/c/core/i2c_peripherals.c" "$CRISPLIB/c/core/circuit_devices.c" \
     "$CRISPLIB/c/core/spi_peripherals.c" "$CRISPLIB/c/ports/rp2040/i2c_circuit.c" \
     "$CRISPLIB/c/ports/rp2040/servo.c" \
-    "$CRISPLIB/c/ports/rp2040/gpio_circuit.c" "$CRISPLIB/c/core/gpio.c"
+    "$CRISPLIB/c/ports/rp2040/gpio_circuit.c" "$CRISPLIB/c/core/gpio.c" \
+    "$CRISPLIB/c/core/i2c_sensors.c"
 
   "$ACK" -mrp2040 -.bas -ansi -O -I"$CRISPLIB/include" -o ack-basic.uf2 \
     "$EXAMPLE/$PROGRAM-ack.bas" "$@" "$CRISPLIB/c/ports/rp2040/i2c_ack_basic.c"
@@ -149,8 +150,9 @@ node scripts/verify-crisplib-i2c-firmware.mjs /path/to/crisplib_pico_i2c.uf2
 | `CALL clbcircuit(OP%,A%,B%,C%,D%,R%)` | ACK EM BASIC accepts integer variables by reference and writes the result in the final argument. |
 | `crisp_rp2040_i2c_circuit_init(scl,sda)`, `clcircuit(service,a,b,c,d)` | ACK Pascal external functions accept integer arguments and return an integer result. |
 
-The Pico provider implements services 1–35 with the
+The Pico provider implements services 1–38 with the
 [existing argument and result contracts](circuit-peripherals.md#consumer-bindings).
+[Sensor snapshot services 36–38](i2c-sensor-snapshots.md#calls-and-return-values) share the same bus.
 For example, writing the expander at address 32 uses service 9 with
 arguments `5,4,32,251`.
 

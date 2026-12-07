@@ -39,7 +39,10 @@ enum crisp_circuit_service {
     CL_CIRCUIT_BMP_START,     /* scl, sda, address */
     CL_CIRCUIT_BMP_READ,      /* scl, sda, address; cache compensated sample */
     CL_CIRCUIT_BMP_FIELD,     /* 0=centidegrees+4000, 1=decapascals */
-    CL_CIRCUIT_SERVO          /* pin, high milliseconds, frames */
+    CL_CIRCUIT_SERVO,         /* pin, high milliseconds, frames */
+    CL_CIRCUIT_SENSOR_INIT,   /* scl*128+sda, address, sensor kind, 0 */
+    CL_CIRCUIT_SENSOR_READ,   /* scl*128+sda, address, sensor kind, 0 */
+    CL_CIRCUIT_SENSOR_BYTE    /* field, 0=low or 1=high, 0, 0 */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

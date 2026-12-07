@@ -127,6 +127,16 @@ supported board route, recording compiler, firmware image and engine pin.
 Physical measurements require the named boards and matching wired parts.
 [Platform notes and replay commands](docs/circuit-platforms.md) · [Native Pico GPIO and motor control](docs/pico-gpio-motor.md) · [Native Pico I²C](docs/pico-i2c.md) · [Native Pico SPI and sensors](docs/pico-spi-sensors.md) · [Native Pico BMP280 and servo](docs/pico-bmp-servo.md)
 
+### I²C sensor snapshots
+
+The TCS34725, INA219, MPU6050, VEML7700, and SGP30 share a bounded
+raw-snapshot interface. All five Pico firmware consumers pass two
+cold boots on the same wired fixture. The wire trace covers endian
+order, the MPU6050 burst, missing address handling, open-drain pin
+ownership, and the SGP30 conversion wait. The host qualification uses
+the Uno fixture and the same public field and error contracts.
+[Sensor APIs, pin maps, and replay commands](docs/i2c-sensor-snapshots.md)
+
 ### Delivery order
 
 1. **GPIO and time (CLIB07/08).** Start with the Arduino Uno button/resistor/LED bench already represented in Brickwright tests. Package one reusable GPIO/debounce operation and an editable CrispBASIC lesson. Use the existing digital GPIO and millisecond clock. Capture a released and a pressed input, an LED transition at a measured simulation time and an invalid-pin result. Include the same contract with a scripted transport for all five languages. Require a second language to drive the same circuit through the shared session before treating its interface as stable.

@@ -63,6 +63,9 @@ instances by passing the bus and address on each operation. The SPI selector is 
 | 33 | SCL, SDA, address | Read the BMP280 trim registers and a coherent raw sample, then cache the compensated readings. |
 | 34 | selector | Read cached BMP280 temperature in centidegrees plus 4000 (0), or pressure in decapascals (1). |
 | 35 | pin, high milliseconds, frame count | Emit 20 ms RC servo frames with either 1 ms or 2 ms high pulses. Configure the pin as an output. |
+| 36 | SCL × 128 + SDA, address, sensor kind, 0 | Initialize a TCS34725, INA219, MPU6050, or VEML7700. Clear the cached snapshot. |
+| 37 | SCL × 128 + SDA, address, sensor kind, 0 | Read a raw sensor snapshot. Return 0 on success and cache its words. SGP30 raw acquisition uses this service directly. |
+| 38 | field, byte, 0, 0 | Read a cached byte. Byte 0 is low and byte 1 is high. [Sensor kind and field tables](i2c-sensor-snapshots.md) |
 
 Command success is 0. Read operations return their documented value.
 `-1` denotes invalid arguments, `-5` unavailable EM transport, `-3` an

@@ -1,7 +1,7 @@
 # Circuit API examples
 
-Open a wired lesson from **Code Examples**, or from **Circuits → Examples →
-CrispLib Code Examples**. Pick a language and start **Run in Circuit**.
+Open a wired lesson from **Code Examples** or search by part name in
+**Circuit → Examples**. Pick a language, then choose **Run in Circuit**.
 The [platform guide](circuit-platforms.md) names the runtime behind each route.
 
 `clcircuit` takes a service number and four integer operands. In unused slots
@@ -38,6 +38,7 @@ the headers.
 | SSD1306 | `(30,19,18,60,0)` initializes address 0x3C. `(31,2450,60,258,129)` paints pixels at the top and bottom of the byte in page 2, column 2. C can write a caller-owned span up to the end of one page. | `FNcloledinit(2450,60)` and `FNcloledput(2450,60,2,2,129)`. [BASIC](../bindings/basic/ssd1306.bas) · [C](../include/crisp/circuit_devices.h) |
 | BMP280 | `(32,19,18,119,0)` starts the 0x77 sensor. `(33,19,18,119,0)` compensates a sample. Subtract 4000 from `(34,0,0,0,0)` and divide by 100 for °C. Multiply `(34,1,0,0,0)` by 10 for pascals. | `FNclbmpstart(2450,119)`, `FNclbmpsample(2450,119)`, `FNclbmpfield(0)` and `FNclbmpfield(1)`. Initialize `clBmpReady%=0` if querying before the first sample. [BASIC](../bindings/basic/bmp280.bas) · [C](../include/crisp/circuit_devices.h) |
 | RC servo | Set D9 to output. `(35,9,2,35,0)` emits 35 frames with a 2 ms high time, then leaves D9 low. Use pulse 1 for the other end of the fixture's travel. | `FNclservo(9,2,35)` uses the GPIO PWM helper. `FNclservoduty(2)` returns 10 percent. [BASIC](../bindings/basic/servo.bas) · [C](../include/crisp/circuit_devices.h) |
+| Raw I²C sensors | On Uno A5/A4, call `(36,2450,104,3,0)` to initialize the MPU6050. Call `(37,2450,104,3,0)` to acquire all seven fields. For X acceleration, read the low octet with `(38,0,0,0,0)` and the high octet with `(38,0,1,0,0)`. | `FNclsensorinit(2450,104,3)`, `FNclsensorread(2450,104,3)`, then `FNclsensorbyte(0,0)` and `FNclsensorbyte(0,1)`. [Five sensor APIs, wiring, and firmware](i2c-sensor-snapshots.md) |
 
 For the combined I²C devices, a BASIC bus value of 2450 encodes Uno A5
 and A4 as `19*128+18`. [`FNcli2cx`](../bindings/basic/i2c-transfer.bas)

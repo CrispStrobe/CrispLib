@@ -2,6 +2,7 @@
 #include <crisp/circuit.h>
 #include <crisp/circuit_devices.h>
 #include <crisp/hd44780.h>
+#include <crisp/i2c_sensors.h>
 #include <crisp/rp2040_i2c.h>
 #include <crisp/rp2040_circuit.h>
 #include <crisp/rp2040_spi.h>
@@ -21,6 +22,7 @@ static unsigned lux;
 static int lux_ready;
 static struct crisp_bmp280_sample bmp;
 static int bmp_ready;
+static struct crisp_sensor_sample sensors;
 
 static int uses_spi(int pin)
 {
@@ -51,7 +53,7 @@ int crisp_rp2040_i2c_circuit_init(int scl, int sda)
     status = crisp_rp2040_i2c_init(&gpio, scl, sda, &bus, &byte_bus);
     if (!status) {
         board_ready = 1;
-        lcd_ready = rtc_ready = lux_ready = bmp_ready = 0;
+        lcd_ready = rtc_ready = lux_ready = bmp_ready = sensors.count = 0;
     }
     return status;
 }
@@ -60,6 +62,8 @@ int clcircuit(int service, int a, int b, int c, int d)
 {
     int status, temperature;
     unsigned char octet;
+    if (service == CL_CIRCUIT_SENSOR_INIT || service == CL_CIRCUIT_SENSOR_READ)
+        sensors.count = 0;
     if (!board_ready || a < 0 || a > 32767 || b < 0 || b > 32767 ||
         c < 0 || c > 32767 || d < 0 || d > 32767)
         return CRISP_I2C_GPIO_INVALID;
@@ -117,6 +121,14 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_LIGHT_BYTE:
         return !lux_ready || a > 1 || b || c || d ? CRISP_I2C_GPIO_INVALID :
             (int)(a ? lux >> 8 : lux & 255U);
+    case CL_CIRCUIT_SENSOR_BYTE:
+        return c || d ? CRISP_I2C_GPIO_INVALID : crisp_sensor_byte(&sensors, a, b);
+    case CL_CIRCUIT_SENSOR_INIT:
+    case CL_CIRCUIT_SENSOR_READ:
+        if (a != gpio.scl * 128 + gpio.sda || d)
+            return CRISP_I2C_GPIO_INVALID;
+        return service == CL_CIRCUIT_SENSOR_INIT ? crisp_sensor_init(&bus, c, b) :
+            crisp_sensor_read(&bus, c, b, &sensors);
     case CL_CIRCUIT_OLED_PUT:
         if (a != gpio.scl * 128 + gpio.sda || d > 255)
             return CRISP_I2C_GPIO_INVALID;

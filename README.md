@@ -52,8 +52,8 @@ The [catalog](abi/modules) identifies one executable fixture and replay per modu
 Fifteen libraries run through Brickwright's wired Uno Circuit in **ACK EM BASIC,
 CrispBASIC, CrispLogo, Cowgol, and ACK Pascal**. Open a CrispLib lesson in
 **Code Examples**, select a language variant, then choose **Run in Circuit**.
-From the Circuit editor, open **Examples → CrispLib Code Examples**.
-The examples provide editable source and wire the corresponding device.
+In **Circuit → Examples**, search for **CrispLib** or the part name.
+Choose a language to load both the wired circuit and its editable source.
 
 | Library | Qualified behavior |
 | --- | --- |
@@ -72,6 +72,11 @@ The examples provide editable source and wire the corresponding device.
 | SSD1306 OLED | Initialize a 128×64 I²C display and write bounded page spans |
 | BMP280 environmental sensor | Trim-based temperature and pressure compensation, including subzero temperature |
 | RC servo | Bounded 20 ms frames, measured 1 ms and 2 ms high times, and simulated shaft travel |
+| [TCS34725 color sensor](docs/i2c-sensor-snapshots.md) | Clear, red, green, and blue counts from one burst |
+| [INA219 shunt and bus monitor](docs/i2c-sensor-snapshots.md) | Signed shunt voltage code and bus-voltage register |
+| [MPU6050 motion sensor](docs/i2c-sensor-snapshots.md) | A single burst for acceleration, temperature, and gyro |
+| [VEML7700 ambient light sensor](docs/i2c-sensor-snapshots.md) | ALS and white counts at fixed gain and integration |
+| [SGP30 raw gas signals](docs/i2c-sensor-snapshots.md) | Timed raw acquisition and both CRC checks |
 
 The simulator checks actual GPIO levels, I²C transactions and SPI frames.
 The compiled Circuit routes use ACK EM44. CrispBASIC uses its restricted browser
@@ -96,6 +101,11 @@ and SSD1306. The same five firmware consumers pass the wired replay.
 Native Pico GPIO, button debounce, LED PWM, and L293D motor control run
 as UF2 firmware in the wired RP2040 simulator in all five languages.
 [Build commands, wiring, APIs, and source](docs/pico-gpio-motor.md)
+
+The TCS34725, INA219, MPU6050, VEML7700, and SGP30 expose raw sensor
+snapshots to all five consumers. Their guide includes the native Pico
+firmware, Uno Circuit examples, field units, and source locations.
+[Raw I²C sensor snapshots](docs/i2c-sensor-snapshots.md)
 
 The native Pico BMP280 and servo example uses fixed-point sensor
 compensation and timed GPIO pulses in all five firmware consumers.

@@ -26,6 +26,8 @@ jobs:
         run: |
           cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/pcf8574.c c/core/hd44780.c tests/i2c-c/check.c -o "$RUNNER_TEMP/crisp-i2c"
           "$RUNNER_TEMP/crisp-i2c"
+          cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/i2c_sensors.c tests/i2c-sensors-c/check.c -o "$RUNNER_TEMP/crisp-sensors"
+          "$RUNNER_TEMP/crisp-sensors"
       - name: Verify C89 RTC, DAC, EEPROM, LED matrix and ADC drivers
         run: |
           cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/i2c_peripherals.c c/core/spi_peripherals.c tests/serial-c/check.c -o "$RUNNER_TEMP/crisp-serial"

@@ -222,6 +222,14 @@ button debounce, loaded LED duty and period, and signed motor movement.
 It reboots during forward motion to verify that the enable pull-down
 releases the motor. [Wiring, APIs, build and replay commands](pico-gpio-motor.md)
 
+## Native Pico sensor snapshots
+
+The five consumers each run the TCS34725, INA219, MPU6050, VEML7700,
+and SGP30 on the wired simulated RP2040. The shared bus uses GP5/GP4.
+The replay checks a 14-byte MPU6050 burst, byte order, address NACK,
+and the SGP30 command and response timing.
+[Sensor qualification and build commands](i2c-sensor-snapshots.md)
+
 ## Native Pico I2C and SPI
 
 CrispBASIC, CrispLogo, Cowgol, ACK EM BASIC, and ACK Pascal UF2
