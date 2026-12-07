@@ -8,20 +8,66 @@ qualification result names all three.
 | --- | --- | --- |
 | Brickwright **Run in Circuit**, wired Uno | CrispBASIC browser interpreter, plus ACK EM BASIC, CrispLogo, Cowgol and ACK Pascal programs compiled to EM44 | The [Circuit qualification matrix](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) covers all five consumers. Device, wire and clock behavior are simulated. |
 | CrispBASIC named board target | Host WebAssembly with target-specific logical GPIO | Useful for checking pin names and scripts. Electrical circuits use Brickwright's Circuit host or a board simulator. [Named board targets](https://github.com/CrispStrobe/crispbasic/blob/main/BOARD-TARGETS.md) |
-| Pico/RP2040 firmware | CrispBASIC emits native RP2040 code through Pico SDK. | The L293D example passed a wired CPU simulation. Standalone ACK Pascal for RP2040 remains open. The local Thumb toolchain rejected an immediate-form instruction in a console probe. |
-| Z80 and CP/M | Native ACK Pascal .COM for a 7.3728 MHz Z80, with a 74HC374 latch on port 0x40 | The L293D example passed wired CPU simulation. Other I/O decoders and clock rates require separate ports. |
-| Physical hardware | Target firmware and the board's electrical interface | Requires wiring, supply and logic-level checks and an independent trace or measured device response. |
+| Pico/RP2040 firmware | CrispBASIC and Pico SDK. ACK Pascal and a C89 board adapter using the ACK RP2040 integration branch. | Both compiled L293D examples passed wired CPU simulation at 3.3 V GPIO logic. |
+| Arduino Uno firmware | CrispBASIC, avr-gcc and ATmega328P | The compiled L293D example passed wired CPU simulation at 5 V GPIO logic. |
+| Z80 and CP/M | Native ACK Pascal .COM for a 7.3728 MHz Z80, with a 74HC374 latch on port 0x40 | The compiled L293D example passed wired CPU simulation. Other I/O decoders and clock rates require separate ports. |
+| Physical hardware | Target firmware and the board's electrical interface | The native examples below have simulator coverage. Physical-board qualification is deferred. |
 
-## Reproduce the two native L293D routes
+## Build and replay native L293D firmware
 
-Build from a CrispLib checkout. For Pico, use CrispBASIC and the Pico SDK,
-then connect GP9, GP4, and GP5 to EN1, IN1, and IN2. The program raises
-GP13 after coasting at the end. [CrispBASIC board compilation](https://github.com/CrispStrobe/crispbasic/blob/main/COMPILING-BOARDS.md)
+Run the build commands from a CrispLib checkout. For both Pico examples,
+connect GP9, GP4, and GP5 to EN1, IN1, and IN2. The program raises GP13
+after coasting at the end. Use the same wiring with D9, D4, D5 and D13
+on the Uno. The replay powers the L293D separately at 5 V and shares
+ground with the controller. [TI L293D datasheet](https://www.ti.com/lit/ds/symlink/l293d.pdf)
+
+### CrispBASIC on Pico and Uno
+
+Build the same program for either board. Use a CrispBASIC revision with
+the AVR flash diagnostics fix for the Uno build. [CrispBASIC board compilation](https://github.com/CrispStrobe/crispbasic/blob/main/COMPILING-BOARDS.md) · [AVR compiler fix](https://github.com/CrispStrobe/crispbasic/commit/013295f)
 
 ```sh
 cat examples/circuit/l293d-pins.bas bindings/basic/gpio-motor.bas > /tmp/l293d.bas
-crispbasic compile /tmp/l293d.bas --target pico --pico-sdk /path/to/pico-sdk -o /tmp/l293d.uf2
+crispbasic compile /tmp/l293d.bas --target pico --pico-sdk /path/to/pico-sdk -o /tmp/l293d-basic.uf2
+crispbasic compile /tmp/l293d.bas --target arduino-uno --cc /path/to/avr-gcc -o /tmp/l293d-uno.hex
 ```
+
+### ACK Pascal on Pico
+
+Build ACK at revision `636de9afac3689172ef79fd16a5e4926894201e6`.
+After installing the host build dependencies, run the following in that
+ACK checkout. Use its staged `bin/ack` for the firmware command below.
+[ACK RP2040 Pascal integration branch](https://github.com/CrispStrobe/ack/tree/work/crisplib-rp2040-pascal)
+
+```sh
+mkdir -p .obj/native/tmp
+sed 's/^PLATS = all$/PLATS = em44 cpm rp2040/' Makefile > .obj/native/Makefile
+TMPDIR="$PWD/.obj/native/tmp" gmake -f .obj/native/Makefile OBJ=.obj/native \
+  PREFIX="$PWD/.obj/native/staging" LUA=lua AB_SANDBOX=no +compiler
+TMPDIR="$PWD/.obj/native/tmp" gmake -f .obj/native/Makefile OBJ=.obj/native \
+  PREFIX="$PWD/.obj/native/staging" LUA=lua AB_SANDBOX=no plat/rp2040/+all
+export PATH="$PWD/.obj/native/staging/bin:$PATH"
+```
+
+Return to CrispLib to build the example. It links the C89 adapter directly
+and uses the Pico's 12 MHz crystal for timer delays. The RP2040 Pascal
+runtime omits `encaps`. [RP2040 datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf)
+
+```sh
+ack -mrp2040 -.p -Iinclude -o /tmp/l293d-pascal.uf2 examples/circuit/l293d-pico.p \
+  c/ports/rp2040/l293d.c c/core/gpio.c
+```
+
+| Adapter routine | Contract |
+| --- | --- |
+| `crisp_pico_init()` | Configure GP9, GP4, GP5 and GP13 as outputs with the motor released. Initialize the timer. Call once before using the three routines below. Returns 0 or -1 on startup timeout. |
+| `crisp_pico_motor(command)` | Write coast, forward, reverse or brake using commands 0 through 3. Returns 0 or -1 for an invalid command. Invalid commands leave the pins unchanged. |
+| `crisp_pico_wait(milliseconds)` | Busy-wait for an interval from 1 to 32767 ms. Values outside that range return immediately. |
+| `crisp_pico_done()` | Raise GP13 so the simulator can observe program completion. |
+
+[Pascal example](../examples/circuit/l293d-pico.p) · [RP2040 C adapter](../c/ports/rp2040/l293d.c)
+
+### ACK Pascal on Z80/CP/M
 
 For the Z80, the decoder selects the latch on writes to low-byte port
 0x40. Connect Q2, Q1, and Q0 to EN1, IN1, and IN2. The adapter owns the
@@ -37,18 +83,22 @@ ack -mcpm -.p -Iinclude -o /tmp/l293d.com examples/circuit/l293d-z80.p \
   c/ports/z80-latch/l293d.c c/ports/z80-latch/i80.s c/core/gpio.c
 ```
 
-With Brickwright's normal dependencies installed, replay either firmware
-against the circuit solver.
+### Replay in Brickwright
+
+Run these commands from a Brickwright checkout with its dependencies installed.
 
 ```sh
-node scripts/verify-crisplib-motor-firmware.mjs pico /tmp/l293d.uf2
+node scripts/verify-crisplib-motor-firmware.mjs pico /tmp/l293d-basic.uf2
+node scripts/verify-crisplib-motor-firmware.mjs pico /tmp/l293d-pascal.uf2
+node scripts/verify-crisplib-motor-firmware.mjs arduino-uno /tmp/l293d-uno.hex
 node scripts/verify-crisplib-motor-firmware.mjs z80-latch /tmp/l293d.com
 ```
 
-Each replay cold-boots twice. It checks forward and reverse shaft velocity,
-low enable during input changes, braking, coasting, and the three command
-durations to within 1 ms. The two routes have simulator evidence. Physical
-deployment requires matching wiring, logic levels and timing.
+Each replay cold-boots twice and checks shaft velocity in both directions,
+enable low during direction changes, braking, coasting, and GPIO voltage.
+The three command intervals have a 1 ms tolerance for Pico and Z80 and a
+6 ms tolerance for Uno to account for compiled BASIC procedure overhead.
+[Brickwright firmware acceptance results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-l293d-firmware)
 
 ## Extend coverage
 
