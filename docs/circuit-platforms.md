@@ -37,7 +37,7 @@ uses separate builds and wiring listed in this guide.
 | Classic Arduino Nano | Native firmware in CrispBASIC, CrispLogo, and Cowgol on the 16 MHz ATmega328P board. Nano-family boards with other chips require a separate target. [AVR guide](atmega328p-spi-sensors.md) |
 | Eater and G-Pascal 65C02 | All five consumers in native ROMs on the W65C22. [VIA guide](w65c22-spi-sensors.md) |
 | micro:bit, STM32, and STC89 | All five languages run these peripherals through the Circuit Editor chip picker. Native firmware replay remains open. |
-| Z80 / CP/M | The native qualification covers L293D motor output. SPI and I²C need a board-specific input and bus adapter. |
+| Z80 / CP/M | Native ACK EM BASIC, Cowgol, and ACK Pascal pass on the explicit `$40`/`$41` port adapter. CrispBASIC and CrispLogo native replay remains open. [Z80 guide](z80-spi-sensors.md) |
 
 ## Build and replay native L293D firmware
 
