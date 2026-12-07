@@ -113,7 +113,7 @@ five L293D guide programs also run in the same wired Circuit.
 
 | Platform family | Firmware simulator evidence | Work remaining |
 | --- | --- | --- |
-| Pico/RP2040 and RP2350 | CrispBASIC and ACK Pascal UF2 images and a Cowgol SRAM image drive a solved L293D circuit on the bw-board RP2040 CPU adapter. | Add ACK EM BASIC and CrispLogo routes, qualify RP2350 separately, and link bounded I²C/SPI transports against the same wired fixtures. |
+| Pico/RP2040 and RP2350 | CrispBASIC, ACK Pascal, and Cowgol drive the L293D. CrispBASIC, CrispLogo, and Cowgol UF2 images exercise five devices through the bounded Pico GPIO I²C transport. | Qualify native ACK BASIC and ACK Pascal I²C routes, the remaining I²C devices, a native SPI transport, and RP2350. |
 | Z80/CP/M | All five languages drive the solved L293D and motor through a 74HC374 at port 0x40 on a 7.3728 MHz Z80. | Qualify other explicit board maps. Add input and clock primitives before admitting buses or timed sensors. |
 | AVR and Arduino | The wired Uno host matrix is complete. Native CrispBASIC and Cowgol L293D firmware pass on the simulated Uno ATmega328P. | Qualify standalone firmware for the other consumers and AVR profiles. |
 | 6502 and 65C02 | Cowgol ROM drives the L293D through the W65C22 on the 1 MHz Eater 65C02 and releases the motor on a timer fault. | Qualify other pinned VIA maps and consumers, then add bus primitives. |
@@ -125,7 +125,7 @@ add monotonic time and test cancellation or reset. Follow with I²C
 combined transfers, SPI mode 0 and capture. Replay the five consumers per
 supported board route, recording compiler, firmware image and engine pin.
 Physical measurements require the named boards and matching wired parts.
-[Platform notes and replay commands](docs/circuit-platforms.md)
+[Platform notes and replay commands](docs/circuit-platforms.md) · [Native Pico I²C](docs/pico-i2c.md)
 
 ### Delivery order
 

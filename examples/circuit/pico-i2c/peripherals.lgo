@@ -1,0 +1,36 @@
+; SPDX-License-Identifier: MIT
+to peripherals
+  make "status (clcircuit 9 5 4 32 251)
+  if equalp :status -2 [
+    print "I2C-TIMEOUT
+    make "status (clcircuit 4 5 0 0 0)
+    make "status (clcircuit 9 5 4 32 251)
+  ]
+  if equalp :status -2 [print "I2C-HELD stop]
+  if notequalp :status 0 [print "I2C-ERROR-EXPANDER stop]
+  if notequalp (clcircuit 8 5 4 32 0) 251 [print "I2C-ERROR-EXPANDER stop]
+  if notequalp (clcircuit 8 5 4 33 0) -3 [print "I2C-ERROR-NACK stop]
+  if notequalp (clcircuit 10 5 4 39 1) 0 [print "I2C-ERROR-LCD stop]
+  if notequalp (clcircuit 13 0 0 0 0) 0 [print "I2C-ERROR-LCD stop]
+  if notequalp (clcircuit 12 67 0 0 0) 0 [print "I2C-ERROR-LCD stop]
+  if notequalp (clcircuit 12 82 0 0 0) 0 [print "I2C-ERROR-LCD stop]
+  if notequalp (clcircuit 12 73 0 0 0) 0 [print "I2C-ERROR-LCD stop]
+  if notequalp (clcircuit 12 83 0 0 0) 0 [print "I2C-ERROR-LCD stop]
+  if notequalp (clcircuit 12 80 0 0 0) 0 [print "I2C-ERROR-LCD stop]
+  if notequalp (clcircuit 11 1 0 0 0) 0 [print "I2C-ERROR-LCD stop]
+  if notequalp (clcircuit 12 79 0 0 0) 0 [print "I2C-ERROR-LCD stop]
+  if notequalp (clcircuit 12 75 0 0 0) 0 [print "I2C-ERROR-LCD stop]
+  if notequalp (clcircuit 16 5 4 0 12) 0 [print "I2C-ERROR-RTC stop]
+  if notequalp (clcircuit 14 5 4 0 0) 0 [print "I2C-ERROR-RTC stop]
+  if notequalp (clcircuit 15 0 0 0 0) 12 [print "I2C-ERROR-RTC stop]
+  if notequalp (clcircuit 17 5 4 1 0) 471 [print "I2C-ERROR-RTC stop]
+  if notequalp (clcircuit 18 5 4 97 3072) 0 [print "I2C-ERROR-DAC stop]
+  if notequalp (clcircuit 19 5 4 97 0) 3072 [print "I2C-ERROR-DAC stop]
+  if notequalp (clcircuit 21 644 80 255 195) 0 [print "I2C-ERROR-EEPROM stop]
+  if notequalp (clcircuit 20 644 80 255 0) 195 [print "I2C-ERROR-EEPROM stop]
+  if notequalp (clcircuit 21 644 81 255 166) 0 [print "I2C-ERROR-EEPROM stop]
+  if notequalp (clcircuit 20 644 81 255 0) 255 [print "I2C-ERROR-EEPROM stop]
+  print "I2C-OK
+end
+
+peripherals

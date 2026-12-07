@@ -84,6 +84,10 @@ languages. The firmware guide also covers native Pico, Uno, and Eater
 65C02 examples with their qualified compilers.
 [Build commands, pin maps, and simulator evidence](docs/circuit-platforms.md#build-and-replay-native-l293d-firmware)
 
+The native Pico I²C examples use CrispBASIC, CrispLogo, and Cowgol to
+drive the PCF8574, HD44780, DS3231, MCP4725, and AT24C02 in a wired
+simulation. [Pico wiring, API, and firmware builds](docs/pico-i2c.md)
+
 [API examples for every peripheral](docs/circuit-api-examples.md) ·
 [Platform and hardware-adapter coverage](docs/circuit-platforms.md) ·
 [Qualification matrix and remaining device work](PLAN.md#circuit-peripherals-for-the-five-language-consumers)

@@ -214,6 +214,13 @@ These windows include compiled procedure overhead. The Eater replay also holds t
 firmware releases the motor and prints `MOTOR ERROR`.
 [Brickwright firmware acceptance results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-l293d-firmware)
 
+## Native Pico I²C
+
+CrispBASIC, CrispLogo, and Cowgol firmware use the GPIO transport on
+GP5/GP4 for five devices. The simulator replay checks bus edges, device
+outputs, and recovery after a stuck line is released.
+[Build and replay the Pico I²C examples](pico-i2c.md)
+
 ## Extend coverage
 
 For a native port, reuse the command encoders and bus drivers with the board's

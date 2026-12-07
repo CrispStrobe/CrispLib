@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+
+sub Check(got: int16, want: int16) is
+    if got != want then
+        bw_print_text("I2C ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+var status := ClCircuit(9, 5, 4, 32, 251);
+if status == -2 then
+    bw_print_text("I2C TIMEOUT");
+    Check(ClCircuit(4, 5, 0, 0, 0), 0);
+    status := ClCircuit(9, 5, 4, 32, 251);
+end if;
+if status == -2 then
+    bw_print_text("I2C HELD");
+    Exit();
+end if;
+Check(status, 0);
+Check(ClCircuit(8, 5, 4, 32, 0), 251);
+Check(ClCircuit(8, 5, 4, 33, 0), -3);
+Check(ClCircuit(10, 5, 4, 39, 1), 0);
+Check(ClCircuit(13, 0, 0, 0, 0), 0);
+Check(ClCircuit(12, 67, 0, 0, 0), 0);
+Check(ClCircuit(12, 82, 0, 0, 0), 0);
+Check(ClCircuit(12, 73, 0, 0, 0), 0);
+Check(ClCircuit(12, 83, 0, 0, 0), 0);
+Check(ClCircuit(12, 80, 0, 0, 0), 0);
+Check(ClCircuit(11, 1, 0, 0, 0), 0);
+Check(ClCircuit(12, 79, 0, 0, 0), 0);
+Check(ClCircuit(12, 75, 0, 0, 0), 0);
+Check(ClCircuit(16, 5, 4, 0, 12), 0);
+Check(ClCircuit(14, 5, 4, 0, 0), 0);
+Check(ClCircuit(15, 0, 0, 0, 0), 12);
+Check(ClCircuit(17, 5, 4, 1, 0), 471);
+Check(ClCircuit(18, 5, 4, 97, 3072), 0);
+Check(ClCircuit(19, 5, 4, 97, 0), 3072);
+Check(ClCircuit(21, 644, 80, 255, 195), 0);
+Check(ClCircuit(20, 644, 80, 255, 0), 195);
+Check(ClCircuit(21, 644, 81, 255, 166), 0);
+Check(ClCircuit(20, 644, 81, 255, 0), 255);
+bw_print_text("I2C OK");

@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.13)
+include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+set(PICO_BOARD pico CACHE STRING "RP2040 board")
+project(crisplib_pico_i2c C CXX ASM)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+pico_sdk_init()
+
+get_filename_component(CRISPLIB "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(crisplib_pico_i2c main.c "${PROGRAM_C}"
+    "${CRISPLIB}/c/core/i2c_gpio.c"
+    "${CRISPLIB}/c/core/pcf8574.c"
+    "${CRISPLIB}/c/core/hd44780.c"
+    "${CRISPLIB}/c/core/i2c_peripherals.c"
+    "${CRISPLIB}/c/ports/rp2040/i2c.c"
+    "${CRISPLIB}/c/ports/rp2040/i2c_circuit.c")
+set_source_files_properties("${PROGRAM_C}" PROPERTIES COMPILE_DEFINITIONS "main=crisp_i2c_program")
+target_include_directories(crisplib_pico_i2c PRIVATE "${CRISPLIB}" "${CRISPLIB}/include")
+target_link_libraries(crisplib_pico_i2c PRIVATE pico_stdlib)
+pico_enable_stdio_uart(crisplib_pico_i2c 1)
+pico_enable_stdio_usb(crisplib_pico_i2c 0)
+pico_add_extra_outputs(crisplib_pico_i2c)
