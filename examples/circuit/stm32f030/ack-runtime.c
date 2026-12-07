@@ -29,12 +29,31 @@ void clbcircuit(int *r, const int *d, const int *c, const int *b, const int *a, 
 }
 void clreport(int status)
 {
+#ifdef CRISP_GPIO_MOTOR_EXAMPLE
+    const char *line = status ? "GPIO ERROR\n" : "GPIO OK\n";
+#else
     const char *line = status ? "BUS ERROR\n" : "BUS OK\n";
+#endif
     uart_write(line);
     while (!(REG(0x4001381cUL) & (1UL << 6))) {}
     _exit(status);
 }
 void clbreport(const int *status) { clreport(*status); }
+
+#ifdef CRISP_GPIO_MOTOR_EXAMPLE
+void clstep(int phase)
+{
+    switch (phase) {
+    case 1: uart_write("PRESS\n"); break;
+    case 2: uart_write("RELEASE\n"); break;
+    case 3: uart_write("PWM\n"); break;
+    case 4: uart_write("MOTOR\n"); break;
+    case 5: uart_write("SERVO\n"); break;
+    default: clreport(1);
+    }
+}
+void clbstep(const int *phase) { clstep(*phase); }
+#endif
 
 /* Minimal console-only runtime for the qualification programs. The ACK BASIC
  * compiler emits the DATA bytes and the standard EM READ calls. */

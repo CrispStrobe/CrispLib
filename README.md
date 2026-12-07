@@ -139,6 +139,10 @@ STM32F030F4 runs the five devices as native Cortex-M0 firmware from all five
 languages in the wired simulator. Search **CrispLib STM32** in **Circuit → Examples**.
 [STM32F030 wiring, source, API, and firmware builds](docs/stm32f030-spi-sensors.md)
 
+The STM32F030 GPIO bench also runs native button debounce, a digital LED
+and LED PWM, L293D motor control, and servo pulses in all five languages.
+[STM32F030 GPIO, motor, and servo guide](docs/stm32f030-gpio-motor.md)
+
 The native Pico BMP280 and servo example uses fixed-point sensor
 compensation and timed GPIO pulses in all five firmware consumers.
 [Pico BMP280 and servo wiring, API, and examples](docs/pico-bmp-servo.md)

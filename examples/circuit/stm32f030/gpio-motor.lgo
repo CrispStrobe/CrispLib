@@ -1,0 +1,87 @@
+; SPDX-License-Identifier: MIT
+to check.circuit :op :a :b :c :d :expected
+  if :passed [if notequalp (clcircuit :op :a :b :c :d) :expected [fail.circuit]]
+end
+
+to fail.circuit
+  make "safe (clcircuit 7 6 4 5 0)
+  make "passed "false
+  print "GPIO-ERROR
+end
+
+to button.edge :wanted
+  repeat 32767 [
+    if equalp :button :wanted [stop]
+    check.circuit 4 4 0 0 0 0
+    if equalp :passed "false [stop]
+    make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
+    if equalp :button -1 [fail.circuit stop]
+  ]
+  if notequalp :button :wanted [fail.circuit]
+end
+
+to setup
+  check.circuit 3 99 0 0 0 -1
+  check.circuit 1 9 1 0 0 -1
+  check.circuit 1 2 3 0 0 -1
+  check.circuit 1 2 2 0 0 0
+  check.circuit 2 2 1 0 0 -1
+  check.circuit 3 2 0 0 0 1
+  check.circuit 1 7 1 0 0 0
+  check.circuit 2 7 1 0 0 0
+  check.circuit 3 7 0 0 0 1
+  check.circuit 4 10 0 0 0 0
+  check.circuit 2 7 0 0 0 0
+end
+
+to pwm
+  check.circuit 6 2 25 20 1 -1
+  check.circuit 6 7 101 20 1 -1
+  check.circuit 6 7 25 0 1 -1
+  check.circuit 6 7 25 20 1639 -1
+  check.circuit 6 7 25 20 3 0
+  check.circuit 6 7 0 20 1 0
+  check.circuit 6 7 100 20 1 0
+  check.circuit 3 7 0 0 0 0
+end
+
+to drive
+  check.circuit 7 6 4 5 1 -1
+  check.circuit 1 6 1 0 0 0
+  check.circuit 1 4 1 0 0 0
+  check.circuit 1 5 1 0 0 0
+  check.circuit 7 6 4 4 1 -1
+  check.circuit 7 6 4 5 1 0
+  check.circuit 7 6 4 5 4 -1
+  check.circuit 4 200 0 0 0 0
+end
+
+to stop.motor
+  check.circuit 7 6 4 5 0 0
+  check.circuit 4 20 0 0 0 0
+  check.circuit 7 6 4 5 2 0
+  check.circuit 4 220 0 0 0 0
+  check.circuit 7 6 4 5 3 0
+  check.circuit 4 80 0 0 0 0
+  check.circuit 7 6 4 5 0 0
+  check.circuit 3 6 0 0 0 0
+end
+
+to servo
+  check.circuit 35 3 0 4 0 -1
+  check.circuit 35 3 2 1639 0 -1
+  check.circuit 35 9 2 4 0 -1
+  check.circuit 35 3 1 5 0 0
+  check.circuit 35 3 2 5 0 0
+  check.circuit 3 3 0 0 0 0
+end
+
+make "passed "true
+make "button 1
+setup
+if :passed [print "PRESS button.edge 0]
+if :passed [print "RELEASE button.edge 1]
+if :passed [print "PWM pwm]
+if :passed [print "MOTOR drive stop.motor]
+if :passed [print "SERVO servo]
+if :passed [print "GPIO-OK]
