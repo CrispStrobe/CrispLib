@@ -17,8 +17,10 @@ add_executable(crisplib_pico_i2c main.c "${PROGRAM_C}"
     "${CRISPLIB}/c/core/i2c_peripherals.c"
     "${CRISPLIB}/c/ports/rp2040/i2c.c"
     "${CRISPLIB}/c/ports/rp2040/spi_gpio.c"
+    "${CRISPLIB}/c/ports/rp2040/servo.c"
     "${CRISPLIB}/c/ports/rp2040/i2c_circuit.c")
 set_source_files_properties("${PROGRAM_C}" PROPERTIES COMPILE_DEFINITIONS "main=crisp_i2c_program")
+target_compile_definitions(crisplib_pico_i2c PRIVATE CRISP_BMP280_FIXED32=1)
 target_include_directories(crisplib_pico_i2c PRIVATE "${CRISPLIB}" "${CRISPLIB}/include")
 target_link_libraries(crisplib_pico_i2c PRIVATE pico_stdlib)
 pico_enable_stdio_uart(crisplib_pico_i2c 1)

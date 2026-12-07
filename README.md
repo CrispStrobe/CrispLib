@@ -93,6 +93,10 @@ A second native Pico example adds MAX7219, MCP3008, BH1750, AS5600,
 and SSD1306. The same five firmware consumers pass the wired replay.
 [Pico SPI and sensor wiring, API, and examples](docs/pico-spi-sensors.md)
 
+The native Pico BMP280 and servo example uses fixed-point sensor
+compensation and timed GPIO pulses in all five firmware consumers.
+[Pico BMP280 and servo wiring, API, and examples](docs/pico-bmp-servo.md)
+
 [API examples for every peripheral](docs/circuit-api-examples.md) ·
 [Platform and hardware-adapter coverage](docs/circuit-platforms.md) ·
 [Qualification matrix and remaining device work](PLAN.md#circuit-peripherals-for-the-five-language-consumers)

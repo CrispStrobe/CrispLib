@@ -93,12 +93,6 @@ int crisp_ssd1306_page(const struct crisp_i2c_bus *bus, int address, int page,
     return status;
 }
 
-static double trim(const unsigned char *bytes, int index, int sign)
-{
-    unsigned value = bytes[index * 2] | ((unsigned)bytes[index * 2 + 1] << 8);
-    return sign && value >= 32768U ? (double)value - 65536.0 : (double)value;
-}
-
 static long raw20(const unsigned char *bytes)
 {
     return bytes[0] * 4096L + bytes[1] * 16L + bytes[2] / 16;
@@ -117,27 +111,114 @@ int crisp_bmp280_start(const struct crisp_i2c_bus *bus, int address)
     return status ? status : bus->delay_ms(bus->context, 10);
 }
 
-int crisp_bmp280_read(const struct crisp_i2c_bus *bus, int address, struct crisp_bmp280_sample *sample)
+#if defined(CRISP_BMP280_FIXED32) || (defined(__ACK) && defined(__rp2040))
+
+/* Bosch BMP280 rev. 1.26 section 8.2. Keep the 32-bit intermediates
+ * representable even when a bus returns damaged calibration data. */
+static long trim(const unsigned char *bytes, int index, int sign)
 {
-    unsigned char cal[24], bytes[6];
-    double v1, v2, fine, t, p;
-    long adc_p, adc_t;
-    int offset, status;
-    if (!sample || (address != 0x76 && address != 0x77))
+    long value = bytes[index * 2] + 256L * bytes[index * 2 + 1];
+    return sign && value >= 32768L ? value - 65536L : value;
+}
+
+static long floor_shift(long value, int bits)
+{
+    if (value >= 0)
+        return value >> bits;
+    return -1L - ((-1L - value) >> bits);
+}
+
+static int multiply32(long a, long b, long *result)
+{
+    unsigned long left = a < 0 ? 0UL - (unsigned long)a : (unsigned long)a;
+    unsigned long right = b < 0 ? 0UL - (unsigned long)b : (unsigned long)b;
+    int negative = (a < 0) != (b < 0);
+    unsigned long limit = negative ? 2147483648UL : 2147483647UL;
+    unsigned long magnitude;
+    if (right && left > limit / right)
         return -1;
-    for (offset = 0; offset < 24; offset += 8) {
-        status = read_registers(bus, address, (unsigned char)(0x88 + offset), cal + offset, 8);
-        if (status)
-            return status;
-    }
-    status = read_registers(bus, address, 0xf7, bytes, 6);
-    if (status)
-        return status;
-    adc_p = raw20(bytes);
-    adc_t = raw20(bytes + 3);
-    if (adc_p == 0x80000L || adc_t == 0x80000L)
+    magnitude = left * right;
+    *result = negative && magnitude ? -1L - (long)(magnitude - 1) : (long)magnitude;
+    return 0;
+}
+
+static int add32(long a, long b, long *result)
+{
+    if ((b >= 0 && a > 2147483647L - b) || (b < 0 && a < (-2147483647L - 1) - b))
+        return -1;
+    *result = a + b;
+    return 0;
+}
+
+static int compensate(const unsigned char *cal, long adc_t, long adc_p,
+    struct crisp_bmp280_sample *sample)
+{
+    long delta = adc_t / 16 - trim(cal, 0, 0);
+    long linear, quadratic, fine, temp, offset, scale, correction, x, square;
+    unsigned long denominator, pressure;
+    if (multiply32(adc_t / 8 - trim(cal, 0, 0) * 2, trim(cal, 1, 1), &linear) ||
+        multiply32(delta, delta, &quadratic) ||
+        multiply32(quadratic >> 12, trim(cal, 2, 1), &quadratic))
+        return -1;
+    fine = floor_shift(linear, 11) + floor_shift(quadratic, 14);
+    temp = floor_shift(fine * 5 + 128, 8);
+    if (temp < -4000L || temp > 8500L)
         return -1;
 
+    x = floor_shift(fine, 1) - 64000L;
+    delta = floor_shift(x, 2);
+    if (multiply32(delta, delta, &square) ||
+        multiply32(square >> 11, trim(cal, 8, 1), &offset) ||
+        multiply32(x, trim(cal, 7, 1) * 2, &linear) ||
+        add32(offset, linear, &offset) ||
+        add32(floor_shift(offset, 2), trim(cal, 6, 1) * 65536L, &offset) ||
+        multiply32(square >> 13, trim(cal, 5, 1), &quadratic) ||
+        multiply32(x, trim(cal, 4, 1), &linear) ||
+        add32(floor_shift(quadratic, 3), floor_shift(linear, 1), &scale))
+        return -1;
+
+    scale = 32768L + floor_shift(scale, 18);
+    denominator = ((unsigned long)scale * (unsigned long)trim(cal, 3, 0)) >> 15;
+    delta = 1048576L - adc_p - floor_shift(offset, 12);
+    if (!denominator || delta <= 0 || (unsigned long)delta > 0xffffffffUL / 3125UL)
+        return -1;
+    pressure = (unsigned long)delta * 3125UL;
+    if (pressure < 2147483648UL) {
+        pressure = pressure * 2 / denominator;
+    } else {
+        pressure /= denominator;
+        if (pressure > 100000UL)
+            return -1;
+        pressure *= 2;
+    }
+    if (pressure > 200000UL)
+        return -1;
+    delta = (long)(pressure >> 3);
+    if (multiply32((delta * delta) >> 13, trim(cal, 11, 1), &quadratic) ||
+        multiply32((long)(pressure >> 2), trim(cal, 10, 1), &linear) ||
+        add32(floor_shift(quadratic, 12), floor_shift(linear, 13), &correction) ||
+        add32(correction, trim(cal, 9, 1), &correction))
+        return -1;
+    delta = (long)pressure + floor_shift(correction, 4);
+    if (delta < 30000L || delta > 110000L)
+        return -1;
+    sample->centidegrees = (int)temp;
+    sample->decapascals = (unsigned)((delta + 5) / 10);
+    return 0;
+}
+
+#else
+
+static double trim(const unsigned char *bytes, int index, int sign)
+{
+    unsigned value = bytes[index * 2] | ((unsigned)bytes[index * 2 + 1] << 8);
+    return sign && value >= 32768U ? (double)value - 65536.0 : (double)value;
+}
+
+static int compensate(const unsigned char *cal, long adc_t, long adc_p,
+    struct crisp_bmp280_sample *sample)
+{
+    double v1, v2, fine, t, p;
     v1 = (adc_t / 16384.0 - trim(cal, 0, 0) / 1024.0) * trim(cal, 1, 1);
     v2 = adc_t / 131072.0 - trim(cal, 0, 0) / 8192.0;
     fine = v1 + v2 * v2 * trim(cal, 2, 1);
@@ -157,6 +238,31 @@ int crisp_bmp280_read(const struct crisp_i2c_bus *bus, int address, struct crisp
     sample->centidegrees = (int)(t + (t < 0 ? -0.5 : 0.5));
     sample->decapascals = (unsigned)(p / 10.0 + 0.5);
     return 0;
+}
+
+#endif
+
+int crisp_bmp280_read(const struct crisp_i2c_bus *bus, int address, struct crisp_bmp280_sample *sample)
+{
+    unsigned char cal[24], bytes[6];
+    long adc_p, adc_t;
+    int offset, status;
+    if (!sample || (address != 0x76 && address != 0x77))
+        return -1;
+    for (offset = 0; offset < 24; offset += 8) {
+        status = read_registers(bus, address, (unsigned char)(0x88 + offset), cal + offset, 8);
+        if (status)
+            return status;
+    }
+    status = read_registers(bus, address, 0xf7, bytes, 6);
+    if (status)
+        return status;
+    adc_p = raw20(bytes);
+    adc_t = raw20(bytes + 3);
+    if (adc_p == 0x80000L || adc_t == 0x80000L)
+        return -1;
+
+    return compensate(cal, adc_t, adc_p, sample);
 }
 
 int crisp_servo_duty(int pulse_ms)

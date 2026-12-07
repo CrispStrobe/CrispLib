@@ -4,6 +4,7 @@
 #include <crisp/hd44780.h>
 #include <crisp/rp2040_i2c.h>
 #include <crisp/rp2040_spi.h>
+#include <crisp/rp2040_servo.h>
 
 static struct crisp_i2c_gpio gpio;
 static struct crisp_i2c_bus bus;
@@ -15,6 +16,8 @@ static struct crisp_rp2040_spi spi_pins;
 static struct crisp_spi_bus spi;
 static unsigned lux;
 static int lux_ready;
+static struct crisp_bmp280_sample bmp;
+static int bmp_ready;
 
 static int uses_spi(int pin)
 {
@@ -34,7 +37,7 @@ int crisp_rp2040_i2c_circuit_init(int scl, int sda)
         return CRISP_I2C_GPIO_INVALID;
     status = crisp_rp2040_i2c_init(&gpio, scl, sda, &bus, &byte_bus);
     if (!status)
-        lcd_ready = rtc_ready = lux_ready = 0;
+        lcd_ready = rtc_ready = lux_ready = bmp_ready = 0;
     return status;
 }
 
@@ -68,6 +71,11 @@ int clcircuit(int service, int a, int b, int c, int d)
         return c || d ? CRISP_I2C_GPIO_INVALID : crisp_max7219_write(&spi, a, b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? CRISP_I2C_GPIO_INVALID : crisp_mcp3008_read(&spi, a, b);
+    case CL_CIRCUIT_SERVO:
+        return d || uses_i2c(a) || uses_spi(a) ? CRISP_I2C_GPIO_INVALID : crisp_rp2040_servo_pulses(a, b, c);
+    case CL_CIRCUIT_BMP_FIELD:
+        return !bmp_ready || a > 1 || b || c || d ? CRISP_I2C_GPIO_INVALID :
+            (a ? (int)bmp.decapascals : bmp.centidegrees + 4000);
     case CL_CIRCUIT_LIGHT_BYTE:
         return !lux_ready || a > 1 || b || c || d ? CRISP_I2C_GPIO_INVALID :
             (int)(a ? lux >> 8 : lux & 255U);
@@ -114,6 +122,14 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (c == 2) return crisp_ds3231_clear_oscillator_flag(&bus);
         status = crisp_ds3231_temperature(&bus, &temperature);
         return status ? status : temperature + 512;
+    case CL_CIRCUIT_BMP_START:
+        return d ? CRISP_I2C_GPIO_INVALID : crisp_bmp280_start(&bus, c);
+    case CL_CIRCUIT_BMP_READ:
+        bmp_ready = 0;
+        if (d) return CRISP_I2C_GPIO_INVALID;
+        status = crisp_bmp280_read(&bus, c, &bmp);
+        bmp_ready = status == 0;
+        return status;
     case CL_CIRCUIT_LIGHT_START:
         return d ? CRISP_I2C_GPIO_INVALID : crisp_bh1750_start(&bus, c);
     case CL_CIRCUIT_LIGHT_READ:

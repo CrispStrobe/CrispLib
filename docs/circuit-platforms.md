@@ -217,12 +217,13 @@ firmware releases the motor and prints `MOTOR ERROR`.
 ## Native Pico I2C and SPI
 
 CrispBASIC, CrispLogo, Cowgol, ACK EM BASIC, and ACK Pascal UF2
-firmware pass two wired RP2040 fixtures. The first uses GP5/GP4 for
+firmware pass three wired RP2040 fixtures. The first uses GP5/GP4 for
 PCF8574, HD44780, DS3231, MCP4725, and AT24C02. It checks bus faults
 and recovery. The second uses the same I²C pins for BH1750, AS5600,
 and SSD1306 and adds GPIO SPI for MAX7219 and MCP3008. It verifies
 chip select, ADC input sampling, and a disconnected MISO wire.
-[Pico I²C example](pico-i2c.md) · [Pico SPI and sensor example](pico-spi-sensors.md)
+The third fixture checks BMP280 compensation and servo timing.
+[Pico I²C example](pico-i2c.md) · [Pico SPI and sensor example](pico-spi-sensors.md) · [Pico BMP280 and servo example](pico-bmp-servo.md)
 
 ## Extend coverage
 

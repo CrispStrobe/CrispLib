@@ -78,6 +78,12 @@ int main(void)
     struct crisp_bmp280_sample sample;
     struct fake fake = {0, 0, 0, 0};
     struct crisp_i2c_bus bus;
+#if defined(CRISP_BMP280_FIXED32)
+    /* Bosch's 32-bit compensation rounds this vector to 10066 daPa. */
+    const unsigned expected_pressure = 10066;
+#else
+    const unsigned expected_pressure = 10065;
+#endif
     bus.context = &fake;
     bus.exchange = exchange;
     bus.delay_ms = delay_ms;
@@ -97,9 +103,9 @@ int main(void)
     reset(&fake, bmp, 7);
     assert(crisp_bmp280_start(&bus, 0x76) == 0 && fake.waited == 10);
     assert(crisp_bmp280_read(&bus, 0x76, &sample) == 0);
-    assert(sample.centidegrees == 2508 && sample.decapascals == 10065);
+    assert(sample.centidegrees == 2508 && sample.decapascals == expected_pressure);
     assert(crisp_bmp280_read(&bus, 0x76, &sample) == -3);
-    assert(sample.centidegrees == 2508 && sample.decapascals == 10065);
+    assert(sample.centidegrees == 2508 && sample.decapascals == expected_pressure);
     assert(fake.index == fake.count);
     assert(crisp_servo_duty(1) == 5 && crisp_servo_duty(2) == 10 && crisp_servo_duty(3) == -1);
     return 0;

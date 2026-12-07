@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+
+sub Check(got: int16, want: int16) is
+    if got != want then
+        bw_print_text("BUS ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClCircuit(34, 0, 0, 0, 0), -1);
+Check(ClCircuit(32, 5, 4, 118, 0), -3);
+Check(ClCircuit(32, 5, 4, 119, 0), 0);
+Check(ClCircuit(33, 5, 4, 119, 0), 0);
+Check(ClCircuit(34, 0, 0, 0, 0), 2750);
+Check(ClCircuit(34, 1, 0, 0, 0), 9876);
+Check(ClCircuit(33, 5, 4, 118, 0), -3);
+Check(ClCircuit(34, 1, 0, 0, 0), -1);
+Check(ClCircuit(35, 5, 1, 1, 0), -1);
+Check(ClCircuit(35, 9, 0, 1, 0), -1);
+Check(ClCircuit(35, 9, 2, 0, 0), -1);
+Check(ClCircuit(35, 9, 2, 1639, 0), -1);
+Check(ClCircuit(35, 9, 1, 6, 0), 0);
+Check(ClCircuit(35, 9, 2, 12, 0), 0);
+bw_print_text("BUS OK");
