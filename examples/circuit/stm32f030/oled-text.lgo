@@ -1,0 +1,30 @@
+; SPDX-License-Identifier: MIT
+to oled.begin :bus :address
+  output (clcircuit 43 :bus :address 0 0)
+end
+
+to oled.fill :ink
+  output (clcircuit 44 :ink 0 0 0)
+end
+
+to oled.text :x :y :word
+  if notequalp (clcircuit 47 1 :x :y 1) 0 [output -1]
+  print :word
+  output (clcircuit 47 0 0 0 0)
+end
+
+to oled.show
+  output (clcircuit 46 0 0 0 0)
+end
+
+to example
+  if notequalp (oled.begin 1 60) 0 [print "OLED-ERROR stop]
+  if notequalp (oled.fill 0) 0 [print "OLED-ERROR stop]
+  if notequalp (oled.text 4 5 "CRISPLIB) 0 [print "OLED-ERROR stop]
+  if notequalp (oled.text 20 23 "OLED-READY) 0 [print "OLED-ERROR stop]
+  if notequalp (oled.text 126 61 "X) 0 [print "OLED-ERROR stop]
+  if notequalp (oled.show) 0 [print "OLED-ERROR stop]
+  print "OLED-OK
+end
+
+example

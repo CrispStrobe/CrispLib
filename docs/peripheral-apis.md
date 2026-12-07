@@ -78,7 +78,7 @@ geometry and whole-string output in all five consumer languages.
 | Peripheral | Follow-on API work |
 | --- | --- |
 | HD44780 character LCD | Carry the qualified STM32 interface to the other native board providers and the Circuit-hosted editor. |
-| Buffered OLED | Start with SSD1306 on the wired STM32 I²C bench. Offer begin, fill, positioned text, and show with one 1,024-byte 128×64 framebuffer. Measure the stack margin in all five consumers and retain the page-write API for small targets. Verify visible text, clipping, and retry after a failed transfer. Qualify SH1106 separately with its own address window. |
+| Buffered OLED | [STM32 SSD1306](stm32-ssd1306.md) provides begin, fill, positioned text, and show with a 1,024-byte 128×64 framebuffer. The page-write API remains available for small targets. Qualify SH1106 with its own address window. |
 | INA219 and VEML7700 | Expose named readings with documented units, calibration and gain. Retain the raw-register operations for applications that configure their own conversion. |
 | MPU6050 and SGP30 | Return labeled signed motion fields and named raw gas signals. A compensated air-quality API requires its own setup and measurements. |
 | L293D and servo | [STM32 L293D](stm32-l293d.md) binds pins once and exposes forward, reverse, coast and brake. Carry the interface to other providers, then qualify a separate speed control and servo angle interface. |

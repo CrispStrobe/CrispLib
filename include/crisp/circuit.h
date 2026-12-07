@@ -46,7 +46,12 @@ enum crisp_circuit_service {
     CL_CIRCUIT_LCD_BEGIN,     /* scl*128+sda, address, geometry, backlight */
     CL_CIRCUIT_LCD_STDOUT,    /* 1=route stdout to LCD, 0=restore and return write status */
     CL_CIRCUIT_L293D_BEGIN,   /* enable, input1, input2, 0 -> motor handle */
-    CL_CIRCUIT_L293D_COMMAND  /* motor handle, command, 0, 0 */
+    CL_CIRCUIT_L293D_COMMAND, /* motor handle, command, 0, 0 */
+    CL_CIRCUIT_OLED_BEGIN,    /* bus, address, 0, 0 */
+    CL_CIRCUIT_OLED_FILL,     /* ink, 0, 0, 0 */
+    CL_CIRCUIT_OLED_GLYPH,    /* x, y, ink, character octet */
+    CL_CIRCUIT_OLED_SHOW,     /* 0, 0, 0, 0 */
+    CL_CIRCUIT_OLED_CONSOLE   /* 1, x, y, ink to capture stdout; 0, 0, 0, 0 to restore */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

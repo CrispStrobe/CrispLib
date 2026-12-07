@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: MIT */
 /* The ACK guest uses the first 8 KiB of flash and the first 2560 bytes
- * of RAM. Both sides share the last 1024 bytes of RAM as a stack. */
+ * of RAM by default. A buffered OLED moves the service boundary to 2176
+ * bytes and gives its provider 1088 bytes. The stack starts above both. */
 ENTRY(service_entry)
 MEMORY
 {
   FLASH (rx) : ORIGIN = 0x08002000, LENGTH = 8K
-  RAM (rw) : ORIGIN = 0x20000a00, LENGTH = 512
+  RAM (rw) : ORIGIN = DEFINED(crisp_oled_service) ? 0x20000880 : 0x20000a00,
+             LENGTH = DEFINED(crisp_oled_service) ? 1088 : 512
 }
 SECTIONS
 {

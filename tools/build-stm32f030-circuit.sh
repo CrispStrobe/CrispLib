@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|oled-text OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -42,7 +42,16 @@ out=$(pwd)
 work=$(mktemp -d "$out/$device-build.XXXXXXXX")
 cd "$work"
 
+service_flags=
+ack_ram=2560
 case "$scenario" in
+    oled-text)
+        example_define=-DCRISP_SSD1306_CANVAS_EXAMPLE
+        service_flags="-DCRISP_ACK_SERVICE -Wl,--defsym=crisp_oled_service=1"
+        ack_ram=2176
+        set -- "$port/ssd1306-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c" \
+            "$core/ssd1306_canvas.c"
+        ;;
     tcs34725)
         example_define=-DCRISP_TCS34725_EXAMPLE
         set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
@@ -92,6 +101,8 @@ for language in crispbasic logo cowgol; do
         -c "$language.c" -o "$language.o"
     if [ "$scenario" = lcd20 ] && [ "$language" = cowgol ]; then
         device_api=$core/lcd_circuit.c
+    elif [ "$scenario" = oled-text ] && [ "$language" = cowgol ]; then
+        device_api=$core/ssd1306_circuit.c
     else
         device_api=
     fi
@@ -119,7 +130,7 @@ if ! grep -q 'HEAD}=ack-boot.o' stm32.descr; then
 fi
 
 "$cc" -mcpu="$cpu" -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections \
-    -nostdlib -Wl,--gc-sections -T "$examples/service.ld" -I"$lib/include" \
+    -nostdlib -Wl,--gc-sections $service_flags -T "$examples/service.ld" -I"$lib/include" \
     "$device_define" "$example_define" "$examples/service-entry.S" "$examples/service.c" \
     "$@" -lgcc -o service.elf
 "$objcopy" -O binary service.elf service.bin
@@ -134,6 +145,7 @@ case "$scenario" in
     tcs34725) device_api=$core/tcs34725_circuit.c ;;
     lcd20) device_api=$core/lcd_circuit.c ;;
     l293d) device_api=$core/l293d_circuit.c ;;
+    oled-text) device_api=$core/ssd1306_circuit.c ;;
     *) device_api= ;;
 esac
 if [ -n "$device_api" ]; then
@@ -143,7 +155,7 @@ fi
 "$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/$scenario-ack.bas" ack-basic-runtime.o ack-service.o ${ack_device:+"$ack_device"}
 "$ack" -m./stm32.descr -c.out -o pascal.out "$examples/$scenario.p" pascal-runtime.o ack-service.o ${ack_device:+"$ack_device"}
 for language in ack-basic pascal; do
-    if ! "$ack_bin/asize" "$language.out" | awk -F '[+ ]' 'NR == 1 {ok = NF >= 5 && $3 + $4 <= 2560} END {exit !ok}'; then
+    if ! "$ack_bin/asize" "$language.out" | awk -v limit="$ack_ram" -F '[+ ]' 'NR == 1 {ok = NF >= 5 && $3 + $4 <= limit} END {exit !ok}'; then
         echo "$language exceeds the ACK application RAM window" >&2
         exit 1
     fi

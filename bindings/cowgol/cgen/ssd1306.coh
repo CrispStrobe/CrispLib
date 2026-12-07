@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+# Link with ssd1306_circuit.c and a buffered OLED Circuit provider.
+sub OledBegin(bus: int16, address: int16): (status: int16) is
+    @asm "extern int crisp_oled_begin(int, int);";
+    @asm status, " = crisp_oled_begin(", bus, ", ", address, ");";
+end sub;
+
+sub OledFill(ink: int16): (status: int16) is
+    @asm "extern int crisp_oled_fill(int);";
+    @asm status, " = crisp_oled_fill(", ink, ");";
+end sub;
+
+sub OledText(x: int16, y: int16, text: [uint8], ink: int16): (status: int16) is
+    @asm "extern int crisp_oled_print(int, int, const char *, int);";
+    @asm status, " = crisp_oled_print(", x, ", ", y, ", (const char *)(uintptr_t)", text, ", ", ink, ");";
+end sub;
+
+sub OledShow(): (status: int16) is
+    @asm "extern int crisp_oled_show(void);";
+    @asm status, " = crisp_oled_show();";
+end sub;

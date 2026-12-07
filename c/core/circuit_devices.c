@@ -81,6 +81,16 @@ int crisp_ssd1306_init(const struct crisp_i2c_bus *bus, int address)
     return status;
 }
 
+static int oled_seek(const struct crisp_i2c_bus *bus, int address, int page, int column)
+{
+    int status = oled_command(bus, address, 0xb0 + page);
+    if (!status)
+        status = oled_command(bus, address, column & 15);
+    if (!status)
+        status = oled_command(bus, address, 0x10 + column / 16);
+    return status;
+}
+
 int crisp_ssd1306_page(const struct crisp_i2c_bus *bus, int address, int page,
     int column, const unsigned char *data, int count)
 {
@@ -88,13 +98,28 @@ int crisp_ssd1306_page(const struct crisp_i2c_bus *bus, int address, int page,
     if ((address != 0x3c && address != 0x3d) || page < 0 || page > 7 ||
         column < 0 || column > 127 || !data || count <= 0 || count > 128 - column)
         return -1;
-    status = oled_command(bus, address, 0xb0 + page);
-    if (!status)
-        status = oled_command(bus, address, column & 15);
-    if (!status)
-        status = oled_command(bus, address, 0x10 + column / 16);
+    status = oled_seek(bus, address, page, column);
     for (i = 0; i < count && !status; ++i)
         status = write_bytes(bus, address, 0x40, data[i], 2);
+    return status;
+}
+
+int crisp_ssd1306_write_frame(const struct crisp_i2c_bus *bus, int address,
+    const unsigned char *frame)
+{
+    unsigned char data[129];
+    int page, column, status = 0;
+    if (!bus || !bus->exchange || !frame || (address != 0x3c && address != 0x3d))
+        return -1;
+    data[0] = 0x40;
+    for (page = 0; page < 8 && !status; ++page) {
+        status = oled_seek(bus, address, page, 0);
+        if (!status) {
+            for (column = 0; column < 128; ++column)
+                data[column + 1] = *frame++;
+            status = bus->exchange(bus->context, address, data, sizeof data, 0, 0);
+        }
+    }
     return status;
 }
 

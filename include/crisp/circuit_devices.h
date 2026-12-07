@@ -17,6 +17,10 @@ int crisp_ssd1306_init(const struct crisp_i2c_bus *, int address);
 int crisp_ssd1306_page(const struct crisp_i2c_bus *, int address, int page,
     int column, const unsigned char *, int count);
 
+/* Transfer eight 128-byte pages after initialization. The bus must support
+ * a 129-byte write (control byte followed by one page). */
+int crisp_ssd1306_write_frame(const struct crisp_i2c_bus *, int address, const unsigned char *frame);
+
 struct crisp_bmp280_sample {
     int centidegrees;
     unsigned decapascals;
