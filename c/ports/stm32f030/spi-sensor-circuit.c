@@ -1,17 +1,10 @@
 /* SPDX-License-Identifier: MIT */
-/* STM32F030F4, reset HSI at 8 MHz. Register map from ST RM0360. */
 #include <stdint.h>
 #include <crisp/i2c_gpio.h>
 #include <crisp/spi_peripherals.h>
 
-#define REG(address) (*(volatile uint32_t *)(address))
-#define GPIO_MODE REG(0x48000000UL)
-#define GPIO_INPUT REG(0x48000010UL)
-#define GPIO_SET_RESET REG(0x48000018UL)
-#define TIM14 REG(0x40002000UL)
-#define TIM14_EVENT REG(0x40002014UL)
-#define TIM14_COUNT REG(0x40002024UL)
-#define TIM14_PRESCALE REG(0x40002028UL)
+#include "stm32-registers.h"
+
 #define SCL 0
 #define SDA 1
 #define SPI_CLOCK 2
@@ -19,7 +12,6 @@
 #define SPI_MISO 4
 #define MATRIX_SELECT 5
 #define ADC_SELECT 6
-#define PIN(bit) (1UL << (bit))
 
 static uint16_t last_count;
 static unsigned long elapsed_us;
@@ -111,8 +103,8 @@ int crisp_stm32f030_circuit_init(void)
 {
     static struct crisp_i2c_gpio gpio = {0, SCL, SDA, drive_low, read_pin, micros};
     static struct crisp_i2c_byte_bus bytes;
-    REG(0x40021014UL) |= PIN(17); /* GPIOA */
-    REG(0x4002101cUL) |= PIN(8);  /* TIM14 */
+    STM32_GPIO_CLOCK |= STM32_GPIO_CLOCK_MASK;
+    STM32_TIMER_CLOCK |= STM32_TIMER_CLOCK_MASK;
     GPIO_SET_RESET = PIN(MATRIX_SELECT) | PIN(ADC_SELECT) |
         PIN(SCL + 16) | PIN(SDA + 16) | PIN(SPI_CLOCK + 16) | PIN(SPI_MOSI + 16);
     output(SCL, 0);
@@ -123,7 +115,7 @@ int crisp_stm32f030_circuit_init(void)
     output(MATRIX_SELECT, 1);
     output(ADC_SELECT, 1);
     TIM14 = 0;
-    TIM14_PRESCALE = 7;
+    TIM14_PRESCALE = STM32_TIM14_PSC;
     TIM14_EVENT = 1;
     TIM14_COUNT = 0;
     last_count = 0;

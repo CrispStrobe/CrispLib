@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 set -eu
 
-if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor OUTPUT_DIRECTORY" >&2
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+    echo "Usage: $0 spi-sensors|gpio-motor OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -17,10 +17,29 @@ examples=$lib/examples/circuit/stm32f030
 port=$lib/c/ports/stm32f030
 core=$lib/c/core
 scenario=$1
+device=${3:-stm32f030}
+case "$device" in
+    stm32f030)
+        cpu=cortex-m0
+        device_define=-DCRISP_STM32F030
+        flash_symbol=stm32_f030
+        stack_top=0x20001000
+        ;;
+    stm32g030)
+        cpu=cortex-m0plus
+        device_define=-DCRISP_STM32G030
+        flash_symbol=stm32_g030
+        stack_top=0x20002000
+        ;;
+    *)
+        echo "Unsupported STM32 device: $device" >&2
+        exit 2
+        ;;
+esac
 mkdir -p "$2"
 cd "$2"
 out=$(pwd)
-work=$(mktemp -d "$out/stm32f030-build.XXXXXXXX")
+work=$(mktemp -d "$out/$device-build.XXXXXXXX")
 cd "$work"
 
 case "$scenario" in
@@ -48,12 +67,13 @@ python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
 for language in crispbasic logo cowgol; do
     extra=
     if [ "$language" = logo ]; then extra=-fno-inline; fi
-    "$cc" $extra -mcpu=cortex-m0 -mthumb -Os -ffunction-sections -fdata-sections -flto \
+    "$cc" $extra -mcpu="$cpu" -mthumb -Os -ffunction-sections -fdata-sections -flto \
         --specs=nano.specs -I"$lib" -I"$lib/include" -Dmain=crisp_stm32_program \
         -c "$language.c" -o "$language.o"
-    "$cc" -mcpu=cortex-m0 -mthumb -Os -ffunction-sections -fdata-sections -flto \
+    "$cc" -mcpu="$cpu" -mthumb -Os -ffunction-sections -fdata-sections -flto \
         -nostartfiles --specs=nano.specs --specs=nosys.specs -Wl,--gc-sections \
-        -T "$examples/flash.ld" -I"$lib/include" "$example_define" \
+        -Wl,--defsym="$flash_symbol"=1 -T "$examples/flash.ld" -I"$lib/include" -I"$port" \
+        "$device_define" "$example_define" \
         "$language.o" "$examples/main.c" "$@" -o "$out/$language.elf"
     "$objcopy" -O binary "$out/$language.elf" "$out/$language.bin"
 done
@@ -73,16 +93,17 @@ if ! grep -q 'HEAD}=ack-boot.o' stm32.descr; then
     exit 1
 fi
 
-"$cc" -mcpu=cortex-m0 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections \
+"$cc" -mcpu="$cpu" -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections \
     -nostdlib -Wl,--gc-sections -T "$examples/service.ld" -I"$lib/include" \
-    "$example_define" "$examples/service-entry.S" "$examples/service.c" \
+    "$device_define" "$example_define" "$examples/service-entry.S" "$examples/service.c" \
     "$@" -lgcc -o service.elf
 "$objcopy" -O binary service.elf service.bin
 
-"$ack" -m./stm32.descr -c -o ack-boot.o "$examples/ack-boot.s"
+sed "s/^\.data4 0x20001000$/.data4 $stack_top/" "$examples/ack-boot.s" > ack-boot.s
+"$ack" -m./stm32.descr -c -o ack-boot.o ack-boot.s
 "$ack" -m./stm32.descr -c -o ack-service.o "$examples/ack-service.s"
-"$ack" -m./stm32.descr -c "$example_define" -DCRISP_ACK_BASIC_RUNTIME -o ack-basic-runtime.o "$examples/ack-runtime.c"
-"$ack" -m./stm32.descr -c "$example_define" -o pascal-runtime.o "$examples/ack-runtime.c"
+"$ack" -m./stm32.descr -c -I"$port" "$device_define" "$example_define" -DCRISP_ACK_BASIC_RUNTIME -o ack-basic-runtime.o "$examples/ack-runtime.c"
+"$ack" -m./stm32.descr -c -I"$port" "$device_define" "$example_define" -o pascal-runtime.o "$examples/ack-runtime.c"
 "$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/$scenario-ack.bas" ack-basic-runtime.o ack-service.o
 "$ack" -m./stm32.descr -c.out -o pascal.out "$examples/$scenario.p" pascal-runtime.o ack-service.o
 for language in ack-basic pascal; do

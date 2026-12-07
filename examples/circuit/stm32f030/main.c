@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#define REG(address) (*(volatile uint32_t *)(address))
+#include "stm32-registers.h"
 
 extern uint32_t _stack_top, _data_load, _data_start, _data_end, _bss_start, _heap_start, _heap_limit;
 extern int crisp_stm32f030_circuit_init(void);
@@ -57,11 +57,11 @@ void reset(void)
     for (target = &_data_start; target != &_data_end;) *target++ = *source++;
     for (target = &_bss_start; target != &_heap_start;) *target++ = 0;
 
-    REG(0x40021014UL) |= 1U << 17; /* GPIOA */
-    REG(0x40021018UL) |= 1U << 14; /* USART1 */
-    REG(0x48000024UL) = (REG(0x48000024UL) & ~(15U << 4)) | (1U << 4); /* PA9 AF1 */
-    REG(0x48000000UL) = (REG(0x48000000UL) & ~(3U << 18)) | (2U << 18);
-    REG(0x4001380cUL) = 69; /* 8 MHz / 115200 baud */
+    STM32_GPIO_CLOCK |= STM32_GPIO_CLOCK_MASK;
+    STM32_USART_CLOCK |= PIN(14);
+    GPIO_AF_HIGH = (GPIO_AF_HIGH & ~(15U << 4)) | (1U << 4); /* PA9 AF1 */
+    GPIO_MODE = (GPIO_MODE & ~(3U << 18)) | (2U << 18);
+    REG(0x4001380cUL) = STM32_USART1_BRR; /* 115200 baud */
     REG(0x40013800UL) = (1U << 3) | 1U;
     setvbuf(stdout, NULL, _IONBF, 0);
     if (crisp_stm32f030_circuit_init()) {

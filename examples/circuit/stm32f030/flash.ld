@@ -2,8 +2,8 @@
 ENTRY(reset)
 MEMORY
 {
-    FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 16K
-    RAM (rw) : ORIGIN = 0x20000000, LENGTH = 4K
+    FLASH (rx) : ORIGIN = 0x08000000, LENGTH = DEFINED(stm32_g030) ? 32K : 16K
+    RAM (rw) : ORIGIN = 0x20000000, LENGTH = DEFINED(stm32_g030) ? 8K : 4K
 }
 _stack_top = ORIGIN(RAM) + LENGTH(RAM);
 _heap_limit = _stack_top - 1024;

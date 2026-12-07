@@ -2,15 +2,15 @@
 #include <setjmp.h>
 
 void clreport(int status);
-#define REG(a) (*(volatile unsigned long *)(a))
+#include "stm32-registers.h"
 extern int crisp_stm32f030_circuit_init(void);
 void stm32_startup(void)
 {
-    REG(0x40021014UL) |= 1UL << 17;
-    REG(0x40021018UL) |= 1UL << 14;
-    REG(0x48000024UL) |= 1UL << 4;
-    REG(0x48000000UL) |= 2UL << 18;
-    REG(0x4001380cUL) = 69;
+    STM32_GPIO_CLOCK |= STM32_GPIO_CLOCK_MASK;
+    STM32_USART_CLOCK |= PIN(14);
+    GPIO_AF_HIGH |= 1UL << 4;
+    GPIO_MODE |= 2UL << 18;
+    REG(0x4001380cUL) = STM32_USART1_BRR;
     REG(0x40013800UL) = 9;
     if (crisp_stm32f030_circuit_init()) clreport(1);
 }

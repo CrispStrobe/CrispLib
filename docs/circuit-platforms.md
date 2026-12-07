@@ -12,6 +12,7 @@ qualification result names all three.
 | Uno R3 and classic Nano firmware | CrispBASIC, CrispLogo, and Cowgol linked with AVR GCC for the 16 MHz ATmega328P | All three pass native SPI and I²C on both board models. CrispBASIC and Cowgol also pass native Uno L293D. [Native Uno and Nano SPI and I²C](atmega328p-spi-sensors.md) |
 | Z80 and CP/M | Native .COM images from ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal | All five L293D examples passed wired CPU simulation on a 7.3728 MHz Z80 with a 74HC374 latch at port 0x40. |
 | STM32F030F4 | Native flash images for all five languages | The wired Circuit simulator covers GPIO, button debounce, LED PWM, L293D forward, reverse, coast and brake, and 20 ms servo frames. [STM32F030 guide](stm32f030-gpio-motor.md) |
+| STM32G030C6 | Native flash images for all five languages | The wired Circuit simulator covers GPIO, debounce, LED PWM, L293D, and 20 ms servo frames through board-specific gallery cards. [STM32G030 guide](stm32g030-circuit.md) |
 | Eater and G-Pascal 65C02 firmware | Native 32 KiB ROMs from all five languages, 1 MHz CPU, W65C22 at $6000 or $7FF0 | All five pass GPIO, button debounce, digital LED, LED PWM, L293D with Timer 1 fault recovery, and wired I²C and SPI peripherals. [GPIO and motor control](w65c22-gpio-motor.md) · [I²C peripherals](w65c22-i2c.md) · [Sensor snapshots](i2c-sensor-snapshots.md#native-w65c22-sensor-roms) · [SPI and I²C sensors](w65c22-spi-sensors.md) |
 | Physical hardware | Target firmware and the board's electrical interface | The native examples below have simulator coverage. Physical-board qualification is deferred. |
 
@@ -38,6 +39,7 @@ uses separate builds and wiring listed in this guide.
 | Classic Arduino Nano | Native firmware in CrispBASIC, CrispLogo, and Cowgol on the 16 MHz ATmega328P board. Nano-family boards with other chips require a separate target. [AVR guide](atmega328p-spi-sensors.md) |
 | Eater and G-Pascal 65C02 | All five consumers in native ROMs on the W65C22. [VIA guide](w65c22-spi-sensors.md) |
 | STM32F030F4 | All five languages pass native flash replay in the wired simulator. [STM32F030 guide](stm32f030-spi-sensors.md) |
+| STM32G030C6 | All five languages pass native flash replay in the wired simulator through board-specific gallery cards. [STM32G030 guide](stm32g030-circuit.md) |
 | micro:bit and STC89 | All five languages run these peripherals through the Circuit Editor chip picker. Native firmware replay remains open. |
 | Z80 / CP/M | All five languages pass native replay on the explicit `$40`/`$41` port adapter. [Z80 guide](z80-spi-sensors.md) |
 

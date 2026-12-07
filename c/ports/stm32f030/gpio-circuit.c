@@ -1,20 +1,11 @@
 /* SPDX-License-Identifier: MIT */
-/* STM32F030F4, reset HSI at 8 MHz. Register map from ST RM0360. */
 #include <stdint.h>
 #include <crisp/circuit.h>
 #include <crisp/circuit_devices.h>
 #include <crisp/gpio.h>
 
-#define REG(address) (*(volatile uint32_t *)(address))
-#define GPIO_MODE REG(0x48000000UL)
-#define GPIO_PULL REG(0x4800000cUL)
-#define GPIO_INPUT REG(0x48000010UL)
-#define GPIO_SET_RESET REG(0x48000018UL)
-#define TIM14 REG(0x40002000UL)
-#define TIM14_EVENT REG(0x40002014UL)
-#define TIM14_COUNT REG(0x40002024UL)
-#define TIM14_PRESCALE REG(0x40002028UL)
-#define PIN(bit) (1UL << (bit))
+#include "stm32-registers.h"
+
 
 static uint16_t last_count;
 static uint32_t elapsed_us;
@@ -109,10 +100,10 @@ static int motor(int enable, int first, int second, int command)
 
 int crisp_stm32f030_circuit_init(void)
 {
-    REG(0x40021014UL) |= PIN(17); /* GPIOA */
-    REG(0x4002101cUL) |= PIN(8);  /* TIM14 */
+    STM32_GPIO_CLOCK |= STM32_GPIO_CLOCK_MASK;
+    STM32_TIMER_CLOCK |= STM32_TIMER_CLOCK_MASK;
     TIM14 = 0;
-    TIM14_PRESCALE = 7;
+    TIM14_PRESCALE = STM32_TIM14_PSC;
     TIM14_EVENT = 1;
     TIM14_COUNT = 0;
     last_count = 0;
