@@ -57,9 +57,28 @@ static unsigned long micros(void *context)
     return elapsed;
 }
 
+/* Each chunk fits in the VIA counter's modulo-65536 interval. The
+ * 16-bit arithmetic also keeps this path independent of the ACK 6502
+ * runtime's long-integer multiplication and comparison. */
+static int delay_ms(void *context, int milliseconds)
+{
+    (void)context;
+    if (milliseconds < 0 || milliseconds > 32767)
+        return CRISP_I2C_GPIO_INVALID;
+    while (milliseconds) {
+        int chunk_ms = milliseconds > 16 ? 16 : milliseconds;
+        unsigned limit = (unsigned)chunk_ms * 1000U;
+        unsigned start = crisp_w65c22_t2_word();
+        while (((start - crisp_w65c22_t2_word()) & 65535U) < limit) {}
+        milliseconds -= chunk_ms;
+    }
+    return 0;
+}
+
 int crisp_w65c22_i2c_bind(struct crisp_i2c_bus *bus, struct crisp_i2c_byte_bus *bytes)
 {
     static struct crisp_i2c_gpio gpio = {0, 14, 15, drive_low, read_pin, micros};
+    int status;
     if (!bus || !bytes)
         return CRISP_I2C_GPIO_INVALID;
     DIRECTION_B = 0;
@@ -71,5 +90,8 @@ int crisp_w65c22_i2c_bind(struct crisp_i2c_bus *bus, struct crisp_i2c_byte_bus *
     T2_HIGH = 255;
     previous_count = 65535U;
     elapsed = 0;
-    return crisp_i2c_gpio_bind(&gpio, bus, bytes);
+    status = crisp_i2c_gpio_bind(&gpio, bus, bytes);
+    if (!status)
+        bus->delay_ms = delay_ms;
+    return status;
 }

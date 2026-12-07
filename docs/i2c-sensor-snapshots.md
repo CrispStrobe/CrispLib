@@ -87,3 +87,73 @@ node scripts/verify-crisplib-sensor-firmware.mjs /path/to/firmware.uf2
 [CrispBASIC binding](../bindings/basic/i2c-sensors.bas) ·
 [Uno fixture](https://github.com/CrispStrobe/brickwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-sensor-snapshots-bench.json) ·
 [Pico fixture](https://github.com/CrispStrobe/brickwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-pico-sensor-snapshots-bench.json)
+
+## Native W65C22 sensor ROMs
+
+The 1 MHz W65C02 reads the same five parts through the W65C22 in
+Brickwright's wired simulator. The Eater ROMs use VIA `$6000` and
+the ACIA console. The ACK ROMs use G-Pascal VIA `$7FF0` and the
+PA1 serial console. [W65C22 memory maps and build tools](w65c22-i2c.md)
+
+Wire PB6 to SCL and PB7 to SDA. Use one 4.7 kΩ pull-up per bus line
+to the 3.3 V rail and share ground. The provider uses port B and
+Timer 2. A 5 V VIA installation needs voltage-compatible interfacing
+to the 3.3 V sensor bus. Use a breakout with a regulator and level
+translation for the modeled SGP30. A bare SGP30 requires a nominal
+1.8 V supply and matching I²C levels.
+[W65C22 datasheet](https://www.westerndesigncenter.com/wdc/documentation/w65c22.pdf) ·
+[SGP30 datasheet](https://sensirion.com/file/datasheet_sgp30)
+
+The simulator verifies the VEML7700's register transactions. The
+measured VIA clock periods ranged from about 2.6 to 12.4 ms during
+VEML7700 reads. Its 10 kHz minimum calls for a clock period of 100 µs
+or less, so a physical VEML7700 requires a faster bus. Physical
+testing for this batch is deferred.
+[VEML7700 datasheet](https://www.vishay.com/docs/84286/veml7700.pdf)
+
+| Consumer | Native 65C02 source | Initialization and sensor calls |
+| --- | --- | --- |
+| ACK EM BASIC | [Sensor snapshots](../examples/circuit/via-i2c/sensor-snapshots-ack.bas) | Call `clbviai2cinit(R%)` once. Use `CALL clbcircuit(OP%,A%,B%,C%,D%,R%)`. |
+| CrispBASIC | [Sensor snapshots](../examples/circuit/via-i2c/sensor-snapshots.bas) | The startup wrapper initializes the provider. Use `FNclcircuit(service,a,b,c,d)`. |
+| CrispLogo | [Sensor snapshots](../examples/circuit/via-i2c/sensor-snapshots.lgo) | The startup wrapper initializes the provider. Use `(clcircuit service a b c d)`. |
+| Cowgol | [Sensor snapshots](../examples/circuit/via-i2c/sensor-snapshots.cow) | Include `circuit.coh` and use `ClCircuit(service,a,b,c,d)`. The startup wrapper initializes the provider and the Cowgol C backend links to 65C02 machine code. |
+| ACK Pascal | [Sensor snapshots](../examples/circuit/via-i2c/sensor-snapshots.p) | Call the external `crisp_w65c22_i2c_circuit_init` once, then use `clcircuit(service,a,b,c,d)`. |
+
+The [VIA sensor Circuit provider](../c/ports/w65c22/i2c-sensor-circuit.c)
+links to the [VIA transport](../c/ports/w65c22/i2c.c) and the existing
+[sensor drivers](../c/core/i2c_sensors.c). It selects the sensor Circuit
+services when building the `sensor-snapshots` ROM. The other five-device
+I²C ROM selects the expander, display, RTC, DAC, and EEPROM provider.
+For sensor services 36 and 37, pass `1807` as `packedPins`
+(`14 × 128 + 15`). Service 38 reads the cache with zero-based field
+and byte indices, as described above. Service 4 provides a synchronous
+millisecond wait.
+
+For example, to read the TCS34725, call service 36 and then service 37
+with arguments `1807, 41, 1, 0`. After each call returns zero, use
+service 38 with `0, 0, 0, 0` and `0, 1, 0, 0` to read the low and high
+octets of its clear channel. The complete programs check all returned
+bytes and verify that a failed acquisition clears the previous sample.
+
+Build with the environment variables in the
+[W65C22 I²C build guide](w65c22-i2c.md#build-and-replay), then run the
+replays from the Brickwright revision linked below.
+
+```sh
+tools/build-w65c22-i2c-examples.sh /tmp/crisplib-via-sensors sensor-snapshots
+```
+
+```sh
+for rom in crispbasic logo cowgol; do
+  node scripts/verify-crisplib-via-sensors.mjs eater "/tmp/crisplib-via-sensors/$rom.rom"
+done
+for rom in ack-basic pascal; do
+  node scripts/verify-crisplib-via-sensors.mjs gpascal "/tmp/crisplib-via-sensors/$rom.rom"
+done
+```
+
+The verifier decodes the I²C traffic, checks the programmed conversion
+delays, and replays incorrect chip ID, pending conversion, and separate
+corruptions of the two SGP30 CRC octets. It also checks that the controller
+releases both lines after each fault.
+[Brickwright verification and ROM hashes](https://github.com/CrispStrobe/brickwright/blob/e52ec048a46ed160ec80bb6586ebc0785c1794b8/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-65c02-sensor-snapshots)

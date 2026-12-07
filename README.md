@@ -115,7 +115,8 @@ examples and the Brickwright wire-level replay.
 The TCS34725, INA219, MPU6050, VEML7700, and SGP30 expose raw sensor
 snapshots to all five consumers. Their guide includes the native Pico
 firmware, Uno Circuit examples, field units, and source locations.
-[Raw I²C sensor snapshots](docs/i2c-sensor-snapshots.md)
+[Raw I²C sensor snapshots](docs/i2c-sensor-snapshots.md) ·
+[Native W65C22 sensor ROMs](docs/i2c-sensor-snapshots.md#native-w65c22-sensor-roms)
 
 The native Pico BMP280 and servo example uses fixed-point sensor
 compensation and timed GPIO pulses in all five firmware consumers.
