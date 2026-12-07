@@ -163,6 +163,8 @@ MCP4725, and AT24C02 in all five native languages.
 The native 20×4 LCD examples use begin, clear, cursor positioning, and
 whole-string output on STM32F030 and STM32G030 in all five languages.
 [20×4 LCD setup, API, and examples](docs/stm32-lcd20.md)
+The same 20×4 interface runs on Pico with an I²C level shifter.
+[Pico 20×4 wiring, builds, and programs](docs/pico-lcd20.md)
 
 The STM32 SSD1306 examples use buffered fill, positioned text, and show in
 all five languages.

@@ -152,7 +152,12 @@ if [ -n "$device_api" ]; then
     ack_device=device-api.o
     "$ack" -m./stm32.descr -c -I"$lib/include" -o "$ack_device" "$device_api"
 fi
-"$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/$scenario-ack.bas" ack-basic-runtime.o ack-service.o ${ack_device:+"$ack_device"}
+ack_lcd=
+if [ "$scenario" = lcd20 ]; then
+    ack_lcd=lcd-ack.o
+    "$ack" -m./stm32.descr -c -I"$lib/include" -o "$ack_lcd" "$lib/bindings/ack/lcd.c"
+fi
+"$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/$scenario-ack.bas" ack-basic-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_lcd:+"$ack_lcd"}
 "$ack" -m./stm32.descr -c.out -o pascal.out "$examples/$scenario.p" pascal-runtime.o ack-service.o ${ack_device:+"$ack_device"}
 for language in ack-basic pascal; do
     if ! "$ack_bin/asize" "$language.out" | awk -v limit="$ack_ram" -F '[+ ]' 'NR == 1 {ok = NF >= 5 && $3 + $4 <= limit} END {exit !ok}'; then

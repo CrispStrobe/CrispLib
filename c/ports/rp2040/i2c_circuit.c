@@ -20,6 +20,25 @@ static struct crisp_i2c_byte_bus byte_bus;
 static struct crisp_hd44780 lcd;
 static unsigned char rtc_fields[CRISP_RTC_FIELDS];
 static int lcd_ready, rtc_ready;
+static enum crisp_hd44780_geometry lcd_geometry;
+#ifdef CRISP_RP2040_LCD_STDOUT
+#include "../../core/lcd-console.h"
+static struct crisp_lcd_console lcd_console;
+extern void crisp_rp2040_lcd_stdout_route(int enable);
+
+int crisp_lcd_console_write(const char *text, int length)
+{
+    return lcd_console_write(&lcd_console, &lcd, text, length);
+}
+
+static void reset_lcd_console(void)
+{
+    if (lcd_console.active)
+        crisp_rp2040_lcd_stdout_route(0);
+    lcd_console.active = lcd_console.error = 0;
+}
+#endif
+
 static struct crisp_rp2040_spi spi_pins;
 static struct crisp_spi_bus spi;
 static unsigned lux;
@@ -56,6 +75,22 @@ int crisp_rp2040_circuit_init(void)
     return status;
 }
 
+static int begin_lcd(int address, int backlight, enum crisp_hd44780_geometry geometry)
+{
+    int status;
+#ifdef CRISP_RP2040_LCD_STDOUT
+    reset_lcd_console();
+#endif
+    lcd.bus = &byte_bus;
+    lcd.address = address;
+    lcd.backlight = backlight;
+    lcd.delay_ms = bus.delay_ms;
+    status = crisp_hd44780_init(&lcd);
+    lcd_ready = status == 0;
+    lcd_geometry = geometry;
+    return status;
+}
+
 int crisp_rp2040_i2c_circuit_init(int scl, int sda)
 {
     int status;
@@ -65,6 +100,9 @@ int crisp_rp2040_i2c_circuit_init(int scl, int sda)
     if (!status) {
         board_ready = 1;
         lcd_ready = rtc_ready = lux_ready = bmp_ready = sensors.count = 0;
+#ifdef CRISP_RP2040_LCD_STDOUT
+        reset_lcd_console();
+#endif
     }
     return status;
 }
@@ -124,8 +162,21 @@ int clcircuit(int service, int a, int b, int c, int d)
         return CRISP_I2C_GPIO_INVALID;
 
     switch (service) {
+    case CL_CIRCUIT_LCD_BEGIN:
+        if (a != gpio.scl * 128 + gpio.sda || (c != CRISP_LCD_16X2 && c != CRISP_LCD_20X4))
+            return CRISP_I2C_GPIO_INVALID;
+        return begin_lcd(b, d, (enum crisp_hd44780_geometry)c);
+#ifdef CRISP_RP2040_LCD_STDOUT
+    case CL_CIRCUIT_LCD_STDOUT:
+        if (b || c || d || a > 1 || (a && !lcd_ready))
+            return CRISP_I2C_GPIO_INVALID;
+        status = lcd_console_select(&lcd_console, a);
+        crisp_rp2040_lcd_stdout_route(a);
+        return status;
+#endif
     case CL_CIRCUIT_LCD_SEEK:
-        return !lcd_ready || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_seek(&lcd, a, b);
+        return !lcd_ready || c || d ? CRISP_I2C_GPIO_INVALID :
+            crisp_hd44780_seek_geometry(&lcd, lcd_geometry, a, b);
     case CL_CIRCUIT_LCD_PUT:
         return !lcd_ready || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_put(&lcd, a);
     case CL_CIRCUIT_LCD_CLEAR:
@@ -170,13 +221,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_PCF_WRITE:
         return crisp_pcf8574_write(&byte_bus, c, d);
     case CL_CIRCUIT_LCD_INIT:
-        lcd.bus = &byte_bus;
-        lcd.address = c;
-        lcd.backlight = d;
-        lcd.delay_ms = bus.delay_ms;
-        status = crisp_hd44780_init(&lcd);
-        lcd_ready = status == 0;
-        return status;
+        return begin_lcd(c, d, CRISP_LCD_16X2);
     case CL_CIRCUIT_RTC_SNAPSHOT:
         if (c || d) return CRISP_I2C_GPIO_INVALID;
         status = crisp_ds3231_snapshot(&bus, rtc_fields);

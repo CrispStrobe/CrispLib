@@ -7,6 +7,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 pico_sdk_init()
 option(CIRCUIT_GPIO_ONLY "Skip I2C setup for the GPIO and motor example" OFF)
+option(CIRCUIT_LCD20 "Include the HD44780 string and console helpers" OFF)
 
 get_filename_component(CRISPLIB "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 add_executable(crisplib_pico_i2c main.c "${PROGRAM_C}"
@@ -28,6 +29,10 @@ set_source_files_properties("${PROGRAM_C}" PROPERTIES COMPILE_DEFINITIONS "main=
 target_compile_definitions(crisplib_pico_i2c PRIVATE CRISP_BMP280_FIXED32=1 CRISP_RP2040_L293D=1)
 if(CIRCUIT_GPIO_ONLY)
     target_compile_definitions(crisplib_pico_i2c PRIVATE CRISP_CIRCUIT_GPIO_ONLY=1)
+endif()
+if(CIRCUIT_LCD20)
+    target_sources(crisplib_pico_i2c PRIVATE "lcd-stdio.c" "${CRISPLIB}/c/core/lcd_circuit.c")
+    target_compile_definitions(crisplib_pico_i2c PRIVATE CRISP_RP2040_LCD_STDOUT=1)
 endif()
 target_include_directories(crisplib_pico_i2c PRIVATE "${CRISPLIB}" "${CRISPLIB}/include")
 target_link_libraries(crisplib_pico_i2c PRIVATE pico_stdlib)

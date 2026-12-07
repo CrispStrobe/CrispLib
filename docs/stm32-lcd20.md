@@ -57,7 +57,7 @@ done
 # In Brickwright
 for target in stm32f030 stm32g030; do
   for consumer in ack-basic crispbasic logo cowgol pascal; do
-    node scripts/verify-crisplib-stm32-lcd20.mjs \
+    node scripts/verify-crisplib-lcd20-firmware.mjs \
       "/tmp/lcd20-$target/$consumer.bin" "$target"
   done
 done

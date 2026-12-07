@@ -36,9 +36,9 @@ The [named peripheral API guide](docs/peripheral-apis.md) links to the TCS34725
 quick start, the STM32 HD44780 20×4 text, [STM32 L293D motor control](docs/stm32-l293d.md),
 and buffered OLED text on [SSD1306](docs/stm32-ssd1306.md) and
 [SH1106](docs/stm32-sh1106.md). These have simulator coverage in all five
-languages. The [Pico L293D examples](docs/pico-l293d.md) also use the named
-motor operations. Next, carry the named LCD and motor operations to additional
-native providers.
+languages. The Pico examples expose the same [named motor operations](docs/pico-l293d.md)
+and [20×4 text interface](docs/pico-lcd20.md). Next, carry the named LCD
+and motor operations to additional native providers.
 
 ### Inventory and scope
 

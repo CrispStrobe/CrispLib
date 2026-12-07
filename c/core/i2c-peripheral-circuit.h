@@ -12,19 +12,12 @@ static int lcd_ready, rtc_ready;
 static enum crisp_hd44780_geometry lcd_geometry;
 
 #ifdef CRISP_LCD20_EXAMPLE
-static int lcd_stdout, lcd_stdout_error;
+#include "lcd-console.h"
+static struct crisp_lcd_console lcd_console;
 
 int crisp_lcd_console_write(const char *text, int length)
 {
-    int i;
-    if (!lcd_stdout)
-        return 0;
-    for (i = 0; i < length && !lcd_stdout_error; ++i) {
-        unsigned char octet = (unsigned char)text[i];
-        if (octet != '\r' && octet != '\n')
-            lcd_stdout_error = crisp_hd44780_put(&lcd, octet);
-    }
-    return 1;
+    return lcd_console_write(&lcd_console, &lcd, text, length);
 }
 #endif
 
@@ -32,7 +25,7 @@ static int begin_lcd(int address, int backlight, enum crisp_hd44780_geometry geo
 {
     int status;
 #ifdef CRISP_LCD20_EXAMPLE
-    lcd_stdout = lcd_stdout_error = 0;
+    lcd_console.active = lcd_console.error = 0;
 #endif
     lcd.bus = &bytes;
     lcd.address = address;
@@ -56,10 +49,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_LCD_STDOUT:
         if (b || c || d || a > 1 || (a && !lcd_ready))
             return CRISP_I2C_GPIO_INVALID;
-        if (a && !lcd_stdout)
-            lcd_stdout_error = 0;
-        lcd_stdout = a;
-        return a ? 0 : lcd_stdout_error;
+        return lcd_console_select(&lcd_console, a);
 #endif
     case CL_CIRCUIT_LCD_BEGIN:
         if (a != SCL * 128 + SDA || (c != CRISP_LCD_16X2 && c != CRISP_LCD_20X4))

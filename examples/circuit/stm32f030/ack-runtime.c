@@ -55,36 +55,8 @@ void clreport(int status)
 }
 void clbreport(const int *status) { clreport(*status); }
 
-#if defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_SSD1306_CANVAS_EXAMPLE)
-/* ACK BASIC passes a string variable by reference. Its descriptor stores
- * the byte pointer, reference count, and length in that order. */
-struct ack_basic_string {
-    const char *text;
-    int refs;
-    int length;
-};
-#endif
-
-#ifdef CRISP_LCD20_EXAMPLE
-#include <crisp/lcd_circuit.h>
-void clblcdbegin(int *status, const int *backlight, const int *geometry,
-               const int *address, const int *bus)
-{
-    *status = crisp_lcd_begin(*bus, *address, *geometry, *backlight);
-}
-void clblcdclear(int *status) { *status = crisp_lcd_clear(); }
-void clblcdcursor(int *status, const int *row, const int *column)
-{
-    *status = crisp_lcd_set_cursor(*column, *row);
-}
-void clblcdprint(int *status, const struct ack_basic_string *const *message)
-{
-    const struct ack_basic_string *value = *message;
-    *status = value ? crisp_lcd_write(value->text, value->length) : -1;
-}
-#endif
-
 #ifdef CRISP_SSD1306_CANVAS_EXAMPLE
+#include "../../../bindings/ack/basic-string.h"
 #include <crisp/ssd1306_circuit.h>
 void clboledbegin(int *status, const int *address, const int *bus)
 {
