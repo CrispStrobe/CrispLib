@@ -32,10 +32,11 @@ python3 tests/catalog/test-coverage.py
 
 ## Circuit peripherals for the five language consumers
 
-The [named peripheral API guide](docs/peripheral-apis.md) defines the application
-calls and tracks the first TCS34725 quick start. Next, qualify named operations
-for the HD44780, including whole-string writes in each language and 20×4
-geometry, then offer a buffered OLED API where the target has sufficient RAM.
+The [named peripheral API guide](docs/peripheral-apis.md) links to the TCS34725
+quick start and the STM32 HD44780 20×4 examples. Both have simulator coverage
+in all five languages. Apply this interface next to LCD text on the other
+native board providers, OLED drawing and explicit flush, and L293D direction,
+coast, and brake.
 
 ### Inventory and scope
 

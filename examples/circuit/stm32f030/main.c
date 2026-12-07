@@ -9,6 +9,9 @@
 extern uint32_t _stack_top, _data_load, _data_start, _data_end, _bss_start, _heap_start, _heap_limit;
 extern int crisp_stm32f030_circuit_init(void);
 extern int crisp_stm32_program(void);
+#ifdef CRISP_LCD20_EXAMPLE
+extern int crisp_lcd_console_write(const char *text, int length);
+#endif
 
 void reset(void);
 static __attribute__((noreturn)) void fault(void)
@@ -25,6 +28,10 @@ int _write(int fd, const char *buffer, int count)
 {
     int i;
     if (fd != 1 && fd != 2) return -1;
+#ifdef CRISP_LCD20_EXAMPLE
+    if (fd == 1 && crisp_lcd_console_write(buffer, count))
+        return count;
+#endif
     for (i = 0; i < count; ++i) {
         while (!(REG(0x4001381cUL) & (1U << 7))) {}
         REG(0x40013828UL) = (unsigned char)buffer[i];

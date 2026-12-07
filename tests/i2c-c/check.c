@@ -50,6 +50,12 @@ int main(void)
     static const unsigned char seek_and_put[] = {
         0xc8, 0xcc, 0xc8, 0x28, 0x2c, 0x28, 0x49, 0x4d, 0x49, 0xf9, 0xfd, 0xf9
     };
+    static const unsigned char row_ends[] = {
+        0x98, 0x9c, 0x98, 0x38, 0x3c, 0x38, /* row 1, column 20 */
+        0xd8, 0xdc, 0xd8, 0x38, 0x3c, 0x38, /* row 2, column 20 */
+        0xa8, 0xac, 0xa8, 0x78, 0x7c, 0x78, /* row 3, column 20 */
+        0xe8, 0xec, 0xe8, 0x78, 0x7c, 0x78  /* row 4, column 20 */
+    };
     static const int delays[] = {40, 5, 1, 1, 1, 1, 1, 2, 1, 1};
     int i;
 
@@ -84,6 +90,16 @@ int main(void)
     assert(crisp_hd44780_seek(&lcd, 1, 2) == 0);
     assert(crisp_hd44780_put(&lcd, 'O') == 0);
     assert(memcmp(state.octets + sizeof(init), seek_and_put, sizeof(seek_and_put)) == 0);
+
+    state.writes = state.waits = 0;
+    assert(crisp_hd44780_seek_geometry(&lcd, CRISP_LCD_20X4, 4, 0) == -1);
+    assert(crisp_hd44780_seek_geometry(&lcd, CRISP_LCD_20X4, 3, 20) == -1);
+    assert(crisp_hd44780_seek_geometry(&lcd, (enum crisp_hd44780_geometry)9, 0, 0) == -1);
+    assert(state.writes == 0 && state.waits == 0);
+    for (i = 0; i < 4; ++i)
+        assert(crisp_hd44780_seek_geometry(&lcd, CRISP_LCD_20X4, i, 19) == 0);
+    assert(state.writes == (int)sizeof(row_ends));
+    assert(memcmp(state.octets, row_ends, sizeof(row_ends)) == 0);
 
     state.writes = state.waits = 0;
     assert(crisp_hd44780_text(&lcd, "") == 0);

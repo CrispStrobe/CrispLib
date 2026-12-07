@@ -66,6 +66,8 @@ address that does not acknowledge returns −3.
 
 ## Write text in each language
 
+For whole-string native STM32 examples, see the [20×4 LCD guide](stm32-lcd20.md).
+
 Initialize once and seek before each line. These examples send the first
 character after initialization. The linked complete programs write both
 lines and exercise all five peripherals.

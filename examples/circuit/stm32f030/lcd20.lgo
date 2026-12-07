@@ -1,0 +1,27 @@
+; SPDX-License-Identifier: MIT
+to lcd.cursor :column :row
+  output (clcircuit 11 :row :column 0 0)
+end
+
+to lcd.error
+  make "status (clcircuit 40 0 0 0 0)
+  print "LCD-ERROR
+end
+
+to example
+  if notequalp (clcircuit 39 1 39 1 1) 0 [lcd.error stop]
+  if notequalp (clcircuit 13 0 0 0 0) 0 [lcd.error stop]
+  if notequalp (clcircuit 40 1 0 0 0) 0 [lcd.error stop]
+  if notequalp (lcd.cursor 0 0) 0 [lcd.error stop]
+  print "CRISPLIB
+  if notequalp (lcd.cursor 2 1) 0 [lcd.error stop]
+  print "READY
+  if notequalp (lcd.cursor 0 2) 0 [lcd.error stop]
+  print "ROW-THREE
+  if notequalp (lcd.cursor 15 3) 0 [lcd.error stop]
+  print "EDGE!
+  if notequalp (clcircuit 40 0 0 0 0) 0 [lcd.error stop]
+  print "LCD-OK
+end
+
+example

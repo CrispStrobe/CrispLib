@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "hd44780.coh";
+
+sub Check(status: int16) is
+    if status != 0 then
+        bw_print_text("LCD ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+sub PrintAt(column: int16, row: int16, text: [uint8]) is
+    Check(LcdSetCursor(column, row));
+    Check(LcdPrint(text));
+end sub;
+
+Check(LcdBegin(1, 39, 1, 1));
+Check(LcdClear());
+PrintAt(0, 0, "CRISPLIB");
+PrintAt(2, 1, "READY");
+PrintAt(0, 2, "ROW-THREE");
+PrintAt(15, 3, "EDGE!");
+bw_print_text("LCD OK");

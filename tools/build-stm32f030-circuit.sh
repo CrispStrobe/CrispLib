@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -51,8 +51,11 @@ case "$scenario" in
         example_define=-DCRISP_SENSOR_SNAPSHOTS_EXAMPLE
         set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
         ;;
-    i2c-peripherals)
+    lcd20|i2c-peripherals)
         example_define=-DCRISP_I2C_PERIPHERALS_EXAMPLE
+        if [ "$scenario" = lcd20 ]; then
+            example_define=-DCRISP_LCD20_EXAMPLE
+        fi
         set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" \
             "$core/i2c_peripherals.c"
         ;;
@@ -83,11 +86,16 @@ for language in crispbasic logo cowgol; do
     "$cc" $extra -mcpu="$cpu" -mthumb -Os -ffunction-sections -fdata-sections -flto \
         --specs=nano.specs -I"$lib" -I"$lib/include" -Dmain=crisp_stm32_program \
         -c "$language.c" -o "$language.o"
+    if [ "$scenario" = lcd20 ] && [ "$language" = cowgol ]; then
+        device_api=$core/lcd_circuit.c
+    else
+        device_api=
+    fi
     "$cc" -mcpu="$cpu" -mthumb -Os -ffunction-sections -fdata-sections -flto \
         -nostartfiles --specs=nano.specs --specs=nosys.specs -Wl,--gc-sections \
         -Wl,--defsym="$flash_symbol"=1 -T "$examples/flash.ld" -I"$lib/include" -I"$port" \
         "$device_define" "$example_define" \
-        "$language.o" "$examples/main.c" "$@" -o "$out/$language.elf"
+        "$language.o" "$examples/main.c" ${device_api:+"$device_api"} "$@" -o "$out/$language.elf"
     "$objcopy" -O binary "$out/$language.elf" "$out/$language.bin"
 done
 
@@ -118,9 +126,14 @@ sed "s/^\.data4 0x20001000$/.data4 $stack_top/" "$examples/ack-boot.s" > ack-boo
 "$ack" -m./stm32.descr -c -I"$port" -I"$lib/include" "$device_define" "$example_define" -DCRISP_ACK_BASIC_RUNTIME -o ack-basic-runtime.o "$examples/ack-runtime.c"
 "$ack" -m./stm32.descr -c -I"$port" -I"$lib/include" "$device_define" "$example_define" -o pascal-runtime.o "$examples/ack-runtime.c"
 ack_device=
-if [ "$scenario" = tcs34725 ]; then
-    ack_device=tcs34725-api.o
-    "$ack" -m./stm32.descr -c -I"$lib/include" -o "$ack_device" "$core/tcs34725_circuit.c"
+case "$scenario" in
+    tcs34725) device_api=$core/tcs34725_circuit.c ;;
+    lcd20) device_api=$core/lcd_circuit.c ;;
+    *) device_api= ;;
+esac
+if [ -n "$device_api" ]; then
+    ack_device=device-api.o
+    "$ack" -m./stm32.descr -c -I"$lib/include" -o "$ack_device" "$device_api"
 fi
 "$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/$scenario-ack.bas" ack-basic-runtime.o ack-service.o ${ack_device:+"$ack_device"}
 "$ack" -m./stm32.descr -c.out -o pascal.out "$examples/$scenario.p" pascal-runtime.o ack-service.o ${ack_device:+"$ack_device"}

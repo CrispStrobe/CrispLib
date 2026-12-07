@@ -67,11 +67,28 @@ int crisp_hd44780_clear(const struct crisp_hd44780 *lcd)
     return valid(lcd) ? send(lcd, 0x01, 0, 2) : -1;
 }
 
+int crisp_hd44780_seek_geometry(const struct crisp_hd44780 *lcd,
+    enum crisp_hd44780_geometry geometry, int row, int column)
+{
+    static const unsigned char row_address[] = {0, 0x40, 0x14, 0x54};
+    int rows, columns;
+    if (geometry == CRISP_LCD_16X2) {
+        rows = 2;
+        columns = 16;
+    } else if (geometry == CRISP_LCD_20X4) {
+        rows = 4;
+        columns = 20;
+    } else {
+        return -1;
+    }
+    if (!valid(lcd) || row < 0 || row >= rows || column < 0 || column >= columns)
+        return -1;
+    return send(lcd, 0x80 + row_address[row] + column, 0, 1);
+}
+
 int crisp_hd44780_seek(const struct crisp_hd44780 *lcd, int row, int column)
 {
-    if (!valid(lcd) || row < 0 || row > 1 || column < 0 || column >= 16)
-        return -1;
-    return send(lcd, 0x80 + row * 0x40 + column, 0, 1);
+    return crisp_hd44780_seek_geometry(lcd, CRISP_LCD_16X2, row, column);
 }
 
 int crisp_hd44780_put(const struct crisp_hd44780 *lcd, int octet)

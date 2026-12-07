@@ -69,13 +69,15 @@ done
 The existing C HD44780 implementation takes a configured display
 structure and supports clear, cursor positioning, and writing a string.
 The Circuit-hosted CrispBASIC display binding also provides a
-whole-string function. Both are currently documented for 16×2 geometry.
+whole-string function. The native STM32 examples now add 20×4
+geometry and whole-string output in all five consumer languages.
 [C HD44780 header](../include/crisp/hd44780.h) ·
-[CrispBASIC LCD text example](circuit-api-examples.md#writing-text-to-the-hd44780)
+[CrispBASIC LCD text example](circuit-api-examples.md#writing-text-to-the-hd44780) ·
+[Native STM32 display API](stm32-lcd20.md)
 
 | Peripheral | Follow-on API work |
 | --- | --- |
-| HD44780 character LCD | Bind the backpack address and geometry at setup, then expose clear, set cursor and print across all five consumers. Qualify 20×4 row addressing as a separate geometry. |
+| HD44780 character LCD | Carry the qualified STM32 interface to the other native board providers and the Circuit-hosted editor. |
 | Buffered OLED | Offer fill, text and show on targets with room for a framebuffer. Keep the controller protocol in its driver and qualify SSD1306 and SH1106 separately. |
 | INA219 and VEML7700 | Expose named readings with documented units, calibration and gain. Retain the raw-register operations for applications that configure their own conversion. |
 | MPU6050 and SGP30 | Return labeled signed motion fields and named raw gas signals. A compensated air-quality API requires its own setup and measurements. |

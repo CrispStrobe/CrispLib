@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+# Link the generated program with lcd_circuit.c and a Circuit provider.
+sub LcdBegin(bus: int16, address: int16, geometry: int16, backlight: int16): (status: int16) is
+    @asm "extern int crisp_lcd_begin(int, int, int, int);";
+    @asm status, " = crisp_lcd_begin(", bus, ", ", address, ", ", geometry, ", ", backlight, ");";
+end sub;
+
+sub LcdClear(): (status: int16) is
+    @asm "extern int crisp_lcd_clear(void);";
+    @asm status, " = crisp_lcd_clear();";
+end sub;
+
+sub LcdSetCursor(column: int16, row: int16): (status: int16) is
+    @asm "extern int crisp_lcd_set_cursor(int, int);";
+    @asm status, " = crisp_lcd_set_cursor(", column, ", ", row, ");";
+end sub;
+
+sub LcdPrint(text: [uint8]): (status: int16) is
+    @asm "extern int crisp_lcd_print(const char *);";
+    @asm status, " = crisp_lcd_print((const char *)(uintptr_t)", text, ");";
+end sub;

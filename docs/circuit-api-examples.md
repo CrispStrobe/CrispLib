@@ -49,6 +49,8 @@ byte. [SPI helpers](../bindings/basic/spi-transfer.bas) use frames selected by
 
 ## Writing text to the HD44780
 
+For whole-string native STM32 examples, see the [20×4 LCD guide](stm32-lcd20.md).
+
 For native F030 and G030 firmware, see the [STM32 LCD API and five language examples](stm32-i2c-peripherals.md#write-text-in-each-language).
 
 In **Circuit → Examples → CrispLib HD44780**, the CrispBASIC lesson positions
