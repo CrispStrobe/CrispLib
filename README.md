@@ -89,6 +89,10 @@ MCP4725, and AT24C02 in a wired simulation. ACK EM BASIC, CrispBASIC,
 CrispLogo, Cowgol, and ACK Pascal all compile to Pico UF2 and pass the
 same replay. [Pico wiring, API, and firmware builds](docs/pico-i2c.md)
 
+A second native Pico example adds MAX7219, MCP3008, BH1750, AS5600,
+and SSD1306. The same five firmware consumers pass the wired replay.
+[Pico SPI and sensor wiring, API, and examples](docs/pico-spi-sensors.md)
+
 [API examples for every peripheral](docs/circuit-api-examples.md) ·
 [Platform and hardware-adapter coverage](docs/circuit-platforms.md) ·
 [Qualification matrix and remaining device work](PLAN.md#circuit-peripherals-for-the-five-language-consumers)

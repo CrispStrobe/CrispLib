@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/circuit.h>
+#include <crisp/circuit_devices.h>
 #include <crisp/hd44780.h>
 #include <crisp/rp2040_i2c.h>
+#include <crisp/rp2040_spi.h>
 
 static struct crisp_i2c_gpio gpio;
 static struct crisp_i2c_bus bus;
@@ -9,18 +11,37 @@ static struct crisp_i2c_byte_bus byte_bus;
 static struct crisp_hd44780 lcd;
 static unsigned char rtc_fields[CRISP_RTC_FIELDS];
 static int lcd_ready, rtc_ready;
+static struct crisp_rp2040_spi spi_pins;
+static struct crisp_spi_bus spi;
+static unsigned lux;
+static int lux_ready;
+
+static int uses_spi(int pin)
+{
+    return spi.transfer && (pin == spi_pins.clock || pin == spi_pins.mosi ||
+        pin == spi_pins.select || pin == spi_pins.miso);
+}
+
+static int uses_i2c(int pin)
+{
+    return pin == gpio.scl || pin == gpio.sda;
+}
 
 int crisp_rp2040_i2c_circuit_init(int scl, int sda)
 {
-    int status = crisp_rp2040_i2c_init(&gpio, scl, sda, &bus, &byte_bus);
+    int status;
+    if (uses_spi(scl) || uses_spi(sda))
+        return CRISP_I2C_GPIO_INVALID;
+    status = crisp_rp2040_i2c_init(&gpio, scl, sda, &bus, &byte_bus);
     if (!status)
-        lcd_ready = rtc_ready = 0;
+        lcd_ready = rtc_ready = lux_ready = 0;
     return status;
 }
 
 int clcircuit(int service, int a, int b, int c, int d)
 {
     int status, temperature;
+    unsigned char octet;
     if (!bus.exchange || a < 0 || a > 32767 || b < 0 || b > 32767 ||
         c < 0 || c > 32767 || d < 0 || d > 32767)
         return CRISP_I2C_GPIO_INVALID;
@@ -37,6 +58,24 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_RTC_FIELD:
         return !rtc_ready || a >= CRISP_RTC_FIELDS || b || c || d ?
             CRISP_I2C_GPIO_INVALID : rtc_fields[a];
+    case CL_CIRCUIT_SPI_PINS:
+        if (uses_i2c(a) || uses_i2c(b) || uses_i2c(c) || uses_i2c(d))
+            return CRISP_I2C_GPIO_INVALID;
+        return crisp_rp2040_spi_bind(&spi_pins, &spi, a, b, c, d);
+    case CL_CIRCUIT_MATRIX_INIT:
+        return b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_max7219_init(&spi, a);
+    case CL_CIRCUIT_MATRIX_WRITE:
+        return c || d ? CRISP_I2C_GPIO_INVALID : crisp_max7219_write(&spi, a, b);
+    case CL_CIRCUIT_ADC_READ:
+        return c || d ? CRISP_I2C_GPIO_INVALID : crisp_mcp3008_read(&spi, a, b);
+    case CL_CIRCUIT_LIGHT_BYTE:
+        return !lux_ready || a > 1 || b || c || d ? CRISP_I2C_GPIO_INVALID :
+            (int)(a ? lux >> 8 : lux & 255U);
+    case CL_CIRCUIT_OLED_PUT:
+        if (a != gpio.scl * 128 + gpio.sda || d > 255)
+            return CRISP_I2C_GPIO_INVALID;
+        octet = (unsigned char)d;
+        return crisp_ssd1306_page(&bus, b, c / 128, c % 128, &octet, 1);
     case CL_CIRCUIT_EEPROM_READ:
     case CL_CIRCUIT_EEPROM_WRITE:
         if (a != gpio.scl * 128 + gpio.sda)
@@ -75,6 +114,18 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (c == 2) return crisp_ds3231_clear_oscillator_flag(&bus);
         status = crisp_ds3231_temperature(&bus, &temperature);
         return status ? status : temperature + 512;
+    case CL_CIRCUIT_LIGHT_START:
+        return d ? CRISP_I2C_GPIO_INVALID : crisp_bh1750_start(&bus, c);
+    case CL_CIRCUIT_LIGHT_READ:
+        lux_ready = 0;
+        if (d) return CRISP_I2C_GPIO_INVALID;
+        status = crisp_bh1750_lux(&bus, c, &lux);
+        lux_ready = status == 0;
+        return status;
+    case CL_CIRCUIT_ANGLE_READ:
+        return d ? CRISP_I2C_GPIO_INVALID : crisp_as5600_read(&bus, c);
+    case CL_CIRCUIT_OLED_INIT:
+        return d ? CRISP_I2C_GPIO_INVALID : crisp_ssd1306_init(&bus, c);
     case CL_CIRCUIT_DAC_WRITE:
         return crisp_mcp4725_write(&bus, c, d);
     case CL_CIRCUIT_DAC_READ:

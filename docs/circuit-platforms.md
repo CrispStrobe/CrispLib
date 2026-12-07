@@ -8,7 +8,7 @@ qualification result names all three.
 | --- | --- | --- |
 | Brickwright **Run in Circuit**, wired Uno | CrispBASIC browser interpreter, plus ACK EM BASIC, CrispLogo, Cowgol and ACK Pascal programs compiled to EM44 | The [Circuit qualification matrix](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) covers all five consumers. Device, wire and clock behavior are simulated. |
 | CrispBASIC named board target | Host WebAssembly with target-specific logical GPIO | Useful for checking pin names and scripts. Electrical circuits use Brickwright's Circuit host or a board simulator. [Named board targets](https://github.com/CrispStrobe/crispbasic/blob/main/BOARD-TARGETS.md) |
-| Pico/RP2040 firmware | CrispBASIC and ACK Pascal as flash UF2, and Cowgol as a native SRAM image. | All three compiled L293D examples passed wired CPU simulation at 3.3 V GPIO logic. |
+| Pico/RP2040 firmware | CrispBASIC and ACK Pascal as flash UF2, and Cowgol as a native SRAM image. | All three L293D examples passed at 3.3 V GPIO logic. All five consumers also passed the [native Pico SPI and I²C device replays](#native-pico-i2c-and-spi). |
 | Arduino Uno firmware | CrispBASIC and Cowgol, linked with AVR GCC for ATmega328P | Both compiled L293D examples passed wired CPU simulation at 5 V GPIO logic. |
 | Z80 and CP/M | Native .COM images from ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal | All five L293D examples passed wired CPU simulation on a 7.3728 MHz Z80 with a 74HC374 latch at port 0x40. |
 | Eater 65C02 firmware | Cowgol 32 KiB ROM, 1 MHz CPU, W65C22 at $6000 | The compiled L293D example passed wired CPU simulation at 5 V GPIO logic. A stalled Timer 1 caused firmware to release the motor and report an error. |
@@ -214,13 +214,15 @@ These windows include compiled procedure overhead. The Eater replay also holds t
 firmware releases the motor and prints `MOTOR ERROR`.
 [Brickwright firmware acceptance results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-l293d-firmware)
 
-## Native Pico I²C
+## Native Pico I2C and SPI
 
 CrispBASIC, CrispLogo, Cowgol, ACK EM BASIC, and ACK Pascal UF2
-firmware use the GPIO transport on GP5/GP4 for five devices. The
-wired RP2040 replay checks bus edges, device outputs, and recovery
-after a stuck line is released.
-[Build and replay the Pico I²C examples](pico-i2c.md)
+firmware pass two wired RP2040 fixtures. The first uses GP5/GP4 for
+PCF8574, HD44780, DS3231, MCP4725, and AT24C02. It checks bus faults
+and recovery. The second uses the same I²C pins for BH1750, AS5600,
+and SSD1306 and adds GPIO SPI for MAX7219 and MCP3008. It verifies
+chip select, ADC input sampling, and a disconnected MISO wire.
+[Pico I²C example](pico-i2c.md) · [Pico SPI and sensor example](pico-spi-sensors.md)
 
 ## Extend coverage
 

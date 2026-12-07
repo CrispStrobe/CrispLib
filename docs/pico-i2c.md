@@ -7,6 +7,8 @@ The wired Brickwright simulator verifies the images against the
 PCF8574, HD44780, DS3231, MCP4725, and AT24C02 models. Qualification
 covers the RP2040 simulator.
 
+[Second example with SPI and I²C sensors](pico-spi-sensors.md)
+
 ## Wiring
 
 Connect each device's SDA to GP4, SCL to GP5, and grounds together. Fit
@@ -47,13 +49,14 @@ to the Cowgol driver if needed.
 CRISPLIB="$PWD"
 EXAMPLE="$CRISPLIB/examples/circuit/pico-i2c"
 OUT="$(mktemp -d)"
+PROGRAM="${PROGRAM:-peripherals}"
 
-crispbasic compile "$EXAMPLE/peripherals.bas" --target native \
+crispbasic compile "$EXAMPLE/$PROGRAM.bas" --target native \
   --numeric-profile portable-integer --allow-crisplib-circuit --emit-c -o "$OUT/basic.c"
 
-logoc --target c89 "$EXAMPLE/peripherals.lgo" -o "$OUT/logo.c"
+logoc --target c89 "$EXAMPLE/$PROGRAM.lgo" -o "$OUT/logo.c"
 
-python3 /path/to/cowgol/scripts/compile.py "$EXAMPLE/peripherals.cow" \
+python3 /path/to/cowgol/scripts/compile.py "$EXAMPLE/$PROGRAM.cow" \
   --profile embedded-console --ram-size 1024 --emit c \
   -I "$CRISPLIB/bindings/cowgol/cgen" -o "$OUT/cowgol.c"
 ```
@@ -92,18 +95,20 @@ used by both ACK builds.
 CRISPLIB="$PWD"
 EXAMPLE="$CRISPLIB/examples/circuit/pico-i2c"
 OUT="$(mktemp -d)"
+PROGRAM="${PROGRAM:-peripherals}"
 (
   set -e
   cd "$OUT"
   set -- "$CRISPLIB/c/ports/rp2040/i2c_bare.c" \
-    "$CRISPLIB/c/core/i2c_gpio.c" "$CRISPLIB/c/core/pcf8574.c" \
-    "$CRISPLIB/c/core/hd44780.c" "$CRISPLIB/c/core/i2c_peripherals.c" \
-    "$CRISPLIB/c/ports/rp2040/i2c_circuit.c"
+    "$CRISPLIB/c/ports/rp2040/spi_gpio.c" "$CRISPLIB/c/core/i2c_gpio.c" \
+    "$CRISPLIB/c/core/pcf8574.c" "$CRISPLIB/c/core/hd44780.c" \
+    "$CRISPLIB/c/core/i2c_peripherals.c" "$CRISPLIB/c/core/circuit_devices.c" \
+    "$CRISPLIB/c/core/spi_peripherals.c" "$CRISPLIB/c/ports/rp2040/i2c_circuit.c"
 
   "$ACK" -mrp2040 -.bas -ansi -O -I"$CRISPLIB/include" -o ack-basic.uf2 \
-    "$EXAMPLE/peripherals-ack.bas" "$@" "$CRISPLIB/c/ports/rp2040/i2c_ack_basic.c"
+    "$EXAMPLE/$PROGRAM-ack.bas" "$@" "$CRISPLIB/c/ports/rp2040/i2c_ack_basic.c"
   "$ACK" -mrp2040 -.p -ansi -O -I"$CRISPLIB/include" -o ack-pascal.uf2 \
-    "$EXAMPLE/peripherals.p" "$@"
+    "$EXAMPLE/$PROGRAM.p" "$@"
 )
 ```
 
