@@ -162,6 +162,10 @@ The STM32 SSD1306 examples use buffered fill, positioned text, and show in
 all five languages.
 [SSD1306 OLED setup, API, and examples](docs/stm32-ssd1306.md)
 
+The STM32 SH1106 examples use the same drawing operations with a configurable
+RAM column offset.
+[SH1106 OLED setup, API, and examples](docs/stm32-sh1106.md)
+
 The STM32F030 and STM32G030 also have native examples in all five
 languages for TCS34725, INA219, MPU6050, VEML7700, and SGP30.
 [STM32 sensor wiring, API, and example sources](docs/i2c-sensor-snapshots.md#native-stm32-sensor-firmware)

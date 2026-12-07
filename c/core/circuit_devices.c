@@ -104,22 +104,46 @@ int crisp_ssd1306_page(const struct crisp_i2c_bus *bus, int address, int page,
     return status;
 }
 
-int crisp_ssd1306_write_frame(const struct crisp_i2c_bus *bus, int address,
+int crisp_oled_write_pages(const struct crisp_i2c_bus *bus, int address, int start,
     const unsigned char *frame)
 {
     unsigned char data[129];
     int page, column, status = 0;
-    if (!bus || !bus->exchange || !frame || (address != 0x3c && address != 0x3d))
+    if (!bus || !bus->exchange || !frame || start < 0 || start > 4 ||
+        (address != 0x3c && address != 0x3d))
         return -1;
     data[0] = 0x40;
     for (page = 0; page < 8 && !status; ++page) {
-        status = oled_seek(bus, address, page, 0);
+        status = oled_seek(bus, address, page, start);
         if (!status) {
             for (column = 0; column < 128; ++column)
                 data[column + 1] = *frame++;
             status = bus->exchange(bus->context, address, data, sizeof data, 0, 0);
         }
     }
+    return status;
+}
+
+int crisp_ssd1306_write_frame(const struct crisp_i2c_bus *bus, int address,
+    const unsigned char *frame)
+{
+    return crisp_oled_write_pages(bus, address, 0, frame);
+}
+
+int crisp_sh1106_init(const struct crisp_i2c_bus *bus, int address)
+{
+    /* SH1106 v2.6, power-on initialization for the internal DC-DC supply. */
+    static const unsigned char sequence[] = {
+        0xae, 0xad, 0x8b, 0xd5, 0x80, 0xa8, 63, 0xd3, 0, 0x40,
+        0xa0, 0xc0, 0xda, 0x12, 0x81, 0x80, 0xd9, 0x22, 0xdb, 0x35,
+        0xa4, 0xa6, 0xaf
+    };
+    unsigned i;
+    int status = 0;
+    if (address != 0x3c && address != 0x3d)
+        return -1;
+    for (i = 0; i < sizeof sequence && !status; ++i)
+        status = oled_command(bus, address, sequence[i]);
     return status;
 }
 

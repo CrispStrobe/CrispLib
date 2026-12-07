@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|oled-text OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|oled-text|sh1106-text OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -45,7 +45,7 @@ cd "$work"
 service_flags=
 ack_ram=2560
 case "$scenario" in
-    oled-text)
+    oled-text|sh1106-text)
         example_define=-DCRISP_SSD1306_CANVAS_EXAMPLE
         service_flags="-DCRISP_ACK_SERVICE -Wl,--defsym=crisp_oled_service=1"
         ack_ram=2176
@@ -101,7 +101,7 @@ for language in crispbasic logo cowgol; do
         -c "$language.c" -o "$language.o"
     if [ "$scenario" = lcd20 ] && [ "$language" = cowgol ]; then
         device_api=$core/lcd_circuit.c
-    elif [ "$scenario" = oled-text ] && [ "$language" = cowgol ]; then
+    elif [ "$language" = cowgol ] && [ "$example_define" = -DCRISP_SSD1306_CANVAS_EXAMPLE ]; then
         device_api=$core/ssd1306_circuit.c
     else
         device_api=
@@ -145,7 +145,7 @@ case "$scenario" in
     tcs34725) device_api=$core/tcs34725_circuit.c ;;
     lcd20) device_api=$core/lcd_circuit.c ;;
     l293d) device_api=$core/l293d_circuit.c ;;
-    oled-text) device_api=$core/ssd1306_circuit.c ;;
+    oled-text|sh1106-text) device_api=$core/ssd1306_circuit.c ;;
     *) device_api= ;;
 esac
 if [ -n "$device_api" ]; then

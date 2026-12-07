@@ -5,6 +5,11 @@ sub OledBegin(bus: int16, address: int16): (status: int16) is
     @asm status, " = crisp_oled_begin(", bus, ", ", address, ");";
 end sub;
 
+sub Sh1106Begin(bus: int16, address: int16, column: int16): (status: int16) is
+    @asm "extern int crisp_oled_begin_sh1106(int, int, int);";
+    @asm status, " = crisp_oled_begin_sh1106(", bus, ", ", address, ", ", column, ");";
+end sub;
+
 sub OledFill(ink: int16): (status: int16) is
     @asm "extern int crisp_oled_fill(int);";
     @asm status, " = crisp_oled_fill(", ink, ");";

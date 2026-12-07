@@ -6,6 +6,7 @@
 struct mock {
     unsigned char frame[CRISP_SSD1306_FRAME_BYTES];
     int page, writes, frames, fail_page, fail_init;
+    int column, page_start, saw_dc_dc;
 };
 
 static int exchange(void *context, int address, const unsigned char *data,
@@ -21,19 +22,26 @@ static int exchange(void *context, int address, const unsigned char *data,
         if (device->page == device->fail_page)
             return -9;
         memcpy(device->frame + device->page * 128, data + 1, 128);
+        assert(device->column == device->page_start);
         ++device->frames;
     } else {
         assert(data[0] == 0 && count == 2);
         if (data[1] >= 0xb0 && data[1] <= 0xb7)
             device->page = data[1] - 0xb0;
+        if (data[1] <= 0x0f)
+            device->column = (device->column & 0xf0) | data[1];
+        else if (data[1] <= 0x1f)
+            device->column = (device->column & 0x0f) | (data[1] - 0x10) * 16;
+        if (data[1] == 0xad)
+            device->saw_dc_dc = 1;
     }
     return 0;
 }
 
 int main(void)
 {
-    struct crisp_ssd1306_canvas canvas = {0, 0, {0}};
-    struct mock device = {{0}, -1, 0, 0, -1, 0};
+    struct crisp_ssd1306_canvas canvas = {0, 0, {0}, 0};
+    struct mock device = {{0}, -1, 0, 0, -1, 0, 0, 0, 0};
     struct crisp_i2c_bus bus = {0, exchange, 0};
     unsigned char expected[CRISP_SSD1306_FRAME_BYTES] = {0};
 
@@ -76,5 +84,19 @@ int main(void)
     device.fail_page = -1;
     assert(crisp_ssd1306_canvas_show(&canvas) == 0 && device.frames == 11);
     assert(memcmp(device.frame, expected, sizeof expected) == 0);
+
+    device.writes = 0;
+    assert(crisp_sh1106_canvas_begin(&canvas, &bus, 60, 5) == -1);
+    assert(crisp_sh1106_canvas_begin(&canvas, &bus, 60, -1) == -1);
+    assert(device.writes == 0);
+    assert(crisp_sh1106_canvas_begin(&canvas, &bus, 60, 2) == 0);
+    assert(device.saw_dc_dc);
+    device.page_start = 2;
+    assert(crisp_ssd1306_canvas_text(&canvas, 4, 5, "A", 1, 1) == 0);
+    assert(crisp_ssd1306_canvas_show(&canvas) == 0);
+    assert(memcmp(device.frame, expected, sizeof expected) == 0);
+    assert(crisp_sh1106_canvas_begin(&canvas, &bus, 60, 4) == 0);
+    device.page_start = 4;
+    assert(crisp_ssd1306_canvas_show(&canvas) == 0);
     return 0;
 }

@@ -8,6 +8,11 @@ int crisp_oled_begin(int bus, int address)
     return clcircuit(CL_CIRCUIT_OLED_BEGIN, bus, address, 0, 0);
 }
 
+int crisp_oled_begin_sh1106(int bus, int address, int column)
+{
+    return clcircuit(CL_CIRCUIT_OLED_BEGIN, bus, address, 1, column);
+}
+
 int crisp_oled_fill(int ink)
 {
     return clcircuit(CL_CIRCUIT_OLED_FILL, ink, 0, 0, 0);

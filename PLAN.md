@@ -34,9 +34,9 @@ python3 tests/catalog/test-coverage.py
 
 The [named peripheral API guide](docs/peripheral-apis.md) links to the TCS34725
 quick start, the STM32 HD44780 20×4 text, [STM32 L293D motor control](docs/stm32-l293d.md),
-and [STM32 SSD1306 buffered text](docs/stm32-ssd1306.md). These have simulator
-coverage in all five languages. Next, carry the named LCD and motor operations
-to other native providers and qualify an SH1106 adapter.
+and buffered OLED text on [SSD1306](docs/stm32-ssd1306.md) and
+[SH1106](docs/stm32-sh1106.md). These have simulator coverage in all five
+languages. Next, carry the named LCD and motor operations to other native providers.
 
 ### Inventory and scope
 

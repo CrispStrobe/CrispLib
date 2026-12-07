@@ -12,11 +12,16 @@ struct crisp_ssd1306_canvas {
     const struct crisp_i2c_bus *bus;
     int address;
     unsigned char frame[CRISP_SSD1306_FRAME_BYTES];
+    int column;
 };
 
 /* Begin initializes the controller and a blank local frame. */
 int crisp_ssd1306_canvas_begin(struct crisp_ssd1306_canvas *,
     const struct crisp_i2c_bus *, int address);
+/* Bind a 128-column panel window within SH1106's 132 RAM columns.
+ * Use column 2 for the common centered panel. Drawing calls are shared. */
+int crisp_sh1106_canvas_begin(struct crisp_ssd1306_canvas *,
+    const struct crisp_i2c_bus *, int address, int column);
 int crisp_ssd1306_canvas_fill(struct crisp_ssd1306_canvas *, int ink);
 
 /* Draw printable ASCII in 8x8 cells. The origin must be on the display.

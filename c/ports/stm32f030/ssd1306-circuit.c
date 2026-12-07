@@ -57,12 +57,13 @@ int clcircuit(int service, int a, int b, int c, int d)
     char glyph;
     switch (service) {
     case CL_CIRCUIT_OLED_BEGIN:
-        if (a != SCL * 128 + SDA || c || d)
+        if (a != SCL * 128 + SDA || (c != 0 && c != 1) || (!c && d))
             return -1;
 #ifndef CRISP_ACK_SERVICE
         capture = 0;
 #endif
-        return crisp_ssd1306_canvas_begin(&display, &bus, b);
+        return c ? crisp_sh1106_canvas_begin(&display, &bus, b, d) :
+            crisp_ssd1306_canvas_begin(&display, &bus, b);
     case CL_CIRCUIT_OLED_FILL:
         return b || c || d ? -1 : crisp_ssd1306_canvas_fill(&display, a);
     case CL_CIRCUIT_OLED_GLYPH:

@@ -21,6 +21,14 @@ int crisp_ssd1306_page(const struct crisp_i2c_bus *, int address, int page,
  * a 129-byte write (control byte followed by one page). */
 int crisp_ssd1306_write_frame(const struct crisp_i2c_bus *, int address, const unsigned char *frame);
 
+/* Shared panel transfer in page addressing mode. Start at column 0 for
+ * SSD1306 and at the visible window's column 0..4 for SH1106. */
+int crisp_oled_write_pages(const struct crisp_i2c_bus *, int address, int column,
+    const unsigned char *frame);
+
+/* Initialize a 128x64 SH1106 module with the internal DC-DC supply. */
+int crisp_sh1106_init(const struct crisp_i2c_bus *, int address);
+
 struct crisp_bmp280_sample {
     int centidegrees;
     unsigned decapascals;

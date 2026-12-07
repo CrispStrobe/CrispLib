@@ -6,19 +6,34 @@
 
 #define GLYPH_SIZE 8
 
-int crisp_ssd1306_canvas_begin(struct crisp_ssd1306_canvas *display,
-    const struct crisp_i2c_bus *bus, int address)
+static int begin(struct crisp_ssd1306_canvas *display, const struct crisp_i2c_bus *bus,
+    int address, int column, int (*init)(const struct crisp_i2c_bus *, int))
 {
     int status;
     if (!display)
         return -1;
     display->bus = 0;
-    status = crisp_ssd1306_init(bus, address);
+    if (column < 0 || column > 4)
+        return -1;
+    status = init(bus, address);
     if (status)
         return status;
     display->address = address;
+    display->column = column;
     display->bus = bus;
     return crisp_ssd1306_canvas_fill(display, 0);
+}
+
+int crisp_ssd1306_canvas_begin(struct crisp_ssd1306_canvas *display,
+    const struct crisp_i2c_bus *bus, int address)
+{
+    return begin(display, bus, address, 0, crisp_ssd1306_init);
+}
+
+int crisp_sh1106_canvas_begin(struct crisp_ssd1306_canvas *display,
+    const struct crisp_i2c_bus *bus, int address, int column)
+{
+    return begin(display, bus, address, column, crisp_sh1106_init);
 }
 
 int crisp_ssd1306_canvas_fill(struct crisp_ssd1306_canvas *display, int ink)
@@ -69,5 +84,5 @@ int crisp_ssd1306_canvas_show(const struct crisp_ssd1306_canvas *display)
 {
     if (!display || !display->bus)
         return -1;
-    return crisp_ssd1306_write_frame(display->bus, display->address, display->frame);
+    return crisp_oled_write_pages(display->bus, display->address, display->column, display->frame);
 }
