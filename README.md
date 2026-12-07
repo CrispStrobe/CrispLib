@@ -93,6 +93,10 @@ A second native Pico example adds MAX7219, MCP3008, BH1750, AS5600,
 and SSD1306. The same five firmware consumers pass the wired replay.
 [Pico SPI and sensor wiring, API, and examples](docs/pico-spi-sensors.md)
 
+Native Pico GPIO, button debounce, LED PWM, and L293D motor control run
+as UF2 firmware in the wired RP2040 simulator in all five languages.
+[Build commands, wiring, APIs, and source](docs/pico-gpio-motor.md)
+
 The native Pico BMP280 and servo example uses fixed-point sensor
 compensation and timed GPIO pulses in all five firmware consumers.
 [Pico BMP280 and servo wiring, API, and examples](docs/pico-bmp-servo.md)

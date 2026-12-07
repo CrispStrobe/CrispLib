@@ -1,0 +1,71 @@
+; SPDX-License-Identifier: MIT
+to gpio.motor
+  make "button 1
+  if notequalp (clcircuit 3 99 0 0 0) -1 [print "GPIO-ERROR-3 stop]
+  if notequalp (clcircuit 1 0 1 0 0) -1 [print "GPIO-ERROR-4 stop]
+  if notequalp (clcircuit 1 23 1 0 0) -1 [print "GPIO-ERROR-5 stop]
+  if notequalp (clcircuit 1 2 3 0 0) -1 [print "GPIO-ERROR-6 stop]
+  if notequalp (clcircuit 1 2 2 0 0) 0 [print "GPIO-ERROR-7 stop]
+  if notequalp (clcircuit 2 2 1 0 0) -1 [print "GPIO-ERROR-8 stop]
+  if notequalp (clcircuit 3 2 0 0 0) 1 [print "GPIO-ERROR-9 stop]
+  if notequalp (clcircuit 1 13 1 0 0) 0 [print "GPIO-ERROR-10 stop]
+  if notequalp (clcircuit 2 13 1 0 0) 0 [print "GPIO-ERROR-11 stop]
+  if notequalp (clcircuit 3 13 0 0 0) 1 [print "GPIO-ERROR-12 stop]
+  if notequalp (clcircuit 4 10 0 0 0) 0 [print "GPIO-ERROR-13 stop]
+  if notequalp (clcircuit 2 13 0 0 0) 0 [print "GPIO-ERROR-14 stop]
+  print "PRESS
+  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-16 stop]
+  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
+  if notequalp :button 3 [print "GPIO-ERROR-17 stop]
+  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-18 stop]
+  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
+  if notequalp :button 1 [print "GPIO-ERROR-19 stop]
+  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-20 stop]
+  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
+  if notequalp :button 3 [print "GPIO-ERROR-21 stop]
+  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-22 stop]
+  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
+  if notequalp :button 5 [print "GPIO-ERROR-23 stop]
+  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-24 stop]
+  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
+  if notequalp :button 0 [print "GPIO-ERROR-25 stop]
+  print "RELEASE
+  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-27 stop]
+  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
+  if notequalp :button 2 [print "GPIO-ERROR-28 stop]
+  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-29 stop]
+  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
+  if notequalp :button 4 [print "GPIO-ERROR-30 stop]
+  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-31 stop]
+  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
+  if notequalp :button 1 [print "GPIO-ERROR-32 stop]
+  print "PWM
+  if notequalp (clcircuit 6 2 25 20 1) -1 [print "GPIO-ERROR-34 stop]
+  if notequalp (clcircuit 6 13 101 20 1) -1 [print "GPIO-ERROR-35 stop]
+  if notequalp (clcircuit 6 13 25 0 1) -1 [print "GPIO-ERROR-36 stop]
+  if notequalp (clcircuit 6 13 25 20 1639) -1 [print "GPIO-ERROR-37 stop]
+  if notequalp (clcircuit 6 13 25 20 3) 0 [print "GPIO-ERROR-38 stop]
+  if notequalp (clcircuit 6 13 0 20 1) 0 [print "GPIO-ERROR-39 stop]
+  if notequalp (clcircuit 6 13 100 20 1) 0 [print "GPIO-ERROR-40 stop]
+  if notequalp (clcircuit 3 13 0 0 0) 0 [print "GPIO-ERROR-41 stop]
+  print "MOTOR
+  if notequalp (clcircuit 7 9 4 5 1) -1 [print "GPIO-ERROR-43 stop]
+  if notequalp (clcircuit 1 9 1 0 0) 0 [print "GPIO-ERROR-44 stop]
+  if notequalp (clcircuit 1 4 1 0 0) 0 [print "GPIO-ERROR-45 stop]
+  if notequalp (clcircuit 1 5 1 0 0) 0 [print "GPIO-ERROR-46 stop]
+  if notequalp (clcircuit 7 9 4 4 1) -1 [print "GPIO-ERROR-47 stop]
+  if notequalp (clcircuit 7 9 4 5 1) 0 [print "GPIO-ERROR-48 stop]
+  if notequalp (clcircuit 7 9 4 5 4) -1 [print "GPIO-ERROR-49 stop]
+  if notequalp (clcircuit 4 200 0 0 0) 0 [print "GPIO-ERROR-50 stop]
+  if notequalp (clcircuit 7 9 4 5 0) 0 [print "GPIO-ERROR-51 stop]
+  if notequalp (clcircuit 4 20 0 0 0) 0 [print "GPIO-ERROR-52 stop]
+  if notequalp (clcircuit 7 9 4 5 2) 0 [print "GPIO-ERROR-53 stop]
+  if notequalp (clcircuit 4 220 0 0 0) 0 [print "GPIO-ERROR-54 stop]
+  if notequalp (clcircuit 7 9 4 5 3) 0 [print "GPIO-ERROR-55 stop]
+  if notequalp (clcircuit 4 80 0 0 0) 0 [print "GPIO-ERROR-56 stop]
+  if notequalp (clcircuit 7 9 4 5 0) 0 [print "GPIO-ERROR-57 stop]
+  if notequalp (clcircuit 3 9 0 0 0) 0 [print "GPIO-ERROR-58 stop]
+  print "GPIO-OK
+end
+
+gpio.motor

@@ -214,6 +214,14 @@ These windows include compiled procedure overhead. The Eater replay also holds t
 firmware releases the motor and prints `MOTOR ERROR`.
 [Brickwright firmware acceptance results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-l293d-firmware)
 
+## Native Pico GPIO, LED and L293D
+
+All five consumers build to Pico UF2 and run on the wired RP2040
+simulation. The fixture checks the digital input at the pad, active-low
+button debounce, loaded LED duty and period, and signed motor movement.
+It reboots during forward motion to verify that the enable pull-down
+releases the motor. [Wiring, APIs, build and replay commands](pico-gpio-motor.md)
+
 ## Native Pico I2C and SPI
 
 CrispBASIC, CrispLogo, Cowgol, ACK EM BASIC, and ACK Pascal UF2

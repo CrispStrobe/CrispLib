@@ -3,9 +3,12 @@
 #include <crisp/circuit_devices.h>
 #include <crisp/hd44780.h>
 #include <crisp/rp2040_i2c.h>
+#include <crisp/rp2040_circuit.h>
 #include <crisp/rp2040_spi.h>
 #include <crisp/rp2040_servo.h>
+#include "circuit_backend.h"
 
+static int board_ready;
 static struct crisp_i2c_gpio gpio;
 static struct crisp_i2c_bus bus;
 static struct crisp_i2c_byte_bus byte_bus;
@@ -27,7 +30,17 @@ static int uses_spi(int pin)
 
 static int uses_i2c(int pin)
 {
-    return pin == gpio.scl || pin == gpio.sda;
+    return bus.exchange && (pin == gpio.scl || pin == gpio.sda);
+}
+
+int crisp_rp2040_circuit_init(void)
+{
+    int status;
+    if (board_ready)
+        return 0;
+    status = crisp_rp2040_clock_init();
+    board_ready = status == 0;
+    return status;
 }
 
 int crisp_rp2040_i2c_circuit_init(int scl, int sda)
@@ -36,8 +49,10 @@ int crisp_rp2040_i2c_circuit_init(int scl, int sda)
     if (uses_spi(scl) || uses_spi(sda))
         return CRISP_I2C_GPIO_INVALID;
     status = crisp_rp2040_i2c_init(&gpio, scl, sda, &bus, &byte_bus);
-    if (!status)
+    if (!status) {
+        board_ready = 1;
         lcd_ready = rtc_ready = lux_ready = bmp_ready = 0;
+    }
     return status;
 }
 
@@ -45,22 +60,28 @@ int clcircuit(int service, int a, int b, int c, int d)
 {
     int status, temperature;
     unsigned char octet;
-    if (!bus.exchange || a < 0 || a > 32767 || b < 0 || b > 32767 ||
+    if (!board_ready || a < 0 || a > 32767 || b < 0 || b > 32767 ||
         c < 0 || c > 32767 || d < 0 || d > 32767)
         return CRISP_I2C_GPIO_INVALID;
 
     switch (service) {
+    case CL_CIRCUIT_MODE:
+    case CL_CIRCUIT_WRITE:
+    case CL_CIRCUIT_READ:
+    case CL_CIRCUIT_PWM:
+        if (uses_i2c(a) || uses_spi(a))
+            return CRISP_I2C_GPIO_INVALID;
+        return crisp_rp2040_gpio_service(service, a, b, c, d);
+    case CL_CIRCUIT_MOTOR:
+        if (uses_i2c(a) || uses_spi(a) || uses_i2c(b) || uses_spi(b) || uses_i2c(c) || uses_spi(c))
+            return CRISP_I2C_GPIO_INVALID;
+        return crisp_rp2040_gpio_service(service, a, b, c, d);
     case CL_CIRCUIT_WAIT:
-        return b || c || d ? CRISP_I2C_GPIO_INVALID : bus.delay_ms(bus.context, a);
-    case CL_CIRCUIT_LCD_SEEK:
-        return !lcd_ready || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_seek(&lcd, a, b);
-    case CL_CIRCUIT_LCD_PUT:
-        return !lcd_ready || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_put(&lcd, a);
-    case CL_CIRCUIT_LCD_CLEAR:
-        return !lcd_ready || a || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_clear(&lcd);
-    case CL_CIRCUIT_RTC_FIELD:
-        return !rtc_ready || a >= CRISP_RTC_FIELDS || b || c || d ?
-            CRISP_I2C_GPIO_INVALID : rtc_fields[a];
+        if (bus.delay_ms)
+            return b || c || d ? CRISP_I2C_GPIO_INVALID : bus.delay_ms(bus.context, a);
+        return crisp_rp2040_gpio_service(service, a, b, c, d);
+    case CL_CIRCUIT_DEBOUNCE:
+        return crisp_rp2040_gpio_service(service, a, b, c, d);
     case CL_CIRCUIT_SPI_PINS:
         if (uses_i2c(a) || uses_i2c(b) || uses_i2c(c) || uses_i2c(d))
             return CRISP_I2C_GPIO_INVALID;
@@ -73,6 +94,23 @@ int clcircuit(int service, int a, int b, int c, int d)
         return c || d ? CRISP_I2C_GPIO_INVALID : crisp_mcp3008_read(&spi, a, b);
     case CL_CIRCUIT_SERVO:
         return d || uses_i2c(a) || uses_spi(a) ? CRISP_I2C_GPIO_INVALID : crisp_rp2040_servo_pulses(a, b, c);
+    default:
+        break;
+    }
+
+    if (!bus.exchange)
+        return CRISP_I2C_GPIO_INVALID;
+
+    switch (service) {
+    case CL_CIRCUIT_LCD_SEEK:
+        return !lcd_ready || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_seek(&lcd, a, b);
+    case CL_CIRCUIT_LCD_PUT:
+        return !lcd_ready || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_put(&lcd, a);
+    case CL_CIRCUIT_LCD_CLEAR:
+        return !lcd_ready || a || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_clear(&lcd);
+    case CL_CIRCUIT_RTC_FIELD:
+        return !rtc_ready || a >= CRISP_RTC_FIELDS || b || c || d ?
+            CRISP_I2C_GPIO_INVALID : rtc_fields[a];
     case CL_CIRCUIT_BMP_FIELD:
         return !bmp_ready || a > 1 || b || c || d ? CRISP_I2C_GPIO_INVALID :
             (a ? (int)bmp.decapascals : bmp.centidegrees + 4000);

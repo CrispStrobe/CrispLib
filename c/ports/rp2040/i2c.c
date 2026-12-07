@@ -2,6 +2,13 @@
 #include <crisp/rp2040_i2c.h>
 #include <hardware/gpio.h>
 #include <hardware/timer.h>
+#include "circuit_backend.h"
+
+int crisp_rp2040_clock_init(void)
+{
+    /* Pico SDK startup provides SIO and the microsecond timer. */
+    return 0;
+}
 
 static void drive_low(void *context, int pin, int low)
 {

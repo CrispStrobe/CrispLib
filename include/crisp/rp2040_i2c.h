@@ -8,7 +8,7 @@
 int crisp_rp2040_i2c_init(struct crisp_i2c_gpio *, int scl, int sda,
     struct crisp_i2c_bus *, struct crisp_i2c_byte_bus *);
 
-/* Optional single-bus clcircuit provider (service 4 and services 8..35). */
+/* Bind the single bus used by the Pico clcircuit provider. */
 int crisp_rp2040_i2c_circuit_init(int scl, int sda);
 
 #endif
