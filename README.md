@@ -135,6 +135,10 @@ programs from all five languages. Open **Circuit → Examples** and search
 for **CrispLib Z80**.
 [Z80 port wiring, sources, and simulator replay](docs/z80-spi-sensors.md)
 
+STM32F030F4 runs the five devices as native Cortex-M0 firmware from all five
+languages in the wired simulator. Search **CrispLib STM32** in **Circuit → Examples**.
+[STM32F030 wiring, source, API, and firmware builds](docs/stm32f030-spi-sensors.md)
+
 The native Pico BMP280 and servo example uses fixed-point sensor
 compensation and timed GPIO pulses in all five firmware consumers.
 [Pico BMP280 and servo wiring, API, and examples](docs/pico-bmp-servo.md)

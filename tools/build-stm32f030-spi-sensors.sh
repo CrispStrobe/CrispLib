@@ -1,0 +1,91 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+set -eu
+
+if [ "$#" -ne 1 ]; then
+    echo "Usage: $0 OUTPUT_DIRECTORY" >&2
+    exit 2
+fi
+: "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+: "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+: "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+cc=${ARM_CC:-arm-none-eabi-gcc}
+objcopy=${ARM_OBJCOPY:-arm-none-eabi-objcopy}
+host_cc=${COWGOL_HOST_CC:-cc}
+lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+examples=$lib/examples/circuit/stm32f030
+port=$lib/c/ports/stm32f030
+core=$lib/c/core
+mkdir -p "$1"
+cd "$1"
+out=$(pwd)
+work=$(mktemp -d "$out/stm32f030-build.XXXXXXXX")
+cd "$work"
+
+"$CRISPBASIC" compile "$examples/spi-sensors.bas" --target native --numeric-profile portable-integer \
+    --allow-crisplib-circuit --emit-c -o crispbasic.c
+"$LOGOC" --target c89 "$examples/spi-sensors.lgo" -o logo.c
+python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/spi-sensors.cow" \
+    --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
+    --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o cowgol.c
+
+for language in crispbasic logo cowgol; do
+    extra=
+    if [ "$language" = logo ]; then extra=-fno-inline; fi
+    "$cc" $extra -mcpu=cortex-m0 -mthumb -Os -ffunction-sections -fdata-sections -flto \
+        --specs=nano.specs -I"$lib" -I"$lib/include" -Dmain=crisp_stm32_program \
+        -c "$language.c" -o "$language.o"
+    "$cc" -mcpu=cortex-m0 -mthumb -Os -ffunction-sections -fdata-sections -flto \
+        -nostartfiles --specs=nano.specs --specs=nosys.specs -Wl,--gc-sections \
+        -T "$examples/flash.ld" -I"$lib/include" -DCRISP_I2C_DISPLAY_SENSORS_ONLY \
+        "$language.o" "$examples/main.c" "$port/spi-sensor-circuit.c" \
+        "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c" -o "$out/$language.elf"
+    "$objcopy" -O binary "$out/$language.elf" "$out/$language.bin"
+done
+
+# Use the installed ACK Thumb toolchain. The STM32 boots at its vector
+# table, with a small console runtime and no RP2040 boot block.
+ack=$(command -v "${ACK:-ack}")
+ack_bin=$(dirname "$ack")
+ack_descr=${ACK_THUMB_DESCR:-"$ack_bin/../share/ack/descr/rp2040"}
+sed -e '/^#/d' -e '/^name cv/,$d' \
+    -e 's/0x10000100/0x08000000/g' \
+    -e 's|{PLATFORMDIR}/boot.o|ack-boot.o|' \
+    -e '/(\.bas:{TAIL}=/d' -e '/(\.p:{TAIL}=/d' \
+    "$ack_descr" > stm32.descr
+if ! grep -q 'HEAD}=ack-boot.o' stm32.descr; then
+    echo "ACK Thumb descriptor has no compatible startup hook" >&2
+    exit 1
+fi
+
+"$cc" -mcpu=cortex-m0 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections \
+    -nostdlib -Wl,--gc-sections -T "$examples/service.ld" -I"$lib/include" \
+    -DCRISP_I2C_DISPLAY_SENSORS_ONLY "$examples/service-entry.S" "$examples/service.c" \
+    "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" \
+    "$core/circuit_devices.c" -lgcc -o service.elf
+"$objcopy" -O binary service.elf service.bin
+
+"$ack" -m./stm32.descr -c -o ack-boot.o "$examples/ack-boot.s"
+"$ack" -m./stm32.descr -c -o ack-service.o "$examples/ack-service.s"
+"$ack" -m./stm32.descr -c -DCRISP_ACK_BASIC_RUNTIME -o ack-basic-runtime.o "$examples/ack-runtime.c"
+"$ack" -m./stm32.descr -c -o pascal-runtime.o "$examples/ack-runtime.c"
+"$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/spi-sensors-ack.bas" ack-basic-runtime.o ack-service.o
+"$ack" -m./stm32.descr -c.out -o pascal.out "$examples/spi-sensors.p" pascal-runtime.o ack-service.o
+for language in ack-basic pascal; do
+    if ! "$ack_bin/asize" "$language.out" | awk -F '[+ ]' 'NR == 1 {ok = NF >= 5 && $3 + $4 <= 2560} END {exit !ok}'; then
+        echo "$language exceeds the ACK application RAM window" >&2
+        exit 1
+    fi
+    "$ack_bin/aout2bin" -b 0x08000000 -r "$language.out" "$language.bin"
+    python3 - "$language.bin" service.bin "$out/$language.bin" <<'PY'
+from pathlib import Path
+import sys
+
+app, service, output = map(Path, sys.argv[1:])
+application = app.read_bytes()
+driver = service.read_bytes()
+if not (0 < len(application) <= 8192 and 0 < len(driver) <= 8192):
+    sys.exit("STM32 application and peripheral driver each need to fit in 8 KiB")
+output.write_bytes(application.ljust(8192, b"\xff") + driver)
+PY
+done

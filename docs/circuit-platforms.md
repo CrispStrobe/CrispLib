@@ -36,7 +36,8 @@ uses separate builds and wiring listed in this guide.
 | Arduino Uno R3 | All five consumers through **Run in Circuit**. Native firmware in CrispBASIC, CrispLogo, and Cowgol. [AVR guide](atmega328p-spi-sensors.md) |
 | Classic Arduino Nano | Native firmware in CrispBASIC, CrispLogo, and Cowgol on the 16 MHz ATmega328P board. Nano-family boards with other chips require a separate target. [AVR guide](atmega328p-spi-sensors.md) |
 | Eater and G-Pascal 65C02 | All five consumers in native ROMs on the W65C22. [VIA guide](w65c22-spi-sensors.md) |
-| micro:bit, STM32, and STC89 | All five languages run these peripherals through the Circuit Editor chip picker. Native firmware replay remains open. |
+| STM32F030F4 | All five languages pass native flash replay in the wired simulator. [STM32F030 guide](stm32f030-spi-sensors.md) |
+| micro:bit and STC89 | All five languages run these peripherals through the Circuit Editor chip picker. Native firmware replay remains open. |
 | Z80 / CP/M | All five languages pass native replay on the explicit `$40`/`$41` port adapter. [Z80 guide](z80-spi-sensors.md) |
 
 ## Build and replay native L293D firmware

@@ -1,0 +1,76 @@
+/* SPDX-License-Identifier: MIT */
+#include <setjmp.h>
+
+void clreport(int status);
+#define REG(a) (*(volatile unsigned long *)(a))
+extern int crisp_stm32f030_circuit_init(void);
+void stm32_startup(void)
+{
+    REG(0x40021014UL) |= 1UL << 17;
+    REG(0x40021018UL) |= 1UL << 14;
+    REG(0x48000024UL) |= 1UL << 4;
+    REG(0x48000000UL) |= 2UL << 18;
+    REG(0x4001380cUL) = 69;
+    REG(0x40013800UL) = 9;
+    if (crisp_stm32f030_circuit_init()) clreport(1);
+}
+static void uart_write(const char *text)
+{
+    while (*text) {
+        while (!(REG(0x4001381cUL) & (1UL << 7))) {}
+        REG(0x40013828UL) = (unsigned char)*text++;
+    }
+}
+void _exit(int status) { (void)status; for (;;) {} }
+void clbcircuit(int *r, const int *d, const int *c, const int *b, const int *a, const int *op)
+{
+    extern int clcircuit(int, int, int, int, int);
+    *r = clcircuit(*op, *a, *b, *c, *d);
+}
+void clreport(int status)
+{
+    const char *line = status ? "BUS ERROR\n" : "BUS OK\n";
+    uart_write(line);
+    while (!(REG(0x4001381cUL) & (1UL << 6))) {}
+    _exit(status);
+}
+void clbreport(const int *status) { clreport(*status); }
+
+/* Minimal console-only runtime for the qualification programs. The ACK BASIC
+ * compiler emits the DATA bytes and the standard EM READ calls. */
+#ifdef CRISP_ACK_BASIC_RUNTIME
+jmp_buf trpbuf;
+int _errsym, _erlsym;
+extern const char _datatext[];
+static const char *input = _datatext;
+void error(int code) { (void)code; clreport(1); }
+void _goto_err(void) { error(3); }
+void _ini_trp(void) {}
+void _setchan(int channel) { if (channel != 0 && channel != -1) error(1); }
+void _readint(int *value)
+{
+    const char *cursor = input;
+    int sign = 1;
+    unsigned number = 0;
+    while (*cursor == ' ' || *cursor == '\t' || *cursor == '\n' || *cursor == ',') ++cursor;
+    if (*cursor == '-') { sign = -1; ++cursor; }
+    if (*cursor < '0' || *cursor > '9') { error(2); return; }
+    do {
+        number = number * 10 + (*cursor++ - '0');
+        if (number > (sign < 0 ? 32768U : 32767U)) { error(2); return; }
+    } while (*cursor >= '0' && *cursor <= '9');
+    if (*cursor != '\n' && *cursor != ',' && *cursor != 0) { error(2); return; }
+    input = cursor;
+    *value = sign * (int)number;
+}
+#else
+void _ini(char **args, int count, void *files, void *main_frame)
+{
+    (void)args;
+    (void)files;
+    (void)main_frame;
+    /* ACK Pascal implicitly lists input and output. This example uses UART. */
+    if (count != 2) clreport(1);
+}
+#endif
+void _hlt(int status) { clreport(status); }
