@@ -5,6 +5,50 @@ The Brickwright command below runs the ROM against the solved Circuit
 netlist and exercises the W65C22 registers, button, LED, L293D, and motor.
 Physical-board testing is deferred.
 
+## Named L293D motor control
+
+Open **Circuit → Examples** in Brickwright and search for **65C02 L293D
+motor control**. Choose a language and switch to **Sim mode**. The ROM
+drives the motor forward, coasts, reverses, brakes, then coasts again.
+The [L293D device reference](circuit-api/l293d.md) documents the functions
+and links to all five programs.
+
+The gallery board maps the VIA across `$6000–$7FFF`, covering both the
+Eater `$6000` and G-Pascal `$7FF0` addresses. Connect PB2, PB1, and
+PB0 to EN1, IN1, and IN2 as shown below. The board powers up with
+the VIA pins as inputs and a 10 kΩ pull-down on EN1.
+
+Build with the ACK, CrispBASIC, CrispLogo, Cowgol, and LLVM-MOS paths
+listed in [Build and run the five ROMs](#build-and-run-the-five-roms).
+The named examples compile all three C-generating consumers using
+LLVM-MOS. Set `ACKDIR` to the staging directory when using an
+uninstalled ACK.
+
+```sh
+tools/build-w65c22-l293d.sh /tmp/via-l293d
+```
+
+To link the named API into another VIA application, link the
+[W65C22 provider](../c/ports/w65c22/circuit.c),
+[L293D driver](../c/core/l293d_circuit.c), and
+[GPIO implementation](../c/core/gpio.c). Enable
+`CRISP_W65C22_L293D` on the provider and set
+`CRISP_L293D_PIN_FIRST=8` and `CRISP_L293D_PIN_LAST=15` on the
+driver. Call `crisp_w65c22_circuit_init()` before Begin.
+
+In the Brickwright checkout, replay the ROM against the gallery
+schematic. Use `gpascal` for ACK EM BASIC or ACK Pascal's console,
+and `eater` for the other three. Each replay checks two cold boots,
+every Timer 1 tick, safe direction changes, and Coast after a simulated
+timer fault.
+
+```sh
+node scripts/verify-crisplib-via-l293d.mjs gpascal /tmp/via-l293d/pascal.rom
+node scripts/verify-crisplib-via-l293d.mjs eater /tmp/via-l293d/cowgol.rom
+```
+
+## Combined GPIO, LED and motor bench
+
 | Consumer | VIA | Console | Complete firmware example |
 | --- | --- | --- | --- |
 | ACK EM BASIC | $7FF0 | G-Pascal PA1, 4800 baud | [ACK BASIC](../examples/circuit/gpio-motor-via-ack.bas) |

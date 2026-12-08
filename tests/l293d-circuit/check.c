@@ -8,6 +8,13 @@
 static int calls[5][5];
 static int count, fail_on;
 
+#ifdef CRISP_L293D_PIN_FIRST
+enum { ENABLE_PIN = CRISP_L293D_PIN_FIRST + 2, INPUT1_PIN = CRISP_L293D_PIN_FIRST + 1,
+    INPUT2_PIN = CRISP_L293D_PIN_FIRST };
+#else
+enum { ENABLE_PIN = 6, INPUT1_PIN = 4, INPUT2_PIN = 5 };
+#endif
+
 int clcircuit(int service, int a, int b, int c, int d)
 {
     assert(count < 5);
@@ -22,26 +29,30 @@ int clcircuit(int service, int a, int b, int c, int d)
 int main(void)
 {
     static const int setup[5][5] = {
-        {CL_CIRCUIT_MODE, 6, 1, 0, 0},
-        {CL_CIRCUIT_WRITE, 6, 0, 0, 0},
-        {CL_CIRCUIT_MODE, 4, 1, 0, 0},
-        {CL_CIRCUIT_MODE, 5, 1, 0, 0},
-        {CL_CIRCUIT_MOTOR, 6, 4, 5, CRISP_MOTOR_COAST}
+        {CL_CIRCUIT_MODE, ENABLE_PIN, 1, 0, 0},
+        {CL_CIRCUIT_WRITE, ENABLE_PIN, 0, 0, 0},
+        {CL_CIRCUIT_MODE, INPUT1_PIN, 1, 0, 0},
+        {CL_CIRCUIT_MODE, INPUT2_PIN, 1, 0, 0},
+        {CL_CIRCUIT_MOTOR, ENABLE_PIN, INPUT1_PIN, INPUT2_PIN, CRISP_MOTOR_COAST}
     };
     int (*const actions[])(int) = {
         crisp_l293d_coast, crisp_l293d_forward, crisp_l293d_reverse, crisp_l293d_brake
     };
     int motor, command, failure;
 
-    assert(crisp_l293d_begin(-1, 4, 5) < 0);
-    assert(crisp_l293d_begin(6, 32, 5) < 0);
-    assert(crisp_l293d_begin(6, 4, 6) < 0);
-    assert(crisp_l293d_begin(6, 4, 4) < 0);
+    assert(crisp_l293d_begin(-1, INPUT1_PIN, INPUT2_PIN) < 0);
+    assert(crisp_l293d_begin(ENABLE_PIN, 32, INPUT2_PIN) < 0);
+    assert(crisp_l293d_begin(ENABLE_PIN, INPUT1_PIN, ENABLE_PIN) < 0);
+    assert(crisp_l293d_begin(ENABLE_PIN, INPUT1_PIN, INPUT1_PIN) < 0);
+#ifdef CRISP_L293D_PIN_FIRST
+    assert(crisp_l293d_begin(ENABLE_PIN, INPUT1_PIN, CRISP_L293D_PIN_FIRST - 1) < 0);
+    assert(crisp_l293d_begin(ENABLE_PIN, CRISP_L293D_PIN_LAST + 1, INPUT2_PIN) < 0);
+#endif
     assert(crisp_l293d_forward(-1) < 0);
     assert(crisp_l293d_forward(0) < 0);
     assert(count == 0);
 
-    motor = crisp_l293d_begin(6, 4, 5);
+    motor = crisp_l293d_begin(ENABLE_PIN, INPUT1_PIN, INPUT2_PIN);
     assert(motor >= 0);
     assert(count == 5 && memcmp(calls, setup, sizeof setup) == 0);
     for (command = CRISP_MOTOR_COAST; command <= CRISP_MOTOR_BRAKE; ++command) {
@@ -59,7 +70,7 @@ int main(void)
     for (failure = 1; failure <= 5; ++failure) {
         count = 0;
         fail_on = failure;
-        assert(crisp_l293d_begin(6, 4, 5) == -7);
+        assert(crisp_l293d_begin(ENABLE_PIN, INPUT1_PIN, INPUT2_PIN) == -7);
         assert(count == failure && memcmp(calls, setup, count * sizeof(calls[0])) == 0);
     }
     count = 0;

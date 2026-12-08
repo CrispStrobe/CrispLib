@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "l293d.coh";
+
+var motor: int16 := -1;
+
+sub Check(status: int16) is
+    if status != 0 then
+        if motor >= 0 then
+            var released := L293DCoast(motor);
+        end if;
+        bw_print_text("MOTOR ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+sub WaitMs(duration: int16) is
+    Check(ClCircuit(4, duration, 0, 0, 0));
+end sub;
+
+motor := L293DBegin(10, 9, 8);
+if motor < 0 then
+    Check(motor);
+end if;
+WaitMs(40);
+Check(L293DForward(motor));
+WaitMs(250);
+Check(L293DCoast(motor));
+WaitMs(160);
+Check(L293DReverse(motor));
+WaitMs(260);
+Check(L293DBrake(motor));
+WaitMs(120);
+Check(L293DCoast(motor));
+bw_print_text("MOTOR OK");

@@ -3,9 +3,18 @@
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
 #include <crisp/w65c22_circuit.h>
+#ifdef CRISP_W65C22_L293D
+#include <crisp/l293d_circuit.h>
+#endif
 
 #ifndef CRISP_VIA_BASE
 #define CRISP_VIA_BASE 0x6000U
+#endif
+#ifndef CRISP_VIA_T1_POLLS
+#define CRISP_VIA_T1_POLLS 255
+#endif
+#if CRISP_VIA_T1_POLLS < 1 || CRISP_VIA_T1_POLLS > 255
+#error VIA Timer 1 poll limit must be between 1 and 255
 #endif
 #define VIA(register) (*(volatile unsigned char *)(CRISP_VIA_BASE + (register)))
 #define PORT_B VIA(0)
@@ -61,7 +70,7 @@ static int wait_ms(int milliseconds)
     TIMER_LOW = 0xe6;
     TIMER_HIGH = 3;
     while (milliseconds--) {
-        unsigned char polls = 255;
+        unsigned char polls = CRISP_VIA_T1_POLLS;
         while (!(INTERRUPT_FLAGS & TIMER_FLAG)) {
             if (--polls == 0)
                 return -2;
@@ -144,6 +153,12 @@ int clcircuit(int service, int a, int b, int c, int d)
         return pwm(mask, b, c, d);
     case CL_CIRCUIT_MOTOR:
         return motor(mask, mask_for(b), mask_for(c), d);
+#ifdef CRISP_W65C22_L293D
+    case CL_CIRCUIT_L293D_BEGIN:
+        return d ? -1 : crisp_l293d_begin(a, b, c);
+    case CL_CIRCUIT_L293D_COMMAND:
+        return c || d ? -1 : crisp_l293d_command(a, b);
+#endif
     default:
         return -1;
     }

@@ -89,10 +89,11 @@ interpreter. For source-level use, see the [Circuit bindings, pin maps,
 and return codes](docs/circuit-peripherals.md). For native C, see
 the [GPIO API](docs/gpio.md), [I²C header](include/crisp/i2c_peripherals.h),
 and [SPI header](include/crisp/spi_peripherals.h).
-The named L293D operations run on the wired Z80/CP/M latch board in all
-five languages. Search for **Z80 L293D motor control** in Brickwright
-**Circuit → Examples**. The device reference links to the five complete
-programs, native build instructions, and other supported boards.
+The named L293D operations run on the wired Z80/CP/M latch and 65C02
+W65C22 boards in all five languages. Search for **Z80 L293D motor
+control** or **65C02 L293D motor control** in Brickwright
+**Circuit → Examples**. The device reference links to complete
+programs, native build instructions, and supported board pin maps.
 [L293D functions and examples](docs/circuit-api/l293d.md)
 
 The native Pico I²C examples drive the PCF8574, HD44780, DS3231,
