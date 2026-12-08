@@ -37,8 +37,75 @@ quick start, the STM32 HD44780 20×4 text, [STM32 L293D motor control](docs/stm3
 and buffered OLED text on [SSD1306](docs/stm32-ssd1306.md) and
 [SH1106](docs/stm32-sh1106.md). These have simulator coverage in all five
 languages. The Pico examples expose the same [named motor operations](docs/pico-l293d.md)
-and [20×4 text interface](docs/pico-lcd20.md). Next, carry the named LCD
-and motor operations to additional native providers.
+and [20×4 text interface](docs/pico-lcd20.md).
+
+### Circuit delivery tasks
+
+Do the firmware round trip and device documentation together. Then close
+the AVR language gaps and qualify the micro:bit and STC89 routes
+independently. The Brickwright plan owns the editor workflow and release
+checks. [Firmware round trip, app intake, and publication](https://github.com/CrispStrobe/brickwright/blob/main/PLAN.md#circuit-delivery-tasks)
+
+#### Put board and language coverage on each device page
+
+**Scope.** Cover every entry under [Circuit peripheral libraries](README.md#circuit-peripheral-libraries).
+Use a shared, versioned set of qualification records to populate a compact
+coverage table on each device page. Keep platform guides for wiring,
+toolchains and replay commands. Keep the public API, language examples,
+and coverage together on the device page.
+
+**Definition of done**
+
+- [ ] Every README entry opens its device page. Each page gives setup, function signatures, arguments, ranges and units, return values and errors, and complete examples for ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal on the routes that support the API.
+- [ ] Each coverage row names the exact device variant, board profile and language. It distinguishes hosted Circuit execution, native firmware simulation, and physical measurements. Mark pending combinations with the missing compiler, provider, or replay.
+- [ ] Each qualified row points to an execution record with the compiler, provider, and simulator revisions. The generated docs pass their consistency and link checks. Replay the published quick starts through their documented routes, including whole-string LCD output and named L293D operations.
+- [ ] A reader can answer whether a given board and language can run the part from its device page and reach the required wiring or build recipe in one link.
+
+[Device page index](docs/circuit-api/README.md) · [Platform profiles and build commands](docs/circuit-platforms.md)
+
+#### Qualify native ACK EM BASIC and ACK Pascal on Uno and Nano
+
+**Scope.** Complete the native ATmega328P startup, runtime and CrispLib
+provider link for both ACK consumers on the Uno R3 and classic Nano.
+Start with named GPIO and L293D routines on the existing wired motor
+fixture. Use the existing native CrispBASIC, CrispLogo and Cowgol runs
+as regression baselines. Additional AVR devices and bus peripherals
+can follow this task.
+
+**Definition of done**
+
+- [ ] The same named GPIO and L293D programs build with both ACK consumers into flashable ATmega328P images for the documented 16 MHz board profiles. Record startup, clock, flash and RAM budgets, compiler and provider revisions, and image hashes.
+- [ ] Both consumers on both boards pass headless wired runs. Measure GPIO readback, forward and reverse motion, coast and brake, and enable low during direction changes. Exercise reset and failure cleanup and confirm the motor enable pin returns low.
+- [ ] The assembled Brickwright gallery boots the right image for each board and language. Run the exact native CrispBASIC, CrispLogo and Cowgol regressions on both boards and update the [L293D device page](docs/circuit-api/l293d.md).
+
+#### Qualify native micro:bit GPIO and motor control
+
+**Scope.** Select the exact micro:bit revision and matching CPU simulator.
+Provide board startup, logical pin mapping, GPIO and monotonic timing for a
+wired button/LED and L293D. Start with these parts. I²C, SPI, PWM extensions,
+and additional micro:bit revisions get their own qualification.
+
+**Definition of done**
+
+- [ ] Publish the supported revision, clock, pin map, power and wiring requirements, and reproducible firmware build recipes.
+- [ ] Each of the five consumers builds and boots its own native image. Wired replays check button readback, LED current or visible on/off state, L293D forward and reverse, coast and brake, direction-change ordering, and enable release after reset or a supported fault.
+- [ ] The installed Circuit gallery runs the same images and publishes the evidence on the GPIO and L293D device pages. Record any unavailable consumer route and keep its work open until its firmware replay passes.
+
+#### Qualify native STC89C52RC GPIO and motor control
+
+**Scope.** Provide startup, GPIO and timing on the STC89C52RC CPU simulator
+and wired button/LED and L293D fixtures. Document the clock, serial
+diagnostic settings and pin electrical behavior used by the examples.
+
+**Definition of done**
+
+- [ ] Each of the five consumers emits native firmware for the exact STC89C52RC profile and boots on the pinned simulator. Record memory use, compiler and runtime revisions, and image hashes.
+- [ ] Headless replays measure button readback, LED current or visible on/off state, L293D forward and reverse, coast and brake, enable ordering, and reset or supported fault cleanup.
+- [ ] The installed Circuit gallery offers the qualified language choices and runs the same images. Update the device pages with the native coverage and any remaining compiler or provider gaps. Keep I²C and SPI as follow-up work after GPIO and timing pass.
+
+These tasks use wired simulation for acceptance. Add physical-board
+claims only when the named hardware and matching circuit have their own
+measurement record.
 
 ### Inventory and scope
 
