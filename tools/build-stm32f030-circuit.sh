@@ -7,8 +7,12 @@ if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-: "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-: "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+else
+    CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
+fi
 cc=${ARM_CC:-arm-none-eabi-gcc}
 objcopy=${ARM_OBJCOPY:-arm-none-eabi-objcopy}
 host_cc=${COWGOL_HOST_CC:-cc}
@@ -86,14 +90,18 @@ case "$scenario" in
         ;;
 esac
 
-"$CRISPBASIC" compile "$examples/$scenario.bas" --target native --numeric-profile portable-integer \
+languages=crispbasic
+"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$examples/$scenario.bas}" --target native --numeric-profile portable-integer \
     --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
-"$LOGOC" --target c89 "$examples/$scenario.lgo" -o logo.c
-python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
-    --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
-    --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o cowgol.c
+if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    languages="crispbasic logo cowgol"
+    "$LOGOC" --target c89 "$examples/$scenario.lgo" -o logo.c
+    python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
+        --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
+        --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o cowgol.c
+fi
 
-for language in crispbasic logo cowgol; do
+for language in $languages; do
     extra=
     if [ "$language" = logo ]; then extra=-fno-inline; fi
     "$cc" $extra -mcpu="$cpu" -mthumb -Os -ffunction-sections -fdata-sections -flto \
@@ -113,6 +121,8 @@ for language in crispbasic logo cowgol; do
         "$language.o" "$examples/main.c" "$core/circuit_api.c" "$core/circuit_text.c" ${device_api:+"$device_api"} "$@" -o "$out/$language.elf"
     "$objcopy" -O binary "$out/$language.elf" "$out/$language.bin"
 done
+
+[ -z "${CRISPBASIC_PROGRAM:-}" ] || exit 0
 
 # Use the installed ACK Thumb toolchain. The STM32 boots at its vector
 # table, with a small console runtime and no RP2040 boot block.

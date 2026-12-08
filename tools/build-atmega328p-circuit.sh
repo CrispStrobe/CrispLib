@@ -7,8 +7,12 @@ if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-: "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-: "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+else
+    CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
+fi
 cc=${AVR_CC:-avr-gcc}
 objcopy=${AVR_OBJCOPY:-avr-objcopy}
 host_cc=${COWGOL_HOST_CC:-cc}
@@ -38,13 +42,18 @@ out=$(pwd)
 work=$(mktemp -d "$out/atmega328p-build.XXXXXXXX")
 cd "$work"
 
-"$CRISPBASIC" compile "$examples/$scenario.bas" --target native --numeric-profile portable-integer \
-    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
-"$LOGOC" --target c89 "$examples/$scenario.lgo" -o logo.c
-python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
-    --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
-    --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o cowgol.c
-for language in crispbasic logo cowgol; do
+languages=crispbasic
+"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$examples/$scenario.bas}" --target native --numeric-profile portable-integer \
+    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "crispbasic.c"
+if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    languages="crispbasic logo cowgol"
+    "$LOGOC" --target c89 "$examples/$scenario.lgo" -o "logo.c"
+    python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
+        --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
+        --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o "cowgol.c"
+fi
+
+for language in $languages; do
     "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections \
         -I"$lib" -I"$lib/include" -Dmain=crisp_avr_program -c "$language.c" -o "$language.o"
     "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections -Wl,--gc-sections \

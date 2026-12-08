@@ -73,6 +73,20 @@ that provider.
   Board-specific calls such as 20×4 initialization and buffered OLED drawing
   require the native provider listed on the device page.
 
+### Export a CrispBASIC firmware project from Brickwright
+
+Open your CrispBASIC program in the Code Editor. In the **…** menu, choose
+**Export CrispLib firmware project…**, then choose the board and peripheral.
+The ZIP contains your BASIC source, CrispLib's provider, a reference
+schematic, and a README with the toolchain and build commands. Extract the
+ZIP and run `sh build.sh` with the tools listed in that README to build a
+native image. Keep the pin arguments in your program in sync with the
+reference wiring or your own circuit.
+
+The preset exports cover the L293D on Uno, Nano, Pico, STM32F030, STM32G030,
+W65C22, and Z80/CP/M. They also cover HD44780 20×4 on Pico and both STM32
+profiles, and SSD1306, SH1106, and TCS34725 on both STM32 profiles.
+
 ### Compile a CrispBASIC program
 
 The board recipe usually runs this step for you. To compile a program of

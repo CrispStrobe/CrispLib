@@ -8,8 +8,12 @@ if [ "$#" -ne 1 ]; then
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-: "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-: "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+else
+    CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
+fi
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 examples=$lib/examples/circuit/z80-l293d
 port=$lib/c/ports/z80-latch
@@ -24,6 +28,14 @@ cpm_circuit() {
     "$ACK" -mcpm -O -I"$lib/include" "$@" "$port/circuit.c" \
         "$port/l293d.c" "$port/i80.s" "$core/gpio.c"
 }
+
+if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+    "$CRISPBASIC" compile "$CRISPBASIC_PROGRAM" --target cpm8080 \
+        --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
+    cpm_circuit -ansi -Dmain=crisp_program_main crispbasic.c "$core/circuit_api.c" \
+        "$lib/examples/circuit/z80-spi/cpm-example-stack.s" -o "$out/crispbasic.com"
+    exit 0
+fi
 
 cpm_circuit -.bas "$examples/motor-ack.bas" "$lib/bindings/ack/l293d_basic.c" -o "$out/ack-basic.com"
 cpm_circuit -.p "$examples/motor.p" -o "$out/pascal.com"

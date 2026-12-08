@@ -7,8 +7,12 @@ if [ "$#" -ne 2 ]; then
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the compact CrispBASIC CLI}"
-: "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-: "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+else
+    CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
+fi
 : "${PICO_SDK_PATH:?Set PICO_SDK_PATH to the Raspberry Pi Pico SDK}"
 scenario=$1
 case "$scenario" in
@@ -17,7 +21,6 @@ case "$scenario" in
     *) echo "Unsupported Pico Circuit example: $scenario" >&2; exit 2 ;;
 esac
 host_cc=${COWGOL_HOST_CC:-cc}
-ack=$(command -v "${ACK:-ack}")
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 examples=$lib/examples/circuit/pico-i2c
 port=$lib/c/ports/rp2040
@@ -26,14 +29,18 @@ mkdir -p "$2"
 out=$(CDPATH= cd -- "$2" && pwd)
 work=$(mktemp -d "$out/build.XXXXXXXX")
 
-"$CRISPBASIC" compile "$examples/$scenario.bas" --target native --numeric-profile portable-integer \
+languages=crispbasic
+"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$examples/$scenario.bas}" --target native --numeric-profile portable-integer \
     --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "$work/crispbasic.c"
-"$LOGOC" --target c89 "$examples/$scenario.lgo" -o "$work/logo.c"
-python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
-    --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
-    --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o "$work/cowgol.c"
+if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    languages="crispbasic logo cowgol"
+    "$LOGOC" --target c89 "$examples/$scenario.lgo" -o "$work/logo.c"
+    python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
+        --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
+        --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o "$work/cowgol.c"
+fi
 
-for consumer in crispbasic logo cowgol; do
+for consumer in $languages; do
     cmake -S "$examples" -B "$work/$consumer" -G Ninja \
         -DCMAKE_BUILD_TYPE=MinSizeRel -DPICO_SDK_PATH="$PICO_SDK_PATH" \
         -DPROGRAM_C="$work/$consumer.c" -DPICO_NO_PICOTOOL=1 -DCIRCUIT_GPIO_ONLY="$gpio_only" -DCIRCUIT_LCD20="$lcd20"
@@ -41,6 +48,8 @@ for consumer in crispbasic logo cowgol; do
     "${PICOTOOL:-picotool}" uf2 convert "$work/$consumer/crisplib_pico_i2c.elf" "$out/$consumer.uf2"
 done
 
+[ -z "${CRISPBASIC_PROGRAM:-}" ] || exit 0
+ack=$(command -v "${ACK:-ack}")
 cd "$work"
 set -- "$port/i2c_bare.c" "$port/spi_gpio.c" "$port/i2c_circuit.c" "$port/servo.c" \
     "$port/gpio_circuit.c" "$core/i2c_gpio.c" "$core/pcf8574.c" "$core/hd44780.c" \
