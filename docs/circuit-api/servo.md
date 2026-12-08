@@ -1,36 +1,32 @@
 # RC servo
 
-The provider emits finite 50 Hz control trains. Endpoint calibration depends on the servo. Use a common ground with the servo supply.
+Send a finite train of standard 20 ms frames. Keep sending frames if the servo needs to keep holding position.
 
-## Function reference
+Connect the signal to an output-capable pin. Connect motor power and ground according to the servo and share ground with the controller.
 
-| Function | Operation ID | Arguments | Definition and return value |
-| --- | ---: | --- | --- |
-| Configure output | `1` | `pin, mode` | Set mode 1 for a low output before emitting pulses. Returns 0. |
-| Send servo pulses | `35` | `pin, high time, frames` | Use 1 or 2 ms high in each 20 ms frame, with 1–1638 frames. Returns 0 and leaves the line low. The Pico C entry point is `crisp_rp2040_servo_pulses(pin, pulse_ms, frames)`. |
+[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
 
-[Native C declarations](../../include/crisp/rp2040_servo.h) · [Operation ID and language calling conventions](../circuit-peripherals.md#how-the-operation-ids-work)
+## Quick start
 
-## Examples by language
-
-Initialize the provider and use the pin numbers for your board. Where a
-snippet uses Uno I²C wiring, 19 and 18 mean A5 and A4. Change these if
-your board guide uses a different pin pair. Check each returned status
-before continuing. CrispBASIC dispatcher examples use the Circuit-enabled
-compact native profile.
+Choose your language. A negative return is an error. Read functions return the reading directly.
 
 <details>
 <summary>ACK EM BASIC</summary>
 
 ```basic
-10 REM Configure output
-20 OP%=1: A%=9: B%=1: C%=0: D%=0
-30 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-
-40 REM Send servo pulses
-50 OP%=35: A%=9: B%=2: C%=6: D%=0
-60 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-70 END
+10 PIN%=9
+20 CALL clbgpiooutput(PIN%, RESULT%)
+30 IF RESULT% < 0 THEN 9000
+40 PIN%=9: PULSE%=1: FRAMES%=20
+50 CALL clbservopulse(PIN%, PULSE%, FRAMES%, RESULT%)
+60 IF RESULT% < 0 THEN 9000
+70 PIN%=9: PULSE%=2: FRAMES%=20
+80 CALL clbservopulse(PIN%, PULSE%, FRAMES%, RESULT%)
+90 IF RESULT% < 0 THEN 9000
+100 PRINT RESULT%
+110 END
+9000 PRINT RESULT%
+9010 END
 ```
 
 </details>
@@ -39,11 +35,15 @@ compact native profile.
 <summary>CrispBASIC</summary>
 
 ```basic
-REM Configure output
-result% = FNclcircuit(1, 9, 1, 0, 0)
-
-REM Send servo pulses
-result% = FNclcircuit(35, 9, 2, 6, 0)
+REM USE CRISPLIB gpio, servo
+result% = FNCircuitGpioOutput(9)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitServoPulse(9, 1, 20)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitServoPulse(9, 2, 20)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+PRINT result%
+END
 ```
 
 </details>
@@ -52,11 +52,16 @@ result% = FNclcircuit(35, 9, 2, 6, 0)
 <summary>CrispLogo</summary>
 
 ```logo
-; Configure output
-make "result (clcircuit 1 9 1 0 0)
-
-; Send servo pulses
-make "result (clcircuit 35 9 2 6 0)
+to demo
+  make "result (clgpiooutput 9)
+  if :result < 0 [print :result stop]
+  make "result (clservopulse 9 1 20)
+  if :result < 0 [print :result stop]
+  make "result (clservopulse 9 2 20)
+  if :result < 0 [print :result stop]
+  print :result
+end
+demo
 ```
 
 </details>
@@ -65,14 +70,17 @@ make "result (clcircuit 35 9 2 6 0)
 <summary>Cowgol</summary>
 
 ```cowgol
+include "cowgol.coh";
 include "circuit.coh";
+include "peripherals.coh";
 var result: int16;
-
-# Configure output
-result := ClCircuit(1, 9, 1, 0, 0);
-
-# Send servo pulses
-result := ClCircuit(35, 9, 2, 6, 0);
+result := ClGpioOutput(9);
+if result < 0 then ExitWithError(); end if;
+result := ClServoPulse(9, 1, 20);
+if result < 0 then ExitWithError(); end if;
+result := ClServoPulse(9, 2, 20);
+if result < 0 then ExitWithError(); end if;
+print_i16(result as uint16); print_nl();
 ```
 
 </details>
@@ -81,20 +89,48 @@ result := ClCircuit(35, 9, 2, 6, 0);
 <summary>ACK Pascal</summary>
 
 ```pascal
-{ In the declaration section }
-function clcircuit(service, a, b, c, d: integer): integer; extern;
-
-{ In the program body, with result declared as integer }
-{ Configure output }
-result := clcircuit(1, 9, 1, 0, 0);
-
-{ Send servo pulses }
-result := clcircuit(35, 9, 2, 6, 0);
+program demo(output);
+var result: integer;
+function ClGpioOutput(pin: integer): integer; extern;
+function ClServoPulse(pin, pulse, frames: integer): integer; extern;
+begin
+  result := ClGpioOutput(9);
+  if result < 0 then halt;
+  result := ClServoPulse(9, 1, 20);
+  if result < 0 then halt;
+  result := ClServoPulse(9, 2, 20);
+  if result < 0 then halt;
+  writeln(result:1)
+end.
 ```
 
 </details>
 
-## Wiring, native builds, and complete programs
+## Functions
 
-- [Pico wiring and runnable programs](../pico-bmp-servo.md)
-- [STM32 native servo bench](../stm32f030-gpio-motor.md)
+### ServoPulse(pin, pulse, frames)
+
+Send frames pulses. Pulse is 1 or 2 ms and the period is 20 ms. Returns 0.
+
+- `pin` — Circuit pin number for the board.
+- `pulse` — Pulse high time in whole milliseconds, 1 or 2.
+- `frames` — Number of 20 ms frames.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbservopulse(PIN%, PULSE%, FRAMES%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitServoPulse(pin%, pulse%, frames%)` | `result%` |
+| CrispLogo | `make "result (clservopulse :pin :pulse :frames)` | `:result` |
+| Cowgol | `result := ClServoPulse(pin, pulse, frames);` | `result: int16` |
+| ACK Pascal | `result := ClServoPulse(pin, pulse, frames);` | `result: integer` |
+
+</details>
+
+## Wiring and native builds
+
+- [Wiring and firmware examples](../w65c22-gpio-motor.md)
+
+[Native C declarations](../../include/crisp/circuit_api.h) · [Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)

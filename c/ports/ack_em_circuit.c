@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 #include <fcntl.h>
+#include <stdio.h>
 #include <unistd.h>
 #include <crisp/circuit.h>
+#include <crisp/l293d_circuit.h>
 #include <crisp/circuit_devices.h>
 #include <crisp/gpio.h>
 #include <crisp/hd44780.h>
@@ -16,6 +18,7 @@ enum wire_operation {
 
 enum { INVALID = -1, UNAVAILABLE = -5 };
 static int descriptor = -1;
+static int lcd_stdout, lcd_stdout_error;
 
 static void put16(unsigned char *bytes, unsigned v)
 {
@@ -232,6 +235,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_DEBOUNCE: return d ? INVALID : crisp_gpio_debounce(a, b, c);
     case CL_CIRCUIT_PWM: return pulse_train(a, b, c, d);
     case CL_CIRCUIT_MOTOR: return motor(a, b, c, d);
+    case CL_CIRCUIT_L293D_BEGIN: return d ? INVALID : crisp_l293d_begin(a, b, c);
+    case CL_CIRCUIT_L293D_COMMAND: return c || d ? INVALID : crisp_l293d_command(a, b);
     case CL_CIRCUIT_PCF_READ:
     case CL_CIRCUIT_PCF_WRITE:
         bus.context = &pins;
@@ -255,6 +260,12 @@ int clcircuit(int service, int a, int b, int c, int d)
         return !lcd_ready || b || c || d ? INVALID : crisp_hd44780_put(&lcd, a);
     case CL_CIRCUIT_LCD_CLEAR:
         return !lcd_ready || a || b || c || d ? INVALID : crisp_hd44780_clear(&lcd);
+    case CL_CIRCUIT_LCD_STDOUT:
+        if (b || c || d || a > 1 || (a && !lcd_ready)) return INVALID;
+        if (a)
+            lcd_stdout_error = 0;
+        lcd_stdout = a;
+        return lcd_stdout_error;
     case CL_CIRCUIT_RTC_SNAPSHOT:
         if (c || d) return INVALID;
         status = crisp_ds3231_snapshot(&extended, rtc_fields);
@@ -335,6 +346,27 @@ int clcircuit(int service, int a, int b, int c, int d)
         return status < 0 || d ? INVALID : pulse_train(a, status, 20, c);
     default: return INVALID;
     }
+}
+
+/* Used by the Circuit Logo compiler's stdout calls. Stderr stays on the
+ * console. Ignore line endings so the program can position the LCD cursor. */
+int crisp_circuit_fputc(int octet, FILE *stream)
+{
+    unsigned char value = (unsigned char)octet;
+    if (!lcd_stdout || stream != stdout)
+        return fputc(octet, stream);
+    if (!lcd_stdout_error && value != '\r' && value != '\n')
+        lcd_stdout_error = clcircuit(CL_CIRCUIT_LCD_PUT, value, 0, 0, 0);
+    return value;
+}
+
+int crisp_circuit_fputs(const char *text, FILE *stream)
+{
+    if (!lcd_stdout || stream != stdout)
+        return fputs(text, stream);
+    while (*text)
+        crisp_circuit_fputc((unsigned char)*text++, stream);
+    return 0;
 }
 
 /* ACK EM BASIC CALL marshals all numeric arguments by reference. */

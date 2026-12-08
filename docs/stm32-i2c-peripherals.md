@@ -81,7 +81,7 @@ lines and exercise all five peripherals.
 | ACK Pascal | `result := clcircuit(12, ord('C'), 0, 0, 0);` | [ACK Pascal](../examples/circuit/stm32f030/i2c-peripherals.p) |
 
 For a string API in the Circuit-hosted CrispBASIC editor, use
-[`FNcllcdtext`](circuit-api-examples.md#writing-text-to-the-hd44780). The
+[`FNcllcdtext`](circuit-api/hd44780.md#lcd16text). The
 native STM32 firmware examples use the compact target toolchains. Cowgol
 passes a literal string to its helper. CrispBASIC uses `ASC` on character
 literals to fit the portable-integer profile.

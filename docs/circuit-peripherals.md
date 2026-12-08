@@ -1,15 +1,9 @@
-# Circuit peripherals
+# Circuit provider ABI
 
-Use these bindings from Brickwright's **Run in Circuit** action with a saved
-circuit and one supported controller. The app maps logical pad numbers to the
-wired model. For the Uno examples, D13 drives the LED, D2 samples the active-low
-button, and A5 (19) and A4 (18) are SCL and SDA. The I²C fixture uses 4.7 kΩ
-pull-ups to its supply. The motor fixture uses D9, D4 and D5 for the L293D
-enable and two inputs. [CrispLib in Brickwright](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB.md)
-
-[Execution routes and platform coverage](circuit-platforms.md) ·
-[L293D source map, wiring, and complete examples in all five languages](l293d.md) ·
-[API examples by peripheral](circuit-api-examples.md)
+The [Circuit peripheral API](circuit-api/README.md) is the starting
+point for programs that use buttons, motors, sensors, and displays.
+This page defines the low-level call contract for language bindings,
+board providers, and existing compact firmware.
 
 ## How the operation IDs work
 
@@ -30,7 +24,7 @@ C code can use constants such as `CL_CIRCUIT_MODE` from the
 
 For application code, start with the named operations on the
 [device API pages](../README.md#circuit-peripheral-libraries). For example,
-Cowgol's [`L293DForward(motor)`](circuit-api/l293d.md#examples-by-language)
+Cowgol's [`ClMotorForward(motor)`](circuit-api/l293d.md#motorforwardmotor)
 takes a motor handle and calls the board provider through the shared
 library. Use the table here to read or implement a compact binding.
 The board's provider determines which operation IDs it implements.
@@ -92,7 +86,7 @@ instances by passing the bus and address on each operation. The SPI selector is 
 | 37 | SCL × 128 + SDA, address, sensor kind, 0 | Read a raw sensor snapshot. Return 0 on success and cache its words. SGP30 raw acquisition uses this service directly. |
 | 38 | field, byte, 0, 0 | Read a cached byte. Byte 0 is low and byte 1 is high. [Sensor kind and field tables](i2c-sensor-snapshots.md) |
 | 39 | packed LCD bus, address, geometry, backlight | Begin a character LCD with geometry 0 (16×2) or 1 (20×4) where the native provider supports it. |
-| 40 | capture flag, 0, 0, 0 | On the STM32 and Pico LCD20 builds, send standard output to the display with 1 or restore serial with 0. |
+| 40 | capture flag, 0, 0, 0 | On providers with LCD console routing, send standard output to the display with 1 or restore serial with 0. |
 | 41 | enable, input 1, input 2, 0 | Configure an L293D channel and return a nonnegative handle. |
 | 42 | handle, command, 0, 0 | Apply coast (0), forward (1), reverse (2), or brake (3) to a configured channel. |
 | 43 | bus, address, controller, RAM column | Begin buffered OLED drawing. Controller 0 selects SSD1306 with column 0. Controller 1 selects SH1106 with a start column of 0–4. |

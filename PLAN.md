@@ -117,6 +117,16 @@ cases are included. Each has an editable Code Examples variant. The
 five L293D guide programs also run in the same wired Circuit.
 [API examples](docs/circuit-api-examples.md)
 
+### Application-facing peripheral APIs
+
+All device references live under [Circuit peripheral API](docs/circuit-api/README.md).
+The named bindings cover GPIO, PWM, the L293D and servo, I²C and SPI
+peripherals, and native framebuffer operations. The board provider still
+owns the transport and pin capabilities. The low-level Circuit ABI remains
+available for existing ROMs and board ports. The hosted CrispBASIC runner
+includes named libraries on request. Extending named calls to more compact
+native CrispBASIC targets remains a compiler task.
+
 ### Firmware adapters and physical qualification
 
 | Platform family | Firmware simulator evidence | Work remaining |

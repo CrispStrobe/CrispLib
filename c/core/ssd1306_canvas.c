@@ -4,7 +4,6 @@
 
 #include "ssd1306_font.h"
 
-#define GLYPH_SIZE 8
 
 static int begin(struct crisp_ssd1306_canvas *display, const struct crisp_i2c_bus *bus,
     int address, int column, int (*init)(const struct crisp_i2c_bus *, int))
@@ -51,11 +50,11 @@ static void draw_glyph(struct crisp_ssd1306_canvas *display, int x, int y,
 {
     int row, column;
     const unsigned char *glyph = glyphs[(ch >= 32 && ch <= 126 ? ch : '?') - 32];
-    for (row = 0; row < GLYPH_SIZE && y + row < CRISP_SSD1306_HEIGHT; ++row) {
+    for (row = 0; row < CRISP_SSD1306_GLYPH_SIZE && y + row < CRISP_SSD1306_HEIGHT; ++row) {
         int pixel_y = y + row;
         unsigned char mask = (unsigned char)(1U << (pixel_y % 8));
         unsigned char *pixels = display->frame + pixel_y / 8 * CRISP_SSD1306_WIDTH + x;
-        for (column = 0; column < GLYPH_SIZE && x + column < CRISP_SSD1306_WIDTH; ++column) {
+        for (column = 0; column < CRISP_SSD1306_GLYPH_SIZE && x + column < CRISP_SSD1306_WIDTH; ++column) {
             if (glyph[row] & (1U << column)) {
                 if (ink)
                     pixels[column] |= mask;
@@ -75,7 +74,7 @@ int crisp_ssd1306_canvas_text(struct crisp_ssd1306_canvas *display, int x, int y
         return -1;
     while (length-- > 0 && x < CRISP_SSD1306_WIDTH) {
         draw_glyph(display, x, y, (unsigned char)*text++, ink);
-        x += GLYPH_SIZE;
+        x += CRISP_SSD1306_GLYPH_SIZE;
     }
     return 0;
 }

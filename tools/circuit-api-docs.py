@@ -1,0 +1,222 @@
+"""Render Circuit reference pages from the named signatures."""
+# SPDX-License-Identifier: MIT
+from pathlib import Path
+
+LABELS = {'ack': 'ACK EM BASIC', 'basic': 'CrispBASIC', 'logo': 'CrispLogo',
+          'cowgol': 'Cowgol', 'pascal': 'ACK Pascal'}
+FENCES = {'ack': 'basic', 'basic': 'basic', 'logo': 'logo', 'cowgol': 'cowgol', 'pascal': 'pascal'}
+TICK = chr(96)
+
+ARGUMENTS = {
+    'scl': 'Circuit pin number for the I²C clock.', 'sda': 'Circuit pin number for I²C data.',
+    'address': 'Unshifted 7-bit I²C address.', 'pin': 'Circuit pin number for the board.',
+    'level': 'Digital level, 0 or 1.', 'milliseconds': 'Delay in milliseconds, 0–32767.',
+    'period': 'Length of one PWM cycle in milliseconds.', 'duty': 'High-time percentage, 0–100.',
+    'cycles': 'Number of PWM cycles.', 'enable': 'Pin for the L293D enable input.',
+    'input1': 'Pin for bridge input 1.', 'input2': 'Pin for bridge input 2.',
+    'motor': 'Handle returned by MotorBegin.', 'octet': 'Eight-bit value from 0 to 255.',
+    'byte_index': '0 for the low byte, 1 for the high byte.', 'backlight': '0 for off, 1 for on.',
+    'index': 'EEPROM byte offset, 0–255.', 'code': 'DAC output code from 0 to 4095.',
+    'clk': 'SPI clock pin.', 'mosi': 'SPI data-out pin.', 'miso': 'SPI data-in pin.',
+    'cs': 'Chip-select or LOAD pin.', 'frames': 'Number of 20 ms frames.',
+    'pulse': 'Pulse high time in whole milliseconds, 1 or 2.', 'ink': '0 for black, 1 for white.',
+    'offset': 'First visible SH1106 RAM column, 0–4.', 'row': 'Zero-based row.',
+    'column': 'Zero-based column.', 'page': 'SSD1306 page from 0 to 7.',
+    'x': 'Horizontal pixel coordinate from 0 to 127.', 'y': 'Vertical pixel coordinate from 0 to 63.',
+    'enabled': '0 to disable or 1 to enable.', 'intensity': 'Brightness level 0–15.',
+    'last_row': 'Last scanned row, 0–7.', 'register_id': 'MAX7219 register address.',
+    'channel': 'ADC channel or differential-pair selector, 0–7.',
+    'value': 'Decimal value in the range of this clock field.',
+    'state': 'Packed state returned by the previous debounce call.',
+    'samples': 'Number of consecutive matching readings, 1–255.'
+}
+
+NATIVE = {
+    'l293d': [('Pico firmware', '../pico-l293d.md'), ('STM32 firmware', '../stm32-l293d.md'),
+              ('65C02 VIA firmware', '../w65c22-gpio-motor.md#named-l293d-motor-control'),
+              ('Z80 latch firmware', '../circuit-platforms.md#all-five-languages-on-z80cpm'),
+              ('Uno and Nano firmware', '../circuit-platforms.md#named-l293d-on-uno-r3-and-classic-nano')],
+    'hd44780': [('16×2 STM32 builds', '../stm32-i2c-peripherals.md'),
+                ('20×4 STM32 string API', '../stm32-lcd20.md'), ('20×4 Pico string API', '../pico-lcd20.md')],
+    'tcs34725': [('STM32 clear-light API and firmware', '../i2c-sensor-snapshots.md#native-stm32-sensor-firmware')],
+    'ssd1306': [('STM32 buffered text and five complete programs', '../stm32-ssd1306.md'),
+                ('Framebuffer operations', 'sh1106.md')],
+    'sh1106': [('STM32 buffered text and five complete programs', '../stm32-sh1106.md')],
+}
+
+
+def inline(text):
+    return TICK + text + TICK
+
+
+def details(title, code, fence):
+    return f'<details>\n<summary>{title}</summary>\n\n{TICK * 3}{fence}\n{code}\n{TICK * 3}\n\n</details>'
+
+
+def spell(name, lang, values):
+    args = ', '.join(map(str, values))
+    if lang == 'pascal' and not values:
+        return 'Cl' + name
+    if lang in {'pascal', 'cowgol'}:
+        return 'Cl' + name + '(' + args + ')'
+    if lang == 'basic':
+        return 'FNCircuit' + name + (f'({args})' if values else '')
+    if lang == 'logo':
+        return '(' + ' '.join(['cl' + name.lower(), *map(str, values)]) + ')'
+    return 'CALL clb' + name.lower() + '(' + ', '.join([*map(str, values), 'RESULT%']) + ')'
+
+
+def ack_var(param):
+    return {'input1': 'IN1', 'input2': 'IN2'}.get(param, param.replace('_', '').upper()) + '%'
+
+def snippet(fn, has_basic):
+    name, params = fn['name'], fn['params']
+    refs = [ack_var(param) for param in params]
+    value_names = ['motor%' if p == 'motor' else p.replace('_', '') + '%' for p in params]
+    samples = {
+        'ack': (spell(name, 'ack', refs), 'RESULT%'),
+        'basic': ('result% = ' + spell(name, 'basic', value_names), 'result%'),
+        'logo': ('make "result ' + spell(name, 'logo', [':' + p for p in params]), ':result'),
+        'cowgol': ('result := ' + spell(name, 'cowgol', params) + ';', 'result: int16'),
+        'pascal': ('result := ' + spell(name, 'pascal', params) + ';', 'result: integer')
+    }
+    for lang, label in LABELS.items():
+        call, result = samples[lang]
+        if lang == 'basic' and not has_basic:
+            yield f'| {label} | See the linked native examples for this operation. | |'
+        else:
+            yield f'| {label} | {inline(call)} | {inline(result)} |'
+
+
+def example(key, device, lang, functions):
+    examples = device['example']
+    if key == 'hd44780':
+        examples = [['Lcd16Begin', 19, 18, 39, 0], ['Lcd16Clear'], ['Lcd16Cursor', 0, 0]]
+        examples += [['LcdCapture'], ['PrintToLcd'], ['LcdRestore']] if lang == 'logo' else [['Lcd16Text']]
+    if key == 'sh1106' and lang == 'basic':
+        source = (Path(__file__).resolve().parents[1] / 'examples/circuit/stm32f030/sh1106-text.bas')
+        return source.read_text().strip()
+    names = [name for name, *_ in examples]
+    numeric_names = [name for name in dict.fromkeys(names) if name not in {'Lcd16Text', 'PrintToLcd'}]
+    if lang == 'basic':
+        gpio = key != 'gpio' and any(n.startswith('Gpio') or n == 'DelayMs' for n in names)
+        lines = ['REM USE CRISPLIB ' + ('gpio, ' if gpio else '') + key]
+    elif lang == 'pascal':
+        lines = ['program demo(output);']
+        if 'Lcd16Text' in names:
+            lines += ['type Message = packed array[1..5] of char;']
+        lines += ['var result: integer;' + (' motor: integer;' if 'MotorBegin' in names else '') +
+                  (' messageText: Message;' if 'Lcd16Text' in names else '')]
+        for name in numeric_names:
+            params = ', '.join(functions[name]['params']).replace('_', '')
+            lines += [f'function Cl{name}' + (f'({params}: integer)' if params else '') + ': integer; extern;']
+        if 'Lcd16Text' in names:
+            lines += ['function ClLcd16Text(var messageText: Message; length: integer): integer; extern;']
+        lines += ['begin']
+    elif lang == 'cowgol':
+        lines = ['include "cowgol.coh";', 'include "circuit.coh";', 'include "peripherals.coh";']
+        if 'Lcd16Text' in names:
+            lines += ['# For native builds include "lcd-text.coh" after peripherals.coh.']
+        lines += ['var result: int16;']
+    elif lang == 'logo':
+        lines = ['to demo']
+    else:
+        lines = []
+    for name, *values in examples:
+        if name == 'PrintToLcd':
+            lines += ['  print "CRISP']
+            continue
+        if lang == 'ack':
+            if name == 'Lcd16Text':
+                lines += ['TEXT$="CRISP"', 'CALL clblcd16text(TEXT$, RESULT%)']
+            else:
+                refs = [ack_var(param) for param in functions[name]['params']]
+                assignments = [f'{ref}={value}' for ref, value in zip(refs, values) if value != 'motor']
+                if assignments:
+                    lines += [': '.join(assignments)]
+                lines += [spell(name, lang, refs)]
+            lines += ['IF RESULT% < 0 THEN 9000']
+            if name == 'MotorBegin':
+                lines += ['MOTOR%=RESULT%']
+            continue
+        if name == 'Lcd16Text':
+            if lang == 'pascal':
+                lines += ["  messageText := 'CRISP';"]
+                expression = 'ClLcd16Text(messageText, 5)'
+            else:
+                expression = spell(name, lang, ['"CRISP"'])
+        else:
+            args = [(':motor' if lang == 'logo' else 'motor%' if lang == 'basic' else 'motor')
+                    if value == 'motor' else value for value in values]
+            expression = spell(name, lang, args)
+        if lang == 'basic':
+            lines += [f'result% = {expression}', 'IF result% < 0 THEN ERROR 100, "Circuit call failed"']
+            if name == 'MotorBegin':
+                lines += ['motor% = result%']
+        elif lang == 'pascal':
+            lines += [f'  result := {expression};', '  if result < 0 then halt;']
+            if name == 'MotorBegin':
+                lines += ['  motor := result;']
+        elif lang == 'cowgol':
+            lines += [f'result := {expression};', 'if result < 0 then ExitWithError(); end if;']
+            if name == 'MotorBegin':
+                lines += ['var motor := result;']
+        elif lang == 'logo':
+            lines += [f'  make "result {expression}', '  if :result < 0 [print :result stop]']
+            if name == 'MotorBegin':
+                lines += ['  make "motor :result']
+    if lang == 'ack':
+        return '\n'.join(f'{(index + 1) * 10} {line}' for index, line in enumerate(lines + ['PRINT RESULT%', 'END'])) + '\n9000 PRINT RESULT%\n9010 END'
+    lines += {'basic': ['PRINT result%', 'END'], 'pascal': ['  writeln(result:1)', 'end.'],
+              'logo': ['  print :result', 'end', 'demo'],
+              'cowgol': ['print_i16(result as uint16); print_nl();']}[lang]
+    return '\n'.join(lines)
+
+
+def render(catalog, basic_available):
+    functions = {fn['name']: fn for device in catalog.values() for fn in device['functions']}
+    for key, device in catalog.items():
+        lines = [f"# {device['title']}", '', device['description'], '', device['wiring'], '',
+                 '[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)', '',
+                 '## Quick start', '',
+                 'Choose your language. A negative return is an error. Read functions return the reading directly.', '']
+        if key == 'sh1106':
+            lines += ['These examples require a native buffered OLED provider. Brickwright’s hosted route supports the SSD1306 page interface.', '']
+        if key == 'l293d':
+            lines += ['The existing native Cowgol binding also exposes ' + inline('L293DBegin') + ', ' +
+                      inline('L293DForward') + ', ' + inline('L293DReverse') + ', ' +
+                      inline('L293DCoast') + ', and ' + inline('L293DBrake') + '. Each uses the same motor handle.', '',
+                      '[Native Cowgol L293D binding](../../bindings/cowgol/cgen/l293d.coh)', '']
+        for lang, title in LABELS.items():
+            lines += [details(title, example(key, device, lang, functions), FENCES[lang]), '']
+        lines += ['## Functions', '']
+        for fn in device['functions']:
+            params = fn['params']
+            lines += [f"### {fn['name']}({', '.join(params)})", '', fn['returns'], '']
+            if params:
+                lines += [f'- {inline(param)} — {ARGUMENTS[param]}' for param in params]
+                lines.append('')
+            lines += ['<details>', '<summary>See calls in each language</summary>', '',
+                      '| Language | Example call | Result |', '| --- | --- | --- |',
+                      *snippet(fn, basic_available(fn)), '', '</details>', '']
+        if key == 'hd44780':
+            lines += ['### Lcd16Text', '',
+                      'Write a complete string at the current cursor. Each byte advances the cursor. Set the cursor explicitly before writing a second row. '
+                      'The byte count in C and ACK Pascal excludes any terminator.', '',
+                      '| Language | Example |', '| --- | --- |',
+                      '| ACK EM BASIC | ' + inline('TEXT$="CRISP": CALL clblcd16text(TEXT$, RESULT%)') + ' |',
+                      '| CrispBASIC | ' + inline('result% = FNCircuitLcd16Text("CRISP")') + ' |',
+                      '| CrispLogo | Call ' + inline('cllcdcapture') + ', then ' + inline('print "CRISP') + ', then ' + inline('cllcdrestore') + '. The latter returns the first display error. |',
+                      '| Cowgol | ' + inline('result := ClLcd16Text("CRISP");') + ' |',
+                      '| ACK Pascal | ' + inline('result := ClLcd16Text(messageText, 5);') + ' |', '']
+        if key == 'sh1106':
+            lines += ['### OledText', '',
+                      'Draw a counted string with the native C function ' + inline('cloledtext(x, y, ink, text, length)') + '. '
+                      'Characters advance horizontally by eight pixels. Call OledShow to transfer the result. '
+                      'Use the linked STM32 programs for each language’s whole-string drawing route.', '']
+        lines += ['## Wiring and native builds', '']
+        native = NATIVE.get(key, [('Wiring and firmware examples', '../' + device['guide'])])
+        lines += [f'- [{text}]({link})' for text, link in native]
+        lines += ['', '[Native C declarations](../../include/crisp/circuit_api.h) · '
+                      '[Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)', '']
+        yield f'docs/circuit-api/{key}.md', '\n'.join(lines)

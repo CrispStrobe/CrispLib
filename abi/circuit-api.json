@@ -1,0 +1,2007 @@
+{
+  "gpio": {
+    "title": "GPIO and buttons",
+    "description": "Configure a pin before using it. A switch wired to ground with a pull-up reads 1 when released and 0 when pressed.",
+    "wiring": "The example uses a button on D2 and an LED with a series resistor on D13. The internal pull-up requires provider support.",
+    "basic": "gpio-debounce",
+    "guide": "w65c22-gpio-motor.md",
+    "example": [
+      [
+        "GpioInputPullup",
+        2
+      ],
+      [
+        "GpioRead",
+        2
+      ],
+      [
+        "GpioOutput",
+        13
+      ],
+      [
+        "GpioWrite",
+        13,
+        1
+      ],
+      [
+        "DelayMs",
+        50
+      ],
+      [
+        "GpioWrite",
+        13,
+        0
+      ]
+    ],
+    "functions": [
+      {
+        "name": "GpioInput",
+        "params": [
+          "pin"
+        ],
+        "service": "MODE",
+        "returns": "Configure a high-impedance input. Returns 0.",
+        "args": [
+          "pin",
+          0
+        ]
+      },
+      {
+        "name": "GpioOutput",
+        "params": [
+          "pin"
+        ],
+        "service": "MODE",
+        "returns": "Configure an output. Returns 0. Write the desired level explicitly after configuration.",
+        "args": [
+          "pin",
+          1
+        ]
+      },
+      {
+        "name": "GpioInputPullup",
+        "params": [
+          "pin"
+        ],
+        "service": "MODE",
+        "returns": "Configure an input with its internal pull-up enabled. Returns 0 or an error on a provider without that mode.",
+        "args": [
+          "pin",
+          2
+        ]
+      },
+      {
+        "name": "GpioWrite",
+        "params": [
+          "pin",
+          "level"
+        ],
+        "service": "WRITE",
+        "returns": "Drive a configured output low (0) or high (1). Returns 0."
+      },
+      {
+        "name": "GpioRead",
+        "params": [
+          "pin"
+        ],
+        "service": "READ",
+        "returns": "Return the sampled level, 0 or 1."
+      },
+      {
+        "name": "DelayMs",
+        "params": [
+          "milliseconds"
+        ],
+        "service": "WAIT",
+        "returns": "Wait for the requested interval in milliseconds. Returns 0."
+      },
+      {
+        "name": "ButtonDebounce",
+        "params": [
+          "state",
+          "level",
+          "samples"
+        ],
+        "service": "DEBOUNCE",
+        "returns": "Return the next debounce state. Pass the previous return value back as state. Bit 0 is the stable level. Initialize state to the first reading and sample at regular intervals. Samples is the number of consecutive matching reads, from 1 to 255."
+      }
+    ]
+  },
+  "led-pwm": {
+    "title": "LED PWM",
+    "description": "Generate a finite pulse train on a digital output. The pin ends low, including after a timed-provider error.",
+    "wiring": "Connect an LED through a resistor. This example uses D13. Use a longer period when you want to see the individual pulses.",
+    "basic": "gpio-pwm",
+    "guide": "w65c22-gpio-motor.md",
+    "example": [
+      [
+        "GpioOutput",
+        13
+      ],
+      [
+        "LedPulse",
+        13,
+        25,
+        400,
+        3
+      ]
+    ],
+    "functions": [
+      {
+        "name": "LedPulse",
+        "params": [
+          "pin",
+          "duty",
+          "period",
+          "cycles"
+        ],
+        "service": "PWM",
+        "returns": "Drive the pin for cycles periods. Duty is 0–100 percent, period is in milliseconds, and cycles must be positive. The high phase is rounded to a whole millisecond. Returns 0."
+      }
+    ]
+  },
+  "l293d": {
+    "title": "L293D motor channel",
+    "description": "Configure the motor once, save the returned handle, then use the named direction and stop functions. The bridge disables its output before changing direction.",
+    "wiring": "On Uno use D9 for EN1 and D4/D5 for IN1/IN2. On Pico use GP9/GP4/GP5. See the wiring guides for STM32, W65C22 and the fixed Z80 latch.",
+    "basic": "gpio-motor",
+    "guide": "l293d.md",
+    "example": [
+      [
+        "MotorBegin",
+        9,
+        4,
+        5
+      ],
+      [
+        "MotorForward",
+        "motor"
+      ],
+      [
+        "DelayMs",
+        250
+      ],
+      [
+        "MotorCoast",
+        "motor"
+      ]
+    ],
+    "functions": [
+      {
+        "name": "MotorBegin",
+        "params": [
+          "enable",
+          "input1",
+          "input2"
+        ],
+        "service": "L293D_BEGIN",
+        "returns": "Initialize three distinct pins and leave the channel coasting. Returns a nonnegative motor handle."
+      },
+      {
+        "name": "MotorForward",
+        "params": [
+          "motor"
+        ],
+        "service": "L293D_COMMAND",
+        "returns": "Drive input 1 high and input 2 low. Returns 0.",
+        "args": [
+          "motor",
+          1
+        ]
+      },
+      {
+        "name": "MotorReverse",
+        "params": [
+          "motor"
+        ],
+        "service": "L293D_COMMAND",
+        "returns": "Drive input 1 low and input 2 high. Returns 0.",
+        "args": [
+          "motor",
+          2
+        ]
+      },
+      {
+        "name": "MotorCoast",
+        "params": [
+          "motor"
+        ],
+        "service": "L293D_COMMAND",
+        "returns": "Turn off the outputs so the motor can coast. Returns 0.",
+        "args": [
+          "motor",
+          0
+        ]
+      },
+      {
+        "name": "MotorBrake",
+        "params": [
+          "motor"
+        ],
+        "service": "L293D_COMMAND",
+        "returns": "Drive both outputs low while the bridge is enabled. Returns 0.",
+        "args": [
+          "motor",
+          3
+        ]
+      },
+      {
+        "name": "MotorCoastOnPins",
+        "params": [
+          "enable",
+          "input1",
+          "input2"
+        ],
+        "service": "MOTOR",
+        "returns": "Turn off the outputs. Configure all three pins as outputs first. Returns 0.",
+        "args": [
+          "enable",
+          "input1",
+          "input2",
+          0
+        ]
+      },
+      {
+        "name": "MotorForwardOnPins",
+        "params": [
+          "enable",
+          "input1",
+          "input2"
+        ],
+        "service": "MOTOR",
+        "returns": "Drive IN1 high and IN2 low. Configure all three pins as outputs first. Returns 0.",
+        "args": [
+          "enable",
+          "input1",
+          "input2",
+          1
+        ]
+      },
+      {
+        "name": "MotorReverseOnPins",
+        "params": [
+          "enable",
+          "input1",
+          "input2"
+        ],
+        "service": "MOTOR",
+        "returns": "Drive IN1 low and IN2 high. Configure all three pins as outputs first. Returns 0.",
+        "args": [
+          "enable",
+          "input1",
+          "input2",
+          2
+        ]
+      },
+      {
+        "name": "MotorBrakeOnPins",
+        "params": [
+          "enable",
+          "input1",
+          "input2"
+        ],
+        "service": "MOTOR",
+        "returns": "Enable the bridge with both direction inputs low. Configure all three pins as outputs first. Returns 0.",
+        "args": [
+          "enable",
+          "input1",
+          "input2",
+          3
+        ]
+      }
+    ]
+  },
+  "pcf8574": {
+    "title": "PCF8574 GPIO expander",
+    "description": "Write a 1 to any bit you need to use as an input. A zero in the latch drives that output low.",
+    "wiring": "PCF8574 addresses are 0x20–0x27. PCF8574A uses 0x38–0x3F. The example uses 0x20.",
+    "basic": "pcf8574",
+    "guide": "stm32-i2c-peripherals.md",
+    "example": [
+      [
+        "Pcf8574Write",
+        19,
+        18,
+        32,
+        255
+      ],
+      [
+        "Pcf8574Read",
+        19,
+        18,
+        32
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Pcf8574Read",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "PCF_READ",
+        "returns": "Return the sampled levels as an unsigned octet, 0–255."
+      },
+      {
+        "name": "Pcf8574Write",
+        "params": [
+          "scl",
+          "sda",
+          "address",
+          "octet"
+        ],
+        "service": "PCF_WRITE",
+        "returns": "Replace the entire eight-bit latch with an octet from 0 to 255. Returns 0."
+      }
+    ]
+  },
+  "hd44780": {
+    "title": "HD44780 character LCD",
+    "description": "Initialize the LCD, position the cursor, then write text. The 16×2 facade uses the selected display for subsequent calls.",
+    "wiring": "Connect a PCF8574 backpack at the module’s 7-bit address. Row 0 and column 0 select the top-left cell.",
+    "basic": "hd44780",
+    "guide": "circuit-platforms.md",
+    "example": [
+      [
+        "Lcd16Begin",
+        19,
+        18,
+        39,
+        0
+      ],
+      [
+        "Lcd16Clear"
+      ],
+      [
+        "Lcd16Cursor",
+        0,
+        0
+      ],
+      [
+        "Lcd16Put",
+        65
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Lcd16Begin",
+        "params": [
+          "scl",
+          "sda",
+          "address",
+          "backlight"
+        ],
+        "service": "LCD_INIT",
+        "returns": "Initialize a 16×2 module and make it active. Backlight is 0 or 1. Returns 0."
+      },
+      {
+        "name": "Lcd16Clear",
+        "params": [],
+        "service": "LCD_CLEAR",
+        "returns": "Clear both rows and return the cursor to the top left. Returns 0."
+      },
+      {
+        "name": "Lcd16Cursor",
+        "params": [
+          "column",
+          "row"
+        ],
+        "service": "LCD_SEEK",
+        "returns": "Move to column 0–15 and row 0–1. Returns 0.",
+        "args": [
+          "row",
+          "column"
+        ]
+      },
+      {
+        "name": "Lcd16Put",
+        "params": [
+          "octet"
+        ],
+        "service": "LCD_PUT",
+        "returns": "Write one display character code from 0 to 255 and advance the cursor. Returns 0."
+      },
+      {
+        "name": "LcdCapture",
+        "params": [],
+        "service": "LCD_STDOUT",
+        "args": [
+          1
+        ],
+        "returns": "Send standard output to the active LCD on providers with console routing. Returns 0."
+      },
+      {
+        "name": "LcdRestore",
+        "params": [],
+        "service": "LCD_STDOUT",
+        "args": [
+          0
+        ],
+        "returns": "Restore the normal console and return the first display write error, or 0."
+      }
+    ]
+  },
+  "ds3231": {
+    "title": "DS3231 real-time clock",
+    "description": "Read the clock once, then use the cached fields from that snapshot. This keeps the fields coherent across a minute or day boundary.",
+    "wiring": "The DS3231 uses the fixed 7-bit address 0x68. Set SCL and SDA for your board.",
+    "basic": "ds3231",
+    "guide": "stm32-i2c-peripherals.md",
+    "example": [
+      [
+        "RtcReadClock",
+        19,
+        18
+      ],
+      [
+        "RtcHour"
+      ],
+      [
+        "RtcMinute"
+      ],
+      [
+        "RtcSecond"
+      ]
+    ],
+    "functions": [
+      {
+        "name": "RtcReadClock",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "RTC_SNAPSHOT",
+        "returns": "Update the cached clock fields from one read. Returns 0."
+      },
+      {
+        "name": "RtcSecond",
+        "params": [],
+        "service": "RTC_FIELD",
+        "returns": "Return seconds from 0 to 59.",
+        "args": [
+          0
+        ]
+      },
+      {
+        "name": "RtcMinute",
+        "params": [],
+        "service": "RTC_FIELD",
+        "returns": "Return minutes from 0 to 59.",
+        "args": [
+          1
+        ]
+      },
+      {
+        "name": "RtcHour",
+        "params": [],
+        "service": "RTC_FIELD",
+        "returns": "Return hours in 24-hour format, from 0 to 23.",
+        "args": [
+          2
+        ]
+      },
+      {
+        "name": "RtcWeekday",
+        "params": [],
+        "service": "RTC_FIELD",
+        "returns": "Return the weekday number, 1–7.",
+        "args": [
+          3
+        ]
+      },
+      {
+        "name": "RtcDay",
+        "params": [],
+        "service": "RTC_FIELD",
+        "returns": "Return the day of the month, 1–31.",
+        "args": [
+          4
+        ]
+      },
+      {
+        "name": "RtcMonth",
+        "params": [],
+        "service": "RTC_FIELD",
+        "returns": "Return the month number, 1–12.",
+        "args": [
+          5
+        ]
+      },
+      {
+        "name": "RtcYear",
+        "params": [],
+        "service": "RTC_FIELD",
+        "returns": "Return the two-digit year from 0 to 99.",
+        "args": [
+          6
+        ]
+      },
+      {
+        "name": "RtcSetSecond",
+        "params": [
+          "scl",
+          "sda",
+          "value"
+        ],
+        "service": "RTC_SET",
+        "returns": "Set seconds (0–59). Returns 0. Read a fresh snapshot after writing.",
+        "args": [
+          "scl",
+          "sda",
+          0,
+          "value"
+        ]
+      },
+      {
+        "name": "RtcSetMinute",
+        "params": [
+          "scl",
+          "sda",
+          "value"
+        ],
+        "service": "RTC_SET",
+        "returns": "Set minutes (0–59). Returns 0. Read a fresh snapshot after writing.",
+        "args": [
+          "scl",
+          "sda",
+          1,
+          "value"
+        ]
+      },
+      {
+        "name": "RtcSetHour",
+        "params": [
+          "scl",
+          "sda",
+          "value"
+        ],
+        "service": "RTC_SET",
+        "returns": "Set hours (0–23). Returns 0. Read a fresh snapshot after writing.",
+        "args": [
+          "scl",
+          "sda",
+          2,
+          "value"
+        ]
+      },
+      {
+        "name": "RtcSetWeekday",
+        "params": [
+          "scl",
+          "sda",
+          "value"
+        ],
+        "service": "RTC_SET",
+        "returns": "Set weekday (1–7). Returns 0. Read a fresh snapshot after writing.",
+        "args": [
+          "scl",
+          "sda",
+          3,
+          "value"
+        ]
+      },
+      {
+        "name": "RtcSetDay",
+        "params": [
+          "scl",
+          "sda",
+          "value"
+        ],
+        "service": "RTC_SET",
+        "returns": "Set day of month (1–31). Returns 0. Read a fresh snapshot after writing.",
+        "args": [
+          "scl",
+          "sda",
+          4,
+          "value"
+        ]
+      },
+      {
+        "name": "RtcSetMonth",
+        "params": [
+          "scl",
+          "sda",
+          "value"
+        ],
+        "service": "RTC_SET",
+        "returns": "Set month (1–12). Returns 0. Read a fresh snapshot after writing.",
+        "args": [
+          "scl",
+          "sda",
+          5,
+          "value"
+        ]
+      },
+      {
+        "name": "RtcSetYear",
+        "params": [
+          "scl",
+          "sda",
+          "value"
+        ],
+        "service": "RTC_SET",
+        "returns": "Set the two-digit year (0–99). Returns 0. Read a fresh snapshot after writing.",
+        "args": [
+          "scl",
+          "sda",
+          6,
+          "value"
+        ]
+      },
+      {
+        "name": "RtcOscillatorStopped",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "RTC_PROPERTY",
+        "returns": "Return 1 if the oscillator-stop flag is set, otherwise 0.",
+        "args": [
+          "scl",
+          "sda",
+          0
+        ]
+      },
+      {
+        "name": "RtcTemperatureCode",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "RTC_PROPERTY",
+        "returns": "Return the signed quarter-degree Celsius reading plus 512. Subtract 512 on success, then divide by 4 for degrees Celsius.",
+        "args": [
+          "scl",
+          "sda",
+          1
+        ]
+      },
+      {
+        "name": "RtcClearOscillatorStop",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "RTC_PROPERTY",
+        "returns": "Clear the oscillator-stop flag. Returns 0.",
+        "args": [
+          "scl",
+          "sda",
+          2
+        ]
+      }
+    ]
+  },
+  "mcp4725": {
+    "title": "MCP4725 DAC",
+    "description": "Write a 12-bit DAC code, or read the current register code. Writes affect the output immediately and leave EEPROM alone.",
+    "wiring": "Use the module’s 7-bit address. The example uses 0x61. With a 5 V reference, code 2048 is approximately 2.5 V.",
+    "basic": "mcp4725",
+    "guide": "stm32-i2c-peripherals.md",
+    "example": [
+      [
+        "DacWrite",
+        19,
+        18,
+        97,
+        2048
+      ],
+      [
+        "DacRead",
+        19,
+        18,
+        97
+      ]
+    ],
+    "functions": [
+      {
+        "name": "DacWrite",
+        "params": [
+          "scl",
+          "sda",
+          "address",
+          "code"
+        ],
+        "service": "DAC_WRITE",
+        "returns": "Set a volatile code between 0 and 4095. Returns 0."
+      },
+      {
+        "name": "DacRead",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "DAC_READ",
+        "returns": "Return the current register code, 0–4095."
+      }
+    ]
+  },
+  "at24c02": {
+    "title": "AT24C02 EEPROM",
+    "description": "Store or retrieve one byte at a time. Writes wait for the programming cycle.",
+    "wiring": "The 7-bit address is 0x50–0x57 according to the strap pins. Pull WP low to permit writes.",
+    "basic": "at24c02",
+    "guide": "stm32-i2c-peripherals.md",
+    "example": [
+      [
+        "EepromWriteByte",
+        19,
+        18,
+        80,
+        7,
+        91
+      ],
+      [
+        "EepromReadByte",
+        19,
+        18,
+        80,
+        7
+      ]
+    ],
+    "functions": [
+      {
+        "name": "EepromWriteByte",
+        "params": [
+          "scl",
+          "sda",
+          "address",
+          "index",
+          "octet"
+        ],
+        "service": "EEPROM_WRITE",
+        "returns": "Store octet (0–255) at index (0–255) and wait 5 ms after STOP. Returns 0.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          "index",
+          "octet"
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "EepromReadByte",
+        "params": [
+          "scl",
+          "sda",
+          "address",
+          "index"
+        ],
+        "service": "EEPROM_READ",
+        "returns": "Read index (0–255). Returns the stored byte.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          "index"
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      }
+    ]
+  },
+  "max7219": {
+    "title": "MAX7219 LED matrix",
+    "description": "Select the SPI pins, initialize the display, and write rows. Each row byte contains eight pixels.",
+    "wiring": "Connect SCK, MOSI and LOAD. No MISO wire is needed. Reselect the chip if another SPI device used the same provider.",
+    "basic": "max7219",
+    "guide": "w65c22-spi-sensors.md",
+    "example": [
+      [
+        "MatrixSelect",
+        13,
+        11,
+        10
+      ],
+      [
+        "MatrixBegin",
+        7
+      ],
+      [
+        "MatrixRow",
+        0,
+        129
+      ]
+    ],
+    "functions": [
+      {
+        "name": "MatrixSelect",
+        "params": [
+          "clk",
+          "mosi",
+          "cs"
+        ],
+        "service": "SPI_PINS",
+        "returns": "Select the three output pins. Returns 0.",
+        "args": [
+          "clk",
+          "mosi",
+          "cs",
+          127
+        ]
+      },
+      {
+        "name": "MatrixBegin",
+        "params": [
+          "intensity"
+        ],
+        "service": "MATRIX_INIT",
+        "returns": "Initialize an eight-row matrix at intensity 0–15. Returns 0."
+      },
+      {
+        "name": "MatrixRow",
+        "params": [
+          "row",
+          "octet"
+        ],
+        "service": "MATRIX_WRITE",
+        "returns": "Write one row. Row is 0–7 and octet is the pixel pattern. Returns 0.",
+        "args": [
+          "row + 1",
+          "octet"
+        ],
+        "bounds": {
+          "row": [
+            0,
+            7
+          ]
+        }
+      },
+      {
+        "name": "MatrixIntensity",
+        "params": [
+          "intensity"
+        ],
+        "service": "MATRIX_WRITE",
+        "returns": "Set brightness between 0 and 15. Returns 0.",
+        "args": [
+          10,
+          "intensity"
+        ]
+      },
+      {
+        "name": "MatrixScanLimit",
+        "params": [
+          "last_row"
+        ],
+        "service": "MATRIX_WRITE",
+        "returns": "Scan rows 0 through last_row (0–7). Returns 0.",
+        "args": [
+          11,
+          "last_row"
+        ]
+      },
+      {
+        "name": "MatrixEnable",
+        "params": [
+          "enabled"
+        ],
+        "service": "MATRIX_WRITE",
+        "returns": "Select shutdown (0) or normal output (1). Returns 0.",
+        "args": [
+          12,
+          "enabled"
+        ]
+      },
+      {
+        "name": "MatrixTest",
+        "params": [
+          "enabled"
+        ],
+        "service": "MATRIX_WRITE",
+        "returns": "Show the display test pattern (1) or return to the stored rows (0). Returns 0.",
+        "args": [
+          15,
+          "enabled"
+        ]
+      },
+      {
+        "name": "MatrixRegister",
+        "params": [
+          "register_id",
+          "octet"
+        ],
+        "service": "MATRIX_WRITE",
+        "returns": "Write a supported raw matrix register. Use the row and display-control calls for normal operation."
+      }
+    ]
+  },
+  "mcp3008": {
+    "title": "MCP3008 ADC",
+    "description": "Select the SPI pins once, then read a channel as a 10-bit code.",
+    "wiring": "Connect SCK, MOSI, CS and MISO. The input voltage is relative to VREF. A single-ended input at half VREF reads approximately 512.",
+    "basic": "mcp3008",
+    "guide": "w65c22-spi-sensors.md",
+    "example": [
+      [
+        "AdcSelect",
+        13,
+        11,
+        10,
+        12
+      ],
+      [
+        "AdcReadSingle",
+        0
+      ]
+    ],
+    "functions": [
+      {
+        "name": "AdcSelect",
+        "params": [
+          "clk",
+          "mosi",
+          "cs",
+          "miso"
+        ],
+        "service": "SPI_PINS",
+        "returns": "Select the four SPI pins. Returns 0."
+      },
+      {
+        "name": "AdcReadSingle",
+        "params": [
+          "channel"
+        ],
+        "service": "ADC_READ",
+        "returns": "Read channel 0–7 against ground. Returns a code from 0 to 1023.",
+        "args": [
+          "channel",
+          1
+        ]
+      },
+      {
+        "name": "AdcReadDifferential",
+        "params": [
+          "channel"
+        ],
+        "service": "ADC_READ",
+        "returns": "Read a datasheet-defined pseudo-differential channel pair using selector 0–7. Returns a code from 0 to 1023.",
+        "args": [
+          "channel",
+          0
+        ]
+      }
+    ]
+  },
+  "bh1750": {
+    "title": "BH1750 ambient light sensor",
+    "description": "Start continuous high-resolution mode, refresh the sample, then read its low and high bytes.",
+    "wiring": "Use 0x23 with ADDR low or 0x5C with ADDR high. Address and wiring must match on both calls.",
+    "basic": "bh1750",
+    "guide": "w65c22-spi-sensors.md",
+    "example": [
+      [
+        "LightBegin",
+        19,
+        18,
+        92
+      ],
+      [
+        "LightSample",
+        19,
+        18,
+        92
+      ],
+      [
+        "LightLowByte"
+      ],
+      [
+        "LightHighByte"
+      ]
+    ],
+    "functions": [
+      {
+        "name": "LightBegin",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "LIGHT_START",
+        "returns": "Select continuous high-resolution mode and wait 180 ms. Returns 0."
+      },
+      {
+        "name": "LightSample",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "LIGHT_READ",
+        "returns": "Read and cache a whole-lux result. A failed transfer invalidates the cached sample. Returns 0."
+      },
+      {
+        "name": "LightLowByte",
+        "params": [],
+        "service": "LIGHT_BYTE",
+        "returns": "Return the low byte of the cached whole-lux reading.",
+        "args": [
+          0
+        ]
+      },
+      {
+        "name": "LightHighByte",
+        "params": [],
+        "service": "LIGHT_BYTE",
+        "returns": "Return the high byte. Use low + 256 × high in a wide integer to get lux.",
+        "args": [
+          1
+        ]
+      }
+    ]
+  },
+  "as5600": {
+    "title": "AS5600 magnetic angle sensor",
+    "description": "Read the raw angle for the full sensor range or the filtered position for the programmed range.",
+    "wiring": "The fixed 7-bit address is 0x36. One full turn spans 4096 raw counts.",
+    "basic": "as5600",
+    "guide": "w65c22-spi-sensors.md",
+    "example": [
+      [
+        "AngleRaw",
+        19,
+        18
+      ],
+      [
+        "AngleMagnetStatus",
+        19,
+        18
+      ]
+    ],
+    "functions": [
+      {
+        "name": "AngleRaw",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "ANGLE_READ",
+        "returns": "Return a raw 12-bit count from 0 to 4095.",
+        "args": [
+          "scl",
+          "sda",
+          0
+        ]
+      },
+      {
+        "name": "AngleFiltered",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "ANGLE_READ",
+        "returns": "Return the filtered 12-bit angle.",
+        "args": [
+          "scl",
+          "sda",
+          1
+        ]
+      },
+      {
+        "name": "AngleMagnetStatus",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "ANGLE_READ",
+        "returns": "Return the status byte. Bit 5 means magnet detected, bit 4 too weak, and bit 3 too strong.",
+        "args": [
+          "scl",
+          "sda",
+          2
+        ]
+      },
+      {
+        "name": "AngleGain",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "ANGLE_READ",
+        "returns": "Return the automatic gain control byte.",
+        "args": [
+          "scl",
+          "sda",
+          3
+        ]
+      },
+      {
+        "name": "AngleMagnitude",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "ANGLE_READ",
+        "returns": "Return the 12-bit magnetic magnitude.",
+        "args": [
+          "scl",
+          "sda",
+          4
+        ]
+      }
+    ]
+  },
+  "ssd1306": {
+    "title": "SSD1306 OLED",
+    "description": "Initialize a 128×64 display and write vertical bytes directly. For drawing text into a full frame, use the buffered API on qualified native platforms.",
+    "wiring": "Typical 7-bit addresses are 0x3C and 0x3D. A page is eight pixels high. Bit 0 of each byte is at the top.",
+    "basic": "ssd1306",
+    "guide": "stm32-ssd1306.md",
+    "example": [
+      [
+        "OledPageBegin",
+        19,
+        18,
+        60
+      ],
+      [
+        "OledPageWrite",
+        19,
+        18,
+        60,
+        0,
+        0,
+        255
+      ]
+    ],
+    "functions": [
+      {
+        "name": "OledPageBegin",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "OLED_INIT",
+        "returns": "Initialize the SSD1306 in page mode with the internal charge pump. Returns 0."
+      },
+      {
+        "name": "OledPageWrite",
+        "params": [
+          "scl",
+          "sda",
+          "address",
+          "page",
+          "column",
+          "octet"
+        ],
+        "service": "OLED_PUT",
+        "returns": "Write one vertical pixel byte at page 0–7 and column 0–127. Returns 0.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          "page * 128 + column",
+          "octet"
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ],
+          "page": [
+            0,
+            7
+          ],
+          "column": [
+            0,
+            127
+          ]
+        }
+      }
+    ]
+  },
+  "sh1106": {
+    "title": "SH1106 OLED",
+    "description": "Draw into a local framebuffer, then show the frame. This API requires a provider that implements buffered OLED support.",
+    "wiring": "The controller has 132 RAM columns. Use the visible-window offset for your panel, often 2.",
+    "basic": null,
+    "guide": "stm32-sh1106.md",
+    "example": [
+      [
+        "Sh1106Begin",
+        0,
+        1,
+        60,
+        2
+      ],
+      [
+        "OledFill",
+        0
+      ],
+      [
+        "OledGlyph",
+        0,
+        0,
+        1,
+        65
+      ],
+      [
+        "OledShow"
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Sh1106Begin",
+        "params": [
+          "scl",
+          "sda",
+          "address",
+          "offset"
+        ],
+        "service": "OLED_BEGIN",
+        "returns": "Initialize the SH1106 using a RAM column offset from 0 to 4. Returns 0.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          1,
+          "offset"
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Ssd1306Begin",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "OLED_BEGIN",
+        "returns": "Initialize an SSD1306 framebuffer with column offset zero. Returns 0.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          0,
+          0
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "OledFill",
+        "params": [
+          "ink"
+        ],
+        "service": "OLED_FILL",
+        "returns": "Fill the local framebuffer with black (0) or white (1). Returns 0."
+      },
+      {
+        "name": "OledGlyph",
+        "params": [
+          "x",
+          "y",
+          "ink",
+          "octet"
+        ],
+        "service": "OLED_GLYPH",
+        "returns": "Draw a glyph at pixel coordinates x and y using ink 0 or 1. Returns 0."
+      },
+      {
+        "name": "OledShow",
+        "params": [],
+        "service": "OLED_SHOW",
+        "returns": "Transfer the full framebuffer to the screen. Returns 0."
+      }
+    ]
+  },
+  "bmp280": {
+    "title": "BMP280 temperature and pressure",
+    "description": "Start normal sampling, then read one compensated temperature and pressure snapshot. Both values come from the same raw sample.",
+    "wiring": "Use the sensor address selected by SDO, normally 0x76 or 0x77.",
+    "basic": "bmp280",
+    "guide": "stm32-i2c-peripherals.md",
+    "example": [
+      [
+        "Bmp280Begin",
+        19,
+        18,
+        119
+      ],
+      [
+        "Bmp280Sample",
+        19,
+        18,
+        119
+      ],
+      [
+        "Bmp280TemperatureCode"
+      ],
+      [
+        "Bmp280Pressure"
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Bmp280Begin",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "BMP_START",
+        "returns": "Check the sensor, enable normal sampling and wait 10 ms. Returns 0."
+      },
+      {
+        "name": "Bmp280Sample",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "BMP_READ",
+        "returns": "Read calibration and raw data, then cache the compensated result. Returns 0."
+      },
+      {
+        "name": "Bmp280TemperatureCode",
+        "params": [],
+        "service": "BMP_FIELD",
+        "returns": "Return centidegrees Celsius plus 4000. Subtract 4000 from a successful result.",
+        "args": [
+          0
+        ]
+      },
+      {
+        "name": "Bmp280Pressure",
+        "params": [],
+        "service": "BMP_FIELD",
+        "returns": "Return pressure in decapascals. Multiply by 10 for pascals.",
+        "args": [
+          1
+        ]
+      }
+    ]
+  },
+  "servo": {
+    "title": "RC servo",
+    "description": "Send a finite train of standard 20 ms frames. Keep sending frames if the servo needs to keep holding position.",
+    "wiring": "Connect the signal to an output-capable pin. Connect motor power and ground according to the servo and share ground with the controller.",
+    "basic": "servo",
+    "guide": "w65c22-gpio-motor.md",
+    "example": [
+      [
+        "GpioOutput",
+        9
+      ],
+      [
+        "ServoPulse",
+        9,
+        1,
+        20
+      ],
+      [
+        "ServoPulse",
+        9,
+        2,
+        20
+      ]
+    ],
+    "functions": [
+      {
+        "name": "ServoPulse",
+        "params": [
+          "pin",
+          "pulse",
+          "frames"
+        ],
+        "service": "SERVO",
+        "returns": "Send frames pulses. Pulse is 1 or 2 ms and the period is 20 ms. Returns 0."
+      }
+    ]
+  },
+  "tcs34725": {
+    "title": "TCS34725 color sensor",
+    "description": "Read clear, red, green and blue channels in one coherent snapshot.",
+    "wiring": "The example uses a 7-bit address of 0x29. Match the module voltage and pull-ups to the selected controller.",
+    "basic": "sensors",
+    "guide": "i2c-sensor-snapshots.md",
+    "example": [
+      [
+        "Tcs34725Begin",
+        19,
+        18,
+        41
+      ],
+      [
+        "Tcs34725Sample",
+        19,
+        18,
+        41
+      ],
+      [
+        "Tcs34725ClearByte",
+        0
+      ],
+      [
+        "Tcs34725ClearByte",
+        1
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Tcs34725Begin",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "SENSOR_INIT",
+        "returns": "Configure the sensor and invalidate any previous snapshot. Returns 0.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          1
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Tcs34725Sample",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "SENSOR_READ",
+        "returns": "Acquire and cache a snapshot. Returns 0. Read the cached bytes before sampling another sensor.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          1
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Tcs34725ClearByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Clear light count. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          0,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Tcs34725RedByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Red count. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          1,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Tcs34725GreenByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Green count. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          2,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Tcs34725BlueByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Blue count. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          3,
+          "byte_index"
+        ]
+      }
+    ]
+  },
+  "ina219": {
+    "title": "INA219 voltage monitor",
+    "description": "Read the signed shunt code and the unsigned bus-voltage register.",
+    "wiring": "The example uses a 7-bit address of 0x40. Match the module voltage and pull-ups to the selected controller.",
+    "basic": "sensors",
+    "guide": "i2c-sensor-snapshots.md",
+    "example": [
+      [
+        "Ina219Begin",
+        19,
+        18,
+        64
+      ],
+      [
+        "Ina219Sample",
+        19,
+        18,
+        64
+      ],
+      [
+        "Ina219ShuntByte",
+        0
+      ],
+      [
+        "Ina219ShuntByte",
+        1
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Ina219Begin",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "SENSOR_INIT",
+        "returns": "Configure the sensor and invalidate any previous snapshot. Returns 0.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          2
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Ina219Sample",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "SENSOR_READ",
+        "returns": "Acquire and cache a snapshot. Returns 0. Read the cached bytes before sampling another sensor.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          2
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Ina219ShuntByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Signed shunt code in 10 µV steps. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          0,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Ina219BusByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Unsigned bus register. Shift right by 3 for the voltage code in 4 mV steps. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          1,
+          "byte_index"
+        ]
+      }
+    ]
+  },
+  "mpu6050": {
+    "title": "MPU6050 motion sensor",
+    "description": "Read acceleration, temperature and angular-rate registers in one burst.",
+    "wiring": "The example uses a 7-bit address of 0x68. Match the module voltage and pull-ups to the selected controller.",
+    "basic": "sensors",
+    "guide": "i2c-sensor-snapshots.md",
+    "example": [
+      [
+        "Mpu6050Begin",
+        19,
+        18,
+        104
+      ],
+      [
+        "Mpu6050Sample",
+        19,
+        18,
+        104
+      ],
+      [
+        "Mpu6050AccelXByte",
+        0
+      ],
+      [
+        "Mpu6050AccelXByte",
+        1
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Mpu6050Begin",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "SENSOR_INIT",
+        "returns": "Configure the sensor and invalidate any previous snapshot. Returns 0.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          3
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Mpu6050Sample",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "SENSOR_READ",
+        "returns": "Acquire and cache a snapshot. Returns 0. Read the cached bytes before sampling another sensor.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          3
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Mpu6050AccelXByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Signed acceleration X. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          0,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Mpu6050AccelYByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Signed acceleration Y. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          1,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Mpu6050AccelZByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Signed acceleration Z. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          2,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Mpu6050TemperatureByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Signed raw die temperature. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          3,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Mpu6050GyroXByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Signed angular rate X. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          4,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Mpu6050GyroYByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Signed angular rate Y. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          5,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Mpu6050GyroZByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Signed angular rate Z. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          6,
+          "byte_index"
+        ]
+      }
+    ]
+  },
+  "veml7700": {
+    "title": "VEML7700 ambient light sensor",
+    "description": "Read the ambient and white channels at the library’s configured gain and integration.",
+    "wiring": "The example uses a 7-bit address of 0x10. Match the module voltage and pull-ups to the selected controller.",
+    "basic": "sensors",
+    "guide": "i2c-sensor-snapshots.md",
+    "example": [
+      [
+        "Veml7700Begin",
+        19,
+        18,
+        16
+      ],
+      [
+        "Veml7700Sample",
+        19,
+        18,
+        16
+      ],
+      [
+        "Veml7700AmbientByte",
+        0
+      ],
+      [
+        "Veml7700AmbientByte",
+        1
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Veml7700Begin",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "SENSOR_INIT",
+        "returns": "Configure the sensor and invalidate any previous snapshot. Returns 0.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          4
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Veml7700Sample",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "SENSOR_READ",
+        "returns": "Acquire and cache a snapshot. Returns 0. Read the cached bytes before sampling another sensor.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          4
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Veml7700AmbientByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Unsigned ambient-light count. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          0,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Veml7700WhiteByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Unsigned white-channel count. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          1,
+          "byte_index"
+        ]
+      }
+    ]
+  },
+  "sgp30": {
+    "title": "SGP30 raw gas signals",
+    "description": "Read the raw hydrogen and ethanol signals, with CRC checked for both words.",
+    "wiring": "The example uses a 7-bit address of 0x58. Match the module voltage and pull-ups to the selected controller.",
+    "basic": "sensors",
+    "guide": "i2c-sensor-snapshots.md",
+    "example": [
+      [
+        "Sgp30Sample",
+        19,
+        18,
+        88
+      ],
+      [
+        "Sgp30HydrogenByte",
+        0
+      ],
+      [
+        "Sgp30HydrogenByte",
+        1
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Sgp30Sample",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "SENSOR_READ",
+        "returns": "Acquire and cache a snapshot. Returns 0. Read the cached bytes before sampling another sensor.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          5
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Sgp30HydrogenByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Raw hydrogen signal. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          0,
+          "byte_index"
+        ]
+      },
+      {
+        "name": "Sgp30EthanolByte",
+        "params": [
+          "byte_index"
+        ],
+        "service": "SENSOR_BYTE",
+        "returns": "Raw ethanol signal. Return byte 0 (low) or byte 1 (high) from the current snapshot.",
+        "args": [
+          1,
+          "byte_index"
+        ]
+      }
+    ]
+  }
+}

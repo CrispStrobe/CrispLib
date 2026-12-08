@@ -1,56 +1,41 @@
-# Button and GPIO
+# GPIO and buttons
 
-Configure a digital pad, read or write its level, and debounce a switch with caller-owned state. An active-low button reads 0 when pressed.
+Configure a pin before using it. A switch wired to ground with a pull-up reads 1 when released and 0 when pressed.
 
-## Function reference
+The example uses a button on D2 and an LED with a series resistor on D13. The internal pull-up requires provider support.
 
-| Function | Operation ID | Arguments | Definition and return value |
-| --- | ---: | --- | --- |
-| Configure pin | `1` | `pin, mode` | Modes are 0 input, 1 output, and 2 input with pull-up. An output starts low. Returns 0. |
-| Write pin | `2` | `pin, level` | Write 0 (low) or 1 (high) to an output. Returns 0. |
-| Configure button | `1` | `pin, mode` | Here D2 uses the internal pull-up. Returns 0. |
-| Read pin | `3` | `pin` | Read the solved digital level 0 or 1. Configure the pin first. |
-| Debounce | `5` | `state, level, samples` | Return the next packed state. Bit 0 is the stable level. Start from 0 or 1, use a threshold of 1–255, and pass the previous result at each sample. C uses `crisp_gpio_debounce(state, level, samples)`. |
-| Wait | `4` | `milliseconds` | Wait or advance simulator time. Returns 0. The example uses a 10 ms debounce interval. |
+[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
 
-[Native C declarations](../../include/crisp/gpio.h) · [Operation ID and language calling conventions](../circuit-peripherals.md#how-the-operation-ids-work)
+## Quick start
 
-## Examples by language
-
-Initialize the provider and use the pin numbers for your board. Where a
-snippet uses Uno I²C wiring, 19 and 18 mean A5 and A4. Change these if
-your board guide uses a different pin pair. Check each returned status
-before continuing. CrispBASIC dispatcher examples use the Circuit-enabled
-compact native profile.
+Choose your language. A negative return is an error. Read functions return the reading directly.
 
 <details>
 <summary>ACK EM BASIC</summary>
 
 ```basic
-10 REM Configure pin
-20 OP%=1: A%=13: B%=1: C%=0: D%=0
-30 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-
-40 REM Write pin
-50 OP%=2: A%=13: B%=1: C%=0: D%=0
-60 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-
-70 REM Configure button
-80 OP%=1: A%=2: B%=2: C%=0: D%=0
-90 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-
-100 REM Read pin
-110 OP%=3: A%=2: B%=0: C%=0: D%=0
-120 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-
-130 REM Debounce
-140 OP%=5: A%=0: B%=1: C%=3: D%=0
-150 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-
-160 REM Wait
-170 OP%=4: A%=10: B%=0: C%=0: D%=0
-180 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-190 END
+10 PIN%=2
+20 CALL clbgpioinputpullup(PIN%, RESULT%)
+30 IF RESULT% < 0 THEN 9000
+40 PIN%=2
+50 CALL clbgpioread(PIN%, RESULT%)
+60 IF RESULT% < 0 THEN 9000
+70 PIN%=13
+80 CALL clbgpiooutput(PIN%, RESULT%)
+90 IF RESULT% < 0 THEN 9000
+100 PIN%=13: LEVEL%=1
+110 CALL clbgpiowrite(PIN%, LEVEL%, RESULT%)
+120 IF RESULT% < 0 THEN 9000
+130 MILLISECONDS%=50
+140 CALL clbdelayms(MILLISECONDS%, RESULT%)
+150 IF RESULT% < 0 THEN 9000
+160 PIN%=13: LEVEL%=0
+170 CALL clbgpiowrite(PIN%, LEVEL%, RESULT%)
+180 IF RESULT% < 0 THEN 9000
+190 PRINT RESULT%
+200 END
+9000 PRINT RESULT%
+9010 END
 ```
 
 </details>
@@ -59,23 +44,21 @@ compact native profile.
 <summary>CrispBASIC</summary>
 
 ```basic
-REM Configure pin
-result% = FNclcircuit(1, 13, 1, 0, 0)
-
-REM Write pin
-result% = FNclcircuit(2, 13, 1, 0, 0)
-
-REM Configure button
-result% = FNclcircuit(1, 2, 2, 0, 0)
-
-REM Read pin
-result% = FNclcircuit(3, 2, 0, 0, 0)
-
-REM Debounce
-result% = FNclcircuit(5, 0, 1, 3, 0)
-
-REM Wait
-result% = FNclcircuit(4, 10, 0, 0, 0)
+REM USE CRISPLIB gpio
+result% = FNCircuitGpioInputPullup(2)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitGpioRead(2)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitGpioOutput(13)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitGpioWrite(13, 1)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitDelayMs(50)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitGpioWrite(13, 0)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+PRINT result%
+END
 ```
 
 </details>
@@ -84,23 +67,22 @@ result% = FNclcircuit(4, 10, 0, 0, 0)
 <summary>CrispLogo</summary>
 
 ```logo
-; Configure pin
-make "result (clcircuit 1 13 1 0 0)
-
-; Write pin
-make "result (clcircuit 2 13 1 0 0)
-
-; Configure button
-make "result (clcircuit 1 2 2 0 0)
-
-; Read pin
-make "result (clcircuit 3 2 0 0 0)
-
-; Debounce
-make "result (clcircuit 5 0 1 3 0)
-
-; Wait
-make "result (clcircuit 4 10 0 0 0)
+to demo
+  make "result (clgpioinputpullup 2)
+  if :result < 0 [print :result stop]
+  make "result (clgpioread 2)
+  if :result < 0 [print :result stop]
+  make "result (clgpiooutput 13)
+  if :result < 0 [print :result stop]
+  make "result (clgpiowrite 13 1)
+  if :result < 0 [print :result stop]
+  make "result (cldelayms 50)
+  if :result < 0 [print :result stop]
+  make "result (clgpiowrite 13 0)
+  if :result < 0 [print :result stop]
+  print :result
+end
+demo
 ```
 
 </details>
@@ -109,26 +91,23 @@ make "result (clcircuit 4 10 0 0 0)
 <summary>Cowgol</summary>
 
 ```cowgol
+include "cowgol.coh";
 include "circuit.coh";
+include "peripherals.coh";
 var result: int16;
-
-# Configure pin
-result := ClCircuit(1, 13, 1, 0, 0);
-
-# Write pin
-result := ClCircuit(2, 13, 1, 0, 0);
-
-# Configure button
-result := ClCircuit(1, 2, 2, 0, 0);
-
-# Read pin
-result := ClCircuit(3, 2, 0, 0, 0);
-
-# Debounce
-result := ClCircuit(5, 0, 1, 3, 0);
-
-# Wait
-result := ClCircuit(4, 10, 0, 0, 0);
+result := ClGpioInputPullup(2);
+if result < 0 then ExitWithError(); end if;
+result := ClGpioRead(2);
+if result < 0 then ExitWithError(); end if;
+result := ClGpioOutput(13);
+if result < 0 then ExitWithError(); end if;
+result := ClGpioWrite(13, 1);
+if result < 0 then ExitWithError(); end if;
+result := ClDelayMs(50);
+if result < 0 then ExitWithError(); end if;
+result := ClGpioWrite(13, 0);
+if result < 0 then ExitWithError(); end if;
+print_i16(result as uint16); print_nl();
 ```
 
 </details>
@@ -137,32 +116,172 @@ result := ClCircuit(4, 10, 0, 0, 0);
 <summary>ACK Pascal</summary>
 
 ```pascal
-{ In the declaration section }
-function clcircuit(service, a, b, c, d: integer): integer; extern;
-
-{ In the program body, with result declared as integer }
-{ Configure pin }
-result := clcircuit(1, 13, 1, 0, 0);
-
-{ Write pin }
-result := clcircuit(2, 13, 1, 0, 0);
-
-{ Configure button }
-result := clcircuit(1, 2, 2, 0, 0);
-
-{ Read pin }
-result := clcircuit(3, 2, 0, 0, 0);
-
-{ Debounce }
-result := clcircuit(5, 0, 1, 3, 0);
-
-{ Wait }
-result := clcircuit(4, 10, 0, 0, 0);
+program demo(output);
+var result: integer;
+function ClGpioInputPullup(pin: integer): integer; extern;
+function ClGpioRead(pin: integer): integer; extern;
+function ClGpioOutput(pin: integer): integer; extern;
+function ClGpioWrite(pin, level: integer): integer; extern;
+function ClDelayMs(milliseconds: integer): integer; extern;
+begin
+  result := ClGpioInputPullup(2);
+  if result < 0 then halt;
+  result := ClGpioRead(2);
+  if result < 0 then halt;
+  result := ClGpioOutput(13);
+  if result < 0 then halt;
+  result := ClGpioWrite(13, 1);
+  if result < 0 then halt;
+  result := ClDelayMs(50);
+  if result < 0 then halt;
+  result := ClGpioWrite(13, 0);
+  if result < 0 then halt;
+  writeln(result:1)
+end.
 ```
 
 </details>
 
-## Wiring, native builds, and complete programs
+## Functions
 
-- [GPIO and debounce routines](../gpio.md)
-- [Pico wiring and runnable programs](../pico-gpio-motor.md)
+### GpioInput(pin)
+
+Configure a high-impedance input. Returns 0.
+
+- `pin` — Circuit pin number for the board.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbgpioinput(PIN%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitGpioInput(pin%)` | `result%` |
+| CrispLogo | `make "result (clgpioinput :pin)` | `:result` |
+| Cowgol | `result := ClGpioInput(pin);` | `result: int16` |
+| ACK Pascal | `result := ClGpioInput(pin);` | `result: integer` |
+
+</details>
+
+### GpioOutput(pin)
+
+Configure an output. Returns 0. Write the desired level explicitly after configuration.
+
+- `pin` — Circuit pin number for the board.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbgpiooutput(PIN%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitGpioOutput(pin%)` | `result%` |
+| CrispLogo | `make "result (clgpiooutput :pin)` | `:result` |
+| Cowgol | `result := ClGpioOutput(pin);` | `result: int16` |
+| ACK Pascal | `result := ClGpioOutput(pin);` | `result: integer` |
+
+</details>
+
+### GpioInputPullup(pin)
+
+Configure an input with its internal pull-up enabled. Returns 0 or an error on a provider without that mode.
+
+- `pin` — Circuit pin number for the board.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbgpioinputpullup(PIN%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitGpioInputPullup(pin%)` | `result%` |
+| CrispLogo | `make "result (clgpioinputpullup :pin)` | `:result` |
+| Cowgol | `result := ClGpioInputPullup(pin);` | `result: int16` |
+| ACK Pascal | `result := ClGpioInputPullup(pin);` | `result: integer` |
+
+</details>
+
+### GpioWrite(pin, level)
+
+Drive a configured output low (0) or high (1). Returns 0.
+
+- `pin` — Circuit pin number for the board.
+- `level` — Digital level, 0 or 1.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbgpiowrite(PIN%, LEVEL%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitGpioWrite(pin%, level%)` | `result%` |
+| CrispLogo | `make "result (clgpiowrite :pin :level)` | `:result` |
+| Cowgol | `result := ClGpioWrite(pin, level);` | `result: int16` |
+| ACK Pascal | `result := ClGpioWrite(pin, level);` | `result: integer` |
+
+</details>
+
+### GpioRead(pin)
+
+Return the sampled level, 0 or 1.
+
+- `pin` — Circuit pin number for the board.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbgpioread(PIN%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitGpioRead(pin%)` | `result%` |
+| CrispLogo | `make "result (clgpioread :pin)` | `:result` |
+| Cowgol | `result := ClGpioRead(pin);` | `result: int16` |
+| ACK Pascal | `result := ClGpioRead(pin);` | `result: integer` |
+
+</details>
+
+### DelayMs(milliseconds)
+
+Wait for the requested interval in milliseconds. Returns 0.
+
+- `milliseconds` — Delay in milliseconds, 0–32767.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbdelayms(MILLISECONDS%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitDelayMs(milliseconds%)` | `result%` |
+| CrispLogo | `make "result (cldelayms :milliseconds)` | `:result` |
+| Cowgol | `result := ClDelayMs(milliseconds);` | `result: int16` |
+| ACK Pascal | `result := ClDelayMs(milliseconds);` | `result: integer` |
+
+</details>
+
+### ButtonDebounce(state, level, samples)
+
+Return the next debounce state. Pass the previous return value back as state. Bit 0 is the stable level. Initialize state to the first reading and sample at regular intervals. Samples is the number of consecutive matching reads, from 1 to 255.
+
+- `state` — Packed state returned by the previous debounce call.
+- `level` — Digital level, 0 or 1.
+- `samples` — Number of consecutive matching readings, 1–255.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbbuttondebounce(STATE%, LEVEL%, SAMPLES%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitButtonDebounce(state%, level%, samples%)` | `result%` |
+| CrispLogo | `make "result (clbuttondebounce :state :level :samples)` | `:result` |
+| Cowgol | `result := ClButtonDebounce(state, level, samples);` | `result: int16` |
+| ACK Pascal | `result := ClButtonDebounce(state, level, samples);` | `result: integer` |
+
+</details>
+
+## Wiring and native builds
+
+- [Wiring and firmware examples](../w65c22-gpio-motor.md)
+
+[Native C declarations](../../include/crisp/circuit_api.h) · [Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)

@@ -1,0 +1,128 @@
+"""BBC BASIC source bindings for Brickwright's wired Circuit interpreter."""
+# SPDX-License-Identifier: MIT
+import re
+
+TRANSPORT = {
+    'PCF_READ': ('clpcfread', ('wide_bus', 'address')),
+    'PCF_WRITE': ('clpcfwrite', ('wide_bus', 'address', 'octet')),
+    'LCD_CLEAR': ('cllcdclear', ('clLcdPins', 'clLcdAddress', 'clLcdBacklight')),
+    'LCD_SEEK': ('cllcdseek', ('clLcdPins', 'clLcdAddress', 'clLcdBacklight', 'row', 'column')),
+    'LCD_PUT': ('cllcdput', ('clLcdPins', 'clLcdAddress', 'clLcdBacklight', 'octet')),
+    'RTC_SNAPSHOT': ('clrtcsnapshot', ('bus',)),
+    'RTC_FIELD': ('clrtcfield', ('a',)),
+    'RTC_SET': ('clrtcset', ('bus', 'c', 'd')),
+    'RTC_PROPERTY': ('clrtcproperty', ('bus', 'c')),
+    'DAC_READ': ('cldacread', ('bus', 'address')),
+    'DAC_WRITE': ('cldacwrite', ('bus', 'address', 'code')),
+    'EEPROM_READ': ('cleepromread', ('a', 'b', 'c')),
+    'EEPROM_WRITE': ('cleepromwrite', ('a', 'b', 'c', 'd')),
+    'MATRIX_INIT': ('clmatrixinit', ('clCircuitSpi', 'a')),
+    'MATRIX_WRITE': ('clmatrixreg', ('clCircuitSpi', 'a', 'b')),
+    'ADC_READ': ('cladcread', ('clCircuitSpi', 'a', 'b')),
+    'LIGHT_START': ('cllightstart', ('bus', 'address')),
+    'ANGLE_READ': ('clangle', ('bus', 'c')),
+    'OLED_INIT': ('cloledinit', ('bus', 'address')),
+    'OLED_PUT': ('cloledput', ('a', 'address', 'page', 'column', 'octet')),
+    'BMP_START': ('clbmpstart', ('bus', 'address')),
+    'BMP_READ': ('clbmpsample', ('bus', 'address')),
+    'BMP_FIELD': ('clbmpfield', ('a',)),
+    'SENSOR_INIT': ('clsensorinit', ('a', 'b', 'c')),
+    'SENSOR_READ': ('clsensorread', ('a', 'b', 'c')),
+    'SENSOR_BYTE': ('clsensorbyte', ('a', 'b')),
+    'SERVO': ('clservo', ('a', 'b', 'c')),
+    'DEBOUNCE': ('cldebounce', ('a', 'b', 'c')),
+}
+
+
+def available(fn):
+    return fn['service'] not in {'LCD_STDOUT', 'OLED_BEGIN', 'OLED_FILL', 'OLED_GLYPH', 'OLED_SHOW'}
+
+
+def parameter(name):
+    # Keep the argument names identical in prose and source. BBC BASIC uses
+    # a type suffix and keywords are avoided by the canonical argument names.
+    return name.replace('_', '') + '%'
+
+
+def call(name, args):
+    return f'FNCircuit{name}({", ".join(args)})' if args else f'FNCircuit{name}'
+
+
+def render_function(fn, operands):
+    name = fn['name']
+    service = fn['service']
+    if not available(fn):
+        return ''
+    params = fn['params']
+    start = [f'DEF {call(name, [parameter(p) for p in params])}']
+    limits = dict(fn.get('bounds', {}))
+    if 'scl' in params:
+        limits.setdefault('scl', [0, 127])
+        limits.setdefault('sda', [0, 127])
+    for key, (lo, hi) in limits.items():
+        var = parameter(key)
+        start.append(f'IF {var} < {lo} OR {var} > {hi} THEN =-1')
+
+    def expr(arg):
+        return re.sub(r'\b[a-z_][a-z_0-9]*\b', lambda match: parameter(match[0]), str(arg))
+
+    values = {**{p: parameter(p) for p in params}, **dict(zip('abcd', map(expr, operands))),
+              'wide_bus': 'scl% * 256 + sda%', 'bus': 'scl% * 128 + sda%'}
+    if service in TRANSPORT:
+        callee, args = TRANSPORT[service]
+        body = []
+        if service in {'LCD_CLEAR', 'LCD_SEEK', 'LCD_PUT'}:
+            body.append('IF NOT clLcdReady% THEN =-1')
+        if service in {'MATRIX_INIT', 'MATRIX_WRITE', 'ADC_READ'}:
+            body.append('IF NOT clCircuitSpiReady% THEN =-1')
+        body.append(f'=FN{callee}({", ".join(values.get(arg, parameter(arg)) for arg in args)})')
+    elif service == 'MODE':
+        body = [f'PROCpinMode(pin%, "{["input", "output", "input-pullup"][operands[1]]}")', '=0']
+    elif service == 'WRITE':
+        body = ['PROCdigitalWrite(pin%, level%)', '=0']
+    elif service == 'READ':
+        body = ['=FNdigitalRead(pin%)']
+    elif service == 'WAIT':
+        body = ['PROCdelay(milliseconds%)', '=0']
+    elif service == 'PWM':
+        body = ['PROCclpwm(pin%, duty%, period%, cycles%)', '=0']
+    elif service == 'L293D_BEGIN':
+        body = ['IF enable% < 0 OR enable% > 31 OR input1% < 0 OR input1% > 31 OR input2% < 0 OR input2% > 31 THEN =-1',
+                'IF enable% = input1% OR enable% = input2% OR input1% = input2% THEN =-1',
+                'PROCpinMode(enable%, "output")', 'PROCdigitalWrite(enable%, 0)',
+                'PROCpinMode(input1%, "output")', 'PROCpinMode(input2%, "output")',
+                'PROCclmotor(enable%, input1%, input2%, 0)', '=enable% * 1024 + input1% * 32 + input2%']
+    elif service == 'L293D_COMMAND':
+        body = ['IF motor% < 0 OR motor% > 32767 THEN =-1',
+                f'PROCclmotor(motor% DIV 1024, (motor% DIV 32) MOD 32, motor% MOD 32, {operands[1]})', '=0']
+    elif service == 'MOTOR':
+        body = [f'PROCclmotor(enable%, input1%, input2%, {operands[3]})', '=0']
+    elif service == 'SPI_PINS':
+        body = [f'clCircuitSpi%=FNclspipins({", ".join(map(expr, operands))})',
+                'clCircuitSpiReady%=clCircuitSpi% >= 0', 'IF NOT clCircuitSpiReady% THEN =-1', '=0']
+    elif service == 'LIGHT_READ':
+        body = ['clCircuitLux%=FNcllightlux(scl% * 128 + sda%, address%)',
+                'clCircuitLuxReady%=clCircuitLux% >= 0', 'IF NOT clCircuitLuxReady% THEN =clCircuitLux%', '=0']
+    elif service == 'LIGHT_BYTE':
+        body = ['IF NOT clCircuitLuxReady% THEN =-1',
+                f'=(clCircuitLux% DIV {256 if operands[0] else 1}) MOD 256']
+    elif service == 'LCD_INIT':
+        body = ['LOCAL status%', 'clLcdReady%=0', 'clLcdPins%=scl% * 256 + sda%',
+                'clLcdAddress%=address%', 'clLcdBacklight%=backlight%',
+                'status%=FNcllcdinit(clLcdPins%, clLcdAddress%, clLcdBacklight%)',
+                'clLcdReady%=status% = 0', '=status%']
+    else:
+        raise ValueError(f"No hosted CrispBASIC binding for {name}")
+    return '\n'.join(start + body)
+
+
+def modules(catalog, operands):
+    files = {}
+    for key, device in catalog.items():
+        functions = [render_function(fn, operands(fn)) for fn in device['functions'] if available(fn)]
+        if key == 'hd44780':
+            functions.append('DEF FNCircuitLcd16Text(message$)\nIF NOT clLcdReady% THEN =-1\n'
+                             '=FNcllcdtext(clLcdPins%, clLcdAddress%, clLcdBacklight%, message$)')
+        if functions:
+            files[key] = '\n\n'.join(functions) + '\n'
+    return files

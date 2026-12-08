@@ -1,41 +1,32 @@
 # SGP30 raw gas signals
 
-The read sends the raw-signal command, waits 25 ms, and validates both CRC bytes before returning hydrogen and ethanol signals. Packed pins are SCL × 128 + SDA.
+Read the raw hydrogen and ethanol signals, with CRC checked for both words.
 
-## Function reference
+The example uses a 7-bit address of 0x58. Match the module voltage and pull-ups to the selected controller.
 
-| Function | Operation ID | Arguments | Definition and return value |
-| --- | ---: | --- | --- |
-| Capture sensor sample | `37` | `packed pins, address, kind, 0` | Acquire the sample and replace the cache. Returns 0 on success. C is `crisp_sensor_read(bus, kind, address, sample)`, which fills the caller-owned sample. |
-| Read cached low byte | `38` | `field, byte=0, 0, 0` | Return the low octet of a cached field. Field order from zero is hydrogen, ethanol. C is `crisp_sensor_byte(sample, field, byte)`. |
-| Read cached high byte | `38` | `field, byte=1, 0, 0` | Return the high octet. For unsigned words in a wide integer, combine as low + 256 × high. See the snapshot guide for signed fields and units. |
+[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
 
-[Native C declarations](../../include/crisp/i2c_sensors.h) · [Operation ID and language calling conventions](../circuit-peripherals.md#how-the-operation-ids-work)
+## Quick start
 
-## Examples by language
-
-Initialize the provider and use the pin numbers for your board. Where a
-snippet uses Uno I²C wiring, 19 and 18 mean A5 and A4. Change these if
-your board guide uses a different pin pair. Check each returned status
-before continuing. CrispBASIC dispatcher examples use the Circuit-enabled
-compact native profile.
+Choose your language. A negative return is an error. Read functions return the reading directly.
 
 <details>
 <summary>ACK EM BASIC</summary>
 
 ```basic
-10 REM Capture sensor sample
-20 OP%=37: A%=2450: B%=88: C%=5: D%=0
-30 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-
-40 REM Read cached low byte
-50 OP%=38: A%=0: B%=0: C%=0: D%=0
-60 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-
-70 REM Read cached high byte
-80 OP%=38: A%=0: B%=1: C%=0: D%=0
-90 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-100 END
+10 SCL%=19: SDA%=18: ADDRESS%=88
+20 CALL clbsgp30sample(SCL%, SDA%, ADDRESS%, RESULT%)
+30 IF RESULT% < 0 THEN 9000
+40 BYTEINDEX%=0
+50 CALL clbsgp30hydrogenbyte(BYTEINDEX%, RESULT%)
+60 IF RESULT% < 0 THEN 9000
+70 BYTEINDEX%=1
+80 CALL clbsgp30hydrogenbyte(BYTEINDEX%, RESULT%)
+90 IF RESULT% < 0 THEN 9000
+100 PRINT RESULT%
+110 END
+9000 PRINT RESULT%
+9010 END
 ```
 
 </details>
@@ -44,14 +35,15 @@ compact native profile.
 <summary>CrispBASIC</summary>
 
 ```basic
-REM Capture sensor sample
-result% = FNclcircuit(37, 2450, 88, 5, 0)
-
-REM Read cached low byte
-result% = FNclcircuit(38, 0, 0, 0, 0)
-
-REM Read cached high byte
-result% = FNclcircuit(38, 0, 1, 0, 0)
+REM USE CRISPLIB sgp30
+result% = FNCircuitSgp30Sample(19, 18, 88)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitSgp30HydrogenByte(0)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitSgp30HydrogenByte(1)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+PRINT result%
+END
 ```
 
 </details>
@@ -60,14 +52,16 @@ result% = FNclcircuit(38, 0, 1, 0, 0)
 <summary>CrispLogo</summary>
 
 ```logo
-; Capture sensor sample
-make "result (clcircuit 37 2450 88 5 0)
-
-; Read cached low byte
-make "result (clcircuit 38 0 0 0 0)
-
-; Read cached high byte
-make "result (clcircuit 38 0 1 0 0)
+to demo
+  make "result (clsgp30sample 19 18 88)
+  if :result < 0 [print :result stop]
+  make "result (clsgp30hydrogenbyte 0)
+  if :result < 0 [print :result stop]
+  make "result (clsgp30hydrogenbyte 1)
+  if :result < 0 [print :result stop]
+  print :result
+end
+demo
 ```
 
 </details>
@@ -76,17 +70,17 @@ make "result (clcircuit 38 0 1 0 0)
 <summary>Cowgol</summary>
 
 ```cowgol
+include "cowgol.coh";
 include "circuit.coh";
+include "peripherals.coh";
 var result: int16;
-
-# Capture sensor sample
-result := ClCircuit(37, 2450, 88, 5, 0);
-
-# Read cached low byte
-result := ClCircuit(38, 0, 0, 0, 0);
-
-# Read cached high byte
-result := ClCircuit(38, 0, 1, 0, 0);
+result := ClSgp30Sample(19, 18, 88);
+if result < 0 then ExitWithError(); end if;
+result := ClSgp30HydrogenByte(0);
+if result < 0 then ExitWithError(); end if;
+result := ClSgp30HydrogenByte(1);
+if result < 0 then ExitWithError(); end if;
+print_i16(result as uint16); print_nl();
 ```
 
 </details>
@@ -95,22 +89,86 @@ result := ClCircuit(38, 0, 1, 0, 0);
 <summary>ACK Pascal</summary>
 
 ```pascal
-{ In the declaration section }
-function clcircuit(service, a, b, c, d: integer): integer; extern;
-
-{ In the program body, with result declared as integer }
-{ Capture sensor sample }
-result := clcircuit(37, 2450, 88, 5, 0);
-
-{ Read cached low byte }
-result := clcircuit(38, 0, 0, 0, 0);
-
-{ Read cached high byte }
-result := clcircuit(38, 0, 1, 0, 0);
+program demo(output);
+var result: integer;
+function ClSgp30Sample(scl, sda, address: integer): integer; extern;
+function ClSgp30HydrogenByte(byteindex: integer): integer; extern;
+begin
+  result := ClSgp30Sample(19, 18, 88);
+  if result < 0 then halt;
+  result := ClSgp30HydrogenByte(0);
+  if result < 0 then halt;
+  result := ClSgp30HydrogenByte(1);
+  if result < 0 then halt;
+  writeln(result:1)
+end.
 ```
 
 </details>
 
-## Wiring, native builds, and complete programs
+## Functions
 
-- [Sensor settings, units, wiring, and runnable programs](../i2c-sensor-snapshots.md)
+### Sgp30Sample(scl, sda, address)
+
+Acquire and cache a snapshot. Returns 0. Read the cached bytes before sampling another sensor.
+
+- `scl` — Circuit pin number for the I²C clock.
+- `sda` — Circuit pin number for I²C data.
+- `address` — Unshifted 7-bit I²C address.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbsgp30sample(SCL%, SDA%, ADDRESS%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitSgp30Sample(scl%, sda%, address%)` | `result%` |
+| CrispLogo | `make "result (clsgp30sample :scl :sda :address)` | `:result` |
+| Cowgol | `result := ClSgp30Sample(scl, sda, address);` | `result: int16` |
+| ACK Pascal | `result := ClSgp30Sample(scl, sda, address);` | `result: integer` |
+
+</details>
+
+### Sgp30HydrogenByte(byte_index)
+
+Raw hydrogen signal. Return byte 0 (low) or byte 1 (high) from the current snapshot.
+
+- `byte_index` — 0 for the low byte, 1 for the high byte.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbsgp30hydrogenbyte(BYTEINDEX%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitSgp30HydrogenByte(byteindex%)` | `result%` |
+| CrispLogo | `make "result (clsgp30hydrogenbyte :byte_index)` | `:result` |
+| Cowgol | `result := ClSgp30HydrogenByte(byte_index);` | `result: int16` |
+| ACK Pascal | `result := ClSgp30HydrogenByte(byte_index);` | `result: integer` |
+
+</details>
+
+### Sgp30EthanolByte(byte_index)
+
+Raw ethanol signal. Return byte 0 (low) or byte 1 (high) from the current snapshot.
+
+- `byte_index` — 0 for the low byte, 1 for the high byte.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbsgp30ethanolbyte(BYTEINDEX%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitSgp30EthanolByte(byteindex%)` | `result%` |
+| CrispLogo | `make "result (clsgp30ethanolbyte :byte_index)` | `:result` |
+| Cowgol | `result := ClSgp30EthanolByte(byte_index);` | `result: int16` |
+| ACK Pascal | `result := ClSgp30EthanolByte(byte_index);` | `result: integer` |
+
+</details>
+
+## Wiring and native builds
+
+- [Wiring and firmware examples](../i2c-sensor-snapshots.md)
+
+[Native C declarations](../../include/crisp/circuit_api.h) · [Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)

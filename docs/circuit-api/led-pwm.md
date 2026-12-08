@@ -1,36 +1,29 @@
 # LED PWM
 
-Apply finite software PWM to a configured output. One call emits a whole pulse train and finishes with the pin low.
+Generate a finite pulse train on a digital output. The pin ends low, including after a timed-provider error.
 
-## Function reference
+Connect an LED through a resistor. This example uses D13. Use a longer period when you want to see the individual pulses.
 
-| Function | Operation ID | Arguments | Definition and return value |
-| --- | ---: | --- | --- |
-| Configure output | `1` | `pin, mode` | Set mode 1 for an initially low output. Returns 0. |
-| Send PWM | `6` | `pin, duty, period, cycles` | Duty is 0–100 percent, period is in milliseconds, and cycles is positive. Maximum duration is 32,767 ms on the compact GPIO provider. High time rounds to the nearest millisecond. Returns 0. The C helper `crisp_gpio_pwm_on_ms(period, duty)` returns the rounded duration or −1. |
+[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
 
-[Native C declarations](../../include/crisp/gpio.h) · [Operation ID and language calling conventions](../circuit-peripherals.md#how-the-operation-ids-work)
+## Quick start
 
-## Examples by language
-
-Initialize the provider and use the pin numbers for your board. Where a
-snippet uses Uno I²C wiring, 19 and 18 mean A5 and A4. Change these if
-your board guide uses a different pin pair. Check each returned status
-before continuing. CrispBASIC dispatcher examples use the Circuit-enabled
-compact native profile.
+Choose your language. A negative return is an error. Read functions return the reading directly.
 
 <details>
 <summary>ACK EM BASIC</summary>
 
 ```basic
-10 REM Configure output
-20 OP%=1: A%=13: B%=1: C%=0: D%=0
-30 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-
-40 REM Send PWM
-50 OP%=6: A%=13: B%=50: C%=20: D%=20
-60 CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)
-70 END
+10 PIN%=13
+20 CALL clbgpiooutput(PIN%, RESULT%)
+30 IF RESULT% < 0 THEN 9000
+40 PIN%=13: DUTY%=25: PERIOD%=400: CYCLES%=3
+50 CALL clbledpulse(PIN%, DUTY%, PERIOD%, CYCLES%, RESULT%)
+60 IF RESULT% < 0 THEN 9000
+70 PRINT RESULT%
+80 END
+9000 PRINT RESULT%
+9010 END
 ```
 
 </details>
@@ -39,11 +32,13 @@ compact native profile.
 <summary>CrispBASIC</summary>
 
 ```basic
-REM Configure output
-result% = FNclcircuit(1, 13, 1, 0, 0)
-
-REM Send PWM
-result% = FNclcircuit(6, 13, 50, 20, 20)
+REM USE CRISPLIB gpio, led-pwm
+result% = FNCircuitGpioOutput(13)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitLedPulse(13, 25, 400, 3)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+PRINT result%
+END
 ```
 
 </details>
@@ -52,11 +47,14 @@ result% = FNclcircuit(6, 13, 50, 20, 20)
 <summary>CrispLogo</summary>
 
 ```logo
-; Configure output
-make "result (clcircuit 1 13 1 0 0)
-
-; Send PWM
-make "result (clcircuit 6 13 50 20 20)
+to demo
+  make "result (clgpiooutput 13)
+  if :result < 0 [print :result stop]
+  make "result (clledpulse 13 25 400 3)
+  if :result < 0 [print :result stop]
+  print :result
+end
+demo
 ```
 
 </details>
@@ -65,14 +63,15 @@ make "result (clcircuit 6 13 50 20 20)
 <summary>Cowgol</summary>
 
 ```cowgol
+include "cowgol.coh";
 include "circuit.coh";
+include "peripherals.coh";
 var result: int16;
-
-# Configure output
-result := ClCircuit(1, 13, 1, 0, 0);
-
-# Send PWM
-result := ClCircuit(6, 13, 50, 20, 20);
+result := ClGpioOutput(13);
+if result < 0 then ExitWithError(); end if;
+result := ClLedPulse(13, 25, 400, 3);
+if result < 0 then ExitWithError(); end if;
+print_i16(result as uint16); print_nl();
 ```
 
 </details>
@@ -81,20 +80,47 @@ result := ClCircuit(6, 13, 50, 20, 20);
 <summary>ACK Pascal</summary>
 
 ```pascal
-{ In the declaration section }
-function clcircuit(service, a, b, c, d: integer): integer; extern;
-
-{ In the program body, with result declared as integer }
-{ Configure output }
-result := clcircuit(1, 13, 1, 0, 0);
-
-{ Send PWM }
-result := clcircuit(6, 13, 50, 20, 20);
+program demo(output);
+var result: integer;
+function ClGpioOutput(pin: integer): integer; extern;
+function ClLedPulse(pin, duty, period, cycles: integer): integer; extern;
+begin
+  result := ClGpioOutput(13);
+  if result < 0 then halt;
+  result := ClLedPulse(13, 25, 400, 3);
+  if result < 0 then halt;
+  writeln(result:1)
+end.
 ```
 
 </details>
 
-## Wiring, native builds, and complete programs
+## Functions
 
-- [PWM rounding and CrispBASIC functions](../gpio.md#convert-a-pwm-duty-to-high-time)
-- [Pico GPIO calls](../pico-gpio-motor.md#gpio-calls)
+### LedPulse(pin, duty, period, cycles)
+
+Drive the pin for cycles periods. Duty is 0–100 percent, period is in milliseconds, and cycles must be positive. The high phase is rounded to a whole millisecond. Returns 0.
+
+- `pin` — Circuit pin number for the board.
+- `duty` — High-time percentage, 0–100.
+- `period` — Length of one PWM cycle in milliseconds.
+- `cycles` — Number of PWM cycles.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbledpulse(PIN%, DUTY%, PERIOD%, CYCLES%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitLedPulse(pin%, duty%, period%, cycles%)` | `result%` |
+| CrispLogo | `make "result (clledpulse :pin :duty :period :cycles)` | `:result` |
+| Cowgol | `result := ClLedPulse(pin, duty, period, cycles);` | `result: int16` |
+| ACK Pascal | `result := ClLedPulse(pin, duty, period, cycles);` | `result: integer` |
+
+</details>
+
+## Wiring and native builds
+
+- [Wiring and firmware examples](../w65c22-gpio-motor.md)
+
+[Native C declarations](../../include/crisp/circuit_api.h) · [Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)

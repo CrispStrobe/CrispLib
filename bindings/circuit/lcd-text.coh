@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Include peripherals.coh first. Pass a zero-terminated Cowgol string.
+sub ClLcd16Text(text: [uint8]): (status: int16) is
+    status := 0;
+    while [text] != 0 loop
+        status := ClLcd16Put([text] as int16);
+        if status != 0 then return; end if;
+        text := @next text;
+    end loop;
+end sub;

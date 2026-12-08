@@ -49,15 +49,11 @@ The [catalog](abi/modules) identifies one executable fixture and replay per modu
 
 ## Circuit peripheral libraries
 
-Twenty editable peripheral libraries run through Brickwright's wired Circuit simulator in **ACK EM
-BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal**. Open **Circuit →
-Examples**, search for **CrispLib** or a part name, and choose a chip and
-language. The green flag runs the editable source on the wired circuit.
-The same lessons are available from the Code editor's Examples library.
-Each link opens the device reference with arguments, return values, and
-examples in all five languages. The table also includes the native STM32
-SH1106 examples.
-[Simulator targets and voltage restrictions](docs/circuit-platforms.md#circuit-editor-chip-choices)
+Choose **Circuit → Examples** in Brickwright, search for your part, and
+choose a board and language. The device pages below describe the named
+functions, arguments, values, and examples for ACK EM BASIC, CrispBASIC,
+CrispLogo, Cowgol, and ACK Pascal. They also link to the available native
+firmware. Start with the [Circuit API setup guide](docs/circuit-api/README.md).
 
 | Library | Qualified behavior |
 | --- | --- |
@@ -73,8 +69,8 @@ SH1106 examples.
 | [MCP3008 ADC](docs/circuit-api/mcp3008.md) | Read single-ended and pseudo-differential inputs as 10-bit codes |
 | [BH1750 ambient light sensor](docs/circuit-api/bh1750.md) | Continuous high-resolution sampling, address strap, whole-lux conversion |
 | [AS5600 angle sensor](docs/circuit-api/as5600.md) | Raw and filtered angle registers, magnet status, AGC, and magnitude |
-| [SSD1306 OLED](docs/circuit-api/oled.md#ssd1306) | Initialize a 128×64 I²C display and write bounded page spans or draw and show a buffered frame |
-| [SH1106 OLED](docs/circuit-api/oled.md#sh1106) | Native STM32 buffered text and a configurable visible column offset |
+| [SSD1306 OLED](docs/circuit-api/ssd1306.md) | Initialize a 128×64 I²C display and write bounded page spans or draw and show a buffered frame |
+| [SH1106 OLED](docs/circuit-api/sh1106.md) | Native STM32 buffered text and a configurable visible column offset |
 | [BMP280 environmental sensor](docs/circuit-api/bmp280.md) | Trim-based temperature and pressure compensation, including subzero temperature |
 | [RC servo](docs/circuit-api/servo.md) | Bounded 20 ms frames, measured 1 ms and 2 ms high times, and simulated shaft travel |
 | [TCS34725 color sensor](docs/circuit-api/tcs34725.md) | Clear, red, green, and blue counts from one burst |
@@ -83,12 +79,10 @@ SH1106 examples.
 | [VEML7700 ambient light sensor](docs/circuit-api/veml7700.md) | ALS and white counts at fixed gain and integration |
 | [SGP30 raw gas signals](docs/circuit-api/sgp30.md) | Timed raw acquisition and both CRC checks |
 
-The simulator checks actual GPIO levels, I²C transactions and SPI frames.
-The compiled Circuit routes use ACK EM44. CrispBASIC uses its restricted browser
-interpreter. For source-level use, see the [Circuit bindings, pin maps,
-and return codes](docs/circuit-peripherals.md). For native C, see
-the [GPIO API](docs/gpio.md), [I²C header](include/crisp/i2c_peripherals.h),
-and [SPI header](include/crisp/spi_peripherals.h).
+The wired simulator checks GPIO levels, I²C transactions, SPI frames,
+and connected component behavior. The [platform coverage guide](docs/circuit-platforms.md)
+lists the supported compiler and board combinations.
+
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
 W65C22 boards in all five languages. Search for **Z80 L293D motor
 control** or **65C02 L293D motor control** in Brickwright
