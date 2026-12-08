@@ -67,9 +67,41 @@ that provider.
 - **Cowgol** adds [bindings/circuit](../../bindings/circuit) and the
   provider's `circuit.coh` directory to its include search path.
   Include `lcd-text.coh` for the whole-string LCD helper in native builds.
-- **CrispBASIC** uses the named functions above on Brickwright's hosted
-  interpreter. The compact native compiler uses the Circuit reporter
-  or the standalone board library from the device's build recipe.
+- **CrispBASIC** uses the same named calls in the hosted interpreter and
+  when building compact firmware. The compact profile accepts text literals
+  for LCD and OLED calls and signed 16-bit integers as peripheral arguments.
+  Board-specific calls such as 20×4 initialization and buffered OLED drawing
+  require the native provider listed on the device page.
+
+### Compile a CrispBASIC program
+
+The board recipe usually runs this step for you. To compile a program of
+your own, use a CrispBASIC compiler with `--crisplib-circuit-api`. Set
+`CRISPLIB` to an absolute path to the matched CrispLib checkout.
+
+```sh
+crispbasic compile motor.bas --target native --numeric-profile portable-integer \
+  --allow-crisplib-circuit \
+  --crisplib-circuit-api "$CRISPLIB/bindings/circuit/basic-native.json" \
+  --emit-c -o motor.c
+```
+
+This emits C89. Build it with your board toolchain and the recipe's startup
+code and provider. Add `$CRISPLIB/include` to the C include path and link
+`c/core/circuit_api.c`. Also link `c/core/circuit_text.c` if you use the
+whole-string LCD or OLED functions. For CP/M or the Eater board, the
+firmware recipes select `cpm8080` or `eater6502`, which already use the
+portable-integer profile.
+
+The `REM USE CRISPLIB` comment selects libraries when you choose **Run in
+Circuit** in Brickwright. For firmware builds the command above supplies
+the signatures, and the linked provider supplies the pin and bus behavior.
+Copy pins and addresses from your board's wired example. The CrispBASIC
+L293D example has native simulator coverage on Uno, classic Nano, Pico,
+STM32F030, STM32G030, the Eater 6502 with W65C22, and Z80/CP/M. The 20×4
+LCD example has native coverage on Pico and both STM32 profiles.
+Buffered OLED text and the TCS34725 clear-light example have native
+coverage on both STM32 profiles.
 
 The [provider ABI](../circuit-peripherals.md) describes the operation IDs
 needed when implementing a new board port.

@@ -39,7 +39,7 @@ work=$(mktemp -d "$out/atmega328p-build.XXXXXXXX")
 cd "$work"
 
 "$CRISPBASIC" compile "$examples/$scenario.bas" --target native --numeric-profile portable-integer \
-    --allow-crisplib-circuit --emit-c -o crispbasic.c
+    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
 "$LOGOC" --target c89 "$examples/$scenario.lgo" -o logo.c
 python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
     --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
@@ -48,6 +48,6 @@ for language in crispbasic logo cowgol; do
     "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections \
         -I"$lib" -I"$lib/include" -Dmain=crisp_avr_program -c "$language.c" -o "$language.o"
     "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections -Wl,--gc-sections \
-        -I"$lib/include" "$language.o" "$examples/main.c" "$@" -o "$out/$language.elf"
+        -I"$lib/include" "$language.o" "$examples/main.c" "$core/circuit_api.c" "$@" -o "$out/$language.elf"
     "$objcopy" -O ihex -R .eeprom "$out/$language.elf" "$out/$language.hex"
 done

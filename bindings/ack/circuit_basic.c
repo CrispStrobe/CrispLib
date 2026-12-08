@@ -118,6 +118,21 @@ void clblcd16put(int *result, const int *octet)
     *result = cllcd16put(*octet);
 }
 
+void clblcd20begin(int *result, const int *backlight, const int *address, const int *sda, const int *scl)
+{
+    *result = cllcd20begin(*scl, *sda, *address, *backlight);
+}
+
+void clblcd20clear(int *result)
+{
+    *result = cllcd20clear();
+}
+
+void clblcd20cursor(int *result, const int *row, const int *column)
+{
+    *result = cllcd20cursor(*column, *row);
+}
+
 void clblcdcapture(int *result)
 {
     *result = cllcdcapture();

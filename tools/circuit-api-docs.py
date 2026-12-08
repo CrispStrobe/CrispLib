@@ -69,7 +69,7 @@ def spell(name, lang, values):
 def ack_var(param):
     return {'input1': 'IN1', 'input2': 'IN2'}.get(param, param.replace('_', '').upper()) + '%'
 
-def snippet(fn, has_basic):
+def snippet(fn, hosted_basic):
     name, params = fn['name'], fn['params']
     refs = [ack_var(param) for param in params]
     value_names = ['motor%' if p == 'motor' else p.replace('_', '') + '%' for p in params]
@@ -82,10 +82,9 @@ def snippet(fn, has_basic):
     }
     for lang, label in LABELS.items():
         call, result = samples[lang]
-        if lang == 'basic' and not has_basic:
-            yield f'| {label} | See the linked native examples for this operation. | |'
-        else:
-            yield f'| {label} | {inline(call)} | {inline(result)} |'
+        if lang == 'basic' and not hosted_basic:
+            label += ' (native)'
+        yield f'| {label} | {inline(call)} | {inline(result)} |'
 
 
 def example(key, device, lang, functions):
@@ -209,11 +208,28 @@ def render(catalog, basic_available):
                       '| CrispLogo | Call ' + inline('cllcdcapture') + ', then ' + inline('print "CRISP') + ', then ' + inline('cllcdrestore') + '. The latter returns the first display error. |',
                       '| Cowgol | ' + inline('result := ClLcd16Text("CRISP");') + ' |',
                       '| ACK Pascal | ' + inline('result := ClLcd16Text(messageText, 5);') + ' |', '']
+            lines += ['### Lcd20Text(text)', '',
+                      'Write a complete string to the active native 20×4 display. Returns 0 or the first write error. '
+                      'Use Lcd20Cursor before each line. Keep the text within the columns you want to update.', '',
+                      '| Language | Native example |', '| --- | --- |',
+                      '| ACK EM BASIC | ' + inline('MESSAGE$="READY": CALL clblcdprint(MESSAGE$, STATUS%)') + ' |',
+                      '| CrispBASIC | ' + inline('result% = FNCircuitLcd20Text("READY")') + ' |',
+                      '| CrispLogo | Use ' + inline('cllcdcapture') + ', ' + inline('print "READY') + ', and ' + inline('cllcdrestore') + '. |',
+                      '| Cowgol | ' + inline('status := LcdPrint("READY");') + ' with ' + inline('hd44780.coh') + '. |',
+                      '| ACK Pascal | Store ' + inline("'READY               '") + ' in the 20-character packed array, then call ' + inline('crisp_lcd_write(message, 5)') + '. |', '',
+                      'The native firmware guides below show the setup and complete programs for all five languages.', '']
         if key == 'sh1106':
-            lines += ['### OledText', '',
+            lines += ['### OledText(x, y, ink, text)', '',
                       'Draw a counted string with the native C function ' + inline('cloledtext(x, y, ink, text, length)') + '. '
                       'Characters advance horizontally by eight pixels. Call OledShow to transfer the result. '
-                      'Use the linked STM32 programs for each language’s whole-string drawing route.', '']
+                      'CrispBASIC compact firmware accepts a text literal and returns the first drawing error, or 0.', '',
+                      '| Language | Native example at (20, 23) using white ink |', '| --- | --- |',
+                      '| ACK EM BASIC | ' + inline('X%=20: Y%=23: MESSAGE$="OLED-READY": LIGHT%=1') + ', then ' + inline('CALL clboledtext(X%,Y%,MESSAGE$,LIGHT%,STATUS%)') + '. |',
+                      '| CrispBASIC | ' + inline('result% = FNCircuitOledText(20, 23, 1, "OLED-READY")') + ' |',
+                      '| CrispLogo | ' + inline('(oled.text 20 23 "OLED-READY)') + ' using the console redirection routine in the complete example. |',
+                      '| Cowgol | ' + inline('status := OledText(20, 23, "OLED-READY", 1);') + ' with ' + inline('ssd1306.coh') + '. |',
+                      '| ACK Pascal | ' + inline('status := crisp_oled_text(20, 23, message, 10, 1);') + '. The byte count excludes padding in the packed char array. |', '',
+                      'Use the linked STM32 programs for setup and error handling.', '']
         lines += ['## Wiring and native builds', '']
         native = NATIVE.get(key, [('Wiring and firmware examples', '../' + device['guide'])])
         lines += [f'- [{text}]({link})' for text, link in native]

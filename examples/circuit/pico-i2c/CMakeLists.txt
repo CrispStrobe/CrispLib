@@ -12,6 +12,8 @@ option(CIRCUIT_LCD20 "Include the HD44780 string and console helpers" OFF)
 get_filename_component(CRISPLIB "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 add_executable(crisplib_pico_i2c main.c "${PROGRAM_C}"
     "${CRISPLIB}/c/core/circuit_devices.c"
+    "${CRISPLIB}/c/core/circuit_api.c"
+    "${CRISPLIB}/c/core/circuit_text.c"
     "${CRISPLIB}/c/core/gpio.c"
     "${CRISPLIB}/c/core/l293d_circuit.c"
     "${CRISPLIB}/c/core/spi_peripherals.c"

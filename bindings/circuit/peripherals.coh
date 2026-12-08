@@ -94,6 +94,42 @@ sub ClLcd16Put(octet: int16): (result: int16) is
     result := ClCircuit(12, octet, 0, 0, 0);
 end sub;
 
+sub ClLcd20Begin(scl: int16, sda: int16, address: int16, backlight: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    if (address < 0) or (address > 127) then
+        result := -1;
+        return;
+    end if;
+    if (backlight < 0) or (backlight > 1) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(39, scl * 128 + sda, address, 1, backlight);
+end sub;
+
+sub ClLcd20Clear(): (result: int16) is
+    result := ClCircuit(13, 0, 0, 0, 0);
+end sub;
+
+sub ClLcd20Cursor(column: int16, row: int16): (result: int16) is
+    if (column < 0) or (column > 19) then
+        result := -1;
+        return;
+    end if;
+    if (row < 0) or (row > 3) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(11, row, column, 0, 0);
+end sub;
+
 sub ClLcdCapture(): (result: int16) is
     result := ClCircuit(40, 1, 0, 0, 0);
 end sub;

@@ -87,7 +87,7 @@ case "$scenario" in
 esac
 
 "$CRISPBASIC" compile "$examples/$scenario.bas" --target native --numeric-profile portable-integer \
-    --allow-crisplib-circuit --emit-c -o crispbasic.c
+    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
 "$LOGOC" --target c89 "$examples/$scenario.lgo" -o logo.c
 python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
     --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
@@ -110,7 +110,7 @@ for language in crispbasic logo cowgol; do
         -nostartfiles --specs=nano.specs --specs=nosys.specs -Wl,--gc-sections \
         -Wl,--defsym="$flash_symbol"=1 -T "$examples/flash.ld" -I"$lib/include" -I"$port" \
         "$device_define" "$example_define" \
-        "$language.o" "$examples/main.c" ${device_api:+"$device_api"} "$@" -o "$out/$language.elf"
+        "$language.o" "$examples/main.c" "$core/circuit_api.c" "$core/circuit_text.c" ${device_api:+"$device_api"} "$@" -o "$out/$language.elf"
     "$objcopy" -O binary "$out/$language.elf" "$out/$language.bin"
 done
 

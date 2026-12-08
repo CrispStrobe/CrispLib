@@ -15,6 +15,11 @@ int cllcd16text(const char *text, int length)
     return 0;
 }
 
+int cllcd20text(const char *text, int length)
+{
+    return cllcd16text(text, length);
+}
+
 int cloledtext(int x, int y, int ink, const char *text, int length)
 {
     int index, result;

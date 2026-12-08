@@ -1,25 +1,13 @@
 1 REM SPDX-License-Identifier: MIT
-2 REM Set the bus once, then call Begin and ReadClear.
-10 bus% = 1
-20 GOSUB 1000: REM TCS34725 Begin
-30 IF status% <> 0 THEN GOTO 100
-40 GOSUB 1100: REM TCS34725 ReadClear
-50 IF counts% <> 50000 THEN GOTO 100
-60 PRINT "SENSOR OK"
-70 END
-100 PRINT "SENSOR ERROR"
-110 END
+2 REM USE CRISPLIB tcs34725
+10 IF FNCircuitTcs34725Begin(0, 1, &29) <> 0 THEN GOTO 900
+20 IF FNCircuitTcs34725Sample(0, 1, &29) <> 0 THEN GOTO 900
+30 low% = FNCircuitTcs34725ClearByte(0)
+40 high% = FNCircuitTcs34725ClearByte(1)
+50 IF low% < 0 OR high% < 0 THEN GOTO 900
+60 IF high% * 256 + low% <> 50000 THEN GOTO 900
+70 PRINT "SENSOR OK"
+80 END
 
-1000 REM TCS34725 Begin
-1010 status% = FNclcircuit(36,bus%,&29,1,0)
-1020 RETURN
-
-1100 REM TCS34725 ReadClear returns counts or a negative status.
-1110 counts% = FNclcircuit(37,bus%,&29,1,0)
-1120 IF counts% <> 0 THEN RETURN
-1130 low% = FNclcircuit(38,0,0,0,0)
-1140 IF low% < 0 THEN counts% = low%: RETURN
-1150 high% = FNclcircuit(38,0,1,0,0)
-1160 IF high% < 0 THEN counts% = high%: RETURN
-1170 counts% = high% * 256 + low%
-1180 RETURN
+900 PRINT "SENSOR ERROR"
+910 END

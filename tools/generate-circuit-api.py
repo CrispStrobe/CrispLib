@@ -102,12 +102,18 @@ def validate():
 def render():
     all_functions = list(FUNCTIONS.values())
     yield from DOCS["render"](CATALOG, BASIC["available"])
+    compact_signatures = {"FNCircuit" + fn["name"]: "i" * len(fn["params"]) for fn in all_functions}
+    compact_signatures.update(FNCircuitLcd16Text="s", FNCircuitLcd20Text="s", FNCircuitOledText="iiis")
+    yield "bindings/circuit/basic-native.json", json.dumps({
+        "schemaVersion": 1, "functions": compact_signatures,
+    }, indent=2) + "\n"
     yield "bindings/circuit/basic.json", json.dumps(BASIC["modules"](CATALOG, operands), indent=2) + "\n"
     yield "include/crisp/circuit_api.h", C_NOTICE + (
         "#ifndef CRISP_CIRCUIT_API_H\n#define CRISP_CIRCUIT_API_H\n\n"
         "/* A negative result is an error unless a function documents another convention. */\n"
         + "\n".join(c_signature(fn) + ";" for fn in all_functions)
         + "\nint cllcd16text(const char *text, int length);\n"
+        + "int cllcd20text(const char *text, int length);\n"
         + "int cloledtext(int x, int y, int ink, const char *text, int length);\n"
         + "\n#endif\n")
     yield "c/core/circuit_api.c", C_NOTICE + (

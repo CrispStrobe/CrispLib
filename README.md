@@ -54,6 +54,8 @@ choose a board and language. The device pages below describe the named
 functions, arguments, values, and examples for ACK EM BASIC, CrispBASIC,
 CrispLogo, Cowgol, and ACK Pascal. They also link to the available native
 firmware. Start with the [Circuit API setup guide](docs/circuit-api/README.md).
+It includes the compiler command for using the same CrispBASIC function
+names in board firmware.
 
 | Library | Qualified behavior |
 | --- | --- |
@@ -61,7 +63,7 @@ firmware. Start with the [Circuit API setup guide](docs/circuit-api/README.md).
 | [LED PWM](docs/circuit-api/led-pwm.md) | Finite pulse trains with whole-millisecond timing, including 0% and 100% duty |
 | [L293D motor channel](docs/circuit-api/l293d.md) | Forward, reverse, coast, and brake, with enable low during direction changes |
 | [PCF8574 GPIO expander](docs/circuit-api/pcf8574.md) | Port latch writes, pin reads, and address straps |
-| [HD44780 character LCD](docs/circuit-api/hd44780.md) | Initialize, clear, position the cursor, and write to both rows through a PCF8574 backpack |
+| [HD44780 character LCD](docs/circuit-api/hd44780.md) | Initialize, clear, position the cursor, and write whole strings to 16×2 and native 20×4 displays |
 | [DS3231 real-time clock](docs/circuit-api/ds3231.md) | Read a time snapshot, adjust fields, inspect oscillator status, and read signed temperature |
 | [MCP4725 DAC](docs/circuit-api/mcp4725.md) | Write and read back a volatile 12-bit code and measure the analog output |
 | [AT24C02 EEPROM](docs/circuit-api/at24c02.md) | Random byte reads, byte writes across the address range, and hardware write protect |

@@ -124,8 +124,12 @@ The named bindings cover GPIO, PWM, the L293D and servo, I²C and SPI
 peripherals, and native framebuffer operations. The board provider still
 owns the transport and pin capabilities. The low-level Circuit ABI remains
 available for existing ROMs and board ports. The hosted CrispBASIC runner
-includes named libraries on request. Extending named calls to more compact
-native CrispBASIC targets remains a compiler task.
+includes named libraries on request. The compact CrispBASIC compiler
+links the same call names against a board provider using the generated
+signature manifest. The named native examples include L293D motor control,
+HD44780 20×4 text, SH1106 and SSD1306 framebuffer text, and TCS34725
+measurements. Extend wired coverage across the remaining provider and
+device combinations before advertising their native support.
 
 ### Firmware adapters and physical qualification
 

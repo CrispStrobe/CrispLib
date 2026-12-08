@@ -27,6 +27,9 @@ int cllcd16begin(int scl, int sda, int address, int backlight);
 int cllcd16clear(void);
 int cllcd16cursor(int column, int row);
 int cllcd16put(int octet);
+int cllcd20begin(int scl, int sda, int address, int backlight);
+int cllcd20clear(void);
+int cllcd20cursor(int column, int row);
 int cllcdcapture(void);
 int cllcdrestore(void);
 int clrtcreadclock(int scl, int sda);
@@ -110,6 +113,7 @@ int clsgp30sample(int scl, int sda, int address);
 int clsgp30hydrogenbyte(int byte_index);
 int clsgp30ethanolbyte(int byte_index);
 int cllcd16text(const char *text, int length);
+int cllcd20text(const char *text, int length);
 int cloledtext(int x, int y, int ink, const char *text, int length);
 
 #endif

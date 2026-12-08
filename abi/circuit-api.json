@@ -403,6 +403,28 @@
         "returns": "Write one display character code from 0 to 255 and advance the cursor. Returns 0."
       },
       {
+        "name": "Lcd20Begin",
+        "params": ["scl", "sda", "address", "backlight"],
+        "service": "LCD_BEGIN",
+        "args": ["scl * 128 + sda", "address", 1, "backlight"],
+        "bounds": {"scl": [0, 127], "sda": [0, 127], "address": [0, 127], "backlight": [0, 1]},
+        "returns": "Initialize a 20×4 module and make it active. Requires a native provider with 20×4 support. Returns 0."
+      },
+      {
+        "name": "Lcd20Clear",
+        "params": [],
+        "service": "LCD_CLEAR",
+        "returns": "Clear all four rows and return the cursor to the top left. Returns 0."
+      },
+      {
+        "name": "Lcd20Cursor",
+        "params": ["column", "row"],
+        "service": "LCD_SEEK",
+        "args": ["row", "column"],
+        "bounds": {"column": [0, 19], "row": [0, 3]},
+        "returns": "Move to column 0–19 and row 0–3 on the active 20×4 module. Returns 0."
+      },
+      {
         "name": "LcdCapture",
         "params": [],
         "service": "LCD_STDOUT",

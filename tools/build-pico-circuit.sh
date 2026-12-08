@@ -27,7 +27,7 @@ out=$(CDPATH= cd -- "$2" && pwd)
 work=$(mktemp -d "$out/build.XXXXXXXX")
 
 "$CRISPBASIC" compile "$examples/$scenario.bas" --target native --numeric-profile portable-integer \
-    --allow-crisplib-circuit --emit-c -o "$work/crispbasic.c"
+    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "$work/crispbasic.c"
 "$LOGOC" --target c89 "$examples/$scenario.lgo" -o "$work/logo.c"
 python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
     --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \

@@ -35,7 +35,7 @@ ack_via "$@" -.bas "$source/motor-ack.bas" "$port/ack-basic.c" \
 ack_via "$@" -.p "$source/motor.p" -o "$out/pascal.rom"
 
 "$crispbasic" compile "$source/motor.bas" --target eater6502 \
-    --allow-crisplib-circuit --emit-c -o crispbasic.c
+    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
 "$LOGOC" --target c89 "$source/motor.lgo" -o logo.c
 python3 "$COWGOL_SOURCE/scripts/compile.py" "$source/motor.cow" \
     --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
@@ -46,5 +46,5 @@ for language in crispbasic logo cowgol; do
         -c "$language.c" -o "$language.o"
     "$MOS_EATER_CLANG" -Os "$@" "$language.o" "$examples/via-main.c" \
         "$examples/via-llvm-mos-console.c" "$port/circuit.c" "$core/gpio.c" \
-        "$core/l293d_circuit.c" -o "$out/$language.rom"
+        "$core/l293d_circuit.c" "$core/circuit_api.c" -o "$out/$language.rom"
 done

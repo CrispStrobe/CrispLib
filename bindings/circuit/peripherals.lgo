@@ -93,6 +93,30 @@ to cllcd16put :octet
   output (clcircuit 12 :octet 0 0 0)
 end
 
+to cllcd20begin :scl :sda :address :backlight
+  if :scl < 0 [output -1]
+  if :scl > 127 [output -1]
+  if :sda < 0 [output -1]
+  if :sda > 127 [output -1]
+  if :address < 0 [output -1]
+  if :address > 127 [output -1]
+  if :backlight < 0 [output -1]
+  if :backlight > 1 [output -1]
+  output (clcircuit 39 (:scl * 128 + :sda) :address 1 :backlight)
+end
+
+to cllcd20clear
+  output (clcircuit 13 0 0 0 0)
+end
+
+to cllcd20cursor :column :row
+  if :column < 0 [output -1]
+  if :column > 19 [output -1]
+  if :row < 0 [output -1]
+  if :row > 3 [output -1]
+  output (clcircuit 11 :row :column 0 0)
+end
+
 to cllcdcapture
   output (clcircuit 40 1 0 0 0)
 end

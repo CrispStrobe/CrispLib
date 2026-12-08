@@ -28,7 +28,7 @@ cpm_circuit() {
 cpm_circuit -.bas "$examples/motor-ack.bas" "$lib/bindings/ack/l293d_basic.c" -o "$out/ack-basic.com"
 cpm_circuit -.p "$examples/motor.p" -o "$out/pascal.com"
 "$CRISPBASIC" compile "$examples/motor.bas" --target cpm8080 \
-    --allow-crisplib-circuit --emit-c -o crispbasic.c
+    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
 "$LOGOC" --target c89 "$examples/motor.lgo" -o logo.c
 mkdir provider
 cd provider
@@ -42,6 +42,10 @@ python3 "$COWGOL_SOURCE/scripts/build-em.py" --model em22 --target cpm --ack "$A
 
 cd "$work"
 for consumer in crispbasic logo; do
+    set --
+    if [ "$consumer" = crispbasic ]; then
+        set -- "$core/circuit_api.c"
+    fi
     "$ACK" -mcpm -O -ansi -Dmain=crisp_program_main -I"$lib" -I"$lib/include" \
-        "$consumer.c" "$lib/examples/circuit/z80-spi/cpm-example-stack.s" provider/*.o -o "$out/$consumer.com"
+        "$consumer.c" "$@" "$lib/examples/circuit/z80-spi/cpm-example-stack.s" provider/*.o -o "$out/$consumer.com"
 done

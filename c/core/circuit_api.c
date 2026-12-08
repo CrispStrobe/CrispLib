@@ -118,6 +118,27 @@ int cllcd16put(int octet)
     return clcircuit(CL_CIRCUIT_LCD_PUT, octet, 0, 0, 0);
 }
 
+int cllcd20begin(int scl, int sda, int address, int backlight)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    if (address < 0 || address > 127) return -1;
+    if (backlight < 0 || backlight > 1) return -1;
+    return clcircuit(CL_CIRCUIT_LCD_BEGIN, scl * 128 + sda, address, 1, backlight);
+}
+
+int cllcd20clear(void)
+{
+    return clcircuit(CL_CIRCUIT_LCD_CLEAR, 0, 0, 0, 0);
+}
+
+int cllcd20cursor(int column, int row)
+{
+    if (column < 0 || column > 19) return -1;
+    if (row < 0 || row > 3) return -1;
+    return clcircuit(CL_CIRCUIT_LCD_SEEK, row, column, 0, 0);
+}
+
 int cllcdcapture(void)
 {
     return clcircuit(CL_CIRCUIT_LCD_STDOUT, 1, 0, 0, 0);
