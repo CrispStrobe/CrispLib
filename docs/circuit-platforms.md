@@ -9,7 +9,7 @@ qualification result names all three.
 | Brickwright **Run in Circuit**, wired Uno | CrispBASIC browser interpreter, plus ACK EM BASIC, CrispLogo, Cowgol and ACK Pascal programs compiled to EM44 | The [Circuit qualification matrix](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) covers all five consumers. Device, wire and clock behavior are simulated. |
 | CrispBASIC named board target | Host WebAssembly with target-specific logical GPIO | Useful for checking pin names and scripts. Electrical circuits use Brickwright's Circuit host or a board simulator. [Named board targets](https://github.com/CrispStrobe/crispbasic/blob/main/BOARD-TARGETS.md) |
 | Pico/RP2040 firmware | CrispBASIC and ACK Pascal as flash UF2, and Cowgol as a native SRAM image. | All three L293D examples passed at 3.3 V GPIO logic. All five consumers also passed the [native Pico SPI and I²C device replays](#native-pico-i2c-and-spi). |
-| Uno R3 and classic Nano firmware | CrispBASIC, CrispLogo, and Cowgol linked with AVR GCC for the 16 MHz ATmega328P | All three pass native SPI and I²C on both board models. CrispBASIC and Cowgol also pass native Uno L293D. [Native Uno and Nano SPI and I²C](atmega328p-spi-sensors.md) |
+| Uno R3 and classic Nano firmware | CrispBASIC, CrispLogo, and Cowgol linked with AVR GCC for the 16 MHz ATmega328P | All three pass named L293D control, SPI and I²C on both board models. [Native Uno and Nano SPI and I²C](atmega328p-spi-sensors.md) |
 | Z80 and CP/M | Native .COM images from ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal | All five L293D examples passed wired CPU simulation on a 7.3728 MHz Z80 with a 74HC374 latch at port 0x40. |
 | STM32F030F4 | Native flash images for all five languages | The wired Circuit simulator covers GPIO, button debounce, LED PWM, L293D forward, reverse, coast and brake, and 20 ms servo frames. [STM32F030 guide](stm32f030-gpio-motor.md) |
 | STM32G030C6 | Native flash images for all five languages | The wired Circuit simulator covers GPIO, debounce, LED PWM, L293D, and 20 ms servo frames through board-specific gallery cards. [STM32G030 guide](stm32g030-circuit.md) |
@@ -52,6 +52,42 @@ connect GP9, GP4, and GP5 to EN1, IN1, and IN2. The program raises GP13
 after coasting at the end. Use the same wiring with D9, D4, D5 and D13
 on the Uno. The replay powers the L293D separately at 5 V and shares
 ground with the controller. [TI L293D datasheet](https://www.ti.com/lit/ds/symlink/l293d.pdf)
+
+### Named L293D on Uno R3 and classic Nano
+
+Open **Circuit → Examples** in Brickwright and search for **AVR L293D
+motor control**. Choose Arduino Uno R3 or classic Nano in the Chip
+picker. The two boards run the same 16 MHz ATmega328P HEX image.
+CrispBASIC, CrispLogo, and Cowgol have native cards. The ATmega328P
+target startup and runtime needed to link ACK EM BASIC and ACK Pascal
+are pending. Those two can use [Brickwright's wired Uno host route](../PLAN.md#circuit-peripherals-for-the-five-language-consumers).
+
+Connect D9 to EN1 with a 10 kΩ pull-down. Connect D4 and D5 to IN1
+and IN2, and the motor to OUT1 and OUT2. Use a common ground with the
+motor supply. The native provider accepts D2–D19, including A0–A5
+as D14–D19. D0 and D1 carry serial and A6/A7 on the classic Nano
+are analog inputs. The provider owns Timer 1 for foreground delays.
+The examples coast if it stops counting.
+[L293D functions and language examples](circuit-api/l293d.md) ·
+[ATmega328P GPIO and timer provider](../c/ports/atmega328p/gpio-circuit.c)
+
+Set `CRISPBASIC`, `LOGOC`, and `COWGOL_SOURCE` as in the
+[AVR build guide](atmega328p-spi-sensors.md#build-and-replay).
+The build produces an ELF and Intel HEX file per language.
+
+```sh
+tools/build-atmega328p-circuit.sh /tmp/avr-l293d l293d
+```
+
+In the Brickwright checkout, replay the file with the board name.
+The replay checks two cold boots, shaft direction, phase timing,
+enable low during direction changes, and Coast on timer failure.
+Physical testing is pending.
+
+```sh
+node scripts/verify-crisplib-avr-l293d.mjs uno /tmp/avr-l293d/logo.hex
+node scripts/verify-crisplib-avr-l293d.mjs nano /tmp/avr-l293d/logo.hex
+```
 
 ### CrispBASIC on Pico and Uno
 

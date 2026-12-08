@@ -1,0 +1,127 @@
+/* SPDX-License-Identifier: MIT */
+#include <avr/io.h>
+#include <crisp/circuit.h>
+#include <crisp/gpio.h>
+#include <crisp/l293d_circuit.h>
+
+#if F_CPU != 16000000UL
+#error The ATmega328P GPIO provider requires a 16 MHz clock
+#endif
+
+struct gpio_pin {
+    volatile unsigned char *direction;
+    volatile unsigned char *output;
+    volatile const unsigned char *input;
+    unsigned char mask;
+};
+
+static int gpio_pin(int pin, struct gpio_pin *gpio)
+{
+    if (pin < 2 || pin > 19)
+        return 0;
+    if (pin <= 7) {
+        gpio->direction = &DDRD;
+        gpio->output = &PORTD;
+        gpio->input = &PIND;
+    } else if (pin <= 13) {
+        gpio->direction = &DDRB;
+        gpio->output = &PORTB;
+        gpio->input = &PINB;
+        pin -= 8;
+    } else {
+        gpio->direction = &DDRC;
+        gpio->output = &PORTC;
+        gpio->input = &PINC;
+        pin -= 14;
+    }
+    gpio->mask = _BV(pin);
+    return 1;
+}
+
+int crisp_atmega328p_circuit_init(void)
+{
+    /* Normal mode, 16 MHz / 64 = 250 counter ticks per millisecond. */
+    TCCR1B = 0;
+    TIMSK1 = 0;
+    TCCR1A = 0;
+    TCNT1 = 0;
+    TCCR1B = _BV(CS11) | _BV(CS10);
+    return 0;
+}
+
+static void drive(const struct gpio_pin *gpio, int high)
+{
+    if (high)
+        *gpio->output |= gpio->mask;
+    else
+        *gpio->output &= (unsigned char)~gpio->mask;
+}
+
+static int is_output(const struct gpio_pin *gpio)
+{
+    return (*gpio->direction & gpio->mask) != 0;
+}
+
+static int wait_ms(int milliseconds)
+{
+    unsigned start = TCNT1;
+    while (milliseconds--) {
+        unsigned polls = 4096;
+        while ((unsigned)(TCNT1 - start) < 250U) {
+            if (--polls == 0)
+                return -2;
+        }
+        start += 250U;
+    }
+    return 0;
+}
+
+static int motor(int enable, int first, int second, int command)
+{
+    struct gpio_pin en, in1, in2;
+    int levels = crisp_motor_levels(command);
+    if (levels < 0 || enable == first || enable == second || first == second ||
+        !gpio_pin(enable, &en) || !gpio_pin(first, &in1) || !gpio_pin(second, &in2) ||
+        !is_output(&en) || !is_output(&in1) || !is_output(&in2))
+        return -1;
+    drive(&en, 0);
+    drive(&in1, levels & 2);
+    drive(&in2, levels & 1);
+    if (levels & 4)
+        drive(&en, 1);
+    return 0;
+}
+
+int clcircuit(int service, int a, int b, int c, int d)
+{
+    struct gpio_pin gpio;
+    switch (service) {
+    case CL_CIRCUIT_MODE:
+        if (!gpio_pin(a, &gpio) || b < 0 || b > 1 || c || d) return -1;
+        if (b) {
+            drive(&gpio, 0);
+            *gpio.direction |= gpio.mask;
+        } else {
+            *gpio.direction &= (unsigned char)~gpio.mask;
+            drive(&gpio, 0);
+        }
+        return 0;
+    case CL_CIRCUIT_WRITE:
+        if (!gpio_pin(a, &gpio) || !is_output(&gpio) || b < 0 || b > 1 || c || d) return -1;
+        drive(&gpio, b);
+        return 0;
+    case CL_CIRCUIT_READ:
+        if (!gpio_pin(a, &gpio) || b || c || d) return -1;
+        return (*gpio.input & gpio.mask) != 0;
+    case CL_CIRCUIT_WAIT:
+        return a < 0 || b || c || d ? -1 : wait_ms(a);
+    case CL_CIRCUIT_MOTOR:
+        return motor(a, b, c, d);
+    case CL_CIRCUIT_L293D_BEGIN:
+        return d ? -1 : crisp_l293d_begin(a, b, c);
+    case CL_CIRCUIT_L293D_COMMAND:
+        return c || d ? -1 : crisp_l293d_command(a, b);
+    default:
+        return -1;
+    }
+}
