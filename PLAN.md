@@ -130,7 +130,7 @@ and the ATmega328P open-drain pin provider with a 3.3 V pull-up rail.
 - [x] Build all five consumer programs as native ATmega328P HEX images. Keep the fixture source on named sensor calls and record flash and SRAM use.
 - [x] Check two cold boots on both boards, all five sensor wire receipts, VEML7700 clock limits, acquisition delays, and cache cleanup after NACK, wrong ID, unreadiness, and either CRC failure.
 - [x] Qualify the five Circuit gallery cards with a schematic, both board choices, and the visible UART receipt in Chromium. Link the five device pages and merge the batch. [Brickwright PR #2703](https://github.com/CrispStrobe/brickwright/pull/2703)
-- [ ] Verify the [published Brickwright build](https://github.com/CrispStrobe/brickwright/actions/runs/48991529988).
+- [ ] Verify the [published Brickwright build](https://github.com/CrispStrobe/brickwright/actions/runs/49003307276).
 
 [Wiring, device APIs, source programs and replay](docs/atmega328p-sensor-snapshots.md)
 
@@ -146,6 +146,45 @@ and additional micro:bit revisions get their own qualification.
 - [x] Publish the supported revision, clock, pin map, simulated wiring, and firmware recipes. [Native micro:bit V2 wiring and builds](docs/microbit-v2-circuit.md)
 - [x] Boot native images from all five consumers in the wired replay. Verify button readback and debounce, LED current, L293D forward, reverse, coast and brake, enable ordering, and release after reset under load.
 - [ ] The installed Circuit gallery runs the same images and publishes the evidence on the GPIO and L293D device pages. Record any unavailable consumer route and keep its work open until its firmware replay passes.
+
+#### Qualify the five I²C sensors on micro:bit V2
+
+**Scope.** Run the same named TCS34725, INA219, MPU6050, VEML7700, and SGP30
+examples in all five consumers on the nRF52833 breakout. Use edge P0
+as SCL and P1 as SDA, with two 4.7 kΩ pull-ups to the 3.3 V rail and common
+ground. The prototype uses TIMER1 and reports through the USB-interface
+UART. [Nordic TIMER register reference](https://docs.nordicsemi.com/r/bundle/ps_nrf52833/page/timer.html?contentId=xjIUXoUpcxJ9KsOADNL4mQ) ·
+[micro:bit V2 board and UART mapping](https://docs.labwired.com/boards/microbit-v2/)
+
+**Definition of done**
+
+- [x] Compile the five named programs as native nRF52833 HEX files. [Firmware and build script](https://github.com/CrispStrobe/CrispLib/tree/5194a5d)
+- [ ] Verify TIMER1's 1 MHz configuration against board time, plus GPIO direction and latch publication at SDA ACK transitions. Use the same stepping path in the CLI and the Circuits Editor.
+- [ ] Pass two cold boots and four sensor fault cases per language. Check the five wire responses, per-device acquisition waits, VEML7700 clock periods, NACK cache clearing, and high-impedance idle lines.
+- [ ] Verify the five gallery cards and their UART receipts in Chromium with the qualified engine. Then add micro:bit V2 to the five device API pages and README.
+
+The strict replay stopped on all five images. LabWired published P1 as
+push-pull high 332–468 µs after reset while nRF GPIO OUT was low. A separate
+latch-based diagnostic let the transactions run and measured a 45.01 ms
+TCS34725 wait where firmware requested 180 ms. The timer should tick once
+per microsecond at the configured setting. The published AVR builds do
+not use this micro:bit V2 path.
+
+The replay uses bw-board `9b1c1a10`, bw-circuit-ui `ced511b`, and the
+LabWired WASM SHA-256 `0071c27197830e6d1fab2be32297c69ab450405cf893036f29977796aaa5648e`.
+Run the firmware build with the five-language tool setup documented in the
+[micro:bit V2 GPIO guide](docs/microbit-v2-circuit.md#build-and-replay).
+Run the replay with Brickwright's prepared GUI simulator assets.
+[Wired fixture and CLI replay](https://github.com/CrispStrobe/brickwright/tree/0b7ee6d33)
+
+```sh
+# CrispLib firmware prototype checkout
+tools/build-microbit-v2-circuit.sh /tmp/microbit-sensors sensor-snapshots
+
+# Brickwright replay checkout, after preparing the GUI dependencies and WASM
+node scripts/verify-crisplib-sensor-snapshots.mjs microbit-v2 \
+  /tmp/microbit-sensors/crispbasic/sensor-snapshots.hex cold-boot-1
+```
 
 #### Qualify native STC89C52RC GPIO and motor control
 
