@@ -6,6 +6,18 @@ Connect the signal to an output-capable pin. Connect motor power and ground acco
 
 [Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
 
+## Tested boards and languages
+
+| Execution route | Board profiles | Languages | Scope and evidence |
+| --- | --- | --- | --- |
+| Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030F4, STC89C52RC | All five | Named portable APIs. See below for native-only methods. [Replay and setup](../circuit-platforms.md#circuit-editor-chip-choices) |
+| Native simulator | Raspberry Pi Pico (RP2040) | All five |  [Replay and setup](../pico-bmp-servo.md) |
+| Native simulator | STM32F030F4, STM32G030C6 | All five |  [Replay and setup](../stm32f030-gpio-motor.md) |
+
+All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
+
+Physical board measurements are pending.
+
 ## Quick start
 
 Choose your language. A negative return is an error. Read functions return the reading directly.

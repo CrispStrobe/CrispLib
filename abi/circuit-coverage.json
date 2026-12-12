@@ -1,0 +1,616 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "mode": "Hosted Circuit",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "Raspberry Pi Pico (RP2040)",
+        "micro:bit breakout",
+        "STM32F030F4",
+        "STC89C52RC"
+      ],
+      "devices": [
+        "gpio",
+        "led-pwm",
+        "l293d",
+        "pcf8574",
+        "hd44780",
+        "ds3231",
+        "mcp4725",
+        "at24c02",
+        "max7219",
+        "mcp3008",
+        "bh1750",
+        "as5600",
+        "ssd1306",
+        "bmp280",
+        "servo",
+        "tcs34725",
+        "ina219",
+        "mpu6050",
+        "veml7700",
+        "sgp30"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../circuit-platforms.md#circuit-editor-chip-choices",
+      "scope": "Named portable APIs. See below for native-only methods."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)"
+      ],
+      "devices": [
+        "gpio",
+        "led-pwm",
+        "l293d"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-motor.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)"
+      ],
+      "devices": [
+        "pcf8574",
+        "ds3231",
+        "mcp4725",
+        "at24c02"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c.md",
+      "scope": "HD44780 16×2. See the 20×4 row for the larger module."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-lcd20.md",
+      "scope": "20×4 text with PCF8574 backpack."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)"
+      ],
+      "devices": [
+        "max7219",
+        "mcp3008",
+        "bh1750",
+        "as5600"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-spi-sensors.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)"
+      ],
+      "devices": [
+        "ssd1306"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-spi-sensors.md",
+      "scope": "SSD1306 page interface."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)"
+      ],
+      "devices": [
+        "bmp280",
+        "servo"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-bmp-servo.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)"
+      ],
+      "devices": [
+        "tcs34725",
+        "ina219",
+        "mpu6050",
+        "veml7700",
+        "sgp30"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../i2c-sensor-snapshots.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "gpio",
+        "led-pwm",
+        "servo"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32f030-gpio-motor.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "l293d"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-l293d.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "pcf8574",
+        "ds3231",
+        "mcp4725",
+        "at24c02"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-peripherals.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-peripherals.md",
+      "scope": "HD44780 16×2. See the 20×4 row for the larger module."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-lcd20.md",
+      "scope": "20×4 text with PCF8574 backpack."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "max7219",
+        "mcp3008",
+        "bh1750",
+        "as5600"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32f030-spi-sensors.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "ssd1306"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32f030-spi-sensors.md",
+      "scope": "SSD1306 page interface."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "ssd1306"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-ssd1306.md",
+      "scope": "Buffered SSD1306 text."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "sh1106"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-sh1106.md",
+      "scope": "Buffered SH1106 text."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "tcs34725",
+        "ina219",
+        "mpu6050",
+        "veml7700",
+        "sgp30"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../i2c-sensor-snapshots.md#native-stm32-sensor-firmware"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "gpio",
+        "led-pwm",
+        "l293d"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../w65c22-gpio-motor.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "pcf8574",
+        "hd44780",
+        "ds3231",
+        "mcp4725",
+        "at24c02"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../w65c22-i2c.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "max7219",
+        "mcp3008",
+        "bh1750",
+        "as5600",
+        "ssd1306"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../w65c22-spi-sensors.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "tcs34725",
+        "ina219",
+        "mpu6050",
+        "veml7700",
+        "sgp30"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../i2c-sensor-snapshots.md#native-w65c22-sensor-roms"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M with port latch"
+      ],
+      "devices": [
+        "l293d"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../circuit-platforms.md#all-five-languages-on-z80cpm"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M with port latch"
+      ],
+      "devices": [
+        "max7219",
+        "mcp3008",
+        "bh1750",
+        "as5600",
+        "ssd1306"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-spi-sensors.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "l293d"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../circuit-platforms.md#named-l293d-on-uno-r3-and-classic-nano",
+      "scope": "ACK EM BASIC and ACK Pascal need an AVR startup/runtime and wired replay."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "max7219",
+        "mcp3008",
+        "bh1750",
+        "as5600",
+        "ssd1306"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../atmega328p-spi-sensors.md",
+      "scope": "ACK EM BASIC and ACK Pascal need an AVR startup/runtime and wired replay."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "gpio",
+        "led-pwm",
+        "l293d"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../w65c22-gpio-motor.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "pcf8574",
+        "hd44780",
+        "ds3231",
+        "mcp4725",
+        "at24c02"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../w65c22-i2c.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "max7219",
+        "mcp3008",
+        "bh1750",
+        "as5600",
+        "ssd1306"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../w65c22-spi-sensors.md"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "tcs34725",
+        "ina219",
+        "mpu6050",
+        "veml7700",
+        "sgp30"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../i2c-sensor-snapshots.md#native-w65c22-sensor-roms"
+    }
+  ]
+}

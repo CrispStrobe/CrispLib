@@ -1,5 +1,6 @@
 """Render Circuit reference pages from the named signatures."""
 # SPDX-License-Identifier: MIT
+import json
 from pathlib import Path
 
 LABELS = {'ack': 'ACK EM BASIC', 'basic': 'CrispBASIC', 'logo': 'CrispLogo',
@@ -172,12 +173,53 @@ def example(key, device, lang, functions):
     return '\n'.join(lines)
 
 
+def coverage_records(catalog):
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / 'abi/circuit-coverage.json').read_text())
+    if manifest.get('schemaVersion') != 1:
+        raise ValueError('Unsupported Circuit coverage schema')
+    records = manifest['records']
+    covered = set()
+    for row in records:
+        if row['mode'] not in {'Hosted Circuit', 'Native simulator', 'Physical hardware'}:
+            raise ValueError(f"Unknown Circuit coverage mode {row['mode']}")
+        if (not row['profiles'] or not row['devices'] or not row['languages']
+                or set(row['devices']) - catalog.keys() or set(row['languages']) - LABELS.keys()):
+            raise ValueError(f"Invalid Circuit coverage record {row}")
+        target = row['evidence'].split('#')[0]
+        if not (root / 'docs/circuit-api' / target).is_file():
+            raise ValueError(f"Missing Circuit coverage evidence {target}")
+        covered.update(row['devices'])
+    if covered != catalog.keys():
+        raise ValueError(f"Missing Circuit coverage for {', '.join(catalog.keys() - covered)}")
+    return records
+
+
+def coverage_table(key, records):
+    lines = ['## Tested boards and languages', '',
+             '| Execution route | Board profiles | Languages | Scope and evidence |',
+             '| --- | --- | --- | --- |']
+    for row in records:
+        if key in row['devices']:
+            boards = ', '.join(row['profiles'])
+            langs = ('All five' if set(row['languages']) == LABELS.keys() else
+                     ', '.join(LABELS[lang] for lang in row['languages']))
+            scope = row.get('scope', '')
+            lines += [f"| {row['mode']} | {boards} | {langs} | {scope} [Replay and setup]({row['evidence']}) |"]
+    lines += ['', 'All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. '
+              'Other board and language combinations await a provider, toolchain, or wired replay.', '']
+    if not any(row['mode'] == 'Physical hardware' and key in row['devices'] for row in records):
+        lines += ['Physical board measurements are pending.', '']
+    return lines
+
+
 def render(catalog, basic_available):
     functions = {fn['name']: fn for device in catalog.values() for fn in device['functions']}
+    records = coverage_records(catalog)
     for key, device in catalog.items():
         lines = [f"# {device['title']}", '', device['description'], '', device['wiring'], '',
                  '[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)', '',
-                 '## Quick start', '',
+                 *coverage_table(key, records), '## Quick start', '',
                  'Choose your language. A negative return is an error. Read functions return the reading directly.', '']
         if key == 'sh1106':
             lines += ['These examples require a native buffered OLED provider. Brickwright’s hosted route supports the SSD1306 page interface.', '']
