@@ -347,8 +347,8 @@ The third fixture checks BMP280 compensation and servo timing.
 The [ACK Pascal button and LED pilot](stc89-button-led.md) uses the 8051
 native simulator with a 22.1184 MHz crystal and Timer 0. It records button
 voltage, debounce and LED current on the wired board. This uses the
-Turbo51 pin syntax. The named CrispLib GPIO provider and L293D replay
-are still in development for this profile.
+Turbo51 pin syntax. The [named GPIO and L293D route](stc89-circuit.md) also passes wired
+replay in ACK Pascal. The other four consumers remain open.
 
 ## Extend coverage
 

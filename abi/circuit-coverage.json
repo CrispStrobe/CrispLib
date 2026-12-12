@@ -611,6 +611,21 @@
         "pascal"
       ],
       "evidence": "../i2c-sensor-snapshots.md#native-w65c22-sensor-roms"
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STC89C52RC"
+      ],
+      "devices": [
+        "gpio",
+        "l293d"
+      ],
+      "languages": [
+        "pascal"
+      ],
+      "evidence": "../stc89-circuit.md",
+      "scope": "Named Port 1 GPIO, button debounce, Timer 0 delay and L293D."
     }
   ]
 }

@@ -110,9 +110,9 @@ diagnostic settings and pin electrical behavior used by the examples.
 
 The first [ACK Pascal wired pilot](docs/stc89-button-led.md) passed.
 It uses Turbo51 SFR access and Timer 0 to validate the native compiler,
-input pin behavior and LED current. The next step is to link the named
-CrispLib GPIO, button and timing API via an STC89 provider. Then reuse
-that provider for the L293D fixture and qualify the other consumers.
+input pin behavior and LED current. The [named STC89 provider](docs/stc89-circuit.md) now passes
+wired GPIO, button, timing and L293D replay in ACK Pascal. Add the
+Circuit gallery entries and qualify the other four consumers.
 
 **Definition of done**
 

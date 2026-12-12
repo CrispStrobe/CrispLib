@@ -193,6 +193,10 @@ Build the [standalone Pascal package](reports/2026-12-05/pascal-em44-package.md)
 
 List the qualified Pascal routes in stable ID order with `python3 tools/pascal_routes.py`. The [supplier index](abi/pascal-routes.json) identifies the native compiler, both execution hosts and the expected image for each provider. Verify a fresh native build against the index and replay it on both interpreters with `python3 tests/pascal/test-em44-package.py --ack "$ACKDIR" --em-package "$CRISP_EM_PACKAGE"`.
 
+ACK Pascal also has native STC89C52RC examples for Port 1 GPIO, button
+debounce, a digital LED, Timer 0 delay, and L293D motor control.
+[STC89 build and simulator replay](docs/stc89-circuit.md)
+
 ## Licensing
 
 Original CrispLib code is [MIT-licensed](LICENSE). The [CrispBASIC patch](bindings/basic/LICENSE.frontend) retains its BSD-3-Clause notice and the [CrispLogo patch](bindings/logo/LICENSE.frontend) retains its MIT notice. The JSON provider includes jsmn under its upstream MIT license. The INI provider includes inih r63 under BSD-3-Clause. The [source inventory](licenses/README.md) records the original and shipped hashes and the required notice. No copyleft or non-commercial dependencies in production distributions; external development/reference tools are assessed separately. See the licensing and provenance policy in the plan.
