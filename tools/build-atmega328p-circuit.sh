@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [spi-sensors|i2c-peripherals|l293d]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [spi-sensors|i2c-peripherals|sensor-snapshots|l293d]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -31,6 +31,9 @@ case "$scenario" in
         set -- -DCRISP_LCD20_EXAMPLE "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" \
             "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
         ;;
+    sensor-snapshots)
+        set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
+        ;;
     l293d)
         set -- -DCRISP_L293D_PIN_FIRST=2 -DCRISP_L293D_PIN_LAST=19 \
             "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
@@ -51,12 +54,15 @@ languages=crispbasic
     --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "crispbasic.c"
 if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
-    if [ "$scenario" = i2c-peripherals ]; then
-        cat "$lib/bindings/circuit/peripherals.lgo" "$examples/$scenario.lgo" > logo.lgo
-        "$LOGOC" --target c89 logo.lgo -o logo.c
-    else
-        "$LOGOC" --target c89 "$examples/$scenario.lgo" -o "logo.c"
-    fi
+    case "$scenario" in
+        i2c-peripherals|sensor-snapshots)
+            cat "$lib/bindings/circuit/peripherals.lgo" "$examples/$scenario.lgo" > logo.lgo
+            "$LOGOC" --target c89 logo.lgo -o logo.c
+            ;;
+        *)
+            "$LOGOC" --target c89 "$examples/$scenario.lgo" -o logo.c
+            ;;
+    esac
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
         --ram-size 1024 --emit c -I "$lib/bindings/circuit" -I "$lib/bindings/cowgol/cgen" -o "cowgol.c"

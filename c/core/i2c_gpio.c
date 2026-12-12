@@ -5,8 +5,8 @@
 #define TIMEOUT_US 1000UL
 #define MAX_BYTES 129
 
-/* A 1 MHz W65C22 provider can supply the minimum edge spacing in the
- * register-access instructions. Millisecond device delays still use the timer. */
+/* A provider with qualified register-access timing can supply the minimum
+ * edge spacing in its GPIO callbacks. Device delays still use the timer. */
 #ifdef CRISP_I2C_GPIO_CPU_PACES_PINS
 #define EDGE_PAUSE(bus) ((void)(bus))
 #else

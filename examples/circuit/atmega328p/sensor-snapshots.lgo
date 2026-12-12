@@ -1,0 +1,64 @@
+; SPDX-License-Identifier: MIT
+to matches :actual :expected
+  if equalp :actual :expected [output 1]
+  if :actual < -6 [
+    if :actual > -10 [
+      if equalp (cltcs34725clearbyte 0) -1 [
+        print "SENSOR-FAULT
+        print :actual
+        output 0
+      ]
+    ]
+  ]
+  print "SENSOR-ERROR
+  output 0
+end
+
+to sample.sensors :scl :sda
+
+  ; Initial cache
+  if equalp (matches (cltcs34725clearbyte 0) -1) 0 [stop]
+
+  ; TCS34725 color
+  if equalp (matches (cltcs34725begin :scl :sda 41) 0) 0 [stop]
+  if equalp (matches (cltcs34725sample :scl :sda 41) 0) 0 [stop]
+  if equalp (matches (cltcs34725clearbyte 0) 80) 0 [stop]
+  if equalp (matches (cltcs34725clearbyte 1) 195) 0 [stop]
+  if equalp (matches (cltcs34725bluebyte 1) 255) 0 [stop]
+
+  ; INA219 shunt and bus readings
+  if equalp (matches (clina219begin :scl :sda 64) 0) 0 [stop]
+  if equalp (matches (clina219sample :scl :sda 64) 0) 0 [stop]
+  if equalp (matches (clina219shuntbyte 0) 30) 0 [stop]
+  if equalp (matches (clina219shuntbyte 1) 251) 0 [stop]
+  if equalp (matches (clina219busbyte 0) 130) 0 [stop]
+  if equalp (matches (clina219busbyte 1) 37) 0 [stop]
+
+  ; MPU6050 acceleration and rotation
+  if equalp (matches (clmpu6050begin :scl :sda 104) 0) 0 [stop]
+  if equalp (matches (clmpu6050sample :scl :sda 104) 0) 0 [stop]
+  if equalp (matches (clmpu6050accelybyte 0) 0) 0 [stop]
+  if equalp (matches (clmpu6050accelybyte 1) 224) 0 [stop]
+  if equalp (matches (clmpu6050gyroxbyte 0) 196) 0 [stop]
+  if equalp (matches (clmpu6050gyroxbyte 1) 245) 0 [stop]
+
+  ; VEML7700 ambient and white light
+  if equalp (matches (clveml7700begin :scl :sda 16) 0) 0 [stop]
+  if equalp (matches (clveml7700sample :scl :sda 16) 0) 0 [stop]
+  if equalp (matches (clveml7700ambientbyte 0) 64) 0 [stop]
+  if equalp (matches (clveml7700ambientbyte 1) 156) 0 [stop]
+  if equalp (matches (clveml7700whitebyte 1) 100) 0 [stop]
+
+  ; SGP30 raw gas readings
+  if equalp (matches (clsgp30sample :scl :sda 88) 0) 0 [stop]
+  if equalp (matches (clsgp30hydrogenbyte 0) 0) 0 [stop]
+  if equalp (matches (clsgp30hydrogenbyte 1) 38) 0 [stop]
+  if equalp (matches (clsgp30ethanolbyte 1) 26) 0 [stop]
+
+  ; An unoccupied address must return NACK and clear the cache
+  if equalp (matches (clmpu6050sample :scl :sda 105) -3) 0 [stop]
+  if equalp (matches (clmpu6050accelybyte 0) -1) 0 [stop]
+  print "SENSOR-OK
+end
+
+sample.sensors 19 18

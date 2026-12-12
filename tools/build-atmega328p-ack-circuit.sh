@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|i2c-peripherals OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -35,6 +35,13 @@ case "$scenario" in
         count=17
         define=-DCRISP_LCD20_EXAMPLE
         set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
+        ;;
+    sensor-snapshots)
+        names='tcs34725(begin|sample|clearbyte|bluebyte)|ina219(begin|sample|shuntbyte|busbyte)|mpu6050(begin|sample|accelybyte|gyroxbyte)|veml7700(begin|sample|ambientbyte|whitebyte)|sgp30(sample|hydrogenbyte|ethanolbyte)'
+        count=19
+        # The ACK-generated register callbacks supply the standard-mode spacing.
+        define=-DCRISP_I2C_GPIO_CPU_PACES_PINS
+        set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
         ;;
     *)
         echo "Unknown ACK AVR example: $scenario" >&2
@@ -105,6 +112,11 @@ ASM
         cp "$examples/ack-i2c-runtime.s" fixture-runtime.s
         set -- i2c-peripheral-circuit.c.o i2c_gpio.c.o hd44780.c.o pcf8574.c.o \
             i2c_peripherals.c.o circuit_text.c.o ack-pascal-array.c.o
+        ;;
+    sensor-snapshots)
+        cp "$platform/boot.s" boot.s
+        cp "$examples/ack-snapshot-runtime.s" fixture-runtime.s
+        set -- i2c-snapshot-circuit.c.o i2c_gpio.c.o i2c_sensors.c.o
         ;;
 esac
 "$assembler" -u -o boot.o boot.s

@@ -38,8 +38,8 @@ The separate [STM32 I²C gallery benches](stm32-i2c-peripherals.md) cover HD4478
 | Board | Coverage for all five peripherals |
 | --- | --- |
 | Raspberry Pi Pico / RP2040 | Native UF2 firmware in all five CrispLib consumers on the Pico wiring. Other RP2040 boards need the corresponding pin and power map. [Pico guide](pico-spi-sensors.md) |
-| Arduino Uno R3 | Native firmware and **Run in Circuit** in all five consumers. [SPI and I²C sensor fixture](atmega328p-spi-sensors.md) · [I²C LCD, clock, DAC, expander, and EEPROM](atmega328p-i2c-peripherals.md) |
-| Classic Arduino Nano | Native firmware in all five consumers on the 16 MHz ATmega328P board. Nano-family boards with other chips require a separate target. [SPI and I²C sensor fixture](atmega328p-spi-sensors.md) · [I²C LCD, clock, DAC, expander, and EEPROM](atmega328p-i2c-peripherals.md) |
+| Arduino Uno R3 | Native firmware and **Run in Circuit** in all five consumers. [SPI and I²C sensor fixture](atmega328p-spi-sensors.md) · [I²C LCD, clock, DAC, expander, and EEPROM](atmega328p-i2c-peripherals.md) · [I²C sensor snapshots](atmega328p-sensor-snapshots.md) |
+| Classic Arduino Nano | Native firmware in all five consumers on the 16 MHz ATmega328P board. Nano-family boards with other chips require a separate target. [SPI and I²C sensor fixture](atmega328p-spi-sensors.md) · [I²C LCD, clock, DAC, expander, and EEPROM](atmega328p-i2c-peripherals.md) · [I²C sensor snapshots](atmega328p-sensor-snapshots.md) |
 | Eater and G-Pascal 65C02 | All five consumers in native ROMs on the W65C22. [VIA guide](w65c22-spi-sensors.md) |
 | STM32F030F4 | All five languages pass native flash replay in the wired simulator. [STM32F030 guide](stm32f030-spi-sensors.md) |
 | STM32G030C6 | All five languages pass native flash replay in the wired simulator through board-specific gallery cards. [STM32G030 guide](stm32g030-circuit.md) |

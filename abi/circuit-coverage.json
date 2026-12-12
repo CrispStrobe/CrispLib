@@ -572,6 +572,29 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "tcs34725",
+        "ina219",
+        "mpu6050",
+        "veml7700",
+        "sgp30"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../atmega328p-sensor-snapshots.md",
+      "scope": "Native ATmega328P snapshot fixture with 3.3 V pull-ups and measured I²C timing."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "G-Pascal 65C02 with W65C22"
       ],
       "devices": [

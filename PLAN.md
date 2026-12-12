@@ -119,6 +119,20 @@ named device APIs.
 
 [Wiring, device APIs, firmware and replay](docs/atmega328p-i2c-peripherals.md)
 
+#### Qualify five I²C sensor snapshots on Uno and Nano
+
+**Scope.** Run the named TCS34725, INA219, MPU6050, VEML7700, and SGP30
+APIs over A5/A4 on Uno R3 and classic Nano. Use the existing sensor drivers
+and the ATmega328P open-drain pin provider with a 3.3 V pull-up rail.
+
+**Definition of done**
+
+- [x] Build all five consumer programs as native ATmega328P HEX images. Keep the fixture source on named sensor calls and record flash and SRAM use.
+- [x] Check two cold boots on both boards, all five sensor wire receipts, VEML7700 clock limits, acquisition delays, and cache cleanup after NACK, wrong ID, unreadiness, and either CRC failure.
+- [ ] Qualify the five Circuit gallery cards with a schematic, both board choices, and the visible UART receipt in Chromium. Link the five device pages and publish the batch with one main build.
+
+[Wiring, device APIs, source programs and replay](docs/atmega328p-sensor-snapshots.md)
+
 #### Qualify native micro:bit GPIO and motor control
 
 **Scope.** Select the exact micro:bit revision and matching CPU simulator.
@@ -252,7 +266,7 @@ device combinations before advertising their native support.
 | --- | --- | --- |
 | Pico/RP2040 and RP2350 | All five consumers qualify native GPIO, button debounce, LED PWM and L293D drive, coast and brake on RP2040. They exercise PCF8574, HD44780, DS3231, MCP4725, AT24C02, BH1750, AS5600, and SSD1306 over I²C, plus MAX7219 and MCP3008 over GPIO SPI. All five also use fixed-point BMP280 compensation and 20 ms servo frames. | Qualify additional devices and RP2350. |
 | Z80/CP/M | All five languages use the named L293D operations through a 74HC374 at port `$40` on a 7.3728 MHz Z80. The `$40` output latch and `$41` input buffer also qualify five mixed SPI/I²C devices. Brickwright Circuit → Examples has five native `.COM` lessons for each bench. | Qualify additional peripherals on this port map. |
-| AVR and Arduino | The wired Uno host matrix is complete. All five languages pass native L293D control and the MAX7219, MCP3008, BH1750, AS5600, and SSD1306 fixture on Uno R3 and classic Nano. | Publish the pending gallery batch, qualify the general ACK compiler target, and add other AVR profiles where their pin maps and clocks are defined. |
+| AVR and Arduino | The wired Uno host matrix is complete. All five languages pass native L293D and the [mixed SPI and I²C fixture](docs/atmega328p-spi-sensors.md), [5 V I²C peripherals](docs/atmega328p-i2c-peripherals.md), and [3.3 V sensor snapshots](docs/atmega328p-sensor-snapshots.md) on Uno R3 and classic Nano. | Verify publication, qualify the general ACK compiler target, and add other AVR profiles where their pin maps and clocks are defined. |
 | 6502 and 65C02 | All five consumers run native GPIO, a button, digital LED, LED PWM, and L293D motor control through a 1 MHz W65C22. CrispBASIC, CrispLogo, and Cowgol use Eater $6000. ACK EM BASIC and ACK Pascal use G-Pascal $7FF0. The five named L293D ROMs run from Circuit → Examples and release the bridge on Timer 1 faults. The VIA I²C ROMs exercise PCF8574, HD44780, DS3231, MCP4725, AT24C02, TCS34725, INA219, MPU6050, VEML7700, and SGP30. The VIA also qualifies MAX7219 and MCP3008 over SPI and BH1750, AS5600, and SSD1306 on the same board. Native transfers meet the VEML7700 clock-rate and MCP3008 conversion-time limits in the wired simulator. | Qualify additional memory maps and native timed sensor and actuator workloads. |
 | STM32F030F4 | The Cortex-M0 port uses GPIOA and TIM14 to qualify MAX7219, MCP3008, BH1750, AS5600, and SSD1306 in native firmware from all five consumers. [SPI and I²C](docs/stm32f030-spi-sensors.md) It also qualifies digital GPIO, button debounce, LED PWM, L293D, and servo timing in all five consumers. [GPIO, motor and servo](docs/stm32f030-gpio-motor.md) | Qualify more sensors and physical boards. |
 | STM32G030C6 | Both wired benches run native Cortex-M0+ firmware from all five consumers using the G030 GPIO map and 16 MHz reset clock. [STM32G030 guide](docs/stm32g030-circuit.md) | Qualify more sensors and physical boards. |
