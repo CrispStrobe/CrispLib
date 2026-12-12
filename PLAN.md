@@ -168,7 +168,13 @@ push-pull high 332–468 µs after reset while nRF GPIO OUT was low. A separate
 latch-based diagnostic let the transactions run and measured a 45.01 ms
 TCS34725 wait where firmware requested 180 ms. The timer should tick once
 per microsecond at the configured setting. The published AVR builds do
-not use this micro:bit V2 path.
+not use this micro:bit V2 path. LabWired source already has a TIMER
+clock-ratio correction on a branch that diverged from Brickwright's WASM
+source pin. Port it to the shipped source line and set the 16 MHz
+peripheral clock in the bw-board nRF52833 descriptor. Qualify the GPIO
+bridge separately with a device-driven ACK during the input-to-output
+transition. [TIMER source fix](https://github.com/CrispStrobe/labwired-core/commit/566d82c4e101465e6a3148697df17b25042ed72a) ·
+[Current WASM source pin](https://github.com/CrispStrobe/labwired-core/commit/fa992f357df88dbd50057a31f13dbcc0835a95cd)
 
 The replay uses bw-board `9b1c1a10`, bw-circuit-ui `ced511b`, and the
 LabWired WASM SHA-256 `0071c27197830e6d1fab2be32297c69ab450405cf893036f29977796aaa5648e`.
