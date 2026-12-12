@@ -71,4 +71,4 @@ CP/M transient program area.
 Chromium opened and ran all five native programs from their Circuit cards.
 The schematic loaded, the LCD text appeared in the circuit state, and
 the serial console reported `I2C OK`. [Brickwright gallery source](https://github.com/CrispStrobe/brickwright/commit/1cbc6ec3a2e77d74a342ea2af184b16de9a935bd) ·
-[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49022417025)
+[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263)
