@@ -58,10 +58,15 @@ when simulated power is stopped. The program itself also calls
 `ClMotorCoast` on both successful completion and errors after setup.
 
 ```sh
-node examples/circuit/stc89/replay.mjs /path/to/bw-board /path/to/emu8051.js \
-  /tmp/stc89-circuit/named-button-led.ihx gpio
-node examples/circuit/stc89/replay.mjs /path/to/bw-board /path/to/emu8051.js \
-  /tmp/stc89-circuit/l293d.ihx motor
+board=/path/to/bw-board
+emulator=/path/to/emu8051.js
+for variant in . ack-basic crispbasic cowgol; do
+  images="/tmp/stc89-circuit/$variant"
+  node examples/circuit/stc89/replay.mjs "$board" "$emulator" \
+    "$images/named-button-led.ihx" gpio || exit
+  node examples/circuit/stc89/replay.mjs "$board" "$emulator" \
+    "$images/l293d.ihx" motor || exit
+done
 ```
 
 The four consumer replays used the STC89 emulator image identified in the
