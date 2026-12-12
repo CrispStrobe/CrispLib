@@ -342,6 +342,14 @@ chip select, ADC input sampling, and a disconnected MISO wire.
 The third fixture checks BMP280 compensation and servo timing.
 [Pico I²C example](pico-i2c.md) · [Pico SPI and sensor example](pico-spi-sensors.md) · [Pico BMP280 and servo example](pico-bmp-servo.md)
 
+## Native STC89C52RC pilot
+
+The [ACK Pascal button and LED pilot](stc89-button-led.md) uses the 8051
+native simulator with a 22.1184 MHz crystal and Timer 0. It records button
+voltage, debounce and LED current on the wired board. This uses the
+Turbo51 pin syntax. The named CrispLib GPIO provider and L293D replay
+are still in development for this profile.
+
 ## Extend coverage
 
 For a native port, reuse the command encoders and bus drivers with the board's

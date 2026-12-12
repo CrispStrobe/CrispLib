@@ -108,6 +108,12 @@ and additional micro:bit revisions get their own qualification.
 and wired button/LED and L293D fixtures. Document the clock, serial
 diagnostic settings and pin electrical behavior used by the examples.
 
+The first [ACK Pascal wired pilot](docs/stc89-button-led.md) passed.
+It uses Turbo51 SFR access and Timer 0 to validate the native compiler,
+input pin behavior and LED current. The next step is to link the named
+CrispLib GPIO, button and timing API via an STC89 provider. Then reuse
+that provider for the L293D fixture and qualify the other consumers.
+
 **Definition of done**
 
 - [ ] Each of the five consumers emits native firmware for the exact STC89C52RC profile and boots on the pinned simulator. Record memory use, compiler and runtime revisions, and image hashes.
