@@ -6,6 +6,8 @@ The example uses a button on D2 and an LED with a series resistor on D13. The in
 
 [Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
 
+[Native micro:bit V2 pin map, GPIO replay, and builds](../microbit-v2-circuit.md)
+
 ## Tested boards and languages
 
 | Execution route | Board profiles | Languages | Scope and evidence |

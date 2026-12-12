@@ -10,6 +10,7 @@ qualification result names all three.
 | CrispBASIC named board target | Host WebAssembly with target-specific logical GPIO | Useful for checking pin names and scripts. Electrical circuits use Brickwright's Circuit host or a board simulator. [Named board targets](https://github.com/CrispStrobe/crispbasic/blob/main/BOARD-TARGETS.md) |
 | Pico/RP2040 firmware | CrispBASIC and ACK Pascal as flash UF2, and Cowgol as a native SRAM image. | All three L293D examples passed at 3.3 V GPIO logic. All five consumers also passed the [native Pico SPI and I²C device replays](#native-pico-i2c-and-spi). |
 | Uno R3 and classic Nano firmware | Native 16 MHz ATmega328P images for all five languages | All five pass named L293D control. CrispBASIC, CrispLogo, and Cowgol also pass [native SPI and I²C](atmega328p-spi-sensors.md). |
+| micro:bit V2 firmware | Native nRF52833 images from all five languages | Wired GPIO, button debounce, LED and named L293D control. [Wiring, build and replay](microbit-v2-circuit.md) |
 | Z80 and CP/M | Native .COM images from ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal | All five L293D examples passed wired CPU simulation on a 7.3728 MHz Z80 with a 74HC374 latch at port 0x40. |
 | STM32F030F4 | Native flash images for all five languages | The wired Circuit simulator covers GPIO, button debounce, LED PWM, L293D forward, reverse, coast and brake, and 20 ms servo frames. [STM32F030 guide](stm32f030-gpio-motor.md) |
 | STM32G030C6 | Native flash images for all five languages | The wired Circuit simulator covers GPIO, debounce, LED PWM, L293D, and 20 ms servo frames through board-specific gallery cards. [STM32G030 guide](stm32g030-circuit.md) |
@@ -58,9 +59,8 @@ ground with the controller. [TI L293D datasheet](https://www.ti.com/lit/ds/symli
 Open **Circuit → Examples** in Brickwright and search for **AVR L293D
 motor control**. Choose Arduino Uno R3 or classic Nano in the Chip
 picker. The two boards run the same 16 MHz ATmega328P HEX image.
-CrispBASIC, CrispLogo, and Cowgol have published native cards. ACK EM BASIC
-and ACK Pascal passed the same wired fixture on both boards using named
-CrispLib calls. Those two images build with the ACK qualification runtime.
+All five languages have published native cards. The ACK EM BASIC and ACK Pascal
+images use the ACK qualification runtime and named CrispLib calls.
 [ACK source and reproducible HEX builds](https://github.com/CrispStrobe/ack/tree/5f3747592/plat/atmega328p#wired-l293d-motor-probe)
 
 Connect D9 to EN1 with a 10 kΩ pull-down. Connect D4 and D5 to IN1

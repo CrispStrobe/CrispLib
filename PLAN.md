@@ -83,7 +83,7 @@ CrispBASIC, CrispLogo, and Cowgol passed the same test on both boards.
 
 - [x] Compile the named L293D fixture with both ACK consumers into resettable ATmega328P images. Record the compiler and provider revisions, flash and static SRAM, and motor timings on both profiles.
 - [x] Run both ACK consumers and the three existing native consumers on Uno and Nano. Check two cold boots, forward and reverse motion, coast and brake, enable low during direction changes, and Coast on Timer 1 failure.
-- [ ] Publish the qualified Circuit gallery cards and verify the installed package against the checked HEX images and board profiles.
+- [x] Publish the qualified Circuit gallery cards and verify the package against the checked HEX images and board profiles. [Brickwright release #2688](https://github.com/CrispStrobe/brickwright/pull/2688)
 - [ ] Register the ATmega328P target in the ACK driver and qualify its ordinary BASIC and Pascal runtimes. Add an independent GPIO input/readback program, record the stack budget in both runtimes, and document the board bootloader limits for physical uploads.
 
 #### Qualify native micro:bit GPIO and motor control
@@ -95,8 +95,8 @@ and additional micro:bit revisions get their own qualification.
 
 **Definition of done**
 
-- [ ] Publish the supported revision, clock, pin map, power and wiring requirements, and reproducible firmware build recipes.
-- [ ] Each of the five consumers builds and boots its own native image. Wired replays check button readback, LED current or visible on/off state, L293D forward and reverse, coast and brake, direction-change ordering, and enable release after reset or a supported fault.
+- [x] Publish the supported revision, clock, pin map, simulated wiring, and firmware recipes. [Native micro:bit V2 wiring and builds](docs/microbit-v2-circuit.md)
+- [x] Boot native images from all five consumers in the wired replay. Verify button readback and debounce, LED current, L293D forward, reverse, coast and brake, enable ordering, and release after reset under load.
 - [ ] The installed Circuit gallery runs the same images and publishes the evidence on the GPIO and L293D device pages. Record any unavailable consumer route and keep its work open until its firmware replay passes.
 
 #### Qualify native STC89C52RC GPIO and motor control

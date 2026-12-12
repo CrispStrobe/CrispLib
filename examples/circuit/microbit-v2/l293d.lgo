@@ -1,0 +1,21 @@
+; SPDX-License-Identifier: MIT
+to run.motor :motor
+  if notequalp (cldelayms 30) 0 [stop]
+  if notequalp (clmotorforward :motor) 0 [stop]
+  if notequalp (cldelayms 120) 0 [stop]
+  if notequalp (clmotorcoast :motor) 0 [stop]
+  if notequalp (cldelayms 50) 0 [stop]
+  if notequalp (clmotorreverse :motor) 0 [stop]
+  if notequalp (cldelayms 130) 0 [stop]
+  if notequalp (clmotorbrake :motor) 0 [stop]
+  make "status (cldelayms 70)
+end
+
+to example
+  make "motor (clmotorbegin 8 12 16)
+  if :motor < 0 [stop]
+  run.motor :motor
+  make "idle (clmotorcoast :motor)
+end
+
+example

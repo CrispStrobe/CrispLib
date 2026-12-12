@@ -1,0 +1,147 @@
+/* SPDX-License-Identifier: MIT */
+#include <stdint.h>
+#include <crisp/circuit.h>
+#include <crisp/gpio.h>
+#include <crisp/l293d_circuit.h>
+
+#define REG(address) (*(volatile uint32_t *)(uintptr_t)(address))
+#define GPIO_OUT 0x504u
+#define GPIO_OUTSET 0x508u
+#define GPIO_OUTCLR 0x50cu
+#define GPIO_IN 0x510u
+#define GPIO_DIR 0x514u
+#define GPIO_PIN_CNF 0x700u
+#define GPIO_OUTPUT 3u
+#define GPIO_PULL_UP (3u << 2)
+#define CLOCK_LFCLK_START REG(0x40000008u)
+#define CLOCK_LFCLK_STARTED REG(0x40000104u)
+#define RTC0_START REG(0x4000b000u)
+#define RTC0_STOP REG(0x4000b004u)
+#define RTC0_CLEAR REG(0x4000b008u)
+#define RTC0_COUNTER REG(0x4000b504u)
+#define RTC0_PRESCALER REG(0x4000b508u)
+
+struct pin {
+    uint32_t port;
+    unsigned number;
+};
+
+/* The six GPIO terminals exposed by the Brickwright micro:bit V2 breakout. */
+static struct pin edge_pin(int number)
+{
+    switch (number) {
+    case 0:  return (struct pin){0x50000000u, 2};
+    case 1:  return (struct pin){0x50000000u, 3};
+    case 2:  return (struct pin){0x50000000u, 4};
+    case 8:  return (struct pin){0x50000000u, 10};
+    case 12: return (struct pin){0x50000000u, 12};
+    case 16: return (struct pin){0x50000300u, 2};
+    default: return (struct pin){0, 0};
+    }
+}
+
+static uint32_t bit(struct pin pin)
+{
+    return 1u << pin.number;
+}
+
+static int is_output(struct pin pin)
+{
+    return pin.port && (REG(pin.port + GPIO_DIR) & bit(pin));
+}
+
+static void write_pin(struct pin pin, int high)
+{
+    REG(pin.port + (high ? GPIO_OUTSET : GPIO_OUTCLR)) = bit(pin);
+}
+
+static int wait_ms(int milliseconds)
+{
+    if (!milliseconds)
+        return 0;
+    if (!CLOCK_LFCLK_STARTED) {
+        unsigned polls = 32768u;
+        CLOCK_LFCLK_START = 1;
+        while (!CLOCK_LFCLK_STARTED)
+            if (--polls == 0)
+                return -2;
+    }
+
+    /* RTC0 uses the 32.768 kHz clock. Round up to a whole RTC tick. */
+    const uint32_t ticks = ((uint32_t)milliseconds * 32768u + 999u) / 1000u;
+    uint32_t last = 0;
+    unsigned polls = 32768u;
+    RTC0_STOP = 1;
+    RTC0_PRESCALER = 0;
+    RTC0_CLEAR = 1;
+    RTC0_START = 1;
+    for (;;) {
+        uint32_t now = RTC0_COUNTER;
+        if (now >= ticks)
+            break;
+        if (now != last) {
+            last = now;
+            polls = 32768u;
+        } else if (--polls == 0) {
+            RTC0_STOP = 1;
+            return -2;
+        }
+    }
+    RTC0_STOP = 1;
+    return 0;
+}
+
+static int motor(int enable, int first, int second, int command)
+{
+    struct pin en = edge_pin(enable), in1 = edge_pin(first), in2 = edge_pin(second);
+    int levels = crisp_motor_levels(command);
+    if (levels < 0 || enable == first || enable == second || first == second ||
+        !is_output(en) || !is_output(in1) || !is_output(in2))
+        return -1;
+    write_pin(en, 0);
+    write_pin(in1, levels & 2);
+    write_pin(in2, levels & 1);
+    if (levels & 4)
+        write_pin(en, 1);
+    return 0;
+}
+
+int clcircuit(int service, int a, int b, int c, int d)
+{
+    struct pin pin;
+    switch (service) {
+    case CL_CIRCUIT_MODE:
+        pin = edge_pin(a);
+        if (!pin.port || b < 0 || b > 2 || c || d)
+            return -1;
+        if (b == 1)
+            write_pin(pin, 0);
+        REG(pin.port + GPIO_PIN_CNF + 4u * pin.number) =
+            b == 1 ? GPIO_OUTPUT : b == 2 ? GPIO_PULL_UP : 0;
+        return 0;
+    case CL_CIRCUIT_WRITE:
+        pin = edge_pin(a);
+        if (!is_output(pin) || b < 0 || b > 1 || c || d)
+            return -1;
+        write_pin(pin, b);
+        return 0;
+    case CL_CIRCUIT_READ:
+        pin = edge_pin(a);
+        if (!pin.port || b || c || d)
+            return -1;
+        return (REG(pin.port + (is_output(pin) ? GPIO_OUT : GPIO_IN)) & bit(pin)) != 0;
+    case CL_CIRCUIT_WAIT:
+        return a < 0 || a > 32767 || b || c || d ? -1 : wait_ms(a);
+    case CL_CIRCUIT_DEBOUNCE:
+        return d ? -1 : crisp_gpio_debounce(a, b, c);
+    case CL_CIRCUIT_MOTOR:
+        return motor(a, b, c, d);
+    case CL_CIRCUIT_L293D_BEGIN:
+        return d || !edge_pin(a).port || !edge_pin(b).port || !edge_pin(c).port ?
+            -1 : crisp_l293d_begin(a, b, c);
+    case CL_CIRCUIT_L293D_COMMAND:
+        return c || d ? -1 : crisp_l293d_command(a, b);
+    default:
+        return -1;
+    }
+}

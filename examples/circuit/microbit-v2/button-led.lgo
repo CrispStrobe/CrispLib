@@ -1,0 +1,26 @@
+; SPDX-License-Identifier: MIT
+to stable.bit :sample
+  repeat 5 [
+    if equalp :sample 0 [output 0]
+    if equalp :sample 1 [output 1]
+    make "sample (:sample - 2)
+  ]
+  output 0
+end
+
+to button.led
+  if notequalp (clgpioinputpullup 0) 0 [stop]
+  if notequalp (clgpiooutput 16) 0 [stop]
+  make "state 0
+  repeat 6000 [
+    make "level (clgpioread 0)
+    if :level < 0 [stop]
+    make "state (clbuttondebounce :state (1 - :level) 5)
+    if :state < 0 [stop]
+    if notequalp (clgpiowrite 16 (stable.bit :state)) 0 [stop]
+    if notequalp (cldelayms 5) 0 [stop]
+  ]
+end
+
+button.led
+make "idle (clgpiowrite 16 0)
