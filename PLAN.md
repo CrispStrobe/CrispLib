@@ -162,7 +162,8 @@ UART. [Nordic TIMER register reference](https://docs.nordicsemi.com/r/bundle/ps_
 - [x] Qualify TIMER1 against board time and GPIO direction and latch publication at SDA ACK transitions. Use the same stepping path in the CLI and the Circuits Editor.
 - [x] Pass two cold boots and four sensor fault cases per language. Check all five wire responses, acquisition waits, clock periods, NACK cache clearing, and high-impedance idle lines.
 - [x] Verify all five gallery cards and UART receipts in Chromium with the qualified candidate engine. Update the device pages and README.
-- [ ] Publish the [deterministic LabWired build](https://github.com/CrispStrobe/bw-board/actions/runs/49010766612) and pass [bw-board release evidence](https://github.com/CrispStrobe/bw-board/actions/runs/49010766480). Pin both artifacts in Brickwright and verify its published Circuit gallery. [Brickwright gallery PR](https://github.com/CrispStrobe/brickwright/pull/2712)
+- [x] Publish the deterministic LabWired build. [LabWired release](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-8a051879)
+- [ ] Pass the [bw-board release evidence](https://github.com/CrispStrobe/bw-board/actions/runs/49015803146), merge both verified pins in Brickwright, and verify its published Circuit gallery. [Brickwright gallery PR](https://github.com/CrispStrobe/brickwright/pull/2712)
 
 The original replay saw a 45.01 ms TCS34725 wait for a requested 180 ms,
 and a false SDA-high event while the GPIO output latch was low. The
@@ -185,7 +186,8 @@ APIs on the 7.3728 MHz latch board from all five languages. Reuse the
 
 - [x] Build all five native CP/M programs and document the pin map, sources, and device APIs.
 - [x] Verify two cold boots and four injected faults per language on the wired Z80. Check the sensor bytes, repeated starts, NACK recovery, bus idle levels, and acquisition timing.
-- [ ] Publish the five Circuit gallery cards with schematics and verify their CP/M programs from the browser.
+- [x] Add all five Circuit gallery cards with schematics to Brickwright main and verify their CP/M programs in Chromium. [Gallery source](https://github.com/CrispStrobe/brickwright/commit/beb1cf35)
+- [ ] Publish the hosted Brickwright build with the next qualified gallery batch.
 
 The generic GPIO callbacks produced roughly 0.9 ms clock periods. The
 timed latch transport measured 27.3–46.4 µs on VEML7700 transfers and

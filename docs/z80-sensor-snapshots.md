@@ -26,8 +26,16 @@ the full wire responses for every program.
 ## Build the five CP/M programs
 
 Set `ACK`, `CRISPBASIC`, `LOGOC`, and `COWGOL_SOURCE` as described in the
-[latch board tool setup](z80-spi-sensors.md#build-and-replay). The build uses
-the [latch provider](../c/ports/z80-latch/i2c-snapshot-circuit.c) and
+[latch board tool setup](z80-spi-sensors.md#build-and-replay). From the
+Cowgol checkout, build its native EM22 tools if they are missing.
+
+```sh
+python3 scripts/build-native.py -j2 bin/cowfe-for-em22-with-ncgen \
+  bin/cowbe-for-em22-with-ncgen bin/cowlink-for-em22-with-ncgen \
+  bin/cowwrap-with-ncgen
+```
+
+From CrispLib, build the programs with the [latch provider](../c/ports/z80-latch/i2c-snapshot-circuit.c) and
 [8080-compatible I²C timing code](../c/ports/z80-latch/i2c-i80.s).
 
 ```sh
@@ -67,3 +75,5 @@ done
 In a build with the gallery cards, open **Circuit → Examples** and search
 for **CrispLib Z80 I²C sensor snapshots**. Choose a language, switch to
 **Sim mode**, and open the Controller’s serial console for `SENSOR OK`.
+Chromium verified the schematic and the serial result for all five cards
+from a local Brickwright build. [Gallery source on Brickwright main](https://github.com/CrispStrobe/brickwright/commit/beb1cf35)

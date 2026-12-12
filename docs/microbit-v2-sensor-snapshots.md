@@ -48,12 +48,13 @@ empty sample cache after a NACK, the color and light integration waits,
 both SGP30 CRC checks, and high-impedance idle lines. The SGP30 wait was
 25.015 ms and VEML7700 clock periods were 13.5–14.5 µs.
 
-The replay and gallery use the LabWired TIMER clock correction and the
-bw-board GPIO bridge that samples direction and output together. The
-Circuit gallery release needs the published versions of both. Physical
-boards remain outside this qualification.
+The replay and gallery use the published LabWired TIMER clock correction
+and the bw-board GPIO bridge that samples direction and output together.
+All 30 electrical cases and five Chromium gallery runs passed against
+the published WebAssembly. Brickwright’s gallery release awaits the
+upstream GPIO bridge checks. Testing covered the Brickwright simulator.
 [LabWired TIMER source](https://github.com/CrispStrobe/labwired-core/commit/8a0518796446d5953e83a28c3a10738c6eacb11b) ·
-[bw-board GPIO source and regression](https://github.com/CrispStrobe/bw-board/commit/7368addad51ce97473c439b4bb9451edb38f841d)
+[bw-board GPIO release candidate](https://github.com/CrispStrobe/bw-board/commit/bc3681964458d9653661708383f084ba69412a71)
 
 In a Brickwright checkout with those simulator revisions and prepared
 GUI assets, replay the firmware with this command.
@@ -70,5 +71,5 @@ micro:bit V2 I²C sensor snapshots** under **Circuit → Examples**.
 Switch to **Sim**, reveal the right pane if it is hidden, and select
 **Controller**. The serial console shows `SENSOR OK` when the readings
 match the example circuit. Chromium verified all five cards with the
-candidate simulator. [LabWired artifact publication](https://github.com/CrispStrobe/bw-board/actions/runs/49010766612) ·
-[bw-board release evidence](https://github.com/CrispStrobe/bw-board/actions/runs/49010766480)
+published engine. [Deterministic LabWired release](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-8a051879) ·
+[bw-board release evidence](https://github.com/CrispStrobe/bw-board/actions/runs/49015803146)
