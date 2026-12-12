@@ -35,8 +35,12 @@ case "$scenario" in
             "$sources/i2c-peripherals-ack.bas" > "$sources/peripheral-ack.tmp"
         mv "$sources/peripheral-ack.tmp" "$sources/i2c-peripherals-ack.bas"
         ;;
+    spi-sensors)
+        programs=spi-sensors
+        runtime_define=-DCRISP_MICROBIT_SPI_SENSORS
+        ;;
     *)
-        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals]" >&2
+        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals|spi-sensors]" >&2
         exit 2
         ;;
 esac
@@ -51,6 +55,8 @@ link_image() {
     if [ "$scenario" != gpio-motor ]; then
         if [ "$scenario" = sensor-snapshots ]; then
             set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c" "$@"
+        elif [ "$scenario" = spi-sensors ]; then
+            set -- "$port/spi-sensor-circuit.c" "$core/spi_peripherals.c" "$core/circuit_devices.c" "$@"
         else
             set -- "$port/i2c-peripheral-circuit.c" "$core/hd44780.c" "$core/pcf8574.c" \
                 "$core/i2c_peripherals.c" "$core/circuit_text.c" "$runtime_define" "$@"
@@ -135,6 +141,8 @@ if [ -n "${ACK:-}" ]; then
         provider_ld=$example/sensor-service.ld
         if [ "$scenario" = sensor-snapshots ]; then
             set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c"
+        elif [ "$scenario" = spi-sensors ]; then
+            set -- "$port/spi-sensor-circuit.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
         else
             set -- "$port/i2c-peripheral-circuit.c" "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
         fi
@@ -166,7 +174,7 @@ if [ -n "${ACK:-}" ]; then
         "$ack" -m./microbit.descr -c.out -o ack-basic.out "$sources/$program-ack.bas" \
             basic-runtime.o circuit-basic.o circuit-api.o ack-provider.o ${ack_text:+"$ack_text"} ${basic_text:+"$basic_text"}
         pascal_source=$sources/$program.p
-        if [ "$scenario" = i2c-peripherals ]; then
+        if [ "$scenario" = i2c-peripherals ] || [ "$scenario" = spi-sensors ]; then
             # The ACK image records the Pascal source name for diagnostics.
             cp "$pascal_source" "$program.p"
             pascal_source=$program.p

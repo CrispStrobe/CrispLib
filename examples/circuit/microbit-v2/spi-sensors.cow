@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+sub Check(got: int16, want: int16) is
+    if got != want then
+        bw_print_text("BUS ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClAdcReadSingle(0), -1);
+Check(ClMatrixSelect(13, 15, 11), -1);
+Check(ClMatrixSelect(13, 15, 19), -1);
+Check(ClMatrixSelect(13, 15, 12), 0);
+Check(ClAdcReadSingle(0), -1);
+Check(ClMatrixBegin(16), -1);
+Check(ClMatrixBegin(7), 0);
+Check(ClMatrixRow(10, 8), -1);
+Check(ClMatrixTest(1), 0);
+Check(ClMatrixTest(0), 0);
+Check(ClMatrixRow(0, 129), 0);
+Check(ClMatrixRow(1, 66), 0);
+Check(ClMatrixRow(2, 36), 0);
+Check(ClMatrixRow(3, 24), 0);
+Check(ClMatrixRow(4, 24), 0);
+Check(ClMatrixRow(5, 36), 0);
+Check(ClMatrixRow(6, 66), 0);
+Check(ClMatrixRow(7, 129), 0);
+Check(ClAdcSelect(13, 15, 16, 14), 0);
+Check(ClAdcReadSingle(8), -1);
+Check(ClAdcReadSingle(0), 512);
+Check(ClAdcReadSingle(1), 0);
+Check(ClAdcReadSingle(2), 1023);
+Check(ClAdcReadSingle(3), 767);
+Check(ClAdcReadSingle(7), 1023);
+Check(ClAdcReadDifferential(0), 512);
+Check(ClAdcReadDifferential(1), 0);
+Check(ClLightLowByte(), -1);
+Check(ClLightBegin(0, 1, 35), -3);
+Check(ClLightBegin(0, 1, 92), 0);
+Check(ClLightSample(0, 1, 92), 0);
+Check(ClLightLowByte(), 64);
+Check(ClLightHighByte(), 156);
+Check(ClLightSample(0, 1, 35), -3);
+Check(ClLightLowByte(), -1);
+Check(ClAngleRaw(0, 1), 3072);
+Check(ClAngleFiltered(0, 1), 3072);
+Check(ClAngleMagnetStatus(0, 1), 32);
+Check(ClAngleGain(0, 1), 128);
+Check(ClAngleMagnitude(0, 1), 3000);
+Check(ClOledPageBegin(0, 1, 61), -3);
+Check(ClOledPageBegin(0, 1, 60), 0);
+Check(ClOledPageWrite(0, 1, 60, 8, 0, 17), -1);
+Check(ClOledPageWrite(0, 1, 60, 2, 124, 24), 0);
+Check(ClOledPageWrite(0, 1, 60, 2, 125, 36), 0);
+Check(ClOledPageWrite(0, 1, 60, 2, 126, 66), 0);
+Check(ClOledPageWrite(0, 1, 60, 2, 127, 129), 0);
+Check(ClOledPageWrite(0, 1, 60, 7, 127, 165), 0);
+bw_print_text("BUS OK");

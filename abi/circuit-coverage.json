@@ -786,7 +786,29 @@
         "pascal"
       ],
       "evidence": "../microbit-v2-i2c-peripherals.md",
-      "scope": "Native nRF52833 simulator with bidirectional level translation. The Brickwright candidate passes wired replay. Publication awaits the simulator supplier checks."
+      "scope": "Native nRF52833 simulator with bidirectional level translation. Wired replay and Circuit gallery checks passed. The supplier pin and gallery are on Brickwright main. The hosted build is queued."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2"
+      ],
+      "devices": [
+        "max7219",
+        "mcp3008",
+        "bh1750",
+        "as5600",
+        "ssd1306"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-v2-spi-sensors.md",
+      "scope": "Native nRF52833 SPI and I²C. The Brickwright candidate passes wired replay and Circuit gallery checks. Hosted publication awaits the supplier checks."
     }
   ]
 }

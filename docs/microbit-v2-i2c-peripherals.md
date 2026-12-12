@@ -72,7 +72,9 @@ displayed the expected device state.
 The replay used the LabWired `8a051879` build and bw-board
 `5e2e2e65534d4488b1c5b6ac2b7e87594ed759e7`. The latter follows each
 channel of the bidirectional shifter for GPIO feedback while keeping
-the two electrical domains separate. Hosted publication requires the
-supplier checks and a Brickwright release.
+the two electrical domains separate. The supplier checks passed
+and the gallery is on Brickwright GitHub `main`. The hosted build is
+queued.
 [Simulator change](https://github.com/CrispStrobe/bw-board/commit/5e2e2e65534d4488b1c5b6ac2b7e87594ed759e7) ·
-[Supplier CI](https://github.com/CrispStrobe/bw-board/actions/runs/49023902216)
+[Supplier CI](https://github.com/CrispStrobe/bw-board/actions/runs/49023902216) ·
+[Brickwright hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263)

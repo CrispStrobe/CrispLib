@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-#if defined(CRISP_MICROBIT_SENSOR_SNAPSHOTS) || defined(CRISP_MICROBIT_I2C_PERIPHERALS)
+#if defined(CRISP_MICROBIT_SENSOR_SNAPSHOTS) || defined(CRISP_MICROBIT_I2C_PERIPHERALS) || defined(CRISP_MICROBIT_SPI_SENSORS)
 #include "sensor-console.h"
 
 extern int crisp_microbit_i2c_init(void);
@@ -28,6 +28,16 @@ void _asnpca(char *array, int width, const char *literal, int length)
     for (index = 0; index < width; ++index)
         array[index] = index < length ? literal[index] : ' ';
 }
+#elif defined(CRISP_MICROBIT_SPI_SENSORS)
+void busok(void) { serial_line("BUS OK\n"); }
+void buserror(void) { serial_line("BUS ERROR\n"); }
+void clbbusreport(const int *status)
+{
+    if (*status)
+        buserror();
+    else
+        busok();
+}
 #else
 void sensorreport(int status)
 {
@@ -50,6 +60,8 @@ void microbit_startup(void)
     if (crisp_microbit_i2c_init()) {
 #ifdef CRISP_MICROBIT_I2C_PERIPHERALS
         i2cerror();
+#elif defined(CRISP_MICROBIT_SPI_SENSORS)
+        buserror();
 #else
         sensorreport(1);
 #endif

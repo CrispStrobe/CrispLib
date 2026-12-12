@@ -327,6 +327,13 @@ button debounce, loaded LED duty and period, and signed motor movement.
 It reboots during forward motion to verify that the enable pull-down
 releases the motor. [Wiring, APIs, build and replay commands](pico-gpio-motor.md)
 
+## Native micro:bit V2 SPI and I²C peripherals
+
+All five native firmware consumers use P13/P14/P15 for SPI with
+independent chip selects. The MAX7219 uses a 5 V 74HCT245, the
+MCP3008 runs at 3.3 V, and P0/P1 operate the BH1750, AS5600, and
+SSD1306. [Wiring, API references, and replay](microbit-v2-spi-sensors.md)
+
 ## Native micro:bit V2 5 V I²C peripherals
 
 The nRF52833 uses its P0 and P1 edge pins for open-drain I²C through a
