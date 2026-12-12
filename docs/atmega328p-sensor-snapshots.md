@@ -1,6 +1,8 @@
 # I²C sensors on the Uno R3 and classic Nano
 
-In Brickwright, open **Circuit → Examples** and search for **CrispLib AVR I²C sensor snapshots**. Choose a language and select **Arduino Uno** or **Arduino Nano** in the chip picker. Switch to **Sim**, then open the **Controller** pane. When all five readings match the test circuit, the serial console shows `SENSOR OK`.
+In Brickwright, open **Circuit → Examples** and search for **CrispLib AVR I²C sensor snapshots**. Choose a language and select **Arduino Uno** or **Arduino Nano** in the chip picker. Switch to **Sim**, reveal the right pane if it is hidden, and select **Controller**. When all five readings match the test circuit, the serial console shows `SENSOR OK`. [Brickwright PR #2703](https://github.com/CrispStrobe/brickwright/pull/2703)
+
+For an editable single-sensor program, open **Code → Examples** and search for the part number, such as **CrispLib TCS34725 color sensor**.
 
 The five images target the 16 MHz ATmega328P. They use A5 for SCL and A4 for SDA, which are pins 19 and 18 in CrispLib. Both lines have 4.7 kΩ pull-ups to the simulated 3.3 V sensor rail. The controller runs at 5 V and shares the sensor ground. The provider reserves Timer 1 for bus timing, and the fixture reports at 9600 baud on UART0.
 
@@ -55,7 +57,8 @@ Both boards and all five languages passed each of the four injected faults.
 The three AVR GCC images use the shared timer-paced I²C driver. The
 pinned ACK compiler's GPIO callbacks provide the edge spacing in the
 two ACK images. Timer 1 still measures device waits and bus timeouts.
-The replay used bw-board `9b1c1a10` and bw-circuit-ui `fa1266`.
+The final electrical and Chromium replays used bw-board `9b1c1a10`
+and bw-circuit-ui `ced511b`. [Brickwright replay results and firmware hashes](https://github.com/CrispStrobe/brickwright/blob/fc1c990ea03e411a65b8140a31aebd51958a1429/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-atmega328p-i%C2%B2c-sensor-snapshots)
 
 | Consumer | Flash | Static SRAM |
 | --- | ---: | ---: |

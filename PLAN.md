@@ -129,7 +129,8 @@ and the ATmega328P open-drain pin provider with a 3.3 V pull-up rail.
 
 - [x] Build all five consumer programs as native ATmega328P HEX images. Keep the fixture source on named sensor calls and record flash and SRAM use.
 - [x] Check two cold boots on both boards, all five sensor wire receipts, VEML7700 clock limits, acquisition delays, and cache cleanup after NACK, wrong ID, unreadiness, and either CRC failure.
-- [ ] Qualify the five Circuit gallery cards with a schematic, both board choices, and the visible UART receipt in Chromium. Link the five device pages and publish the batch with one main build.
+- [x] Qualify the five Circuit gallery cards with a schematic, both board choices, and the visible UART receipt in Chromium. Link the five device pages and merge the batch. [Brickwright PR #2703](https://github.com/CrispStrobe/brickwright/pull/2703)
+- [ ] Verify the [published Brickwright build](https://github.com/CrispStrobe/brickwright/actions/runs/48991529988).
 
 [Wiring, device APIs, source programs and replay](docs/atmega328p-sensor-snapshots.md)
 
