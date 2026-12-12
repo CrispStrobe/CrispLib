@@ -185,6 +185,9 @@ languages for TCS34725, INA219, MPU6050, VEML7700, and SGP30.
 [STM32 sensor wiring, API, and example sources](docs/i2c-sensor-snapshots.md#native-stm32-sensor-firmware)
 The same five sensors run in native simulator firmware on Uno R3 and classic Nano
 in all five languages. [AVR sensor wiring, named APIs, and examples](docs/atmega328p-sensor-snapshots.md)
+The micro:bit V2 sensor fixture has passed simulator qualification with the
+updated LabWired and GPIO bridge. Gallery publication requires those pins.
+[micro:bit V2 wiring, named APIs, and firmware](docs/microbit-v2-sensor-snapshots.md)
 
 The native Pico BMP280 and servo example uses fixed-point sensor
 compensation and timed GPIO pulses in all five firmware consumers.

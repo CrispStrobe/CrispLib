@@ -158,39 +158,22 @@ UART. [Nordic TIMER register reference](https://docs.nordicsemi.com/r/bundle/ps_
 
 **Definition of done**
 
-- [x] Compile the five named programs as native nRF52833 HEX files. [Firmware and build script](https://github.com/CrispStrobe/CrispLib/tree/5194a5d)
-- [ ] Verify TIMER1's 1 MHz configuration against board time, plus GPIO direction and latch publication at SDA ACK transitions. Use the same stepping path in the CLI and the Circuits Editor.
-- [ ] Pass two cold boots and four sensor fault cases per language. Check the five wire responses, per-device acquisition waits, VEML7700 clock periods, NACK cache clearing, and high-impedance idle lines.
-- [ ] Verify the five gallery cards and their UART receipts in Chromium with the qualified engine. Then add micro:bit V2 to the five device API pages and README.
+- [x] Compile the five named programs as native nRF52833 HEX files.
+- [x] Qualify TIMER1 against board time and GPIO direction and latch publication at SDA ACK transitions. Use the same stepping path in the CLI and the Circuits Editor.
+- [x] Pass two cold boots and four sensor fault cases per language. Check all five wire responses, acquisition waits, clock periods, NACK cache clearing, and high-impedance idle lines.
+- [x] Verify all five gallery cards and UART receipts in Chromium with the qualified candidate engine. Update the device pages and README.
+- [ ] Publish the [deterministic LabWired build](https://github.com/CrispStrobe/bw-board/actions/runs/49010766612) and pass [bw-board release evidence](https://github.com/CrispStrobe/bw-board/actions/runs/49010766480). Pin both artifacts in Brickwright and verify its published Circuit gallery.
 
-The strict replay stopped on all five images. LabWired published P1 as
-push-pull high 332–468 µs after reset while nRF GPIO OUT was low. A separate
-latch-based diagnostic let the transactions run and measured a 45.01 ms
-TCS34725 wait where firmware requested 180 ms. The timer should tick once
-per microsecond at the configured setting. The published AVR builds do
-not use this micro:bit V2 path. LabWired source already has a TIMER
-clock-ratio correction on a branch that diverged from Brickwright's WASM
-source pin. Port it to the shipped source line and set the 16 MHz
-peripheral clock in the bw-board nRF52833 descriptor. Qualify the GPIO
-bridge separately with a device-driven ACK during the input-to-output
-transition. [TIMER source fix](https://github.com/CrispStrobe/labwired-core/commit/566d82c4e101465e6a3148697df17b25042ed72a) ·
-[Current WASM source pin](https://github.com/CrispStrobe/labwired-core/commit/fa992f357df88dbd50057a31f13dbcc0835a95cd)
+The original replay saw a 45.01 ms TCS34725 wait for a requested 180 ms,
+and a false SDA-high event while the GPIO output latch was low. The
+backported TIMER ratio correction restores the wait. The GPIO bridge
+samples direction and the output latch together at bounded steps on
+the actual I²C nets. Ten cold boots and twenty injected faults passed.
+The VEML7700 clock periods measured 13.5–14.5 µs and the SGP30 wait
+was 25.015 ms. The existing micro:bit button/LED and motor fixtures also
+passed with the candidate engine.
 
-The replay uses bw-board `9b1c1a10`, bw-circuit-ui `ced511b`, and the
-LabWired WASM SHA-256 `0071c27197830e6d1fab2be32297c69ab450405cf893036f29977796aaa5648e`.
-Run the firmware build with the five-language tool setup documented in the
-[micro:bit V2 GPIO guide](docs/microbit-v2-circuit.md#build-and-replay).
-Run the replay with Brickwright's prepared GUI simulator assets.
-[Wired fixture and CLI replay](https://github.com/CrispStrobe/brickwright/tree/0b7ee6d33)
-
-```sh
-# CrispLib firmware prototype checkout
-tools/build-microbit-v2-circuit.sh /tmp/microbit-sensors sensor-snapshots
-
-# Brickwright replay checkout, after preparing the GUI dependencies and WASM
-node scripts/verify-crisplib-sensor-snapshots.mjs microbit-v2 \
-  /tmp/microbit-sensors/crispbasic/sensor-snapshots.hex cold-boot-1
-```
+[Build commands, exact simulator revisions, named APIs and example sources](docs/microbit-v2-sensor-snapshots.md)
 
 #### Qualify native STC89C52RC GPIO and motor control
 
