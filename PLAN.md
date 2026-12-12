@@ -95,12 +95,12 @@ qualified bus provider and the device APIs already used on other boards.
 
 **Definition of done**
 
-- [ ] Compile and link the bus provider with the ACK AVR backend. Qualify indirect C calls with integer and long results, static and assigned function pointers, and local symbol addresses across a 256-byte link boundary. Verify the UART receipt reads the intended flash string.
-- [ ] Build examples in both ACK languages using the named APIs. Record the compiler and provider revisions, flash and SRAM measurements, and the startup and console runtime requirements for the fixture.
-- [ ] Cold-boot each language twice on each board. Verify the matrix rows, ADC results, I²C receive data and NACK cleanup, OLED framebuffer, SPI chip selects and edge timing, and rejection of the first ADC measurement with MISO disconnected.
+- [x] Compile and link the bus provider with the ACK AVR backend. Qualify indirect C calls with integer and long results, static and assigned function pointers, and local symbol addresses across a 256-byte link boundary. Verify the UART receipt reads the intended flash string.
+- [x] Build examples in both ACK languages using the named APIs. Record the compiler and provider revisions, flash and SRAM measurements, and the startup and console runtime requirements for the fixture.
+- [x] Cold-boot each language twice on each board. Verify the matrix rows, ADC results, I²C receive data and NACK cleanup, OLED framebuffer, SPI chip selects and edge timing, and rejection of the first ADC measurement with MISO disconnected.
 - [ ] Add both native cards to the Uno/Nano picker. Test both chips in Chromium and update the five linked device pages and the platform matrix with the measured results.
 
-[Compiler investigation and existing three-consumer replays](docs/atmega328p-spi-sensors.md#ack-avr-qualification-status)
+[Firmware measurements and five-consumer replays](docs/atmega328p-spi-sensors.md#ack-avr-qualification-status)
 
 #### Qualify native micro:bit GPIO and motor control
 

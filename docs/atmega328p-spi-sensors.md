@@ -1,14 +1,11 @@
 # SPI and I²C peripherals on the Uno R3 and classic Nano
 
-The same native 16 MHz ATmega328P firmware runs on the Brickwright
-Uno R3 and classic Nano circuits. It drives MAX7219 and MCP3008 over
-SPI and accesses BH1750, AS5600, and SSD1306 over I²C. Native builds
-are available for CrispBASIC, CrispLogo, and Cowgol. The editable Uno
-**Run in Circuit** examples also support ACK EM BASIC and ACK Pascal
-through the host runtime. Physical testing is deferred.
-The ACK AVR backend has targeted code-generation tests. Native BASIC
-and Pascal still need the ATmega328P startup and runtime integration.
-[ACK AVR platform status](https://github.com/CrispStrobe/ack/blob/main/doc/AVR-FEASIBILITY.md)
+Native 16 MHz ATmega328P firmware runs on the Brickwright Uno R3 and
+classic Nano circuits in ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and
+ACK Pascal. It drives MAX7219 and MCP3008 over SPI and accesses BH1750,
+AS5600, and SSD1306 over I²C. Each language uses the same HEX image on
+both simulated boards. The editable Uno **Run in Circuit** examples
+also support all five languages through the host runtime.
 
 ## Wire the circuit
 
@@ -61,9 +58,11 @@ disabled by the standalone startup environment.
 
 | Language | ADC call after SPI bind | Source |
 | --- | --- | --- |
+| ACK EM BASIC | `CALL clbadcreadsingle(CHANNEL%, RESULT%)` | [spi-sensors-ack.bas](../examples/circuit/atmega328p/spi-sensors-ack.bas) |
 | CrispBASIC | `FNclcircuit(25,0,1,0,0)` | [spi-sensors.bas](../examples/circuit/atmega328p/spi-sensors.bas) |
 | CrispLogo | `(clcircuit 25 0 1 0 0)` | [spi-sensors.lgo](../examples/circuit/atmega328p/spi-sensors.lgo) |
 | Cowgol | `ClCircuit(25,0,1,0,0)` | [spi-sensors.cow](../examples/circuit/atmega328p/spi-sensors.cow) |
+| ACK Pascal | `ClAdcReadSingle(0)` | [spi-sensors.p](../examples/circuit/atmega328p/spi-sensors.p) |
 
 ## Build and replay
 
@@ -78,11 +77,21 @@ The tested AVR GCC version was 9.5.0. Override `AVR_CC` and
 tools/build-atmega328p-spi-sensors.sh /tmp/crisplib-avr-roms
 ```
 
+For ACK EM BASIC and ACK Pascal, build the EM22 tools and AVR assembler
+and code generator from the [qualified ACK revision](https://github.com/CrispStrobe/ack/tree/133377403/plat/atmega328p).
+Use the same checkout for the startup source. The build reuses ACK's
+fixture runtime and the native CrispLib provider.
+
+```sh
+ACK_AVR_OBJ=/path/to/ack/.obj ACK_AVR_SOURCE=/path/to/ack \
+  tools/build-atmega328p-ack-spi-sensors.sh /tmp/crisplib-avr-roms
+```
+
 In the Brickwright checkout, replay each image on both board profiles.
 
 ```sh
 for board in uno nano; do
-  for language in crispbasic logo cowgol; do
+  for language in ack-basic crispbasic logo cowgol ack-pascal; do
     node scripts/verify-crisplib-spi-sensors-firmware.mjs "/tmp/crisplib-avr-roms/$language.hex" "$board"
   done
 done
@@ -92,17 +101,19 @@ done
 
 ## ACK AVR qualification status
 
-The native bus fixture currently passes in CrispBASIC, CrispLogo, and
-Cowgol. The [ACK L293D startup and console pilot](circuit-platforms.md#named-l293d-on-uno-r3-and-classic-nano)
-covers both ACK consumers on the same chips. The bus fixture exercises
-additional AVR compiler behavior.
+The AVR [compiler and startup revision](https://github.com/CrispStrobe/ack/commit/133377403)
+passed both cold boots and the disconnected-MISO check for both ACK
+languages on Uno R3 and classic Nano. The simulator measured 24 matrix
+frames, seven ADC frames, and 60 I²C frames in each clean boot. It checked
+the MAX7219 rows, MCP3008 values, BH1750 conversion interval, AS5600
+registers, SSD1306 pixels, I²C NACK cleanup, and a 367.5 µs maximum
+ADC conversion interval in both ACK images.
 
-With ACK `5f3747592`, the shared GPIO I²C provider reaches an unsupported
-indirect call returning a C `long`. This is the clock callback used to
-pace I²C edges and detect a held line. An experimental ACK Pascal image
-linked inside the 32 KiB flash limit after adding the call lowering.
-Simulator tracing also exposed a byte-to-word address mismatch at
-`ICALL`, incorrect offsets in statically initialized function pointers,
-and a one-page address discrepancy in generated SPI callback and UART
-string references after linking. The AVR replay has yet to complete a bus
-transaction with this image. [Qualification tasks and acceptance checks](../PLAN.md#extend-native-uno-and-nano-bus-firmware-to-both-ack-consumers)
+| Consumer | Flash | Static SRAM including alignment |
+| --- | ---: | ---: |
+| ACK EM BASIC | 31,270 B | 192 B |
+| ACK Pascal | 22,834 B | 176 B |
+
+The named fixtures use the dedicated AVR startup and console runtime.
+General ACK AVR target registration and physical-board qualification are
+separate roadmap items.

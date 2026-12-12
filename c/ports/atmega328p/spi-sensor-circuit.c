@@ -51,7 +51,7 @@ struct spi_target {
     int readable;
 };
 
-static struct spi_target matrix = {_BV(PB2), 0}, adc = {_BV(PB1), 1};
+static struct spi_target matrix = {_BV(PB2), 0}, adc_target = {_BV(PB1), 1};
 
 static void pause_spi(void)
 {
@@ -96,7 +96,7 @@ static int bind_spi(struct crisp_spi_bus *bus, int select, int miso)
 {
     if (!((select == 10 && miso == 127) || (select == 9 && miso == 12)))
         return -1;
-    bus->context = select == 10 ? &matrix : &adc;
+    bus->context = select == 10 ? &matrix : &adc_target;
     bus->transfer = transfer;
     return 0;
 }

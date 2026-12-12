@@ -514,12 +514,14 @@
         "l293d"
       ],
       "languages": [
+        "ack",
         "basic",
         "logo",
-        "cowgol"
+        "cowgol",
+        "pascal"
       ],
       "evidence": "../circuit-platforms.md#named-l293d-on-uno-r3-and-classic-nano",
-      "scope": "ACK EM BASIC and ACK Pascal need an AVR startup/runtime and wired replay."
+      "scope": "Named L293D control on the native 16 MHz ATmega328P."
     },
     {
       "mode": "Native simulator",
@@ -535,12 +537,14 @@
         "ssd1306"
       ],
       "languages": [
+        "ack",
         "basic",
         "logo",
-        "cowgol"
+        "cowgol",
+        "pascal"
       ],
       "evidence": "../atmega328p-spi-sensors.md",
-      "scope": "ACK EM BASIC and ACK Pascal need an AVR startup/runtime and wired replay."
+      "scope": "Native ATmega328P wired simulation on both boards."
     },
     {
       "mode": "Native simulator",
@@ -622,10 +626,33 @@
         "l293d"
       ],
       "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
         "pascal"
       ],
       "evidence": "../stc89-circuit.md",
       "scope": "Named Port 1 GPIO, button debounce, Timer 0 delay and L293D."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2"
+      ],
+      "devices": [
+        "gpio",
+        "l293d"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-v2-circuit.md",
+      "scope": "Native nRF52833 GPIO, button debounce, LED and L293D."
     }
   ]
 }
