@@ -6,8 +6,8 @@ if [ "$#" -ne 1 ]; then
     echo "Usage: $0 OUTPUT_DIRECTORY" >&2
     exit 2
 fi
-if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ]; then
-    echo 'Set ACKDIR, CRISPBASIC, or COWGOL_SOURCE to select at least one toolchain.' >&2
+if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
+    echo 'Set ACKDIR, CRISPBASIC, COWGOL_SOURCE, or LOGOC to select at least one toolchain.' >&2
     exit 2
 fi
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -34,7 +34,7 @@ if [ -n "${ACKDIR:-}" ]; then
     done
 fi
 
-if [ -n "${CRISPBASIC:-}${COWGOL_SOURCE:-}" ]; then
+if [ -n "${CRISPBASIC:-}${COWGOL_SOURCE:-}${LOGOC:-}" ]; then
     sdcc=${SDCC:-sdcc}
     # SDCC links the whole translation unit. Keep the published functions used
     # by these two fixtures so the unrelated devices stay out of 8 KiB flash.
@@ -94,5 +94,27 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
             -D__BYTE_ORDER__=1234 -D__ORDER_BIG_ENDIAN__=4321 -I"$lib/include" \
             program.c sdcc-console.rel gpio-circuit.rel gpio.rel l293d_circuit.rel provider-api.rel \
             -o "$out/cowgol/$program.ihx"
+    done
+fi
+
+if [ -n "${LOGOC:-}" ]; then
+    mkdir -p "$out/logo"
+    compile_sdcc_provider large
+    "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
+        -c "$example/sdcc-console.c"
+    for program in named-button-led l293d; do
+        # SDCC cannot discard the rest of the generated binding at link time.
+        awk '
+            /^to cl(gpio(inputpullup|output|read|write)|buttondebounce|delayms|motor(begin|forward|reverse|coast|brake)) / { keep=1; count++ }
+            keep { print }
+            /^end$/ { keep=0 }
+            END { if (count != 11 || keep) exit 1 }
+        ' "$lib/bindings/circuit/peripherals.lgo" > program.lgo
+        cat "$example/$program.lgo" >> program.lgo
+        "$LOGOC" --target mcs51 program.lgo -o program.c
+        "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
+            --iram-size 256 --xram-size 256 --code-size 8192 \
+            program.c sdcc-console.rel gpio-circuit.rel gpio.rel l293d_circuit.rel \
+            -o "$out/logo/$program.ihx"
     done
 fi

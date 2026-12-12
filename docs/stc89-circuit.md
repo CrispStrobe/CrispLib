@@ -1,6 +1,6 @@
 # Named Circuit GPIO and L293D on STC89C52RC
 
-ACK EM BASIC, CrispBASIC, Cowgol, and ACK Pascal use the same named
+ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal use the same named
 CrispLib GPIO, button, delay, and motor functions on this board. The native [STC89 provider](../c/ports/stc89/gpio-circuit.c)
 uses Port 1 and Timer 0 at 22.1184 MHz. Logical pin numbers 0 through 7
 mean P1.0 through P1.7. Input and input-with-pull-up both release the
@@ -13,18 +13,20 @@ the pin with the chip's internal pull-up.
 ## Build
 
 Choose the toolchains you want to use. `ACKDIR` points to an ACK toolchain
-with the `stc89` platform, `CRISPBASIC` to the CrispBASIC CLI, and
-`COWGOL_SOURCE` to the Cowgol checkout. CrispBASIC and Cowgol also use
-`sdcc` on `PATH` or the executable in `SDCC`.
+with the `stc89` platform, `CRISPBASIC` to the CrispBASIC CLI, `LOGOC`
+to a CrispLogo compiler with the MCS-51 target, and `COWGOL_SOURCE` to the
+Cowgol checkout. CrispBASIC, CrispLogo, and Cowgol also use `sdcc` on
+`PATH` or the executable in `SDCC`.
 
 ```sh
 ACKDIR=/path/to/ack/staging CRISPBASIC=/path/to/crispbasic \
-  COWGOL_SOURCE=/path/to/cowgol sh tools/build-stc89-circuit.sh /tmp/stc89-circuit
+  LOGOC=/path/to/logoc COWGOL_SOURCE=/path/to/cowgol \
+  sh tools/build-stc89-circuit.sh /tmp/stc89-circuit
 ```
 
 Each selected build writes `named-button-led.ihx` and `l293d.ihx`. The
 ACK Pascal images go directly in the output directory. ACK EM BASIC,
-CrispBASIC, and Cowgol use the `ack-basic`, `crispbasic`, and `cowgol`
+CrispBASIC, CrispLogo, and Cowgol use the `ack-basic`, `crispbasic`, `logo`, and `cowgol`
 subdirectories. The [example directory](../examples/circuit/stc89) has
 the source programs for each language.
 
@@ -32,6 +34,7 @@ the source programs for each language.
 | --- | ---: | ---: | --- |
 | ACK EM BASIC | 6,490 B | 6,331 B | ACK `6db2abd2` |
 | CrispBASIC | 7,995 B | 8,153 B | CrispBASIC `ff47fbfb`, SDCC |
+| CrispLogo | 4,587 B | 4,656 B | [CrispLogo `c119fd5`](https://github.com/CrispStrobe/CrispLogo/commit/c119fd5), SDCC 4.2.0 |
 | Cowgol | 7,434 B | 7,942 B | Cowgol `c69bbcdf`, SDCC |
 | ACK Pascal | 6,197 B | 6,084 B | ACK `6db2abd2` |
 
@@ -42,9 +45,9 @@ auxiliary RAM on top of the 256-byte internal RAM. [STC89C52RC specifications](h
 ## Wired simulation
 
 For the button and LED, reuse the [pilot wiring](stc89-button-led.md#wiring).
-A 2 ms press leaves the LED off. With the named API, five polls plus firmware overhead settle within
-29 ms on the four replay images. The LED
-draws 8.871 mA while held and returns to 0 mA after release.
+A 2 ms press leaves the LED off. With the named API, five polls plus firmware
+overhead settle within 29 ms on the five replay images. The LED draws
+8.871 mA while held and returns to 0 mA after release.
 
 For the simulated H-bridge, connect P1.6 to EN1, P1.4 to IN1 and P1.5 to
 IN2. Keep the second channel disabled. The processor's Port 1 starts
@@ -60,7 +63,7 @@ when simulated power is stopped. The program itself also calls
 ```sh
 board=/path/to/bw-board
 emulator=/path/to/emu8051.js
-for variant in . ack-basic crispbasic cowgol; do
+for variant in . ack-basic crispbasic logo cowgol; do
   images="/tmp/stc89-circuit/$variant"
   node examples/circuit/stc89/replay.mjs "$board" "$emulator" \
     "$images/named-button-led.ihx" gpio || exit
@@ -69,13 +72,14 @@ for variant in . ack-basic crispbasic cowgol; do
 done
 ```
 
-The four consumer replays used the STC89 emulator image identified in the
+The five consumer replays used the STC89 emulator image identified in the
 [pilot receipt](stc89-button-led.md#simulator-result). The motor drive
 intervals measured 258–264 ms forward, 269–275 ms reverse, and 125–129 ms
 braking for requested intervals of 250, 260, and 120 ms. These timings
 include the overhead of rearming Timer 0 and calling the named functions.
 
-CrispLogo remains available through the hosted Circuit route. Its current
-compact C89 emitter passes and returns `CValue` structs. SDCC's MCS-51 ABI
-rejects those function signatures. A native route needs lowering that fits
-both the ABI and the STC89C52RC memory budget.
+CrispLogo uses `logoc --target mcs51` with `LOGO_ENABLE_CIRCUIT=ON`.
+Its [MCS-51 language profile](https://github.com/CrispStrobe/CrispLogo/blob/c119fd5/docs/COMPACT-C89.md#mcs-51-firmware)
+uses integer values and procedure-local variables. The [button example](../examples/circuit/stc89/named-button-led.lgo)
+and [L293D example](../examples/circuit/stc89/l293d.lgo) show how to call
+the named APIs, handle return values, and leave the outputs idle.

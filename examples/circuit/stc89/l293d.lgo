@@ -1,0 +1,23 @@
+; SPDX-License-Identifier: MIT
+to run.motor :motor
+  if notequalp (cldelayms 40) 0 [output -1]
+  if notequalp (clmotorforward :motor) 0 [output -1]
+  if notequalp (cldelayms 250) 0 [output -1]
+  if notequalp (clmotorcoast :motor) 0 [output -1]
+  if notequalp (cldelayms 160) 0 [output -1]
+  if notequalp (clmotorreverse :motor) 0 [output -1]
+  if notequalp (cldelayms 260) 0 [output -1]
+  if notequalp (clmotorbrake :motor) 0 [output -1]
+  output (cldelayms 120)
+end
+
+to example
+  localmake "motor (clmotorbegin 6 4 5)
+  if :motor < 0 [stop]
+  localmake "status (run.motor :motor)
+  localmake "idle (clmotorcoast :motor)
+  if :status = 0 [if :idle = 0 [print "MOTOR_OK stop]]
+  print "MOTOR_ERROR
+end
+
+example

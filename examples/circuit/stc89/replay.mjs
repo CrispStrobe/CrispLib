@@ -86,7 +86,7 @@ if (mode === 'motor') {
         previous = next;
     });
     adapter.onSerial(byte => { serial += String.fromCharCode(byte); });
-    for (let ms = 0; ms < 1500 && !/MOTOR (?:OK|ERROR)/.test(serial); ms++) {
+    for (let ms = 0; ms < 1500 && !/MOTOR[ _](?:OK|ERROR)/.test(serial); ms++) {
         run(1);
         const pins = levels();
         if (pins !== phases.at(-1)?.[0]) phases.push([pins, ms]);
@@ -96,7 +96,7 @@ if (mode === 'motor') {
     }
     const result = {phases, fastest, slowest, serial};
     console.log(JSON.stringify(result));
-    assert.match(serial, /MOTOR OK/);
+    assert.match(serial, /MOTOR[ _]OK/);
     const firstCoast = phases.findIndex(([levels]) => levels === 0);
     assert.ok(firstCoast >= 0);
     assert.deepEqual(phases.slice(firstCoast).filter(([levels]) => levels & 4).map(([levels]) => levels), [6, 5, 4]);

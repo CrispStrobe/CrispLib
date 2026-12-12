@@ -95,7 +95,7 @@ Brickwright's **AVR L293D motor control** cards. All five pass the native
 micro:bit V2 GPIO and motor replays as well.
 [L293D functions and examples](docs/circuit-api/l293d.md) · [micro:bit V2 wiring and builds](docs/microbit-v2-circuit.md)
 
-ACK EM BASIC, CrispBASIC, Cowgol, and ACK Pascal pass native STC89C52RC
+ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal pass native STC89C52RC
 GPIO, button, LED, and L293D replays. [STC89 wiring, builds, and memory use](docs/stc89-circuit.md)
 
 The native Pico I²C examples drive the PCF8574, HD44780, DS3231,
@@ -196,10 +196,6 @@ compensation and timed GPIO pulses in all five firmware consumers.
 Build the [standalone Pascal package](reports/2026-12-05/pascal-em44-package.md) with `python3 tools/build-pascal-crc.py standalone.zip`, or build the [C89 provider package](reports/2026-12-05/pascal-em44-c89-package.md) with `python3 tools/build-pascal-crc.py --provider c89 linked.zip`. Both archives include an editable `checksum.p` and a map back to the supplier sources. The second archive also contains the C implementation, Pascal calling adapter and compiler request. Both print `10673` for `123456789` and `14736` after changing the final digit to `8`. Brickwright's [standalone editor integration](https://github.com/CrispStrobe/brickwright/pull/2318) uses the first package. The [C89 editor integration](https://github.com/CrispStrobe/brickwright/pull/2322) uses the second package when the installed ACK compiler advertises EM44 Pascal C provider v1.
 
 List the qualified Pascal routes in stable ID order with `python3 tools/pascal_routes.py`. The [supplier index](abi/pascal-routes.json) identifies the native compiler, both execution hosts and the expected image for each provider. Verify a fresh native build against the index and replay it on both interpreters with `python3 tests/pascal/test-em44-package.py --ack "$ACKDIR" --em-package "$CRISP_EM_PACKAGE"`.
-
-ACK Pascal also has native STC89C52RC examples for Port 1 GPIO, button
-debounce, a digital LED, Timer 0 delay, and L293D motor control.
-[STC89 build and simulator replay](docs/stc89-circuit.md)
 
 ## Licensing
 

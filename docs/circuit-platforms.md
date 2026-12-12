@@ -43,7 +43,7 @@ The separate [STM32 I²C gallery benches](stm32-i2c-peripherals.md) cover HD4478
 | Eater and G-Pascal 65C02 | All five consumers in native ROMs on the W65C22. [VIA guide](w65c22-spi-sensors.md) |
 | STM32F030F4 | All five languages pass native flash replay in the wired simulator. [STM32F030 guide](stm32f030-spi-sensors.md) |
 | STM32G030C6 | All five languages pass native flash replay in the wired simulator through board-specific gallery cards. [STM32G030 guide](stm32g030-circuit.md) |
-| micro:bit and STC89 | All five languages run these peripherals through the Circuit Editor chip picker. Native firmware replay remains open. |
+| micro:bit and STC89 | All five languages run the hosted fixtures through the Circuit Editor chip picker. Native [micro:bit V2](microbit-v2-circuit.md) and [STC89C52RC](stc89-circuit.md) firmware covers the wired button, LED, and L293D benches. |
 | Z80 / CP/M | All five languages pass native replay on the explicit `$40`/`$41` port adapter. [Z80 guide](z80-spi-sensors.md) |
 
 ## Build and replay native L293D firmware
@@ -351,8 +351,8 @@ The third fixture checks BMP280 compensation and servo timing.
 The [ACK Pascal button and LED pilot](stc89-button-led.md) uses the 8051
 native simulator with a 22.1184 MHz crystal and Timer 0. It records button
 voltage, debounce and LED current on the wired board. This uses the
-Turbo51 pin syntax. The [named GPIO and L293D route](stc89-circuit.md) also passes wired
-replay in ACK Pascal. The other four consumers remain open.
+Turbo51 pin syntax. The [named GPIO and L293D route](stc89-circuit.md) passes
+wired native replay in all five consumers on STC89C52RC.
 
 ## Extend coverage
 

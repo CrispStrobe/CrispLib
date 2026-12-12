@@ -109,13 +109,13 @@ The first [ACK Pascal wired pilot](docs/stc89-button-led.md) passed.
 It uses Turbo51 SFR access and Timer 0 to validate the native compiler,
 input pin behavior and LED current. The [named STC89 provider](docs/stc89-circuit.md) now passes
 wired GPIO, button, timing, and L293D replay in ACK Pascal, ACK EM BASIC,
-CrispBASIC, and Cowgol. The ACK Pascal gallery cards are published.
+CrispBASIC, CrispLogo, and Cowgol. The ACK Pascal gallery cards are published.
 
 **Definition of done**
 
 - [x] Build and run native ACK Pascal, ACK EM BASIC, CrispBASIC, and Cowgol firmware within the STC89C52RC flash budget. [Compiler and memory measurements](docs/stc89-circuit.md)
-- [ ] Add MCS-51 lowering for CrispLogo. Compact firmware must pass values without C struct arguments or returns, fit 8 KiB flash and the onboard RAM, and pass both named Circuit replays.
-- [x] For the four qualified consumers, measure button readback, LED current, L293D forward and reverse, coast and brake, enable ordering, and enable falling when simulated power is removed. Reuse these same checks for CrispLogo once its native build fits.
+- [x] Compile CrispLogo with the MCS-51 integer profile and pass both named Circuit replays within the STC89C52RC flash and RAM budgets.
+- [x] For all five consumers, measure button readback, LED current, L293D forward and reverse, coast and brake, enable ordering, and enable falling when simulated power is removed.
 - [ ] The installed Circuit gallery offers the qualified language choices and runs the same images. Update the device pages with the native coverage and any remaining compiler or provider gaps. Keep I²C and SPI as follow-up work after GPIO and timing pass.
 
 These tasks use wired simulation for acceptance. Add physical-board
