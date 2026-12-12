@@ -16,19 +16,13 @@ case "$scenario" in
         sources=$1/snapshot-source
         mkdir -p -- "$sources"
         runtime_define=-DCRISP_MICROBIT_SENSOR_SNAPSHOTS
-        # The two boards share the named sensor program. Configure the
-        # breakout pins and select the ACK fixture console at build time.
-        fixture=$lib/examples/circuit/atmega328p/sensor-snapshots
-        sed 's/scl% = 19: sda% = 18/scl% = 0: sda% = 1/' "$fixture.bas" > "$sources/sensor-snapshots.bas"
-        sed 's/sample.sensors 19 18/sample.sensors 0 1/' "$fixture.lgo" > "$sources/sensor-snapshots.lgo"
-        sed -e 's/const scl := 19/const scl := 0/' -e 's/const sda := 18/const sda := 1/' \
-            "$fixture.cow" > "$sources/sensor-snapshots.cow"
-        sed 's/const scl = 19; sda = 18/const scl = 0; sda = 1/' "$fixture.p" > "$sources/sensor-snapshots.p"
-        sed -e 's/SCL%=19: SDA%=18/SCL%=0: SDA%=1/' \
-            -e 's/PRINT "SENSOR OK"/STATUS%=0: CALL clbsensorreport(STATUS%)/' \
+        "$lib/tools/prepare-i2c-snapshot-sources.sh" "$sources" 0 1
+        # The ACK fixture routes its receipt through the micro:bit UART.
+        sed -e 's/PRINT "SENSOR OK"/STATUS%=0: CALL clbsensorreport(STATUS%)/' \
             -e 's/PRINT "SENSOR ERROR"/STATUS%=1: CALL clbsensorreport(STATUS%)/' \
             -e 's/PRINT "SENSOR FAULT -\([789]\)"/STATUS%=-\1: CALL clbsensorreport(STATUS%)/' \
-            "$fixture-ack.bas" > "$sources/sensor-snapshots-ack.bas"
+            "$sources/sensor-snapshots-ack.bas" > "$sources/sensor-ack.tmp"
+        mv "$sources/sensor-ack.tmp" "$sources/sensor-snapshots-ack.bas"
         ;;
     *)
         echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots]" >&2

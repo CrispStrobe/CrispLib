@@ -327,6 +327,12 @@ button debounce, loaded LED duty and period, and signed motor movement.
 It reboots during forward motion to verify that the enable pull-down
 releases the motor. [Wiring, APIs, build and replay commands](pico-gpio-motor.md)
 
+## Native Z80 sensor snapshots
+
+The 7.3728 MHz Z80/CP/M latch board runs TCS34725, INA219, MPU6050,
+VEML7700, and SGP30 with all five consumers in the wired simulator.
+[Z80 sensor wiring and builds](z80-sensor-snapshots.md)
+
 ## Native Pico sensor snapshots
 
 The five consumers each run the TCS34725, INA219, MPU6050, VEML7700,

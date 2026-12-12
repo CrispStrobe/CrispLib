@@ -175,6 +175,22 @@ passed with the candidate engine.
 
 [Build commands, exact simulator revisions, named APIs and example sources](docs/microbit-v2-sensor-snapshots.md)
 
+#### Qualify the five I²C sensors on Z80 / CP/M
+
+**Scope.** Run the named TCS34725, INA219, MPU6050, VEML7700, and SGP30
+APIs on the 7.3728 MHz latch board from all five languages. Reuse the
+`$40` output latch, `$41` input buffer, and 3.3 V open-drain bus.
+
+**Definition of done**
+
+- [x] Build all five native CP/M programs and document the pin map, sources, and device APIs.
+- [x] Verify two cold boots and four injected faults per language on the wired Z80. Check the sensor bytes, repeated starts, NACK recovery, bus idle levels, and acquisition timing.
+- [ ] Publish the five Circuit gallery cards with schematics and verify their CP/M programs from the browser.
+
+The generic GPIO callbacks produced roughly 0.9 ms clock periods. The
+timed latch transport measured 27.3–46.4 µs on VEML7700 transfers and
+25.631 ms between the SGP30 command and read. [Z80 wiring and replay](docs/z80-sensor-snapshots.md)
+
 #### Qualify native STC89C52RC GPIO and motor control
 
 **Scope.** Provide startup, GPIO and timing on the STC89C52RC CPU simulator

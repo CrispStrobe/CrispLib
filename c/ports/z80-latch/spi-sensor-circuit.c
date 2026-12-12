@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: MIT */
+#include "board.h"
 #include <crisp/i2c_gpio.h>
 #include <crisp/spi_peripherals.h>
 
-#define SCL 14
-#define SDA 15
 #define SPI_CLOCK 8
 #define SPI_MOSI 9
 #define SELECTS_IDLE 12
@@ -11,7 +10,6 @@
 
 extern void crisp_latch_write(int levels);
 extern unsigned crisp_latch_read(void);
-extern void crisp_z80_tick_ms(void);
 extern void crisp_z80_spi_frame(void);
 
 static unsigned latch;
@@ -39,15 +37,6 @@ static unsigned long poll_micros(void *context)
 {
     (void)context;
     return poll_time += 8;
-}
-
-static int wait_ms(void *context, int duration)
-{
-    (void)context;
-    if (duration < 0 || duration > 32767)
-        return -1;
-    while (duration-- > 0) crisp_z80_tick_ms();
-    return 0;
 }
 
 struct target {

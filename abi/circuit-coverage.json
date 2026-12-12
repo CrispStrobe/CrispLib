@@ -721,6 +721,28 @@
       ],
       "evidence": "../microbit-v2-sensor-snapshots.md",
       "scope": "Qualified with the LabWired TIMER correction and bw-board GPIO bridge linked in the guide. Gallery publication pending."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M with port latch"
+      ],
+      "devices": [
+        "tcs34725",
+        "ina219",
+        "mpu6050",
+        "veml7700",
+        "sgp30"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-sensor-snapshots.md",
+      "scope": "Two cold boots and four injected faults per language on the 7.3728 MHz latch board, with measured Standard-mode bus timing."
     }
   ]
 }
