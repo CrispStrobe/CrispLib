@@ -9,7 +9,7 @@ qualification result names all three.
 | Brickwright **Run in Circuit**, wired Uno | CrispBASIC browser interpreter, plus ACK EM BASIC, CrispLogo, Cowgol and ACK Pascal programs compiled to EM44 | The [Circuit qualification matrix](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) covers all five consumers. Device, wire and clock behavior are simulated. |
 | CrispBASIC named board target | Host WebAssembly with target-specific logical GPIO | Useful for checking pin names and scripts. Electrical circuits use Brickwright's Circuit host or a board simulator. [Named board targets](https://github.com/CrispStrobe/crispbasic/blob/main/BOARD-TARGETS.md) |
 | Pico/RP2040 firmware | CrispBASIC and ACK Pascal as flash UF2, and Cowgol as a native SRAM image. | All three L293D examples passed at 3.3 V GPIO logic. All five consumers also passed the [native Pico SPI and I²C device replays](#native-pico-i2c-and-spi). |
-| Uno R3 and classic Nano firmware | CrispBASIC, CrispLogo, and Cowgol linked with AVR GCC for the 16 MHz ATmega328P | All three pass named L293D control, SPI and I²C on both board models. [Native Uno and Nano SPI and I²C](atmega328p-spi-sensors.md) |
+| Uno R3 and classic Nano firmware | Native 16 MHz ATmega328P images for all five languages | All five pass named L293D control. CrispBASIC, CrispLogo, and Cowgol also pass [native SPI and I²C](atmega328p-spi-sensors.md). |
 | Z80 and CP/M | Native .COM images from ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal | All five L293D examples passed wired CPU simulation on a 7.3728 MHz Z80 with a 74HC374 latch at port 0x40. |
 | STM32F030F4 | Native flash images for all five languages | The wired Circuit simulator covers GPIO, button debounce, LED PWM, L293D forward, reverse, coast and brake, and 20 ms servo frames. [STM32F030 guide](stm32f030-gpio-motor.md) |
 | STM32G030C6 | Native flash images for all five languages | The wired Circuit simulator covers GPIO, debounce, LED PWM, L293D, and 20 ms servo frames through board-specific gallery cards. [STM32G030 guide](stm32g030-circuit.md) |
@@ -58,9 +58,10 @@ ground with the controller. [TI L293D datasheet](https://www.ti.com/lit/ds/symli
 Open **Circuit → Examples** in Brickwright and search for **AVR L293D
 motor control**. Choose Arduino Uno R3 or classic Nano in the Chip
 picker. The two boards run the same 16 MHz ATmega328P HEX image.
-CrispBASIC, CrispLogo, and Cowgol have native cards. The ATmega328P
-target startup and runtime needed to link ACK EM BASIC and ACK Pascal
-are pending. Those two can use [Brickwright's wired Uno host route](../PLAN.md#circuit-peripherals-for-the-five-language-consumers).
+CrispBASIC, CrispLogo, and Cowgol have published native cards. ACK EM BASIC
+and ACK Pascal passed the same wired fixture on both boards using named
+CrispLib calls. Those two images build with the ACK qualification runtime.
+[ACK source and reproducible HEX builds](https://github.com/CrispStrobe/ack/tree/5f3747592/plat/atmega328p#wired-l293d-motor-probe)
 
 Connect D9 to EN1 with a 10 kΩ pull-down. Connect D4 and D5 to IN1
 and IN2, and the motor to OUT1 and OUT2. Use a common ground with the
@@ -82,7 +83,10 @@ tools/build-atmega328p-circuit.sh /tmp/avr-l293d l293d
 In the Brickwright checkout, replay the file with the board name.
 The replay checks two cold boots, shaft direction, phase timing,
 enable low during direction changes, and Coast on timer failure.
-Physical testing is pending.
+With pinned bw-board `c35b7c38`, the ACK images measured 250.27–250.29 ms
+forward, 260.27–260.29 ms reverse, and 120.27–120.29 ms braking. The timer
+fault released enable after 8.21 ms in ACK Pascal and 8.22 ms in ACK EM
+BASIC. Physical testing is pending.
 
 ```sh
 node scripts/verify-crisplib-avr-l293d.mjs uno /tmp/avr-l293d/logo.hex

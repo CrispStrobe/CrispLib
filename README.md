@@ -91,7 +91,9 @@ control** or **65C02 L293D motor control** in Brickwright
 **Circuit → Examples**. The device reference links to complete
 programs, native build instructions, and supported board pin maps.
 CrispBASIC, CrispLogo, and Cowgol also run natively on Uno R3 and
-classic Nano through the **AVR L293D motor control** cards.
+classic Nano through the **AVR L293D motor control** cards. ACK EM BASIC
+and ACK Pascal pass native wired replay on the same boards with the
+ACK qualification build.
 [L293D functions and examples](docs/circuit-api/l293d.md)
 
 The native Pico I²C examples drive the PCF8574, HD44780, DS3231,

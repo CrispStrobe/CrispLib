@@ -72,22 +72,19 @@ fixture. Use the existing native CrispBASIC, CrispLogo and Cowgol runs
 as regression baselines. Additional AVR devices and bus peripherals
 can follow this task.
 
-ACK main at `1f67e15f3` has the AVR assembler and machine-code
-generator under `mach/avr`, but no ATmega328P platform under `plat/`.
-Start with an ACK platform description and a minimal linked image that
-sets the reset vector, initializes SP, copies initialized data to SRAM,
-and clears BSS. Prove a tiny UART diagnostic and timed GPIO on the 16 MHz
-simulator. Then bring up the EM22 C runtime and link the existing CrispLib
-AVR transport and provider through each language frontend. Budget the image
-against 32 KiB of flash and 2 KiB of SRAM, accounting for the board's
-bootloader space when producing a flashable upload. Keep the two consumer
-qualifications open until their own native images move the wired motor.
+The ACK qualification build now initializes the ATmega328P stack, data and
+BSS, writes to UART0 and runs the same named L293D program from both ACK
+frontends. The headless test on Uno R3 and classic Nano measured all motor
+phases, enable ordering, and release within 8.23 ms of Timer 1 stopping.
+CrispBASIC, CrispLogo, and Cowgol passed the same test on both boards.
+[ACK sources, flash and SRAM measurements, and replay](https://github.com/CrispStrobe/ack/tree/5f3747592/plat/atmega328p#wired-l293d-motor-probe)
 
 **Definition of done**
 
-- [ ] The same named GPIO and L293D programs build with both ACK consumers into flashable ATmega328P images for the documented 16 MHz board profiles. Record startup, clock, flash and RAM budgets, compiler and provider revisions, and image hashes.
-- [ ] Both consumers on both boards pass headless wired runs. Measure GPIO readback, forward and reverse motion, coast and brake, and enable low during direction changes. Exercise reset and failure cleanup and confirm the motor enable pin returns low.
-- [ ] The assembled Brickwright gallery boots the right image for each board and language. Run the exact native CrispBASIC, CrispLogo and Cowgol regressions on both boards and update the [L293D device page](docs/circuit-api/l293d.md).
+- [x] Compile the named L293D fixture with both ACK consumers into resettable ATmega328P images. Record the compiler and provider revisions, flash and static SRAM, and motor timings on both profiles.
+- [x] Run both ACK consumers and the three existing native consumers on Uno and Nano. Check two cold boots, forward and reverse motion, coast and brake, enable low during direction changes, and Coast on Timer 1 failure.
+- [ ] Publish the qualified Circuit gallery cards and verify the installed package against the checked HEX images and board profiles.
+- [ ] Register the ATmega328P target in the ACK driver and qualify its ordinary BASIC and Pascal runtimes. Add an independent GPIO input/readback program, record the stack budget in both runtimes, and document the board bootloader limits for physical uploads.
 
 #### Qualify native micro:bit GPIO and motor control
 
@@ -221,7 +218,7 @@ device combinations before advertising their native support.
 | --- | --- | --- |
 | Pico/RP2040 and RP2350 | All five consumers qualify native GPIO, button debounce, LED PWM and L293D drive, coast and brake on RP2040. They exercise PCF8574, HD44780, DS3231, MCP4725, AT24C02, BH1750, AS5600, and SSD1306 over I²C, plus MAX7219 and MCP3008 over GPIO SPI. All five also use fixed-point BMP280 compensation and 20 ms servo frames. | Qualify additional devices and RP2350. |
 | Z80/CP/M | All five languages use the named L293D operations through a 74HC374 at port `$40` on a 7.3728 MHz Z80. The `$40` output latch and `$41` input buffer also qualify five mixed SPI/I²C devices. Brickwright Circuit → Examples has five native `.COM` lessons for each bench. | Qualify additional peripherals on this port map. |
-| AVR and Arduino | The wired Uno host matrix is complete. Native CrispBASIC, CrispLogo, and Cowgol pass named L293D control on the Uno R3 and classic Nano with a Circuit gallery chip picker. All three also pass MAX7219, MCP3008, BH1750, AS5600, and SSD1306 in native firmware on both boards. | Complete ACK's ATmega328P startup and runtime, then qualify native ACK EM BASIC and ACK Pascal. Add other AVR profiles where their pin maps and clocks are defined. |
+| AVR and Arduino | The wired Uno host matrix is complete. Native CrispBASIC, CrispLogo, and Cowgol pass named L293D control on the Uno R3 and classic Nano with a Circuit gallery chip picker. All three also pass MAX7219, MCP3008, BH1750, AS5600, and SSD1306 in native firmware on both boards. | Both ACK consumers now pass the named L293D fixture on both boards. Publish their gallery cards, qualify the general compiler target, and add other AVR profiles where their pin maps and clocks are defined. |
 | 6502 and 65C02 | All five consumers run native GPIO, a button, digital LED, LED PWM, and L293D motor control through a 1 MHz W65C22. CrispBASIC, CrispLogo, and Cowgol use Eater $6000. ACK EM BASIC and ACK Pascal use G-Pascal $7FF0. The five named L293D ROMs run from Circuit → Examples and release the bridge on Timer 1 faults. The VIA I²C ROMs exercise PCF8574, HD44780, DS3231, MCP4725, AT24C02, TCS34725, INA219, MPU6050, VEML7700, and SGP30. The VIA also qualifies MAX7219 and MCP3008 over SPI and BH1750, AS5600, and SSD1306 on the same board. Native transfers meet the VEML7700 clock-rate and MCP3008 conversion-time limits in the wired simulator. | Qualify additional memory maps and native timed sensor and actuator workloads. |
 | STM32F030F4 | The Cortex-M0 port uses GPIOA and TIM14 to qualify MAX7219, MCP3008, BH1750, AS5600, and SSD1306 in native firmware from all five consumers. [SPI and I²C](docs/stm32f030-spi-sensors.md) It also qualifies digital GPIO, button debounce, LED PWM, L293D, and servo timing in all five consumers. [GPIO, motor and servo](docs/stm32f030-gpio-motor.md) | Qualify more sensors and physical boards. |
 | STM32G030C6 | Both wired benches run native Cortex-M0+ firmware from all five consumers using the G030 GPIO map and 16 MHz reset clock. [STM32G030 guide](docs/stm32g030-circuit.md) | Qualify more sensors and physical boards. |
