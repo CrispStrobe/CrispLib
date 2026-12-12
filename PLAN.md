@@ -194,6 +194,21 @@ side. Reuse the qualified TIMER1 and open-drain pin provider.
 
 [Wiring, named device APIs, firmware and replay](docs/microbit-v2-i2c-peripherals.md)
 
+#### Qualify the mixed SPI and I²C fixture on micro:bit V2
+
+**Scope.** Run MAX7219, MCP3008, BH1750, AS5600, and SSD1306 on the
+nRF52833 from ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK
+Pascal. Reuse the qualified P0/P1 I²C bus and the existing device APIs.
+Choose an edge-pin map for SPI mode 0 and independent chip selects.
+[Reference fixture and APIs](docs/atmega328p-spi-sensors.md)
+
+**Definition of done**
+
+- [ ] Document GPIO direction, voltage rails, timing, chip select polarity, and the edge pins reserved by the micro:bit board. Build native HEX from each of the five named API examples.
+- [ ] Cold-boot every HEX twice in the wired simulator. Check SPI edges and chip selects, MAX7219 matrix rows, MCP3008 conversion, BH1750 lux, AS5600 angle, and the SSD1306 framebuffer.
+- [ ] Disconnect MISO and hold one I²C line low. Verify the expected failure receipts and successful transfers after the fixture is restored.
+- [ ] Publish five Circuit cards with schematic previews. Open and run each in Chromium, then link the device pages to the exact simulator and firmware evidence.
+
 #### Qualify the five I²C sensors on Z80 / CP/M
 
 **Scope.** Run the named TCS34725, INA219, MPU6050, VEML7700, and SGP30
@@ -353,6 +368,7 @@ device combinations before advertising their native support.
 | STM32G030C6 | Both wired benches run native Cortex-M0+ firmware from all five consumers using the G030 GPIO map and 16 MHz reset clock. [STM32G030 guide](docs/stm32g030-circuit.md) | Qualify more sensors and physical boards. |
 | STM32F030F4 and STM32G030C6 | All five native consumers drive HD44780 via PCF8574, read a separate PCF8574 GPIO expander, and use DS3231, MCP4725 and AT24C02 on a level-shifted I²C bus. [STM32 I²C guide](docs/stm32-i2c-peripherals.md) | Qualify additional I²C sensor types and physical boards. |
 | STM32F030F4 and STM32G030C6 sensor snapshots | All five native consumers read TCS34725, INA219, MPU6050, VEML7700 and SGP30 on PA0/PA1. [STM32 sensor guide](docs/i2c-sensor-snapshots.md#native-stm32-sensor-firmware) | Extend coverage to physically connected sensor breakouts and additional addresses. |
+| micro:bit V2 | All five consumers qualify native GPIO and L293D, five I²C sensors, and five 5 V I²C peripherals through a level shifter. [GPIO and motor](docs/microbit-v2-circuit.md) · [I²C sensors](docs/microbit-v2-sensor-snapshots.md) · [5 V peripherals](docs/microbit-v2-i2c-peripherals.md) | Publish the 5 V gallery and qualify the mixed SPI and I²C fixture. |
 | Other STM32, 8051/STC, ESP8266 and ESP32, nRF51/52, SAMD and newer MCU targets | Logical board profiles and CPU simulators are available on selected targets. | Build hardware bindings for each GPIO/timer implementation, and test transports through named CPU-backed circuits. |
 | 8080, x86, 68k, and other retro or hosted profiles | Platform ports use their own I/O device, bus timing and runtime ABI. | Add a hardware map or a separately named host bridge per deployment. Qualify linked binaries and pin behavior. |
 
