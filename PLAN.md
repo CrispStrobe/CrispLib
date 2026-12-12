@@ -72,6 +72,17 @@ fixture. Use the existing native CrispBASIC, CrispLogo and Cowgol runs
 as regression baselines. Additional AVR devices and bus peripherals
 can follow this task.
 
+ACK main at `1f67e15f3` has the AVR assembler and machine-code
+generator under `mach/avr`, but no ATmega328P platform under `plat/`.
+Start with an ACK platform description and a minimal linked image that
+sets the reset vector, initializes SP, copies initialized data to SRAM,
+and clears BSS. Prove a tiny UART diagnostic and timed GPIO on the 16 MHz
+simulator. Then bring up the EM22 C runtime and link the existing CrispLib
+AVR transport and provider through each language frontend. Budget the image
+against 32 KiB of flash and 2 KiB of SRAM, accounting for the board's
+bootloader space when producing a flashable upload. Keep the two consumer
+qualifications open until their own native images move the wired motor.
+
 **Definition of done**
 
 - [ ] The same named GPIO and L293D programs build with both ACK consumers into flashable ATmega328P images for the documented 16 MHz board profiles. Record startup, clock, flash and RAM budgets, compiler and provider revisions, and image hashes.
