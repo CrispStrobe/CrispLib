@@ -765,6 +765,28 @@
       ],
       "evidence": "../z80-i2c-peripherals.md",
       "scope": "Native CP/M programs on the 7.3728 MHz latch board. Qualified 5 V I²C, whole-string LCD output, DAC voltage, EEPROM write protection, and held-line recovery."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2"
+      ],
+      "devices": [
+        "pcf8574",
+        "hd44780",
+        "ds3231",
+        "mcp4725",
+        "at24c02"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-v2-i2c-peripherals.md",
+      "scope": "Native nRF52833 simulator with bidirectional level translation. The Brickwright candidate passes wired replay. Publication awaits the simulator supplier checks."
     }
   ]
 }

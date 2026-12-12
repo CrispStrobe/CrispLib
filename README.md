@@ -193,6 +193,12 @@ The micro:bit V2 sensor fixture has passed simulator qualification with the
 published LabWired engine and GPIO bridge now pinned on Brickwright main.
 [Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49022417025)
 [micro:bit V2 wiring, named APIs, and firmware](docs/microbit-v2-sensor-snapshots.md)
+
+The micro:bit V2 also runs the PCF8574, HD44780, DS3231, MCP4725,
+and AT24C02 in all five languages through a bidirectional 3.3 V to
+5 V level shifter in the wired simulator.
+[Wiring, device APIs, and qualification](docs/microbit-v2-i2c-peripherals.md)
+
 The Z80/CP/M latch board also runs these five sensors as native programs in
 all five languages. [Z80 sensor wiring, named APIs, and builds](docs/z80-sensor-snapshots.md)
 

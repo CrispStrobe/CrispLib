@@ -177,6 +177,23 @@ passed with the candidate engine.
 
 [Build commands, exact simulator revisions, named APIs and example sources](docs/microbit-v2-sensor-snapshots.md)
 
+#### Qualify five 5 V I²C peripherals on micro:bit V2
+
+**Scope.** Run PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02
+from all five native consumers on the nRF52833. Use P0/P1 on the
+3.3 V side of the bidirectional shifter and the peripherals on its 5 V
+side. Reuse the qualified TIMER1 and open-drain pin provider.
+
+**Definition of done**
+
+- [x] Build all five native firmware variants with named device APIs and whole-string LCD output. Link the pin map, sources and build recipe from the device pages.
+- [x] Verify GPIO feedback through matching shifter channels, including a disconnected-channel case and the existing direct 3.3 V route.
+- [x] Replay two cold boots and held and released SCL/SDA per consumer. Check the two supply domains, ACK/NACK, repeated START, LCD rows, expander LED, clock, DAC voltage, and EEPROM write protection.
+- [x] Open each native card with its schematic in Chromium and verify its serial receipt and device state.
+- [ ] Pass the exact supplier CI, pin the qualified engine in Brickwright, and verify the hosted examples.
+
+[Wiring, named device APIs, firmware and replay](docs/microbit-v2-i2c-peripherals.md)
+
 #### Qualify the five I²C sensors on Z80 / CP/M
 
 **Scope.** Run the named TCS34725, INA219, MPU6050, VEML7700, and SGP30

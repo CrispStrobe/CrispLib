@@ -24,8 +24,19 @@ case "$scenario" in
             "$sources/sensor-snapshots-ack.bas" > "$sources/sensor-ack.tmp"
         mv "$sources/sensor-ack.tmp" "$sources/sensor-snapshots-ack.bas"
         ;;
+    i2c-peripherals)
+        programs=i2c-peripherals
+        sources=$1/peripheral-source
+        runtime_define=-DCRISP_MICROBIT_I2C_PERIPHERALS
+        "$lib/tools/prepare-i2c-peripheral-sources.sh" "$sources" 0 1
+        sed -e 's/PRINT "I2C OK"/STATUS%=0: CALL clbi2creport(STATUS%)/' \
+            -e 's/PRINT "I2C HELD"/STATUS%=2: CALL clbi2creport(STATUS%)/' \
+            -e 's/PRINT "I2C ERROR"/STATUS%=1: CALL clbi2creport(STATUS%)/' \
+            "$sources/i2c-peripherals-ack.bas" > "$sources/peripheral-ack.tmp"
+        mv "$sources/peripheral-ack.tmp" "$sources/i2c-peripherals-ack.bas"
+        ;;
     *)
-        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots]" >&2
+        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals]" >&2
         exit 2
         ;;
 esac
@@ -37,8 +48,14 @@ link_image() {
     source=$1
     output=$2
     shift 2
-    if [ "$scenario" = sensor-snapshots ]; then
-        set -- "$example/sensor-main.c" "$port/i2c-snapshot-circuit.c" "$core/circuit_api.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c" "$@"
+    if [ "$scenario" != gpio-motor ]; then
+        if [ "$scenario" = sensor-snapshots ]; then
+            set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c" "$@"
+        else
+            set -- "$port/i2c-peripheral-circuit.c" "$core/hd44780.c" "$core/pcf8574.c" \
+                "$core/i2c_peripherals.c" "$core/circuit_text.c" "$runtime_define" "$@"
+        fi
+        set -- "$example/sensor-main.c" "$core/circuit_api.c" "$core/i2c_gpio.c" "$@"
         "${ARM_CC:-arm-none-eabi-gcc}" -std=c99 -mcpu=cortex-m4 -mthumb -Os \
             -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -Wall -Wextra \
             -I "$lib/include" -Dmain=crisp_microbit_program -c "$source" -o "$output.o"
@@ -110,13 +127,18 @@ if [ -n "${ACK:-}" ]; then
         "$lib/examples/circuit/stm32f030/ack-boot.s" > ack-boot.s
     "$ack" -m./microbit.descr -c -o ack-boot.o ack-boot.s
     provider_ld=$example/ack-provider.ld
-    if [ "$scenario" = sensor-snapshots ]; then
+    if [ "$scenario" != gpio-motor ]; then
         stm=$lib/examples/circuit/stm32f030
         sed -e 's/0x0800200/0x0000800/g' \
             -e 's/crisp_stm32f030_circuit_init/crisp_microbit_i2c_init/g' "$stm/ack-service.s" > ack-provider.s
         sed 's/crisp_stm32f030_circuit_init/crisp_microbit_i2c_init/g' "$stm/service.c" > sensor-service.c
         provider_ld=$example/sensor-service.ld
-        set -- "$stm/service-entry.S" sensor-service.c "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
+        if [ "$scenario" = sensor-snapshots ]; then
+            set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c"
+        else
+            set -- "$port/i2c-peripheral-circuit.c" "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
+        fi
+        set -- "$stm/service-entry.S" sensor-service.c "$core/i2c_gpio.c" "$@"
     else
         cp "$example/ack-provider.s" ack-provider.s
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
@@ -132,13 +154,27 @@ if [ -n "${ACK:-}" ]; then
         -lgcc -o provider.elf
     "${ARM_OBJCOPY:-arm-none-eabi-objcopy}" -O binary provider.elf provider.bin
 
+    ack_text=
+    if [ "$scenario" = i2c-peripherals ]; then
+        "$ack" -m./microbit.descr -c -I"$lib/include" -o lcd-text.o "$core/circuit_text.c"
+        "$ack" -m./microbit.descr -c -I"$lib/include" -o lcd-basic.o "$lib/bindings/ack/circuit_text_basic.c"
+        ack_text=lcd-text.o
+    fi
     for program in $programs; do
+        basic_text=
+        if [ -n "$ack_text" ]; then basic_text=lcd-basic.o; fi
         "$ack" -m./microbit.descr -c.out -o ack-basic.out "$sources/$program-ack.bas" \
-            basic-runtime.o circuit-basic.o circuit-api.o ack-provider.o
-        "$ack" -m./microbit.descr -c.out -o pascal.out "$sources/$program.p" \
-            pascal-runtime.o circuit-api.o ack-provider.o
+            basic-runtime.o circuit-basic.o circuit-api.o ack-provider.o ${ack_text:+"$ack_text"} ${basic_text:+"$basic_text"}
+        pascal_source=$sources/$program.p
+        if [ "$scenario" = i2c-peripherals ]; then
+            # The ACK image records the Pascal source name for diagnostics.
+            cp "$pascal_source" "$program.p"
+            pascal_source=$program.p
+        fi
+        "$ack" -m./microbit.descr -c.out -o pascal.out "$pascal_source" \
+            pascal-runtime.o circuit-api.o ack-provider.o ${ack_text:+"$ack_text"}
         for language in ack-basic pascal; do
-            if [ "$scenario" = sensor-snapshots ]; then
+            if [ "$scenario" != gpio-motor ]; then
                 end_bss=$("$ack_bin/anm" -n "$language.out" | awk '$NF == "endbss" { print $1 }')
                 if [ -z "$end_bss" ] || [ "$((0x$end_bss))" -gt "$((0x20010000))" ]; then
                     echo "ACK application overlaps the reserved provider RAM" >&2

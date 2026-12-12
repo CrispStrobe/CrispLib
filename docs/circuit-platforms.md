@@ -327,6 +327,13 @@ button debounce, loaded LED duty and period, and signed motor movement.
 It reboots during forward motion to verify that the enable pull-down
 releases the motor. [Wiring, APIs, build and replay commands](pico-gpio-motor.md)
 
+## Native micro:bit V2 5 V I²C peripherals
+
+The nRF52833 uses its P0 and P1 edge pins for open-drain I²C through a
+bidirectional level shifter. All five firmware consumers pass the
+wired simulator checks for the PCF8574, HD44780, DS3231, MCP4725,
+and AT24C02. [Wiring, device APIs, and replay](microbit-v2-i2c-peripherals.md)
+
 ## Native Z80 5 V I²C peripherals
 
 The 7.3728 MHz Z80/CP/M latch board uses a 5 V bus for the PCF8574,
