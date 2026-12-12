@@ -164,7 +164,7 @@ UART. [Nordic TIMER register reference](https://docs.nordicsemi.com/r/bundle/ps_
 - [x] Verify all five gallery cards and UART receipts in Chromium with the qualified candidate engine. Update the device pages and README.
 - [x] Publish the deterministic LabWired build. [LabWired release](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-8a051879)
 - [x] Pass the [bw-board release evidence](https://github.com/CrispStrobe/bw-board/actions/runs/49015803146) and merge both verified pins in Brickwright. [Brickwright main](https://github.com/CrispStrobe/brickwright/commit/6598eb9db643d6d12d286069b63a545b76bd43fe)
-- [ ] Verify the hosted Circuit gallery after the [combined publication run](https://github.com/CrispStrobe/brickwright/actions/runs/49018379208).
+- [ ] Verify the hosted Circuit gallery after the [combined publication run](https://github.com/CrispStrobe/brickwright/actions/runs/49022417025).
 
 The original replay saw a 45.01 ms TCS34725 wait for a requested 180 ms,
 and a false SDA-high event while the GPIO output latch was low. The
@@ -188,7 +188,7 @@ APIs on the 7.3728 MHz latch board from all five languages. Reuse the
 - [x] Build all five native CP/M programs and document the pin map, sources, and device APIs.
 - [x] Verify two cold boots and four injected faults per language on the wired Z80. Check the sensor bytes, repeated starts, NACK recovery, bus idle levels, and acquisition timing.
 - [x] Add all five Circuit gallery cards with schematics to Brickwright main and verify their CP/M programs in Chromium. [Gallery source](https://github.com/CrispStrobe/brickwright/commit/beb1cf35)
-- [ ] Verify the hosted Circuit gallery after the [combined publication run](https://github.com/CrispStrobe/brickwright/actions/runs/49018379208).
+- [ ] Verify the hosted Circuit gallery after the [combined publication run](https://github.com/CrispStrobe/brickwright/actions/runs/49022417025).
 
 The generic GPIO callbacks produced roughly 0.9 ms clock periods. The
 timed latch transport measured 27.3–46.4 µs on VEML7700 transfers and
@@ -206,9 +206,9 @@ output in each language.
 
 - [x] Build all five native CP/M programs from the published sources and pin map.
 - [x] Pass cold boots, NACK and repeated START checks, held and released SCL and SDA, LCD text, expander LED current, clock result, DAC voltage, and EEPROM write protection.
-- [ ] Open the five native programs from Circuit → Examples in Chromium. Check the schematic, LCD text, other device states, and console result.
+- [x] Open the five native programs from Circuit → Examples in Chromium. Check the schematic, LCD text, other device states, and console result. [Brickwright main](https://github.com/CrispStrobe/brickwright/commit/1cbc6ec3a2e77d74a342ea2af184b16de9a935bd)
 - [x] Link the device coverage and source guide from the CrispLib README. [Z80 I²C guide](docs/z80-i2c-peripherals.md)
-- [ ] Record Brickwright source and hosted publication status.
+- [ ] Verify the hosted examples after the [combined publication run](https://github.com/CrispStrobe/brickwright/actions/runs/49022417025).
 
 #### Qualify native STC89C52RC GPIO and motor control
 

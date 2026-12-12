@@ -77,4 +77,4 @@ for **CrispLib Z80 I²C sensor snapshots**. Choose a language, switch to
 **Sim mode**, and open the Controller’s serial console for `SENSOR OK`.
 Chromium verified the schematic and the serial result for all five cards
 from a local Brickwright build. [Gallery source on Brickwright main](https://github.com/CrispStrobe/brickwright/commit/beb1cf35)
-[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49018379208)
+[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49022417025)

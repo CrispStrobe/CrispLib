@@ -191,7 +191,7 @@ The same five sensors run in native simulator firmware on Uno R3 and classic Nan
 in all five languages. [AVR sensor wiring, named APIs, and examples](docs/atmega328p-sensor-snapshots.md)
 The micro:bit V2 sensor fixture has passed simulator qualification with the
 published LabWired engine and GPIO bridge now pinned on Brickwright main.
-[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49018379208)
+[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49022417025)
 [micro:bit V2 wiring, named APIs, and firmware](docs/microbit-v2-sensor-snapshots.md)
 The Z80/CP/M latch board also runs these five sensors as native programs in
 all five languages. [Z80 sensor wiring, named APIs, and builds](docs/z80-sensor-snapshots.md)

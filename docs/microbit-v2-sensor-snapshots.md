@@ -54,7 +54,7 @@ All 30 electrical cases and five Chromium gallery runs passed against
 the published WebAssembly. The provider checks passed and Brickwright main
 pins both providers. Testing covered the Brickwright simulator.
 [Brickwright gallery source](https://github.com/CrispStrobe/brickwright/commit/6598eb9db643d6d12d286069b63a545b76bd43fe) ·
-[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49018379208)
+[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49022417025)
 [LabWired TIMER source](https://github.com/CrispStrobe/labwired-core/commit/8a0518796446d5953e83a28c3a10738c6eacb11b) ·
 [bw-board GPIO release candidate](https://github.com/CrispStrobe/bw-board/commit/bc3681964458d9653661708383f084ba69412a71)
 
