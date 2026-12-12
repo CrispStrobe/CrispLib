@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var motor := ClMotorBegin(6, 4, 5);
+if motor < 0 then ExitWithError(); end if;
+
+if ClDelayMs(40) != 0 or ClMotorForward(motor) != 0 or ClDelayMs(250) != 0 or
+   ClMotorCoast(motor) != 0 or ClDelayMs(160) != 0 or ClMotorReverse(motor) != 0 or
+   ClDelayMs(260) != 0 or ClMotorBrake(motor) != 0 or ClDelayMs(120) != 0 then
+    var cancelled := ClMotorCoast(motor);
+    ExitWithError();
+end if;
+var idle := ClMotorCoast(motor);
+bw_print_text("MOTOR OK");

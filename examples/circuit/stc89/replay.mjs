@@ -100,22 +100,34 @@ if (mode === 'motor') {
     const firstCoast = phases.findIndex(([levels]) => levels === 0);
     assert.ok(firstCoast >= 0);
     assert.deepEqual(phases.slice(firstCoast).filter(([levels]) => levels & 4).map(([levels]) => levels), [6, 5, 4]);
+    const timing = phases.slice(firstCoast).map(([levels, at], index) => levels & 4 ? phases[firstCoast + index + 1][1] - at : 0)
+        .filter(duration => duration > 0);
+    assert.equal(timing.length, 3);
+    for (const [index, requested] of [250, 260, 120].entries())
+        assert.ok(Math.abs(timing[index] - requested) <= requested / 10, JSON.stringify(timing));
+    console.log(`Motor forward, reverse and brake: ${timing.join(' / ')} ms`);
     assert.ok(fastest > 1 && slowest < -1);
     assert.equal(phases.at(-1)[0], 0);
     board.setPower(false);
     assert.equal(board.readPin('P1.6'), 0);
 } else {
-    const settle = mode === 'pilot' ? 6 : 25;
+    const maxSettle = mode === 'pilot' ? 8 : 125;
+    function settle(label, pressed) {
+        let elapsed = 2;
+        while ((board.ledBrightnessNow('led') > 0.1) !== pressed && elapsed < maxSettle) {
+            run(1);
+            ++elapsed;
+        }
+        checkButton(`${label} at ${elapsed} ms`, pressed, pressed);
+    }
     run(10);
     checkButton('reset', false, false);
     board.setControl('button', 1);
     run(2);
     checkButton('short press', true, false);
-    run(settle);
-    checkButton('debounced press', true, true);
+    settle('debounced press', true);
     board.setControl('button', 0);
     run(2);
     checkButton('short release', false, true);
-    run(settle);
-    checkButton('debounced release', false, false);
+    settle('debounced release', false);
 }

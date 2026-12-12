@@ -1,5 +1,12 @@
 /* SPDX-License-Identifier: MIT */
+#ifdef __SDCC_mcs51
+#include <8052.h>
+#define SETB(bit) ((bit) = 1)
+#define CLRB(bit) ((bit) = 0)
+#define GETB(bit) (bit)
+#else
 #include <stc89.h>
+#endif
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
 #include <crisp/l293d_circuit.h>

@@ -95,6 +95,9 @@ Brickwright's **AVR L293D motor control** cards. All five pass the native
 micro:bit V2 GPIO and motor replays as well.
 [L293D functions and examples](docs/circuit-api/l293d.md) · [micro:bit V2 wiring and builds](docs/microbit-v2-circuit.md)
 
+ACK EM BASIC, CrispBASIC, Cowgol, and ACK Pascal pass native STC89C52RC
+GPIO, button, LED, and L293D replays. [STC89 wiring, builds, and memory use](docs/stc89-circuit.md)
+
 The native Pico I²C examples drive the PCF8574, HD44780, DS3231,
 MCP4725, and AT24C02 in a wired simulation. ACK EM BASIC, CrispBASIC,
 CrispLogo, Cowgol, and ACK Pascal all compile to Pico UF2 and pass the

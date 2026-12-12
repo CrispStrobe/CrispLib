@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClGpioInputPullup(0) != 0 or ClGpioOutput(7) != 0 then
+    ExitWithError();
+end if;
+var state: int16 := 0;
+var idle := ClGpioWrite(7, 1);
+loop
+    var level := ClGpioRead(0);
+    if level < 0 then break; end if;
+    state := ClButtonDebounce(state, 1 - level, 5);
+    if state < 0 then break; end if;
+    if ClGpioWrite(7, 1 - (state & 1)) != 0 or ClDelayMs(1) != 0 then break; end if;
+end loop;
+idle := ClGpioWrite(7, 1);
