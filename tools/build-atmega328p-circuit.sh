@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [spi-sensors|l293d]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [spi-sensors|i2c-peripherals|l293d]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -27,6 +27,10 @@ case "$scenario" in
         set -- -DCRISP_I2C_DISPLAY_SENSORS_ONLY "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" \
             "$core/spi_peripherals.c" "$core/circuit_devices.c"
         ;;
+    i2c-peripherals)
+        set -- -DCRISP_LCD20_EXAMPLE "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" \
+            "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
+        ;;
     l293d)
         set -- -DCRISP_L293D_PIN_FIRST=2 -DCRISP_L293D_PIN_LAST=19 \
             "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
@@ -47,16 +51,21 @@ languages=crispbasic
     --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "crispbasic.c"
 if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
-    "$LOGOC" --target c89 "$examples/$scenario.lgo" -o "logo.c"
+    if [ "$scenario" = i2c-peripherals ]; then
+        cat "$lib/bindings/circuit/peripherals.lgo" "$examples/$scenario.lgo" > logo.lgo
+        "$LOGOC" --target c89 logo.lgo -o logo.c
+    else
+        "$LOGOC" --target c89 "$examples/$scenario.lgo" -o "logo.c"
+    fi
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
-        --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o "cowgol.c"
+        --ram-size 1024 --emit c -I "$lib/bindings/circuit" -I "$lib/bindings/cowgol/cgen" -o "cowgol.c"
 fi
 
 for language in $languages; do
     "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections \
         -I"$lib" -I"$lib/include" -Dmain=crisp_avr_program -c "$language.c" -o "$language.o"
     "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections -Wl,--gc-sections \
-        -I"$lib/include" "$language.o" "$examples/main.c" "$core/circuit_api.c" "$@" -o "$out/$language.elf"
+        -I"$lib/include" "$language.o" "$examples/main.c" "$core/circuit_api.c" "$core/circuit_text.c" "$@" -o "$out/$language.elf"
     "$objcopy" -O ihex -R .eeprom "$out/$language.elf" "$out/$language.hex"
 done

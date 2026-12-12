@@ -549,6 +549,29 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "pcf8574",
+        "hd44780",
+        "ds3231",
+        "mcp4725",
+        "at24c02"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../atmega328p-i2c-peripherals.md",
+      "scope": "HD44780 16×2 with a PCF8574 backpack and four I²C device APIs on the native ATmega328P fixture."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "G-Pascal 65C02 with W65C22"
       ],
       "devices": [

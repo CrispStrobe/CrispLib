@@ -4,10 +4,17 @@
 
 extern int crisp_atmega328p_circuit_init(void);
 extern int crisp_avr_program(void);
+#ifdef CRISP_LCD20_EXAMPLE
+extern int crisp_atmega328p_console_put(int octet);
+#endif
 
 static int write_byte(char ch, FILE *stream)
 {
     (void)stream;
+#ifdef CRISP_LCD20_EXAMPLE
+    if (crisp_atmega328p_console_put((unsigned char)ch))
+        return 0;
+#endif
     while (!(UCSR0A & _BV(UDRE0))) {}
     UDR0 = ch;
     return 0;

@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+include "lcd-text.coh";
+
+sub Check(actual: int16, expected: int16) is
+    if actual != expected then
+        bw_print_text("I2C ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+var status := ClPcf8574Write(19, 18, 32, 251);
+if status == -2 then
+    Check(ClDelayMs(5), 0);
+    status := ClPcf8574Write(19, 18, 32, 251);
+end if;
+if status == -2 then
+    bw_print_text("I2C HELD");
+    Exit();
+end if;
+Check(status, 0);
+Check(ClPcf8574Read(19, 18, 32), 251);
+Check(ClPcf8574Read(19, 18, 33), -3);
+Check(ClLcd16Begin(19, 18, 39, 1), 0);
+Check(ClLcd16Clear(), 0);
+Check(ClLcd16Cursor(0, 0), 0);
+Check(ClLcd16Text("CRISP"), 0);
+Check(ClLcd16Cursor(2, 1), 0);
+Check(ClLcd16Text("OK"), 0);
+Check(ClRtcSetSecond(19, 18, 12), 0);
+Check(ClRtcReadClock(19, 18), 0);
+Check(ClRtcSecond(), 12);
+Check(ClRtcTemperatureCode(19, 18), 471);
+Check(ClDacWrite(19, 18, 97, 3072), 0);
+Check(ClDacRead(19, 18, 97), 3072);
+Check(ClEepromWriteByte(19, 18, 80, 255, 195), 0);
+Check(ClEepromReadByte(19, 18, 80, 255), 195);
+Check(ClEepromWriteByte(19, 18, 81, 255, 166), 0);
+Check(ClEepromReadByte(19, 18, 81, 255), 255);
+bw_print_text("I2C OK");

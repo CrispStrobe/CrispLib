@@ -1,0 +1,35 @@
+; SPDX-License-Identifier: MIT
+to example
+  make "status (clpcf8574write 19 18 32 251)
+  if equalp :status -2 [
+    if notequalp (cldelayms 5) 0 [print "I2C-ERROR stop]
+    make "status (clpcf8574write 19 18 32 251)
+  ]
+  if equalp :status -2 [print "I2C-HELD stop]
+  if notequalp :status 0 [print "I2C-ERROR stop]
+  if notequalp (clpcf8574read 19 18 32) 251 [print "I2C-ERROR stop]
+  if notequalp (clpcf8574read 19 18 33) -3 [print "I2C-ERROR stop]
+  if notequalp (cllcd16begin 19 18 39 1) 0 [print "I2C-ERROR stop]
+  if notequalp (cllcd16clear) 0 [print "I2C-ERROR stop]
+  if notequalp (cllcd16cursor 0 0) 0 [print "I2C-ERROR stop]
+  if notequalp (cllcdcapture) 0 [print "I2C-ERROR stop]
+  print "CRISP
+  if notequalp (cllcdrestore) 0 [print "I2C-ERROR stop]
+  if notequalp (cllcd16cursor 2 1) 0 [print "I2C-ERROR stop]
+  if notequalp (cllcdcapture) 0 [print "I2C-ERROR stop]
+  print "OK
+  if notequalp (cllcdrestore) 0 [print "I2C-ERROR stop]
+  if notequalp (clrtcsetsecond 19 18 12) 0 [print "I2C-ERROR stop]
+  if notequalp (clrtcreadclock 19 18) 0 [print "I2C-ERROR stop]
+  if notequalp (clrtcsecond) 12 [print "I2C-ERROR stop]
+  if notequalp (clrtctemperaturecode 19 18) 471 [print "I2C-ERROR stop]
+  if notequalp (cldacwrite 19 18 97 3072) 0 [print "I2C-ERROR stop]
+  if notequalp (cldacread 19 18 97) 3072 [print "I2C-ERROR stop]
+  if notequalp (cleepromwritebyte 19 18 80 255 195) 0 [print "I2C-ERROR stop]
+  if notequalp (cleepromreadbyte 19 18 80 255) 195 [print "I2C-ERROR stop]
+  if notequalp (cleepromwritebyte 19 18 81 255 166) 0 [print "I2C-ERROR stop]
+  if notequalp (cleepromreadbyte 19 18 81 255) 255 [print "I2C-ERROR stop]
+  print "I2C-OK
+end
+
+example

@@ -102,6 +102,8 @@ The native Pico I²C examples drive the PCF8574, HD44780, DS3231,
 MCP4725, and AT24C02 in a wired simulation. ACK EM BASIC, CrispBASIC,
 CrispLogo, Cowgol, and ACK Pascal all compile to Pico UF2 and pass the
 same replay. [Pico wiring, API, and firmware builds](docs/pico-i2c.md)
+The same five devices run as native ATmega328P firmware on Uno R3 and
+classic Nano in all five languages. [AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)
 
 A second native Pico example adds MAX7219, MCP3008, BH1750, AS5600,
 and SSD1306. The same five firmware consumers pass the wired replay.
