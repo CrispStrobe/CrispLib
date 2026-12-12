@@ -162,7 +162,7 @@ UART. [Nordic TIMER register reference](https://docs.nordicsemi.com/r/bundle/ps_
 - [x] Qualify TIMER1 against board time and GPIO direction and latch publication at SDA ACK transitions. Use the same stepping path in the CLI and the Circuits Editor.
 - [x] Pass two cold boots and four sensor fault cases per language. Check all five wire responses, acquisition waits, clock periods, NACK cache clearing, and high-impedance idle lines.
 - [x] Verify all five gallery cards and UART receipts in Chromium with the qualified candidate engine. Update the device pages and README.
-- [ ] Publish the [deterministic LabWired build](https://github.com/CrispStrobe/bw-board/actions/runs/49010766612) and pass [bw-board release evidence](https://github.com/CrispStrobe/bw-board/actions/runs/49010766480). Pin both artifacts in Brickwright and verify its published Circuit gallery.
+- [ ] Publish the [deterministic LabWired build](https://github.com/CrispStrobe/bw-board/actions/runs/49010766612) and pass [bw-board release evidence](https://github.com/CrispStrobe/bw-board/actions/runs/49010766480). Pin both artifacts in Brickwright and verify its published Circuit gallery. [Brickwright gallery PR](https://github.com/CrispStrobe/brickwright/pull/2712)
 
 The original replay saw a 45.01 ms TCS34725 wait for a requested 180 ms,
 and a false SDA-high event while the GPIO output latch was low. The
