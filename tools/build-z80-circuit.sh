@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|sensor-snapshots OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
@@ -15,7 +15,7 @@ examples=$lib/examples/circuit/z80-spi
 port=$lib/c/ports/z80-latch
 core=$lib/c/core
 scenario=$1
-case "$scenario" in spi-sensors|sensor-snapshots) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
+case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
 mkdir -p "$2"
 cd "$2"
 out=$(pwd)
@@ -35,29 +35,49 @@ if [ "$scenario" = sensor-snapshots ]; then
         "$sources/$scenario.cow" > snapshots.cow
     mv snapshots.cow "$sources/$scenario.cow"
 
+    names='tcs34725|ina219|mpu6050|veml7700|sgp30'
+    count=26
+    logo_source=$examples/$scenario.lgo
+    report=$examples/sensor-report.c
+elif [ "$scenario" = i2c-peripherals ]; then
+    sources=$out/peripheral-source
+    "$lib/tools/prepare-z80-i2c-sources.sh" "$sources"
+    names='(pcf8574(read|write)|delayms|lcd16(begin|clear|cursor|put)|lcd(capture|restore)|rtc(setsecond|readclock|second|temperaturecode)|dac(write|read)|eeprom(writebyte|readbyte))[(]'
+    count=17
+    logo_source=$sources/$scenario.lgo
+    report=$examples/peripheral-console.c
+    sed '/^int cloledtext(/,$d' "$core/circuit_text.c" > circuit_text.c
+    sed '/^void clboledtext(/,$d' "$lib/bindings/ack/circuit_text_basic.c" > circuit_text_basic.c
+fi
+
+if [ "$scenario" != spi-sensors ]; then
     # Keep only this fixture family when linking with ACK's whole-object linker.
     for source in "$core/circuit_api.c" "$lib/bindings/ack/circuit_basic.c"; do
-        awk '
+        awk -v names="$names" -v expected="$count" '
             /^#include/ { print }
-            /^(int|void) clb?(tcs34725|ina219|mpu6050|veml7700|sgp30)/ { keep=1; count++ }
+            $0 ~ ("^(int|void) clb?(" names ")") { keep=1; count++ }
             keep { print }
             /^}/ { keep=0 }
-            END { if (count != 26 || keep) exit 1 }
+            END { if (count != expected || keep) exit 1 }
         ' "$source" > "${source##*/}"
     done
     # Retain exactly the public Logo procedures this CP/M lesson calls.
     awk '
         NR == FNR {
             for (i = 1; i < NF; i++) {
-                if ($i ~ /^\(cl[a-z0-9]+$/) used[substr($i, 2)] = 1
+                if ($i ~ /^\(cl[a-z0-9]+\)?$/) {
+                    name = substr($i, 2)
+                    sub(/\)$/, "", name)
+                    used[name] = 1
+                }
             }
             next
         }
         /^to / { keep=($2 in used) }
         keep { print }
         /^end$/ && keep { print ""; keep=0 }
-    ' "$examples/$scenario.lgo" "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
-    cat "$examples/$scenario.lgo" >> logo.lgo
+    ' "$logo_source" "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
+    cat "$logo_source" >> logo.lgo
 fi
 
 cpm_circuit() {
@@ -65,6 +85,11 @@ cpm_circuit() {
         spi-sensors)
             set -- -DCRISP_I2C_DISPLAY_SENSORS_ONLY "$@" "$port/spi-sensor-circuit.c" \
                 "$port/spi-i80.s" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
+            ;;
+        i2c-peripherals)
+            set -- "$@" "$port/i2c-peripheral-circuit.c" "$port/i2c-i80.s" \
+                "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c" \
+                "$work/circuit_api.c" "$work/circuit_text.c"
             ;;
         sensor-snapshots)
             set -- "$@" "$port/i2c-snapshot-circuit.c" "$port/i2c-i80.s" "$core/i2c_sensors.c" "$work/circuit_api.c"
@@ -74,9 +99,17 @@ cpm_circuit() {
         "$@" "$port/i80.s"
 }
 
-if [ "$scenario" = sensor-snapshots ]; then
-    cpm_circuit -.bas "$sources/$scenario-ack.bas" "$work/circuit_basic.c" -o "$out/ack-basic.com"
-    cpm_circuit -.p "$sources/$scenario.p" "$examples/sensor-report.c" -o "$out/pascal.com"
+if [ "$scenario" != spi-sensors ]; then
+    set --
+    if [ "$scenario" = i2c-peripherals ]; then
+        set -- "$work/circuit_text_basic.c" -I"$lib/bindings/ack"
+    fi
+    cpm_circuit -.bas "$sources/$scenario-ack.bas" "$work/circuit_basic.c" "$@" -o "$out/ack-basic.com"
+    set --
+    if [ "$scenario" = i2c-peripherals ]; then
+        set -- "$examples/pascal-array.c"
+    fi
+    cpm_circuit -.p "$sources/$scenario.p" "$report" "$@" -o "$out/pascal.com"
     "$CRISPBASIC" compile "$sources/$scenario.bas" --target cpm8080 --allow-crisplib-circuit \
         --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
     "$LOGOC" --target c89 logo.lgo -o logo.c
@@ -99,6 +132,13 @@ python3 "$COWGOL_SOURCE/scripts/build-em.py" --model em22 --target cpm --ack "$A
 
 cd "$work"
 for consumer in crispbasic logo; do
+    set --
+    if [ "$consumer:$scenario" = logo:i2c-peripherals ]; then
+        set -- -Dfputs=crisp_logo_fputs -Dfputc=crisp_logo_fputc
+        # The console interposer itself calls ACK's original stdio functions.
+        "$ACK" -mcpm -O -ansi -c "$report" -o peripheral-console.o
+        set -- "$@" peripheral-console.o
+    fi
     "$ACK" -mcpm -O -ansi -Dmain=crisp_program_main -I"$lib" -I"$lib/include" \
-        "$consumer.c" "$examples/cpm-example-stack.s" provider/*.o -o "$out/$consumer.com"
+        "$consumer.c" "$@" "$examples/cpm-example-stack.s" provider/*.o -o "$out/$consumer.com"
 done

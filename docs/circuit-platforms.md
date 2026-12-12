@@ -327,6 +327,13 @@ button debounce, loaded LED duty and period, and signed motor movement.
 It reboots during forward motion to verify that the enable pull-down
 releases the motor. [Wiring, APIs, build and replay commands](pico-gpio-motor.md)
 
+## Native Z80 5 V I²C peripherals
+
+The 7.3728 MHz Z80/CP/M latch board uses a 5 V bus for the PCF8574,
+HD44780 16×2, DS3231, MCP4725, and AT24C02. All five consumers run
+the named APIs in the wired simulator, including whole-string LCD text
+and EEPROM write protection. [Wiring, device APIs, and replay](z80-i2c-peripherals.md)
+
 ## Native Z80 sensor snapshots
 
 The 7.3728 MHz Z80/CP/M latch board runs TCS34725, INA219, MPU6050,

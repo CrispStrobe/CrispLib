@@ -194,6 +194,22 @@ The generic GPIO callbacks produced roughly 0.9 ms clock periods. The
 timed latch transport measured 27.3–46.4 µs on VEML7700 transfers and
 25.631 ms between the SGP30 command and read. [Z80 wiring and replay](docs/z80-sensor-snapshots.md)
 
+#### Qualify five 5 V I²C peripherals on Z80 / CP/M
+
+**Scope.** Run the PCF8574 GPIO expander, HD44780 16×2 display, DS3231,
+MCP4725, and AT24C02 on the 7.3728 MHz latch board. Reuse its timed
+`$40` output and `$41` readback transport with 5 V pull-ups. Use the
+public device APIs in all five consumers and document whole-string LCD
+output in each language.
+
+**Definition of done**
+
+- [x] Build all five native CP/M programs from the published sources and pin map.
+- [x] Pass cold boots, NACK and repeated START checks, held and released SCL and SDA, LCD text, expander LED current, clock result, DAC voltage, and EEPROM write protection.
+- [ ] Open the five native programs from Circuit → Examples in Chromium. Check the schematic, LCD text, other device states, and console result.
+- [x] Link the device coverage and source guide from the CrispLib README. [Z80 I²C guide](docs/z80-i2c-peripherals.md)
+- [ ] Record Brickwright source and hosted publication status.
+
 #### Qualify native STC89C52RC GPIO and motor control
 
 **Scope.** Provide startup, GPIO and timing on the STC89C52RC CPU simulator

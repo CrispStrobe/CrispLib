@@ -147,6 +147,10 @@ programs from all five languages. Open **Circuit → Examples** and search
 for **CrispLib Z80**.
 [Z80 port wiring, sources, and simulator replay](docs/z80-spi-sensors.md)
 
+The Z80/CP/M latch board also runs PCF8574 GPIO, HD44780 16×2 text,
+DS3231 clock, MCP4725 DAC, and AT24C02 EEPROM in all five languages.
+[Z80 5 V I²C wiring, named APIs, and build commands](docs/z80-i2c-peripherals.md)
+
 STM32F030F4 runs the five devices as native Cortex-M0 firmware from all five
 languages in the wired simulator. Search **CrispLib STM32** in **Circuit → Examples**.
 [STM32F030 wiring, source, API, and firmware builds](docs/stm32f030-spi-sensors.md)
