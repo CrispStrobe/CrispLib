@@ -720,7 +720,7 @@
         "pascal"
       ],
       "evidence": "../microbit-v2-sensor-snapshots.md",
-      "scope": "Qualified with the LabWired TIMER correction and bw-board GPIO bridge linked in the guide. Gallery publication pending."
+      "scope": "Qualified with the published LabWired TIMER correction and bw-board GPIO bridge. The gallery and both pins are on Brickwright main."
     },
     {
       "mode": "Native simulator",
