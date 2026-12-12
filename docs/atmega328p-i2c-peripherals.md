@@ -1,6 +1,6 @@
 # I²C peripherals on the Uno R3 and classic Nano
 
-Open **Circuit → Examples** in Brickwright and search for **CrispLib AVR I²C peripherals**. Choose a language and select **Arduino Uno** or **Arduino Nano** in the chip picker. Switch to **Sim**. The gallery cards are included in [Brickwright PR #2695](https://github.com/CrispStrobe/brickwright/pull/2695).
+Open **Circuit → Examples** in Brickwright and search for **CrispLib AVR I²C peripherals**. Choose a language and select **Arduino Uno** or **Arduino Nano** in the chip picker. Switch to **Sim**. The gallery cards landed in Brickwright main with [PR #2695](https://github.com/CrispStrobe/brickwright/pull/2695).
 
 The same 16 MHz ATmega328P HEX file runs on both simulated boards. The fixture uses A5 for SCL and A4 for SDA, with one 4.7 kΩ pull-up to 5 V per line and common ground. The CrispLib digital pin numbers for A5 and A4 are 19 and 18. The adapter reserves Timer 1 for bus timing and uses UART0 at 9600 baud for its completion message.
 
@@ -49,3 +49,5 @@ STARTs. The DAC measured 3.747 V. The held-wire cases reported an error
 within 16.9 ms and left both pins as inputs. Releasing the held wire at
 3 ms let the retry start its first bus transaction between 6.24 and
 7.50 ms. The tests used bw-board `9b1c1a10` and bw-circuit-ui `fa1266`.
+
+[Brickwright replay results and firmware hashes](https://github.com/CrispStrobe/brickwright/blob/50d403cd0a310871b2f4db7cb9230e2477d78b0c/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-atmega328p-5-v-i%C2%B2c-peripherals)

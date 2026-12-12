@@ -114,7 +114,8 @@ named device APIs.
 - [x] Build standalone HEX images in all five languages and use whole-string LCD output. Document the 5 V pull-ups, addresses, timer reservation, and fixture runtime.
 - [x] Replay two cold boots per language and board. Check the LCD rows, expander LED, clock, DAC voltage, protected EEPROM, NACK, repeated START, and timeout and recovery for each held wire.
 - [x] Qualify the five Circuit gallery cards with schematic previews and the Uno/Nano picker in Chromium.
-- [ ] Publish with the existing supplier-gated gallery batch.
+- [x] Merge the cards into Brickwright main after the pinned bw-board CI passes. [Brickwright release PR](https://github.com/CrispStrobe/brickwright/pull/2695)
+- [ ] Verify the published Brickwright build.
 
 [Wiring, device APIs, firmware and replay](docs/atmega328p-i2c-peripherals.md)
 
