@@ -5,29 +5,71 @@ set -eu
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 example=$lib/examples/circuit/microbit-v2
 mkdir -p -- "$1"
+scenario=${2:-gpio-motor}
+programs="button-led l293d"
+sources=$example
+runtime_define=
+case "$scenario" in
+    gpio-motor) ;;
+    sensor-snapshots)
+        programs=sensor-snapshots
+        sources=$1/snapshot-source
+        mkdir -p -- "$sources"
+        runtime_define=-DCRISP_MICROBIT_SENSOR_SNAPSHOTS
+        # The two boards share the named sensor program. Configure the
+        # breakout pins and select the ACK fixture console at build time.
+        fixture=$lib/examples/circuit/atmega328p/sensor-snapshots
+        sed 's/scl% = 19: sda% = 18/scl% = 0: sda% = 1/' "$fixture.bas" > "$sources/sensor-snapshots.bas"
+        sed 's/sample.sensors 19 18/sample.sensors 0 1/' "$fixture.lgo" > "$sources/sensor-snapshots.lgo"
+        sed -e 's/const scl := 19/const scl := 0/' -e 's/const sda := 18/const sda := 1/' \
+            "$fixture.cow" > "$sources/sensor-snapshots.cow"
+        sed 's/const scl = 19; sda = 18/const scl = 0; sda = 1/' "$fixture.p" > "$sources/sensor-snapshots.p"
+        sed -e 's/SCL%=19: SDA%=18/SCL%=0: SDA%=1/' \
+            -e 's/PRINT "SENSOR OK"/STATUS%=0: CALL clbsensorreport(STATUS%)/' \
+            -e 's/PRINT "SENSOR ERROR"/STATUS%=1: CALL clbsensorreport(STATUS%)/' \
+            -e 's/PRINT "SENSOR FAULT -\([789]\)"/STATUS%=-\1: CALL clbsensorreport(STATUS%)/' \
+            "$fixture-ack.bas" > "$sources/sensor-snapshots-ack.bas"
+        ;;
+    *)
+        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots]" >&2
+        exit 2
+        ;;
+esac
+sources=$(CDPATH= cd -- "$sources" && pwd)
+port=$lib/c/ports/microbit-v2
+core=$lib/c/core
 
 link_image() {
     source=$1
     output=$2
     shift 2
+    if [ "$scenario" = sensor-snapshots ]; then
+        set -- "$example/sensor-main.c" "$port/i2c-snapshot-circuit.c" "$core/circuit_api.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c" "$@"
+        "${ARM_CC:-arm-none-eabi-gcc}" -std=c99 -mcpu=cortex-m4 -mthumb -Os \
+            -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -Wall -Wextra \
+            -I "$lib/include" -Dmain=crisp_microbit_program -c "$source" -o "$output.o"
+        source=$output.o
+    else
+        set -- "$port/gpio-circuit.c" "$core/circuit_api.c" "$core/gpio.c" "$core/l293d_circuit.c" "$@"
+    fi
     "${ARM_CC:-arm-none-eabi-gcc}" -std=c99 -mcpu=cortex-m4 -mthumb -Os \
         -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -Wall -Wextra \
         -Wl,--gc-sections -T "$example/flash.ld" -I "$lib/include" \
-        "$example/startup.c" "$source" "$lib/c/ports/microbit-v2/gpio-circuit.c" \
-        "$lib/c/core/circuit_api.c" "$lib/c/core/gpio.c" "$lib/c/core/l293d_circuit.c" \
-        "$@" -lgcc -o "$output.elf"
+        "$example/startup.c" "$source" "$@" -lgcc -o "$output.elf"
     "${ARM_OBJCOPY:-arm-none-eabi-objcopy}" -O ihex "$output.elf" "$output.hex"
 }
 
-for program in button-led l293d; do
-    link_image "$example/$program.c" "$1/$program" -nostdlib -Werror
-done
+if [ "$scenario" = gpio-motor ]; then
+    for program in $programs; do
+        link_image "$example/$program.c" "$1/$program" -nostdlib -Werror
+    done
+fi
 
 if [ -n "${CRISPBASIC:-}" ]; then
     mkdir -p -- "$1/crispbasic"
-    for program in button-led l293d; do
+    for program in $programs; do
         output=$1/crispbasic/$program
-        "$CRISPBASIC" compile "$example/$program.bas" --target native --numeric-profile portable-integer \
+        "$CRISPBASIC" compile "$sources/$program.bas" --target native --numeric-profile portable-integer \
             --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" \
             --emit-c -o "$output.c"
         link_image "$output.c" "$output" -nostartfiles --specs=nano.specs --specs=nosys.specs
@@ -36,9 +78,9 @@ fi
 
 if [ -n "${LOGOC:-}" ]; then
     mkdir -p -- "$1/logo"
-    for program in button-led l293d; do
+    for program in $programs; do
         output=$1/logo/$program
-        cat "$lib/bindings/circuit/peripherals.lgo" "$example/$program.lgo" > "$output.lgo"
+        cat "$lib/bindings/circuit/peripherals.lgo" "$sources/$program.lgo" > "$output.lgo"
         "$LOGOC" --target c89 "$output.lgo" -o "$output.c"
         link_image "$output.c" "$output" -fno-inline -nostartfiles --specs=nano.specs --specs=nosys.specs
     done
@@ -47,9 +89,9 @@ fi
 if [ -n "${COWGOL_SOURCE:-}" ]; then
     mkdir -p -- "$1/cowgol"
     host_cc=${COWGOL_HOST_CC:-cc}
-    for program in button-led l293d; do
+    for program in $programs; do
         output=$1/cowgol/$program
-        python3 "$COWGOL_SOURCE/scripts/compile.py" "$example/$program.cow" \
+        python3 "$COWGOL_SOURCE/scripts/compile.py" "$sources/$program.cow" \
             --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
             --ram-size 1024 --emit c -I "$lib/bindings/circuit" -I "$lib/bindings/cowgol/cgen" -o "$output.c"
         link_image "$output.c" "$output" -nostartfiles --specs=nano.specs --specs=nosys.specs
@@ -73,24 +115,42 @@ if [ -n "${ACK:-}" ]; then
     sed -e 's/0x20001000/0x20020000/' -e 's/_stm32_startup/_microbit_startup/' \
         "$lib/examples/circuit/stm32f030/ack-boot.s" > ack-boot.s
     "$ack" -m./microbit.descr -c -o ack-boot.o ack-boot.s
-    "$ack" -m./microbit.descr -c -o ack-provider.o "$example/ack-provider.s"
+    provider_ld=$example/ack-provider.ld
+    if [ "$scenario" = sensor-snapshots ]; then
+        stm=$lib/examples/circuit/stm32f030
+        sed -e 's/0x0800200/0x0000800/g' \
+            -e 's/crisp_stm32f030_circuit_init/crisp_microbit_i2c_init/g' "$stm/ack-service.s" > ack-provider.s
+        sed 's/crisp_stm32f030_circuit_init/crisp_microbit_i2c_init/g' "$stm/service.c" > sensor-service.c
+        provider_ld=$example/sensor-service.ld
+        set -- "$stm/service-entry.S" sensor-service.c "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
+    else
+        cp "$example/ack-provider.s" ack-provider.s
+        set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
+    fi
+    "$ack" -m./microbit.descr -c -o ack-provider.o ack-provider.s
     "$ack" -m./microbit.descr -c -I"$lib/include" -o circuit-api.o "$lib/c/core/circuit_api.c"
     "$ack" -m./microbit.descr -c -I"$lib/include" -o circuit-basic.o "$lib/bindings/ack/circuit_basic.c"
-    "$ack" -m./microbit.descr -c -DACK_BASIC -o basic-runtime.o "$example/ack-runtime.c"
-    "$ack" -m./microbit.descr -c -o pascal-runtime.o "$example/ack-runtime.c"
+    "$ack" -m./microbit.descr -c ${runtime_define:+"$runtime_define"} -DACK_BASIC -o basic-runtime.o "$example/ack-runtime.c"
+    "$ack" -m./microbit.descr -c ${runtime_define:+"$runtime_define"} -o pascal-runtime.o "$example/ack-runtime.c"
     "${ARM_CC:-arm-none-eabi-gcc}" -std=c99 -mcpu=cortex-m4 -mthumb -Os \
         -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -nostdlib -Wl,--gc-sections \
-        -T "$example/ack-provider.ld" -I "$lib/include" \
-        "$lib/c/ports/microbit-v2/gpio-circuit.c" "$lib/c/core/gpio.c" "$lib/c/core/l293d_circuit.c" \
+        -T "$provider_ld" -I "$lib/include" "$@" \
         -lgcc -o provider.elf
     "${ARM_OBJCOPY:-arm-none-eabi-objcopy}" -O binary provider.elf provider.bin
 
-    for program in button-led l293d; do
-        "$ack" -m./microbit.descr -c.out -o ack-basic.out "$example/$program-ack.bas" \
+    for program in $programs; do
+        "$ack" -m./microbit.descr -c.out -o ack-basic.out "$sources/$program-ack.bas" \
             basic-runtime.o circuit-basic.o circuit-api.o ack-provider.o
-        "$ack" -m./microbit.descr -c.out -o pascal.out "$example/$program.p" \
+        "$ack" -m./microbit.descr -c.out -o pascal.out "$sources/$program.p" \
             pascal-runtime.o circuit-api.o ack-provider.o
         for language in ack-basic pascal; do
+            if [ "$scenario" = sensor-snapshots ]; then
+                end_bss=$("$ack_bin/anm" -n "$language.out" | awk '$NF == "endbss" { print $1 }')
+                if [ -z "$end_bss" ] || [ "$((0x$end_bss))" -gt "$((0x20010000))" ]; then
+                    echo "ACK application overlaps the reserved provider RAM" >&2
+                    exit 1
+                fi
+            fi
             "$ack_bin/aout2bin" -b 0 -r "$language.out" application.bin
             python3 - application.bin provider.bin "$out/$language/$program.bin" <<'PY'
 from pathlib import Path
