@@ -86,6 +86,22 @@ CrispBASIC, CrispLogo, and Cowgol passed the same test on both boards.
 - [x] Publish the qualified Circuit gallery cards and verify the package against the checked HEX images and board profiles. [Brickwright release #2688](https://github.com/CrispStrobe/brickwright/pull/2688)
 - [ ] Register the ATmega328P target in the ACK driver and qualify its ordinary BASIC and Pascal runtimes. Add an independent GPIO input/readback program, record the stack budget in both runtimes, and document the board bootloader limits for physical uploads.
 
+#### Extend native Uno and Nano bus firmware to both ACK consumers
+
+**Scope.** Run the existing 16 MHz [ATmega328P SPI and I²C fixture](docs/atmega328p-spi-sensors.md)
+from ACK EM BASIC and ACK Pascal on Uno R3 and the classic Nano. The five
+devices are MAX7219, MCP3008, BH1750, AS5600, and SSD1306. Reuse the
+qualified bus provider and the device APIs already used on other boards.
+
+**Definition of done**
+
+- [ ] Compile and link the bus provider with the ACK AVR backend. Qualify indirect C calls with integer and long results, static and assigned function pointers, and local symbol addresses across a 256-byte link boundary. Verify the UART receipt reads the intended flash string.
+- [ ] Build examples in both ACK languages using the named APIs. Record the compiler and provider revisions, flash and SRAM measurements, and the startup and console runtime requirements for the fixture.
+- [ ] Cold-boot each language twice on each board. Verify the matrix rows, ADC results, I²C receive data and NACK cleanup, OLED framebuffer, SPI chip selects and edge timing, and rejection of the first ADC measurement with MISO disconnected.
+- [ ] Add both native cards to the Uno/Nano picker. Test both chips in Chromium and update the five linked device pages and the platform matrix with the measured results.
+
+[Compiler investigation and existing three-consumer replays](docs/atmega328p-spi-sensors.md#ack-avr-qualification-status)
+
 #### Qualify native micro:bit GPIO and motor control
 
 **Scope.** Select the exact micro:bit revision and matching CPU simulator.

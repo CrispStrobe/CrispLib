@@ -89,3 +89,20 @@ done
 ```
 
 [Brickwright replay evidence and HEX hashes](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-atmega328p-spi-and-i%C2%B2c-peripherals)
+
+## ACK AVR qualification status
+
+The native bus fixture currently passes in CrispBASIC, CrispLogo, and
+Cowgol. The [ACK L293D startup and console pilot](circuit-platforms.md#named-l293d-on-uno-r3-and-classic-nano)
+covers both ACK consumers on the same chips. The bus fixture exercises
+additional AVR compiler behavior.
+
+With ACK `5f3747592`, the shared GPIO I²C provider reaches an unsupported
+indirect call returning a C `long`. This is the clock callback used to
+pace I²C edges and detect a held line. An experimental ACK Pascal image
+linked inside the 32 KiB flash limit after adding the call lowering.
+Simulator tracing also exposed a byte-to-word address mismatch at
+`ICALL`, incorrect offsets in statically initialized function pointers,
+and a one-page address discrepancy in generated SPI callback and UART
+string references after linking. The AVR replay has yet to complete a bus
+transaction with this image. [Qualification tasks and acceptance checks](../PLAN.md#extend-native-uno-and-nano-bus-firmware-to-both-ack-consumers)
