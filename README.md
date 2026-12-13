@@ -202,7 +202,10 @@ and AT24C02 in all five languages through a bidirectional 3.3 V to
 The micro:bit V2 mixed-bus example runs the MAX7219, MCP3008, BH1750,
 AS5600, and SSD1306 in all five firmware languages. It uses the edge
 connector’s SPI pins and a separate 3.3 V I²C bus.
-[Wiring, named device APIs, and firmware](docs/microbit-v2-spi-sensors.md)
+The five examples are on Brickwright main and have passed the wired
+simulator. Hosted gallery verification is pending.
+[Wiring, named device APIs, and firmware](docs/microbit-v2-spi-sensors.md) ·
+[Hosted verification checklist](PLAN.md#qualify-the-mixed-spi-and-i²c-fixture-on-microbit-v2)
 
 The Z80/CP/M latch board also runs these five sensors as native programs in
 all five languages. [Z80 sensor wiring, named APIs, and builds](docs/z80-sensor-snapshots.md)

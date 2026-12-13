@@ -212,7 +212,9 @@ Choose an edge-pin map for SPI mode 0 and independent chip selects.
 - [x] Pin the SDA recovery fix after its [supplier CI](https://github.com/CrispStrobe/bw-board/actions/runs/49034505654) passes.
 - [x] Open and run five Circuit cards with schematic previews in Chromium. Link the device pages to the firmware and simulator evidence.
 - [x] Pass the initial supplier checks and merge the five cards into Brickwright main.
-- [ ] Verify the remaining hosted gates before spending another full CI run. The [combined build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263) exposed Controller fullscreen, ESP32 engine-identity and other unit failures. Re-run the affected checks against the current app and the exact installed engine, then verify the five cards on the published site after a single combined build.
+- [x] Reproduce the Controller fullscreen failure from the [combined build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263) and verify that the CHIP-8 screen fills the viewport while keyboard and mouse input still reach the guest.
+- [ ] Qualify the ESP32-S3 flash and ESP32-S040 touch journeys on the currently pinned browser engine. Record the retained fixture release and the executing engine separately. Check the actual browser assets, ROM hashes, guest output, and touch frames.
+- [ ] Pass the remaining unit and CI guards on Brickwright main. Use one combined publication run, confirm the deployed commit, and open and run all five mixed-bus cards on that deployment.
 
 [Wiring, APIs, build and replay](docs/microbit-v2-spi-sensors.md)
 
@@ -375,7 +377,7 @@ device combinations before advertising their native support.
 | STM32G030C6 | Both wired benches run native Cortex-M0+ firmware from all five consumers using the G030 GPIO map and 16 MHz reset clock. [STM32G030 guide](docs/stm32g030-circuit.md) | Qualify more sensors and physical boards. |
 | STM32F030F4 and STM32G030C6 | All five native consumers drive HD44780 via PCF8574, read a separate PCF8574 GPIO expander, and use DS3231, MCP4725 and AT24C02 on a level-shifted I²C bus. [STM32 I²C guide](docs/stm32-i2c-peripherals.md) | Qualify additional I²C sensor types and physical boards. |
 | STM32F030F4 and STM32G030C6 sensor snapshots | All five native consumers read TCS34725, INA219, MPU6050, VEML7700 and SGP30 on PA0/PA1. [STM32 sensor guide](docs/i2c-sensor-snapshots.md#native-stm32-sensor-firmware) | Extend coverage to physically connected sensor breakouts and additional addresses. |
-| micro:bit V2 | All five consumers qualify native GPIO and L293D, five I²C sensors, and five 5 V I²C peripherals through a level shifter. [GPIO and motor](docs/microbit-v2-circuit.md) · [I²C sensors](docs/microbit-v2-sensor-snapshots.md) · [5 V peripherals](docs/microbit-v2-i2c-peripherals.md) | Verify both hosted galleries and pin the qualified SDA recovery fix. |
+| micro:bit V2 | All five consumers qualify native GPIO and L293D, five I²C sensors, five 5 V I²C peripherals through a level shifter, and the MAX7219, MCP3008, BH1750, AS5600, and SSD1306 mixed-bus fixture. [GPIO and motor](docs/microbit-v2-circuit.md) · [I²C sensors](docs/microbit-v2-sensor-snapshots.md) · [5 V peripherals](docs/microbit-v2-i2c-peripherals.md) · [Mixed SPI and I²C](docs/microbit-v2-spi-sensors.md) | Verify the three peripheral galleries on the published Brickwright site. |
 | Other STM32, 8051/STC, ESP8266 and ESP32, nRF51/52, SAMD and newer MCU targets | Logical board profiles and CPU simulators are available on selected targets. | Build hardware bindings for each GPIO/timer implementation, and test transports through named CPU-backed circuits. |
 | 8080, x86, 68k, and other retro or hosted profiles | Platform ports use their own I/O device, bus timing and runtime ABI. | Add a hardware map or a separately named host bridge per deployment. Qualify linked binaries and pin behavior. |
 
