@@ -45,9 +45,11 @@ keypad uses a separate fixture from the shift registers, digit, and TMP36.
 The micro:bit V2 breakout also has native firmware for the five devices in
 all five languages. [micro:bit pin maps, API calls and simulator replay](microbit-v2-gpio-peripherals.md)
 
-The STC89 and Z80/CP/M also have native firmware for the five devices.
+STC89, Z80/CP/M, and 65C02/W65C22 also have native firmware for the
+five devices in all five languages.
 [STC89 wiring and build](stc89-gpio-peripherals.md) ·
-[Z80 wiring and build](z80-gpio-peripherals.md)
+[Z80 wiring and build](z80-gpio-peripherals.md) ·
+[65C02/W65C22 wiring and build](w65c22-gpio-peripherals.md)
 
 ## Replay
 

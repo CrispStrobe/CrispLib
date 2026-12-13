@@ -3,6 +3,10 @@
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
 #include <crisp/w65c22_circuit.h>
+#ifdef CRISP_W65C22_GADGETS
+#include <crisp/circuit_gadgets.h>
+#include <crisp/w65c22_spi.h>
+#endif
 #ifdef CRISP_W65C22_L293D
 #include <crisp/l293d_circuit.h>
 #endif
@@ -28,6 +32,9 @@
 
 static unsigned char latch;
 static int ready;
+#ifdef CRISP_W65C22_GADGETS
+static struct crisp_spi_bus adc;
+#endif
 
 int crisp_w65c22_circuit_init(void)
 {
@@ -61,6 +68,39 @@ static void drive(unsigned char mask, int high)
         latch &= (unsigned char)~mask;
     PORT_B = latch;
 }
+
+#ifdef CRISP_W65C22_GADGETS
+/* The ADC shares the shift clock. Keep ORB's shadow and the other
+ * outputs intact, including the 595 storage clock and the 165 load. */
+#define ADC_CLOCK 1
+#define ADC_MOSI 2
+#define ADC_SELECT 8
+#define ADC_MISO 16
+
+static int adc_transfer(void *context, const unsigned char *output,
+    unsigned char *input, int count)
+{
+    int index;
+    (void)context;
+    if (!output || !input || count != 3)
+        return -1;
+    drive(ADC_SELECT, 0);
+    for (index = 0; index < count; ++index) {
+        unsigned char sent = output[index], received = 0;
+        int bit;
+        for (bit = 0; bit < 8; ++bit) {
+            drive(ADC_MOSI, sent & 128);
+            drive(ADC_CLOCK, 1);
+            received = (unsigned char)((received << 1) | ((PORT_B & ADC_MISO) != 0));
+            drive(ADC_CLOCK, 0);
+            sent <<= 1;
+        }
+        input[index] = received;
+    }
+    drive(ADC_SELECT, 1);
+    return 0;
+}
+#endif
 
 static int wait_ms(int milliseconds)
 {
@@ -131,6 +171,10 @@ int clcircuit(int service, int a, int b, int c, int d)
     mask = mask_for(a);
     switch (service) {
     case CL_CIRCUIT_MODE:
+        #ifdef CRISP_W65C22_GADGETS
+        /* The keypad's column pull-ups are external. */
+        if (b == 2 && a >= 8 && a <= 11) b = 0;
+#endif
         if (!mask || b > 1 || c || d) return -1;
         if (b) {
             drive(mask, 0);
@@ -159,7 +203,25 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_L293D_COMMAND:
         return c || d ? -1 : crisp_l293d_command(a, b);
 #endif
+#ifdef CRISP_W65C22_GADGETS
+    case CL_CIRCUIT_SPI_PINS:
+        if (a != 8 || b != 9 || c != 11 || d != 12) return -1;
+        drive(ADC_CLOCK | ADC_MOSI, 0);
+        drive(ADC_SELECT, 1);
+        DIRECTION_B = (DIRECTION_B & (unsigned char)~ADC_MISO) | ADC_CLOCK | ADC_MOSI | ADC_SELECT;
+        adc.transfer = adc_transfer;
+        return 0;
+    case CL_CIRCUIT_ADC_READ:
+        return c || d ? -1 : crisp_mcp3008_read(&adc, a, b);
+    case CL_CIRCUIT_KEYPAD4:
+        if (a != 12 || b != 8) return -1;
+        /* The same port is wired to different devices on the two benches. */
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
+    default:
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
+#else
     default:
         return -1;
+#endif
     }
 }

@@ -231,6 +231,28 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "65C02 with W65C22"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment",
+        "keypad-4x4",
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../w65c22-gpio-peripherals.md",
+      "scope": "Native 32 KiB ROMs on the Eater and G-Pascal console profiles, with a 5 V MCP3008 reference and VIA keypad rows released as inputs."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "Raspberry Pi Pico (RP2040)"
       ],
       "devices": [

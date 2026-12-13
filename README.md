@@ -98,9 +98,10 @@ wiring and five RP2040 UF2 builds. The [native STM32
 guide](docs/stm32-gpio-peripherals.md) covers the same five devices across
 two fixtures on both the STM32F030 and STM32G030. The [micro:bit V2
 guide](docs/microbit-v2-gpio-peripherals.md) covers those parts and the keypad
-API for nonconsecutive GPIOs. The [STC89 guide](docs/stc89-gpio-peripherals.md)
-and [Z80/CP/M guide](docs/z80-gpio-peripherals.md) cover the five parts on
-their native wired fixtures. See the [platform coverage
+API for nonconsecutive GPIOs. The [STC89 guide](docs/stc89-gpio-peripherals.md),
+[Z80/CP/M guide](docs/z80-gpio-peripherals.md), and
+[65C02/W65C22 guide](docs/w65c22-gpio-peripherals.md) cover the five parts
+on their native wired fixtures. See the [platform coverage
 guide](docs/circuit-platforms.md) for the other qualified combinations.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
