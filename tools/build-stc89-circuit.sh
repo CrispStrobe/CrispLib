@@ -10,6 +10,10 @@ if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}"
     echo 'Set ACKDIR, CRISPBASIC, COWGOL_SOURCE, or LOGOC to select at least one toolchain.' >&2
     exit 2
 fi
+if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+    CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
+fi
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 example=$lib/examples/circuit/stc89
 mkdir -p "$1"
@@ -53,15 +57,21 @@ case "$scenario" in
     *) echo "Unknown STC89 example: $scenario" >&2; exit 2 ;;
 esac
 
-for source in "$core/circuit_api.c" "$lib/bindings/ack/circuit_basic.c"; do
-    awk -v names="$names" -v expected="$count" '
-        /^#include/ { print }
-        $0 ~ ("^(int|void) clb?(" names ")[(]") { keep=1; count++ }
-        keep { print }
-        /^}/ { keep=0 }
-        END { if (count != expected || keep) exit 1 }
-    ' "$source" > "${source##*/}"
-done
+slice_bindings() {
+    for source do
+        awk -v names="$names" -v expected="$count" '
+            /^#include/ { print }
+            $0 ~ ("^(int|void) clb?(" names ")[(]") { keep=1; count++ }
+            keep { print }
+            /^}/ { keep=0 }
+            END { if (count != expected || keep) exit 1 }
+        ' "$source" > "${source##*/}"
+    done
+}
+slice_bindings "$core/circuit_api.c"
+if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
+    slice_bindings "$lib/bindings/ack/circuit_basic.c"
+fi
 native_objs=
 sdcc_objs=
 for source do
@@ -70,7 +80,7 @@ for source do
     sdcc_objs="$sdcc_objs ${name%.c}.rel"
 done
 
-if [ -n "${ACKDIR:-}" ]; then
+if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
     ack="${ACK:-$ACKDIR/bin/ack}"
     "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" -c "$@" circuit_api.c circuit_basic.c
     mkdir -p "$out/ack-basic"
@@ -94,19 +104,26 @@ compile_sdcc_provider() {
 }
 
 if [ -n "${CRISPBASIC:-}" ]; then
-    mkdir -p "$out/crispbasic"
+    basic_out=$out/crispbasic
+    if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+        programs=crispbasic
+        basic_out=$out
+    fi
+    mkdir -p "$basic_out"
     compile_sdcc_provider small "$@"
     for program in $programs; do
-        "$CRISPBASIC" compile "$example/$program.bas" --target stc89c52rc \
+        "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$example/$program.bas}" --target stc89c52rc \
             --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" \
             --emit-c -o "$program.c"
         python3 "$lib/tools/prepare-stc89-basic-c.py" "$program.c" program.c
         "$sdcc" -mmcs51 --model-small --stack-auto --std-c99 --opt-code-size \
             --iram-size 256 --xram-size 256 --code-size 8192 -I"$lib/include" \
             program.c $sdcc_objs circuit_api.rel \
-            -o "$out/crispbasic/$program.ihx"
+            -o "$basic_out/$program.ihx"
     done
 fi
+
+[ -z "${CRISPBASIC_PROGRAM:-}" ] || exit 0
 
 if [ -n "${COWGOL_SOURCE:-}" ]; then
     cowgol_bindings=$lib/bindings/circuit

@@ -8,8 +8,16 @@ if [ "$#" -ne 2 ]; then
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-: "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-: "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
+else
+    case "$1" in
+        gpio-peripherals|keypad) ;;
+        *) echo "CrispBASIC source builds require the Z80 shift/ADC or keypad profile." >&2; exit 2 ;;
+    esac
+    CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
+fi
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 examples=$lib/examples/circuit/z80-spi
 port=$lib/c/ports/z80-latch
@@ -20,6 +28,7 @@ mkdir -p "$2"
 cd "$2"
 out=$(pwd)
 work=$(mktemp -d "$out/z80-circuit-build.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
 cd "$work"
 sources=$examples
 
@@ -62,15 +71,22 @@ fi
 
 if [ "$scenario" != spi-sensors ]; then
     # Keep only this fixture family when linking with ACK's whole-object linker.
-    for source in "$core/circuit_api.c" "$lib/bindings/ack/circuit_basic.c"; do
-        awk -v names="$names" -v expected="$count" '
-            /^#include/ { print }
-            $0 ~ ("^(int|void) clb?(" names ")") { keep=1; count++ }
-            keep { print }
-            /^}/ { keep=0 }
-            END { if (count != expected || keep) exit 1 }
-        ' "$source" > "${source##*/}"
-    done
+    slice_bindings() {
+        for source do
+            awk -v names="$names" -v expected="$count" '
+                /^#include/ { print }
+                $0 ~ ("^(int|void) clb?(" names ")") { keep=1; count++ }
+                keep { print }
+                /^}/ { keep=0 }
+                END { if (count != expected || keep) exit 1 }
+            ' "$source" > "${source##*/}"
+        done
+    }
+    slice_bindings "$core/circuit_api.c"
+fi
+
+if [ "$scenario" != spi-sensors ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    slice_bindings "$lib/bindings/ack/circuit_basic.c"
     # Retain exactly the public Logo procedures this CP/M lesson calls.
     awk '
         NR == FNR {
@@ -115,6 +131,13 @@ cpm_circuit() {
     "$ACK" -mcpm -O -I"$lib" -I"$lib/include" -DCRISP_I2C_GPIO_CPU_PACES_PINS \
         "$@" "$port/i80.s"
 }
+
+if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+    "$CRISPBASIC" compile "$CRISPBASIC_PROGRAM" --target cpm8080 --allow-crisplib-circuit \
+        --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
+    cpm_circuit -ansi -Dmain=crisp_program_main crispbasic.c "$examples/cpm-example-stack.s" -o "$out/crispbasic.com"
+    exit 0
+fi
 
 if [ "$scenario" != spi-sensors ]; then
     set --

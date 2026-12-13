@@ -44,6 +44,19 @@ millivolts to obtain tenths of a degree Celsius.
 | Cowgol | [shift-registers.cow](../examples/circuit/stc89/shift-registers.cow) | [tmp36.cow](../examples/circuit/stc89/tmp36.cow) | [keypad.cow](../examples/circuit/stc89/keypad.cow) |
 | ACK Pascal | [shift-registers.p](../examples/circuit/stc89/shift-registers.p) | [tmp36.p](../examples/circuit/stc89/tmp36.p) | [keypad.p](../examples/circuit/stc89/keypad.p) |
 
+## Edit and rebuild from Brickwright
+
+Open the matching Circuit example, then paste the CrispBASIC source from
+the source table into the Code Editor. In Code's **…** menu, choose
+**Export CrispLib firmware project…** and select the recipe for your
+fixture, such as **STC89 · 4×4 keypad**. The ZIP contains your exact source,
+the build inputs and the reference wiring.
+
+Extract it and run `sh build.sh` with CrispBASIC, Node.js, and SDCC and Python 3.
+In the same Brickwright project, choose **Load rebuilt CrispLib
+firmware…**, select `build/crispbasic-result.json`, and start Sim. The
+import checks that the current draft and circuit match the ones exported.
+
 ## Build and replay
 
 Set `ACKDIR`, `CRISPBASIC`, `LOGOC`, and `COWGOL_SOURCE` as in the
