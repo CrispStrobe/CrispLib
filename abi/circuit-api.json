@@ -143,7 +143,7 @@
   "l293d": {
     "title": "L293D motor channel",
     "description": "Configure the motor once, save the returned handle, then use the named direction and stop functions. The bridge disables its output before changing direction.",
-    "wiring": "On Uno use D9 for EN1 and D4/D5 for IN1/IN2. On Pico use GP9/GP4/GP5. See the wiring guides for STM32, W65C22 and the fixed Z80 latch.",
+    "wiring": "On Uno use D9/D4/D5 for EN1/IN1/IN2. On Pico use GP9/GP4/GP5. On the [micro:bit V2 bench](../microbit-v2-circuit.md) use P8/P12/P16. See the wiring guides for STM32, W65C22 and the fixed Z80 latch.",
     "basic": "gpio-motor",
     "guide": "l293d.md",
     "example": [

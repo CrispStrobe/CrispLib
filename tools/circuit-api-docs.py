@@ -224,10 +224,8 @@ def render(catalog, basic_available):
         if key == 'sh1106':
             lines += ['These examples require a native buffered OLED provider. Brickwright’s hosted route supports the SSD1306 page interface.', '']
         if key == 'l293d':
-            lines += ['The existing native Cowgol binding also exposes ' + inline('L293DBegin') + ', ' +
-                      inline('L293DForward') + ', ' + inline('L293DReverse') + ', ' +
-                      inline('L293DCoast') + ', and ' + inline('L293DBrake') + '. Each uses the same motor handle.', '',
-                      '[Native Cowgol L293D binding](../../bindings/cowgol/cgen/l293d.coh)', '']
+            lines += ['For the C-generating Cowgol firmware backend, see the '
+                      '[native L293D functions](#native-cowgol-l293d-functions).', '']
         for lang, title in LABELS.items():
             lines += [details(title, example(key, device, lang, functions), FENCES[lang]), '']
         lines += ['## Functions', '']
@@ -272,6 +270,31 @@ def render(catalog, basic_available):
                       '| Cowgol | ' + inline('status := OledText(20, 23, "OLED-READY", 1);') + ' with ' + inline('ssd1306.coh') + '. |',
                       '| ACK Pascal | ' + inline('status := crisp_oled_text(20, 23, message, 10, 1);') + '. The byte count excludes padding in the packed char array. |', '',
                       'Use the linked STM32 programs for setup and error handling.', '']
+        if key == 'l293d':
+            lines += ['## Native Cowgol L293D functions', '',
+                      'Include ' + inline('l293d.coh') + ' with the C-generating Cowgol backend. Link '
+                      '[l293d_circuit.c](../../c/core/l293d_circuit.c) and the board’s Circuit provider. '
+                      'The Circuit editor binding for Cowgol uses the ' + inline('ClMotor…') + ' calls above.', '',
+                      '| Function signature | Arguments and result | Example call |',
+                      '| --- | --- | --- |',
+                      '| ' + inline('L293DBegin(enable, input1, input2: int16) → int16') +
+                      ' | Three distinct board pin numbers for EN, IN1, and IN2. The provider defines the usable pins within 0–31. '
+                      'Starts coasting and returns a nonnegative motor handle. | ' +
+                      inline('motor := L293DBegin(9, 4, 5);') + ' |']
+            for name, effect in (
+                ('L293DForward', 'Enable the bridge with IN1 high and IN2 low.'),
+                ('L293DReverse', 'Enable the bridge with IN1 low and IN2 high.'),
+                ('L293DCoast', 'Disable the bridge and let the motor spin down.'),
+                ('L293DBrake', 'Enable the bridge with both inputs low to brake.')
+            ):
+                lines += ['| ' + inline(f'{name}(motor: int16) → int16') + ' | ' + effect +
+                          ' | ' + inline(f'status := {name}(motor);') + ' |']
+            lines += ['', 'Check the result of L293DBegin before saving the handle. Pass that handle unchanged to the four '
+                      'commands. A command returns 0 on success. Invalid pins or handles return −1. A board operation '
+                      'can also return a nonzero error status. Forward and reverse keep the requested state until a '
+                      'subsequent command or board reset. Use a board delay and L293DCoast for a timed move.', '',
+                      '[Cowgol binding](../../bindings/cowgol/cgen/l293d.coh) · '
+                      '[Complete Uno and Nano example](../../examples/circuit/atmega328p/l293d.cow)', '']
         lines += ['## Wiring and native builds', '']
         native = NATIVE.get(key, [('Wiring and firmware examples', '../' + device['guide'])])
         lines += [f'- [{text}]({link})' for text, link in native]
