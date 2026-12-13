@@ -7,8 +7,8 @@ Physical-board testing is deferred.
 
 ## Named L293D motor control
 
-Open **Circuit → Examples** in Brickwright and search for **65C02 L293D
-motor control**. Choose a language and switch to **Sim mode**. The ROM
+Open **Circuit → Examples** in Brickwright and search for **CrispLib L293D
+motor**. Choose **6502 Breadboard** and a language, then switch to **Sim mode**. The ROM
 drives the motor forward, coasts, reverses, brakes, then coasts again.
 The [L293D device reference](circuit-api/l293d.md) documents the functions
 and links to all five programs.

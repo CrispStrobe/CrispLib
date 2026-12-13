@@ -1,10 +1,8 @@
 # Native CrispLib circuit examples on STM32G030
 
-In Brickwright, open **Circuit → Examples** and search for **CrispLib
-STM32G030**. Each bench has an entry for ACK EM BASIC, CrispBASIC,
-CrispLogo, Cowgol, and ACK Pascal. Open an entry and switch to **Sim mode**.
-Each card includes an STM32G030 schematic and its own native Cortex-M0+
-flash image.
+In Brickwright, open **Circuit → Examples** and search for the lesson or
+part name. Choose **STM32G030** and a language, then switch to **Sim mode**.
+The card loads the STM32G030 schematic and its Cortex-M0+ flash image.
 
 | Bench | What to try | Wiring, API, and examples in all five languages |
 | --- | --- | --- |

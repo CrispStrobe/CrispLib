@@ -1,8 +1,8 @@
 # Native shift registers, keypad, display, and TMP36 on Pico
 
-Open **Circuit → Examples** and search for **CrispLib Pico shift registers,
-keypad and TMP36**. Each language card loads a native RP2040 UF2 and the same
-wired fixture. Run the program and open the serial console. A successful
+Open **Circuit → Examples**, search for **CrispLib Shift registers, display,
+and analog input**, and choose **Pico** and a language. The card loads its
+wired fixture and a native RP2040 UF2. Run the program and open the serial console. A successful
 run ends with BUS OK.
 
 | Device | Pico wiring | API |

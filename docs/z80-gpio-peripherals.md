@@ -1,8 +1,8 @@
 # Native shift registers, seven-segment digit, TMP36, and keypad on Z80/CP/M
 
-In Brickwright, open **Circuit → Examples** and search for **CrispLib Z80**.
-The **Shift registers, seven-segment digit and TMP36** and **4×4 keypad**
-cards each provide a CP/M COM program for five languages. The wired fixture
+In Brickwright, open **Circuit → Examples** and choose **CrispLib Shift registers,
+display, and analog input** or **CrispLib 4×4 keypad**. Select **Z80** and a
+language to load a native CP/M COM program. The wired fixture
 contains a 7.3728 MHz Z80, 64 KiB of RAM, an output latch at port `0x40`,
 and an input buffer at port `0x41`. Successful runs print `BUS OK`.
 

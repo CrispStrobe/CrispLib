@@ -1,7 +1,7 @@
 # Character LCD and I²C peripherals on STM32F030 and STM32G030
 
-In Brickwright, open **Circuit → Examples** and search for **STM32 I²C
-peripherals** (F030) or **STM32G030 I²C peripherals**. Choose a language and
+In Brickwright, open **Circuit → Examples** and search for **CrispLib I²C
+peripherals**. Choose **STM32F030** or **STM32G030** and a language, then
 switch to **Sim mode**. The LCD shows `CRISP` on its first row and
 `OK` starting in the third column of its second row. The expander lights
 an LED, the clock seconds register reads 12, and the DAC holds code 3072.

@@ -1,7 +1,7 @@
 # GPIO, button debounce, LED PWM, L293D, and servo on STM32F030
 
-In Brickwright, open **Circuit → Examples** and search for **CrispLib STM32 GPIO**.
-Pick a language, switch to **Sim mode**, hold the button briefly, and release
+In Brickwright, open **Circuit → Examples** and search for **CrispLib GPIO
+and motor timing**. Choose **STM32F030** and a language, switch to **Sim mode**, hold the button briefly, and release
 it. The LED changes duty cycle, the motor turns both ways and brakes, and the
 servo moves toward each endpoint in turn. The console reports `GPIO OK` or
 `GPIO-OK` when the example finishes.

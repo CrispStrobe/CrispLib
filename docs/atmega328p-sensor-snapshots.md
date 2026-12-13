@@ -1,6 +1,6 @@
 # I²C sensors on the Uno R3 and classic Nano
 
-In Brickwright, open **Circuit → Examples** and search for **CrispLib AVR I²C sensor snapshots**. Choose a language and select **Arduino Uno** or **Arduino Nano** in the chip picker. Switch to **Sim**, reveal the right pane if it is hidden, and select **Controller**. When all five readings match the test circuit, the serial console shows `SENSOR OK`. [Brickwright PR #2703](https://github.com/CrispStrobe/brickwright/pull/2703)
+In Brickwright, open **Circuit → Examples** and search for **CrispLib I²C sensor snapshots**. Choose a language and select **Arduino Uno** or **Arduino Nano** in the chip picker. Switch to **Sim**, reveal the right pane if it is hidden, and select **Controller**. When all five readings match the test circuit, the serial console shows `SENSOR OK`. [Brickwright PR #2703](https://github.com/CrispStrobe/brickwright/pull/2703)
 
 For an editable single-sensor program, open **Code → Examples** and search for the part number, such as **CrispLib TCS34725 color sensor**.
 

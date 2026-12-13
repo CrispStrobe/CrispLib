@@ -1,8 +1,7 @@
 # Shift registers, seven-segment digit, TMP36, and keypad on 65C02
 
-In **Circuit → Examples**, search for **CrispLib 65C02**. Choose
-**Shift registers, seven-segment digit and TMP36** or **4×4 keypad**,
-then choose a language. Switch to **Sim mode** and open the serial
+In **Circuit → Examples**, choose **CrispLib Shift registers, display, and
+analog input** or **CrispLib 4×4 keypad**. Select **6502 Breadboard** and a language. Switch to **Sim mode** and open the serial
 console. A successful gallery run ends with `BUS OK`.
 
 These 32 KiB ROMs run on the 1 MHz W65C02 with a W65C22 VIA. The

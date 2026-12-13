@@ -43,7 +43,7 @@ tools/build-z80-circuit.sh i2c-peripherals /tmp/crisplib-z80-i2c
 ## Run and verify
 
 In a Brickwright build with these examples, open **Circuit → Examples**,
-search for **CrispLib Z80 I²C peripherals**, and choose a language.
+search for **CrispLib I²C peripherals**, then choose **Z80** and a language.
 Switch to **Sim mode** and open the Controller’s serial console. It
 prints `I2C OK` after the checks pass.
 

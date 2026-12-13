@@ -6,8 +6,8 @@ examples for MAX7219, MCP3008, BH1750, AS5600, and SSD1306. All five execute
 
 ## Run in Brickwright
 
-Open **Circuit → Examples**, search for **CrispLib Z80**, choose one of the
-five languages, and select **Sim mode** (▶). The gallery loads the matching
+Open **Circuit → Examples**, search for **CrispLib SPI and I²C peripherals**,
+choose **Z80** and a language, then select **Sim mode** (▶). The gallery loads the matching
 CP/M program into the debugger and runs it against the displayed address
 decode, I/O latch, buffer, and peripherals. Switch back to **Build mode**
 to stop. The matrix and OLED show the two test

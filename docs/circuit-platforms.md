@@ -17,6 +17,17 @@ qualification result names all three.
 | Eater and G-Pascal 65C02 firmware | Native 32 KiB ROMs from all five languages, 1 MHz CPU, W65C22 at $6000 or $7FF0 | All five pass GPIO, button debounce, digital LED, LED PWM, L293D with Timer 1 fault recovery, and wired I²C and SPI peripherals. [GPIO and motor control](w65c22-gpio-motor.md) · [I²C peripherals](w65c22-i2c.md) · [Sensor snapshots](i2c-sensor-snapshots.md#native-w65c22-sensor-roms) · [SPI and I²C sensors](w65c22-spi-sensors.md) |
 | Physical hardware | Target firmware and the board's electrical interface | The native examples below have simulator coverage. Physical-board qualification is deferred. |
 
+## Pick a chip for a Circuit example
+
+Open **Circuit → Examples**, search by part or lesson name, and choose
+a chip and language on the card. For example, **CrispLib L293D motor**
+offers native AVR, Pico, micro:bit V2, STM32, STC89, Z80 and 65C02
+fixtures. Each native choice loads its own circuit and firmware image.
+A choice with an editable Circuit route opens the program in Code.
+Select **Run in Circuit** there. Use **Code → Examples** to open and
+edit a portable version directly. The available chips vary by lesson.
+
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the

@@ -98,8 +98,8 @@ the eight MAX7219 rows, SSD1306 framebuffer bytes, and both idle I²C lines.
 [Gallery replay commands and results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay)
 
 In Brickwright builds containing the gallery, search **Circuit →
-Examples** for **CrispLib micro:bit V2 SPI and I²C peripherals**. After
-selecting a language, switch to **Sim mode** and open the Controller
+Examples** for **CrispLib SPI and I²C peripherals**. After choosing
+**micro:bit** and a language, switch to **Sim mode** and open the Controller
 serial console. The gallery is on Brickwright GitHub `main`. The
 SDA recovery fix is pinned there following successful supplier checks. Hosted publication is pending after the combined build failed its release checks.
 [Brickwright gallery verification](https://github.com/CrispStrobe/brickwright/blob/15352de4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-spi-and-i²c-peripherals) ·

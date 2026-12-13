@@ -68,8 +68,8 @@ node examples/circuit/microbit-v2/replay.mjs \
   /path/to/bw-board /path/to/labwired_wasm.js /tmp/microbit-circuit/crispbasic
 ```
 
-In **Circuit → Examples**, search for **CrispLib micro:bit V2 button and LED**
-or **CrispLib micro:bit V2 L293D motor control**, choose a language, and
+In **Circuit → Examples**, choose **CrispLib button and GPIO** or
+**CrispLib L293D motor**. Select **micro:bit** and a language, then
 switch to **Sim mode**. All ten cards opened their schematics and passed
 the button, LED, or motor checks in local Chromium with LabWired `2edfa4d6`,
 using the qualified Brickwright `94f2dc3c` GUI bundle, bw-board `8318abe9`,

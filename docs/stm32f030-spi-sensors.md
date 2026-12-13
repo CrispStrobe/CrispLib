@@ -1,7 +1,7 @@
 # STM32F030 SPI and I²C peripherals
 
-Open **Circuit → Examples** in Brickwright and search for **CrispLib STM32**.
-Choose ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, or ACK Pascal and switch
+Open **Circuit → Examples** in Brickwright and search for **CrispLib SPI
+and I²C peripherals**. Choose **STM32F030** and a language, then switch
 to **Sim mode**. Each example boots a native Cortex-M0 flash image. The
 matrix draws an X, the SSD1306 shows a pixel pattern, and USART1 reports
 `BUS OK` or `BUS-OK` when all five devices pass. The qualification uses the

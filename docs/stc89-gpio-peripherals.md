@@ -1,8 +1,8 @@
 # Native shift registers, seven-segment digit, TMP36, and keypad on STC89
 
-In Brickwright, open **Circuit → Examples** and search for **CrispLib STC89**.
-Choose **Shift registers and seven-segment digit**, **TMP36 temperature**, or
-**4×4 keypad**, and then the card for your language. The three fixtures keep
+In Brickwright, open **Circuit → Examples**. Choose **Shift registers and
+seven-segment digit**, **TMP36 temperature**, or **4×4 keypad**, then select
+**STC89C52RC** and a language. The three fixtures keep
 each STC89C52RC firmware image within its 8 KiB flash budget. Run in **Sim mode**
 and open the serial console. A successful gallery run ends with `BUS OK`.
 

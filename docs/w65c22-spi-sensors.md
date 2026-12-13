@@ -9,7 +9,7 @@ Brickwright's wired simulator. Physical-board testing is deferred.
 ## Open and wire the circuit
 
 In Brickwright's Circuits editor, open **Examples** and search for
-**CrispLib SPI and I²C**. There is a native ROM entry for each language.
+**CrispLib SPI and I²C peripherals**. Choose **6502 Breadboard** and a language.
 Run it to draw the LED matrix pattern and write the OLED pixels.
 The gallery board mirrors the VIA across `$6000–$7FFF`, so both ROM
 maps reach the same peripheral. The ACK examples report through PA1,

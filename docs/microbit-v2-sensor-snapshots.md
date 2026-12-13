@@ -72,8 +72,8 @@ for language in ack-basic crispbasic logo cowgol pascal; do
 done
 ```
 
-In a build that includes the gallery cards, search for **CrispLib
-micro:bit V2 I²C sensor snapshots** under **Circuit → Examples**.
+In **Circuit → Examples**, search for **CrispLib I²C sensor snapshots**
+and choose **micro:bit** and a language.
 Switch to **Sim**, reveal the right pane if it is hidden, and select
 **Controller**. The serial console shows `SENSOR OK` when the readings
 match the example circuit. All five cards passed in local Chromium with

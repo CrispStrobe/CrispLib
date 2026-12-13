@@ -1,9 +1,9 @@
 # Native STC89C52RC I²C sensor snapshots
 
-Open **Circuit → Examples** in Brickwright and search for **CrispLib STC89**
-and the sensor name. Choose one of the five language cards and start the
-simulation. On a successful read the serial console shows `SENSOR OK`,
-`SENSOR-OK` in CrispLogo, or `SENSOR 0` in ACK EM BASIC.
+Open **Circuit → Examples** in Brickwright and search for the sensor name.
+Choose **STC89C52RC** and a language, then start the simulation. On a
+successful read the serial console shows `SENSOR OK`, `SENSOR-OK` in
+CrispLogo, or `SENSOR 0` in ACK EM BASIC.
 
 Connect P1.6 to SCL and P1.7 to SDA. The STC89 runs at 22.1184 MHz in
 12T mode. Each controller-side line has a 4.7 kΩ pull-up to 5 V.

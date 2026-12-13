@@ -1,8 +1,8 @@
 # Native shift registers, seven-segment digit, TMP36, and keypad on micro:bit V2
 
-In Brickwright, open **Circuit → Examples** and search for **CrispLib
-micro:bit V2**. Find **Shift registers, seven-segment digit and TMP36** or
-**4×4 keypad**, then open the card for your language and run in **Sim mode**.
+In Brickwright, open **Circuit → Examples** and choose **CrispLib Shift registers,
+display, and analog input** or **CrispLib 4×4 keypad**. Select **micro:bit**
+and a language, then run in **Sim mode**.
 Each card includes a wired breakout, schematic preview, and an nRF52833
 Intel HEX image. Physical-board qualification is pending.
 

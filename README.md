@@ -113,13 +113,10 @@ TCS34725, INA219, MPU6050, VEML7700, and SGP30 firmware. Each sensor
 has a Circuit gallery example in all five languages.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
-W65C22 boards in all five languages. Search for **Z80 L293D motor
-control** or **65C02 L293D motor control** in Brickwright
-**Circuit → Examples**. The device reference links to complete
-programs, native build instructions, and supported board pin maps.
-All five languages also run natively on Uno R3 and classic Nano through
-Brickwright's **AVR L293D motor control** cards. All five pass the native
-micro:bit V2 GPIO and motor replays as well.
+W65C22 boards in all five languages. In Brickwright **Circuit → Examples**,
+open **CrispLib L293D motor** and choose the chip and language. The same
+card offers native Uno R3, classic Nano, Pico, micro:bit V2, STM32F030,
+STM32G030, and STC89C52RC firmware.
 [L293D functions and examples](docs/circuit-api/l293d.md) · [micro:bit V2 wiring and builds](docs/microbit-v2-circuit.md)
 
 ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal pass native STC89C52RC
@@ -170,8 +167,8 @@ firmware in all five consumers.
 [Board-by-board support](docs/circuit-platforms.md#where-max7219-mcp3008-bh1750-as5600-and-ssd1306-run)
 
 The Z80/CP/M port runs the same five SPI and I²C peripherals in native
-programs from all five languages. Open **Circuit → Examples** and search
-for **CrispLib Z80**.
+programs from all five languages. In **Circuit → Examples**, open
+**CrispLib SPI and I²C peripherals** and choose **Z80**.
 [Z80 port wiring, sources, and simulator replay](docs/z80-spi-sensors.md)
 
 The Z80/CP/M latch board also runs PCF8574 GPIO, HD44780 16×2 text,
@@ -179,7 +176,8 @@ DS3231 clock, MCP4725 DAC, and AT24C02 EEPROM in all five languages.
 [Z80 5 V I²C wiring, named APIs, and build commands](docs/z80-i2c-peripherals.md)
 
 STM32F030F4 runs the five devices as native Cortex-M0 firmware from all five
-languages in the wired simulator. Search **CrispLib STM32** in **Circuit → Examples**.
+languages in the wired simulator. Choose **STM32F030** on the same
+**CrispLib SPI and I²C peripherals** card.
 [STM32F030 wiring, source, API, and firmware builds](docs/stm32f030-spi-sensors.md)
 
 The STM32F030 GPIO bench also runs native button debounce, a digital LED

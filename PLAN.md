@@ -412,6 +412,13 @@ HD44780 20×4 text, SH1106 and SSD1306 framebuffer text, and TCS34725
 measurements. Extend wired coverage across the remaining provider and
 device combinations before advertising their native support.
 
+### Choose a chip on each Circuit lesson
+
+- [x] Group native firmware and editable variants by lesson. The Chip and Language choices select the corresponding board and program, using the existing qualified wiring and firmware.
+- [x] Check every native catalog entry and board/language pair, including the shared AVR image on both Uno and Nano and the separate G-Pascal configuration for 65C02 variants.
+- [x] Check the picker in Chromium on native and editable routes. Keep portable source accessible in Code → Examples.
+- [ ] Verify the grouped cards on the published Brickwright site after the next combined release.
+
 ### Firmware adapters and physical qualification
 
 The native CrispBASIC micro:bit SDK branch has the matrix and pull-up

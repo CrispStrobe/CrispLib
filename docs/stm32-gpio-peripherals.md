@@ -1,8 +1,8 @@
 # Shift registers, seven-segment digit, TMP36, and keypad on STM32
 
-In Brickwright, open **Circuit → Examples** and search for **CrispLib STM32F030**
-or **CrispLib STM32G030**. Choose **Shift registers, seven-segment digit and
-TMP36** or **4×4 keypad**, then choose the entry for your language. Run the
+In Brickwright, open **Circuit → Examples** and choose **CrispLib Shift
+registers, display, and analog input** or **CrispLib 4×4 keypad**. Select
+**STM32F030** or **STM32G030** and a language. Run the
 firmware in **Sim mode** and open the serial console. A successful run
 ends with `BUS OK`.
 

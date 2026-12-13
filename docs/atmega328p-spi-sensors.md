@@ -7,7 +7,7 @@ AS5600, and SSD1306 over I²C. Each language uses the same HEX image on
 both simulated boards. The editable Uno **Run in Circuit** examples
 also support all five languages through the host runtime.
 The [native gallery cards](https://github.com/CrispStrobe/brickwright/pull/2695)
-are searchable as **CrispLib AVR SPI and I²C peripherals** and offer both
+are searchable as **CrispLib SPI and I²C peripherals** and offer both
 boards in the Chip picker.
 
 ## Wire the circuit

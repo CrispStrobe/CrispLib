@@ -3,7 +3,7 @@
 The same ATmega328P program image runs on the 16 MHz Uno R3 and classic Nano.
 The five native Circuit examples run compiled firmware through the simulated
 processor, GPIO registers, and peripheral wiring. Choose a language card for
-**CrispLib AVR shift registers, keypad and TMP36**, then choose the Uno or Nano
+**CrispLib Shift registers, display, and analog input**, then choose the Uno or Nano
 wiring. The serial console shows BUS OK after the circuit completes its checks.
 
 | Device | Native fixture pins | Named calls |

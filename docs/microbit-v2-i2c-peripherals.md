@@ -46,7 +46,7 @@ done
 ```
 
 In a build containing the gallery cards, open **Circuit → Examples** and
-search for **CrispLib micro:bit V2 5 V I²C peripherals**. Choose a language,
+search for **CrispLib I²C peripherals**. Choose **micro:bit** and a language,
 switch to **Sim mode**, and open the Controller's serial console for
 `I2C OK`.
 
