@@ -77,7 +77,8 @@ The five published HEX images passed all 35 wired circuit replays with
 bw-board `8318abe9` and LabWired `71be0f25`. Each language passed two cold
 boots, rejected a sample with MISO disconnected, and passed the held and
 released tests for SCL and SDA. The clock and data recovery runs both
-finished the display and sensor sequence.
+finished the display and sensor sequence. All 35 cases also passed
+with the same bw-board revision and LabWired `2edfa4d6`.
 [Published HEX images](https://github.com/CrispStrobe/brickwright/tree/6da977535e7a66e5e39b5a5e8c68a246924e876d/overlay/scratch-gui/native-examples/crisplib-microbit-v2-spi-sensors) · [Engine release and assets](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-71be0f25)
 
 | Consumer | Cases passed | Matrix / ADC / I²C frames per healthy run | Longest ADC conversion |

@@ -64,17 +64,21 @@ the first transaction began 6.03–6.11 ms after reset. The direct 3.3 V
 micro:bit sensor fixture also passed a regression replay using the
 shared GPIO provider.
 
-Chromium opened all five Circuit Editor cards in the Brickwright candidate.
-Each loaded its schematic and native firmware, reported `I2C OK`, and
-displayed the expected device state.
+All five Circuit Editor cards passed again in local Chromium with LabWired
+`2edfa4d6`, using the qualified Brickwright `94f2dc3c` GUI bundle, bw-board
+`8318abe9`, and bw-circuit-ui `cc1ff08`. Each card loaded its schematic and
+native HEX, reported `I2C OK`, and showed both LCD rows, expander LED
+current, DAC code 3072, the expected EEPROM byte, and write protection.
+The replay also checked that both I²C lines returned high.
+[Current engine assets](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-2edfa4d6)
 [Gallery verification](https://github.com/CrispStrobe/brickwright/blob/440d01d9/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-5-v-i²c-peripherals)
 
 The replay used the LabWired `8a051879` build and bw-board
 `5e2e2e65534d4488b1c5b6ac2b7e87594ed759e7`. The latter follows each
 channel of the bidirectional shifter for GPIO feedback while keeping
 the two electrical domains separate. The supplier checks passed
-and the gallery is on Brickwright GitHub `main`. The hosted build is
-queued.
+and the gallery is on Brickwright GitHub `main`. Hosted verification
+remains open following the failed combined publication run.
 [Simulator change](https://github.com/CrispStrobe/bw-board/commit/5e2e2e65534d4488b1c5b6ac2b7e87594ed759e7) ·
 [Supplier CI](https://github.com/CrispStrobe/bw-board/actions/runs/49023902216) ·
 [Brickwright hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263)

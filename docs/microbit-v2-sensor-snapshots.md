@@ -52,7 +52,11 @@ The replay and gallery use the published LabWired TIMER clock correction
 and the bw-board GPIO bridge that samples direction and output together.
 All 30 electrical cases and five Chromium gallery runs passed against
 the published WebAssembly. The provider checks passed and Brickwright main
-pins both providers. Testing covered the Brickwright simulator.
+pins both providers. A wired CLI replay with bw-board `8318abe9` and
+LabWired `2edfa4d6` passed the same 30 cases across the five languages.
+It checked two cold boots per language, a wrong device ID, a sensor
+that stayed unready, and each SGP30 checksum fault independently.
+[Current engine assets](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-2edfa4d6)
 [Brickwright gallery source](https://github.com/CrispStrobe/brickwright/commit/6598eb9db643d6d12d286069b63a545b76bd43fe) ·
 [Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263)
 [LabWired TIMER source](https://github.com/CrispStrobe/labwired-core/commit/8a0518796446d5953e83a28c3a10738c6eacb11b) ·
