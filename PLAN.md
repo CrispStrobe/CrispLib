@@ -59,6 +59,7 @@ and coverage together on the device page.
 - [ ] Every README entry opens its device page. Each page gives setup, function signatures, arguments, ranges and units, return values and errors, and complete examples for ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal on the routes that support the API.
 - [ ] Each coverage row names the exact device variant, board profile and language. It distinguishes hosted Circuit execution, native firmware simulation, and physical measurements. Mark pending combinations with the missing compiler, provider, or replay.
 - [ ] Each qualified row points to an execution record with the compiler, provider, and simulator revisions. The generated docs pass their consistency and link checks. Replay the published quick starts through their documented routes, including whole-string LCD output and named L293D operations.
+- [x] Run the L293D and HD44780 device-page programs through the wired Uno simulator in all five languages. Check motor rotation and release, both LCD rows, and successful exit. [Quick-start results](docs/circuit-api/README.md#tested-quick-starts)
 - [ ] A reader can answer whether a given board and language can run the part from its device page and reach the required wiring or build recipe in one link.
 
 [Device page index](docs/circuit-api/README.md) · [Platform profiles and build commands](docs/circuit-platforms.md)

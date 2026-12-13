@@ -92,7 +92,13 @@ def example(key, device, lang, functions):
     examples = device['example']
     if key == 'hd44780':
         examples = [['Lcd16Begin', 19, 18, 39, 0], ['Lcd16Clear'], ['Lcd16Cursor', 0, 0]]
-        examples += [['LcdCapture'], ['PrintToLcd'], ['LcdRestore']] if lang == 'logo' else [['Lcd16Text']]
+        for column, row, message in [(0, 0, 'CRISP'), (2, 1, 'OK')]:
+            if row:
+                examples.append(['Lcd16Cursor', column, row])
+            if lang == 'logo':
+                examples += [['LcdCapture'], ['PrintToLcd', message], ['LcdRestore']]
+            else:
+                examples.append(['Lcd16Text', message])
     if key == 'sh1106' and lang == 'basic':
         source = (Path(__file__).resolve().parents[1] / 'examples/circuit/stm32f030/sh1106-text.bas')
         return source.read_text().strip()
@@ -124,11 +130,11 @@ def example(key, device, lang, functions):
         lines = []
     for name, *values in examples:
         if name == 'PrintToLcd':
-            lines += ['  print "CRISP']
+            lines += [f'  print "{values[0]}']
             continue
         if lang == 'ack':
             if name == 'Lcd16Text':
-                lines += ['TEXT$="CRISP"', 'CALL clblcd16text(TEXT$, RESULT%)']
+                lines += [f'TEXT$="{values[0]}"', 'CALL clblcd16text(TEXT$, RESULT%)']
             else:
                 refs = [ack_var(param) for param in functions[name]['params']]
                 assignments = [f'{ref}={value}' for ref, value in zip(refs, values) if value != 'motor']
@@ -140,11 +146,12 @@ def example(key, device, lang, functions):
                 lines += ['MOTOR%=RESULT%']
             continue
         if name == 'Lcd16Text':
+            message, = values
             if lang == 'pascal':
-                lines += ["  messageText := 'CRISP';"]
-                expression = 'ClLcd16Text(messageText, 5)'
+                lines += [f"  messageText := '{message:<5}';"]
+                expression = f'ClLcd16Text(messageText, {len(message)})'
             else:
-                expression = spell(name, lang, ['"CRISP"'])
+                expression = spell(name, lang, [f'"{message}"'])
         else:
             args = [(':motor' if lang == 'logo' else 'motor%' if lang == 'basic' else 'motor')
                     if value == 'motor' else value for value in values]
@@ -221,6 +228,10 @@ def render(catalog, basic_available):
                  '[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)', '',
                  *coverage_table(key, records), '## Quick start', '',
                  'Choose your language. A negative return is an error. Read functions return the reading directly.', '']
+        if key == 'hd44780':
+            lines += ['On the 16×2 display, the first row shows CRISP. The second row shows OK '
+                      'starting in the third column. Set the cursor before each whole-string write. '
+                      'The program also prints a result on its console.', '']
         if key == 'sh1106':
             lines += ['These examples require a native buffered OLED provider. Brickwright’s hosted route supports the SSD1306 page interface.', '']
         if key == 'l293d':

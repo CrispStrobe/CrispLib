@@ -46,6 +46,17 @@ For a signed field, subtract 65536 when that unsigned value is
 the two bytes until you can convert them based on the field's signedness.
 The device page states the units, scaling, and signedness.
 
+## Tested quick starts
+
+The following programs were copied from their device pages and run through
+Brickwright's wired Uno R3 simulator in local Chromium. Every run released
+its GPIO drives on exit.
+
+| Device page | ACK EM BASIC | CrispBASIC | CrispLogo | Cowgol | ACK Pascal | What the simulator showed |
+| --- | --- | --- | --- | --- | --- | --- |
+| [L293D motor channel](l293d.md#quick-start) | Pass | Pass | Pass | Pass | Pass | Forward rotation for a 250 ms program delay, then coast. |
+| [HD44780 16×2 display](hd44780.md#quick-start) | Pass | Pass | Pass | Pass | Pass | Row 1 shows CRISP. Row 2 shows OK starting at column 3. |
+
 ## Build firmware
 
 Start with the board recipe linked from the device page. It supplies
