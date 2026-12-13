@@ -1,0 +1,12 @@
+; SPDX-License-Identifier: MIT
+to demo
+  if notequalp (clkeypad4scan 0 4) 10 [print "BUS-ERROR stop]
+  if notequalp (clkeypad4scan 0 2) -1 [print "BUS-ERROR stop]
+  if notequalp (cldelayms 100) 0 [print "BUS-ERROR stop]
+  make "reading (clkeypad4scan 0 4)
+  if equalp :reading 0 [print "LIVE-OK print "BUS-OK stop]
+  if equalp :reading 10 [print "BUS-OK stop]
+  print "BUS-ERROR
+end
+
+demo

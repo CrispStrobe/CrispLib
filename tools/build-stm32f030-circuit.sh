@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|oled-text|sh1106-text OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|oled-text|sh1106-text|gpio-peripherals|keypad OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -47,6 +47,7 @@ work=$(mktemp -d "$out/$device-build.XXXXXXXX")
 cd "$work"
 
 service_flags=
+peripheral_names=
 ack_ram=2560
 case "$scenario" in
     oled-text|sh1106-text)
@@ -72,6 +73,16 @@ case "$scenario" in
         set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" \
             "$core/i2c_peripherals.c"
         ;;
+    gpio-peripherals)
+        example_define=-DCRISP_GPIO_PERIPHERALS
+        peripheral_names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'
+        set -- "$port/gpio-circuit.c" "$core/spi_peripherals.c"
+        ;;
+    keypad)
+        example_define=-DCRISP_KEYPAD_EXAMPLE
+        peripheral_names='keypad4scan|delayms'
+        set -- "$port/gpio-circuit.c"
+        ;;
     spi-sensors)
         example_define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
         set -- "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
@@ -95,10 +106,22 @@ languages=crispbasic
     --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
 if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
-    "$LOGOC" --target c89 "$examples/$scenario.lgo" -o logo.c
+    logo_source=$examples/$scenario.lgo
+    if [ -n "$peripheral_names" ]; then
+        # The provider validates the operands. Keep the digit guard that
+        # distinguishes Segment595Digit from the clear sentinel (16).
+        awk -v names="$peripheral_names" '
+            $0 ~ ("^to cl(" names ")( |$)") { keep=1 }
+            keep && ($1 != "if" || $2 == ":digit") { print }
+            /^end$/ { keep=0 }
+        ' "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
+        cat "$logo_source" >> logo.lgo
+        logo_source=$PWD/logo.lgo
+    fi
+    "$LOGOC" --target c89 "$logo_source" -o logo.c
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
-        --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o cowgol.c
+        --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o cowgol.c
 fi
 
 for language in $languages; do
@@ -167,8 +190,25 @@ if [ "$scenario" = lcd20 ]; then
     ack_lcd=lcd-ack.o
     "$ack" -m./stm32.descr -c -I"$lib/include" -o "$ack_lcd" "$lib/bindings/ack/lcd.c"
 fi
-"$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/$scenario-ack.bas" ack-basic-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_lcd:+"$ack_lcd"}
-"$ack" -m./stm32.descr -c.out -o pascal.out "$examples/$scenario.p" pascal-runtime.o ack-service.o ${ack_device:+"$ack_device"}
+ack_named=
+ack_basic_named=
+if [ -n "$peripheral_names" ]; then
+    # ACK links each object in full. Compile only the named wrappers used
+    # by the fixture so they fit in the 8 KiB application window.
+    for surface in "$core/circuit_api.c" "$lib/bindings/ack/circuit_basic.c"; do
+        awk -v names="$peripheral_names" '
+            /^#include/ { print }
+            $0 ~ ("^(int|void) clb?(" names ")\\(") { keep=1 }
+            keep { print }
+            /^}/ { keep=0 }
+        ' "$surface" > "${surface##*/}"
+        "$ack" -m./stm32.descr -c -I"$lib/include" -o "${surface##*/}.o" "${surface##*/}"
+    done
+    ack_named=circuit_api.c.o
+    ack_basic_named=circuit_basic.c.o
+fi
+"$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/$scenario-ack.bas" ack-basic-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_lcd:+"$ack_lcd"} ${ack_basic_named:+"$ack_basic_named"} ${ack_named:+"$ack_named"}
+"$ack" -m./stm32.descr -c.out -o pascal.out "$examples/$scenario.p" pascal-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_named:+"$ack_named"}
 for language in ack-basic pascal; do
     if ! "$ack_bin/asize" "$language.out" | awk -v limit="$ack_ram" -F '[+ ]' 'NR == 1 {ok = NF >= 5 && $3 + $4 <= limit} END {exit !ok}'; then
         echo "$language exceeds the ACK application RAM window" >&2

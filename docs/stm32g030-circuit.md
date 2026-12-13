@@ -10,6 +10,8 @@ flash image.
 | --- | --- | --- |
 | GPIO, motor and servo | Press and release the button. The LED changes duty cycle, the L293D drives the motor in both directions, and the servo visits both endpoints. | [GPIO, debounce, LED PWM, L293D and servo guide](stm32f030-gpio-motor.md) |
 | SPI and I²C | Run the firmware to update the MAX7219 matrix and SSD1306 display and read the MCP3008, BH1750 and AS5600. | [SPI and I²C guide](stm32f030-spi-sensors.md) |
+| Shift registers, digit and TMP36 | Watch the LED pattern and read the temperature sensor through the MCP3008. | [STM32 peripheral guide](stm32-gpio-peripherals.md) |
+| 4×4 keypad | Run with R2/C1 held and release it between scans. | [Keypad wiring and sources](stm32-gpio-peripherals.md#wiring-and-api) |
 
 The GPIO and SPI/I²C benches share the F030 pin assignments and language APIs. The
 GPIO bench uses PA2–PA7. The sensor bench uses PA0/PA1 for I²C and

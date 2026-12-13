@@ -142,6 +142,29 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment",
+        "keypad-4x4",
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-gpio-peripherals.md",
+      "scope": "Compiled Cortex-M firmware. Separate wired 3.3 V shift/ADC and keypad fixtures, live input and simulator fault checks."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "Raspberry Pi Pico (RP2040)"
       ],
       "devices": [

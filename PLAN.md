@@ -378,7 +378,7 @@ five L293D guide programs also run in the same wired Circuit.
 
 - [x] Publish the five Uno and classic Nano firmware examples and verify them on both wired ATmega328P profiles. [Build and replay](docs/atmega328p-gpio-peripherals.md)
 - [x] Publish the five Pico UF2 examples and qualify 3.3 V wiring, input changes, and disconnection faults. [Build and replay](docs/pico-gpio-peripherals.md)
-- [ ] Extend the STM32F030 and STM32G030 GPIO and SPI providers. Qualify split fixtures if the board cannot assign every peripheral a dedicated pin at once.
+- [x] Publish the shift/ADC and keypad fixtures on STM32F030 and STM32G030, each with all five native programs. Verify shared-clock isolation, live temperature and key changes, idle keypad rows, and wiring faults. [Build and replay](docs/stm32-gpio-peripherals.md)
 - [ ] Qualify a keypad interface for nonconsecutive micro:bit V2 pads. Verify high-impedance rows and input pull-ups on the breakout connector before adding the four other peripheral fixtures.
 - [ ] Qualify shift-register and ADC wiring on STC89 and Z80/CP/M. Establish how each provider releases a keypad row and how the columns are pulled high before claiming keypad coverage.
 - [ ] For each native platform, publish the wired fixture and five language programs. Verify shift edges, segment current, keypad release, ADC reference, and failure handling on the instruction-level simulator. Record unsupported combinations on the device pages with the condition that prevents them.

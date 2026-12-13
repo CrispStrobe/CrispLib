@@ -1,0 +1,18 @@
+10 REM SPDX-License-Identifier: MIT
+20 A%=0: B%=4: CALL clbkeypad4scan(A%, B%, RESULT%)
+21 IF RESULT% <> 10 THEN 900
+30 A%=0: B%=2: CALL clbkeypad4scan(A%, B%, RESULT%)
+31 IF RESULT% <> -1 THEN 900
+40 A%=100: CALL clbdelayms(A%, RESULT%)
+41 IF RESULT% <> 0 THEN 900
+700 A%=0: B%=4: CALL clbkeypad4scan(A%, B%, RESULT%)
+710 IF RESULT% = 0 THEN 820
+720 IF RESULT% = 10 THEN 800
+760 GOTO 900
+800 STATUS%=0: CALL clbreport(STATUS%)
+810 END
+820 STATUS%=2: CALL clbreport(STATUS%)
+830 END
+900 STATUS%=1: CALL clbreport(STATUS%)
+910 END
+950 DATA 0

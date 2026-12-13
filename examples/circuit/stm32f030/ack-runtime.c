@@ -46,6 +46,8 @@ void clreport(int status)
     const char *line = status == 2 ? "I2C HELD\n" : status ? "I2C ERROR\n" : "I2C OK\n";
 #elif defined(CRISP_GPIO_MOTOR_EXAMPLE)
     const char *line = status ? "GPIO ERROR\n" : "GPIO OK\n";
+#elif defined(CRISP_GPIO_PERIPHERALS) || defined(CRISP_KEYPAD_EXAMPLE)
+    const char *line = status == 2 ? "LIVE OK\nBUS OK\n" : status ? "BUS ERROR\n" : "BUS OK\n";
 #else
     const char *line = status ? "BUS ERROR\n" : "BUS OK\n";
 #endif

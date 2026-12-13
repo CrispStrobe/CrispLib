@@ -9,6 +9,13 @@
 
 #include "stm32-registers.h"
 
+#if defined(CRISP_GPIO_PERIPHERALS) || defined(CRISP_KEYPAD_EXAMPLE)
+#include <crisp/circuit_gadgets.h>
+#endif
+#ifdef CRISP_GPIO_PERIPHERALS
+#include "spi-pins.h"
+static struct crisp_spi_bus spi;
+#endif
 
 static uint16_t last_count;
 static uint32_t elapsed_us;
@@ -58,6 +65,7 @@ static void set_level(int pin, int high)
     GPIO_SET_RESET = PIN(high ? pin : pin + 16);
 }
 
+#if !defined(CRISP_GPIO_PERIPHERALS) && !defined(CRISP_KEYPAD_EXAMPLE)
 static int pulse_train(int pin, int high, int period, int cycles)
 {
     uint32_t frame_us, high_us, started;
@@ -101,6 +109,8 @@ static int motor(int enable, int first, int second, int command)
     return 0;
 }
 
+#endif
+
 int crisp_stm32f030_circuit_init(void)
 {
     STM32_GPIO_CLOCK |= STM32_GPIO_CLOCK_MASK;
@@ -112,12 +122,39 @@ int crisp_stm32f030_circuit_init(void)
     last_count = 0;
     elapsed_us = 0;
     TIM14 = 1;
+#ifdef CRISP_GPIO_PERIPHERALS
+    spi.transfer = 0;
+#endif
     return 0;
 }
 
 int clcircuit(int service, int a, int b, int c, int d)
 {
     switch (service) {
+#ifdef CRISP_GPIO_PERIPHERALS
+    case CL_CIRCUIT_SHIFT595:
+    case CL_CIRCUIT_SHIFT165:
+    case CL_CIRCUIT_SEGMENT595:
+    case CL_CIRCUIT_TMP36_MV:
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
+    case CL_CIRCUIT_SPI_PINS:
+        if (a != SPI_CLOCK || b != SPI_MOSI || c != ADC_SELECT || d != SPI_MISO)
+            return -1;
+        set_mode(SPI_CLOCK, 1);
+        set_mode(SPI_MOSI, 1);
+        set_mode(SPI_MISO, 0);
+        /* Load the idle level before enabling the chip-select output. */
+        set_mode(ADC_SELECT, 0);
+        set_level(ADC_SELECT, 1);
+        GPIO_MODE = (GPIO_MODE & ~(3UL << (ADC_SELECT * 2))) | (1UL << (ADC_SELECT * 2));
+        return bind_spi(&spi, c, d);
+    case CL_CIRCUIT_ADC_READ:
+        return c || d ? -1 : crisp_mcp3008_read(&spi, a, b);
+#endif
+#ifdef CRISP_KEYPAD_EXAMPLE
+    case CL_CIRCUIT_KEYPAD4:
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
+#endif
     case CL_CIRCUIT_MODE:
         return c || d ? -1 : set_mode(a, b);
     case CL_CIRCUIT_WRITE:
@@ -132,6 +169,7 @@ int clcircuit(int service, int a, int b, int c, int d)
             return -1;
         wait_from(micros(), (uint32_t)a * 1000U);
         return 0;
+#if !defined(CRISP_GPIO_PERIPHERALS) && !defined(CRISP_KEYPAD_EXAMPLE)
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
     case CL_CIRCUIT_PWM:
@@ -149,6 +187,7 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (d || crisp_servo_duty(b) < 0 || c < 1 || c > 32767 / 20 || set_mode(a, 1))
             return -1;
         return pulse_train(a, b, 20, c);
+#endif
     default:
         return -1;
     }

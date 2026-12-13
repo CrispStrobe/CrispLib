@@ -93,7 +93,9 @@ covers native STM32F030 and STM32G030 firmware. The [native Uno and Nano
 guide](docs/atmega328p-gpio-peripherals.md) covers the shift registers,
 seven-segment digit, keypad, and TMP36 in all five languages. The [native
 Pico guide](docs/pico-gpio-peripherals.md) covers the same parts with 3.3 V
-wiring and five RP2040 UF2 builds. See the [platform coverage
+wiring and five RP2040 UF2 builds. The [native STM32
+guide](docs/stm32-gpio-peripherals.md) covers the same five devices across
+two fixtures on both the STM32F030 and STM32G030. See the [platform coverage
 guide](docs/circuit-platforms.md) for the other qualified combinations.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02

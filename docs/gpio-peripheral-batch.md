@@ -38,6 +38,10 @@ classic Nano also have native ATmega328P examples in all five languages.
 Pico also has native RP2040 examples in all five languages, using a 3.3 V
 MCP3008 reference. [Pico pin map, UF2 builds, and replay](pico-gpio-peripherals.md)
 
+STM32F030 and STM32G030 have native examples in all five languages. The
+keypad uses a separate fixture from the shift registers, digit, and TMP36.
+[STM32 pin maps, flash images, and replay](stm32-gpio-peripherals.md)
+
 ## Replay
 
 The browser suite runs each device check, each gallery program, and the
