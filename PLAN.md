@@ -398,6 +398,13 @@ five L293D guide programs also run in the same wired Circuit.
 - [x] Export, edit, rebuild, and reimport one CrispBASIC project per sensor. Link the named device API, wiring, sources, and replay commands from the [STC89 sensor guide](docs/stc89-sensor-snapshots.md).
 - [ ] Qualify the bus, voltage translation and sensor responses on a physical STC89 board.
 
+### STC89 native SPI and I²C peripherals
+
+- [x] Deliver five device fixtures for MAX7219, MCP3008, BH1750, AS5600, and SSD1306 with native firmware in all five languages and schematic previews.
+- [x] Check SPI frames, display output, both ADC modes, I²C measurements, address NACK, held clock and data, and the MCP3008 conversion deadline in the wired simulator.
+- [x] Build edited CrispBASIC ZIPs, import their images, and verify the same wired fixtures. Link the named APIs, source, pin maps, and replay commands in the [STC89 SPI and I²C guide](docs/stc89-spi-peripherals.md).
+- [ ] Qualify the five circuits on physical hardware.
+
 ### Application-facing peripheral APIs
 
 All device references live under [Circuit peripheral API](docs/circuit-api/README.md).

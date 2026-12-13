@@ -1,14 +1,27 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/circuit_devices.h>
 
+#ifdef CRISP_I2C_FIXED_EXCHANGE
+extern int CRISP_I2C_FIXED_EXCHANGE(int, const unsigned char *, int, unsigned char *, int);
+#define exchange_bytes(bus, address, output, writes, input, reads) \
+    CRISP_I2C_FIXED_EXCHANGE(address, output, writes, input, reads)
+#else
+#define exchange_bytes(bus, address, output, writes, input, reads) \
+    (bus)->exchange((bus)->context, address, output, writes, input, reads)
+#endif
+
+#if !defined(CRISP_I2C_BH1750_ONLY) && !defined(CRISP_I2C_OLED_PAGE_ONLY)
 static int read_registers(const struct crisp_i2c_bus *bus, int address,
     unsigned char reg, unsigned char *data, int count)
 {
     if (!bus || !bus->exchange)
         return -1;
-    return bus->exchange(bus->context, address, &reg, 1, data, count);
+    return exchange_bytes(bus, address, &reg, 1, data, count);
 }
 
+#endif
+
+#if !defined(CRISP_I2C_AS5600_ONLY) && !defined(CRISP_I2C_BH1750_ONLY)
 static int write_bytes(const struct crisp_i2c_bus *bus, int address,
     int first, int second, int count)
 {
@@ -17,15 +30,19 @@ static int write_bytes(const struct crisp_i2c_bus *bus, int address,
         return -1;
     data[0] = (unsigned char)first;
     data[1] = (unsigned char)second;
-    return bus->exchange(bus->context, address, data, count, 0, 0);
+    return exchange_bytes(bus, address, data, count, 0, 0);
 }
 
+#endif
+
+#if !defined(CRISP_I2C_AS5600_ONLY) && !defined(CRISP_I2C_OLED_PAGE_ONLY)
 int crisp_bh1750_start(const struct crisp_i2c_bus *bus, int address)
 {
+    static const unsigned char mode = 0x10;
     int status;
-    if (!bus || !bus->delay_ms || (address != 0x23 && address != 0x5c))
+    if (!bus || !bus->delay_ms || !bus->exchange || (address != 0x23 && address != 0x5c))
         return -1;
-    status = write_bytes(bus, address, 0x10, 0, 1);
+    status = exchange_bytes(bus, address, &mode, 1, 0, 0);
     return status ? status : bus->delay_ms(bus->context, 180);
 }
 
@@ -36,7 +53,7 @@ int crisp_bh1750_lux(const struct crisp_i2c_bus *bus, int address, unsigned *lux
     int status;
     if (!bus || !bus->exchange || !lux || (address != 0x23 && address != 0x5c))
         return -1;
-    status = bus->exchange(bus->context, address, 0, 0, data, 2);
+    status = exchange_bytes(bus, address, 0, 0, data, 2);
     if (!status) {
         raw = data[0] * 256U + data[1];
         quotient = raw / 6U;
@@ -46,6 +63,9 @@ int crisp_bh1750_lux(const struct crisp_i2c_bus *bus, int address, unsigned *lux
     return status;
 }
 
+#endif
+
+#if !defined(CRISP_I2C_BH1750_ONLY) && !defined(CRISP_I2C_OLED_PAGE_ONLY)
 int crisp_as5600_read(const struct crisp_i2c_bus *bus, int selector)
 {
     static const unsigned char regs[] = {0x0c, 0x0e, 0x0b, 0x1a, 0x1b};
@@ -60,9 +80,16 @@ int crisp_as5600_read(const struct crisp_i2c_bus *bus, int selector)
     return count == 1 ? data[0] : (data[0] & 15) * 256 + data[1];
 }
 
+#endif
+
+#if !defined(CRISP_I2C_BH1750_ONLY) && !defined(CRISP_I2C_AS5600_ONLY)
 static int oled_command(const struct crisp_i2c_bus *bus, int address, int command)
 {
-    return write_bytes(bus, address, 0, command, 2);
+    unsigned char data[2];
+    if (!bus || !bus->exchange) return -1;
+    data[0] = 0;
+    data[1] = (unsigned char)command;
+    return exchange_bytes(bus, address, data, 2, 0, 0);
 }
 
 int crisp_ssd1306_init(const struct crisp_i2c_bus *bus, int address)
@@ -104,6 +131,7 @@ int crisp_ssd1306_page(const struct crisp_i2c_bus *bus, int address, int page,
     return status;
 }
 
+#ifndef CRISP_I2C_OLED_PAGE_ONLY
 int crisp_oled_write_pages(const struct crisp_i2c_bus *bus, int address, int start,
     const unsigned char *frame)
 {
@@ -147,7 +175,11 @@ int crisp_sh1106_init(const struct crisp_i2c_bus *bus, int address)
     return status;
 }
 
-#ifndef CRISP_I2C_DISPLAY_SENSORS_ONLY
+#endif
+#endif
+
+#if !defined(CRISP_I2C_DISPLAY_SENSORS_ONLY) && !defined(CRISP_I2C_BH1750_ONLY) && \
+    !defined(CRISP_I2C_AS5600_ONLY) && !defined(CRISP_I2C_OLED_PAGE_ONLY)
 static long raw20(const unsigned char *bytes)
 {
     return bytes[0] * 4096L + bytes[1] * 16L + bytes[2] / 16;

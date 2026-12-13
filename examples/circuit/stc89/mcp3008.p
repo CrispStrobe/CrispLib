@@ -1,0 +1,21 @@
+{ SPDX-License-Identifier: MIT }
+program Peripheral(output);
+label 900;
+var status: integer;
+function ClAdcSelect(a, b, c, d: integer): integer; extern;
+function ClAdcReadSingle(a: integer): integer; extern;
+function ClAdcReadDifferential(a: integer): integer; extern;
+begin
+  status := ClAdcSelect(2, 3, 6, 4);
+  if status <> 0 then goto 900;
+  status := ClAdcReadSingle(0);
+  if status <> 512 then goto 900;
+  status := ClAdcReadSingle(3);
+  if status <> 767 then goto 900;
+  status := ClAdcReadDifferential(0);
+  if status <> 512 then goto 900;
+  status := ClAdcReadSingle(8);
+  if status <> -1 then goto 900;
+  writeln('BUS OK'); halt;
+900: writeln('BUS ERROR');
+end.

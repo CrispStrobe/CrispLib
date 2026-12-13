@@ -253,6 +253,28 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "STC89C52RC"
+      ],
+      "devices": [
+        "max7219",
+        "mcp3008",
+        "bh1750",
+        "as5600",
+        "ssd1306"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stc89-spi-peripherals.md",
+      "scope": "Dedicated SPI or level-shifted I\u00b2C fixture per part. SSD1306 uses the page-mode API. Checks MCP3008 conversion timing, both display outputs, sensor readings and bus faults."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "Z80/CP/M with port latch"
       ],
       "devices": [

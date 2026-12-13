@@ -112,6 +112,10 @@ The [STC89 sensor guide](docs/stc89-sensor-snapshots.md) covers native
 TCS34725, INA219, MPU6050, VEML7700, and SGP30 firmware. Each sensor
 has a Circuit gallery example in all five languages.
 
+The [STC89 SPI and I²C guide](docs/stc89-spi-peripherals.md) covers native
+MAX7219, MCP3008, BH1750, AS5600, and SSD1306 page output in all five
+languages. Choose STC89 on the corresponding device card.
+
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
 W65C22 boards in all five languages. In Brickwright **Circuit → Examples**,
 open **CrispLib L293D motor** and choose the chip and language. The same

@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|tcs34725|ina219|mpu6050|veml7700|sgp30]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306]" >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -25,6 +25,7 @@ cd "$work"
 scenario=${2:-gpio-motor}
 i2c_define=
 i2c_device=
+transfer=
 core=$lib/c/core
 port=$lib/c/ports/stc89
 case "$scenario" in
@@ -105,12 +106,51 @@ case "$scenario" in
             tcs34725) sensor=1; count=6 ;;
             ina219) sensor=2; count=4 ;;
             mpu6050) sensor=3; count=9 ;;
-            veml7700) sensor=4; count=4 ;;
+            veml7700) sensor=4; count=4; transfer=i2c-transfer; i2c_device=-DCRISP_STC89_FAST_I2C ;;
             sgp30) sensor=5; count=3 ;;
         esac
         define="-DCRISP_STC89_SENSOR=$sensor"
         i2c_define=-DCRISP_STC89_I2C
         set -- "$port/gpio-circuit.c"
+        ;;
+    max7219|mcp3008)
+        programs=$scenario
+        case "$scenario" in
+            max7219)
+                names='matrix[a-z]+'
+                count=8
+                i2c_device=-DCRISP_STC89_MAX7219 ;;
+            mcp3008)
+                names='adc(select|readsingle|readdifferential)'
+                count=3 ;;
+        esac
+        define=-DCRISP_STC89_SPI
+        transfer=spi-transfer
+        set -- "$port/gpio-circuit.c" "$core/spi_peripherals.c"
+        ;;
+    bh1750|as5600|ssd1306)
+        programs=$scenario
+        i2c_define=-DCRISP_STC89_I2C
+        define=-DCRISP_STC89_FAST_I2C
+        # The direct transport call avoids an indirect EM call and context
+        # argument underneath the public ACK BASIC wrappers.
+        i2c_define="$i2c_define -DCRISP_I2C_FIXED_EXCHANGE=crisp_stc89_i2c_exchange"
+        transfer=i2c-transfer
+        case "$scenario" in
+            bh1750)
+                names='light(begin|sample|lowbyte|highbyte)'
+                count=4
+                i2c_device=-DCRISP_I2C_BH1750_ONLY ;;
+            as5600)
+                names='angle[a-z]+'
+                count=5
+                i2c_device=-DCRISP_I2C_AS5600_ONLY ;;
+            ssd1306)
+                names='oledpage(begin|write)'
+                count=2
+                i2c_device=-DCRISP_I2C_OLED_PAGE_ONLY ;;
+        esac
+        set -- "$port/gpio-circuit.c" "$core/circuit_devices.c"
         ;;
     *) echo "Unknown STC89 example: $scenario" >&2; exit 2 ;;
 esac
@@ -128,7 +168,7 @@ slice_bindings() {
 }
 slice_bindings "$core/circuit_api.c"
 if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
-    if [ -n "$i2c_define" ]; then
+    if [ -n "$i2c_define" ] || [ "$define" = -DCRISP_STC89_SPI ]; then
         python3 "$lib/tools/generate-circuit-api.py" --ack-basic-direct "$names" "$count" > circuit_basic.c
     else
         slice_bindings "$lib/bindings/ack/circuit_basic.c"
@@ -142,18 +182,18 @@ for source do
     sdcc_objs="$sdcc_objs ${name%.c}.rel"
 done
 
-if [ "$scenario" = veml7700 ]; then
+if [ -n "$transfer" ]; then
     # Feed the same instructions to both assemblers with their own directives.
     host_cc=${CC:-cc}
     if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
-        "$host_cc" -E -P -x assembler-with-cpp -DCRISP_VEML_ACK "$port/veml7700-i2c.S" -o veml7700-i2c.s
-        "${ACK:-$ACKDIR/bin/ack}" -mstc89 -c veml7700-i2c.s
-        native_objs="$native_objs veml7700-i2c.o"
+        "$host_cc" -E -P -x assembler-with-cpp -DCRISP_STC89_ASM_ACK "$port/$transfer.S" -o "$transfer.s"
+        "${ACK:-$ACKDIR/bin/ack}" -mstc89 -c "$transfer.s"
+        native_objs="$native_objs $transfer.o"
     fi
     if [ -n "${CRISPBASIC:-}${COWGOL_SOURCE:-}${LOGOC:-}" ]; then
-        "$host_cc" -E -P -x assembler-with-cpp "$port/veml7700-i2c.S" -o veml7700-i2c.asm
-        "${SDAS8051:-sdas8051}" -lo veml7700-i2c.asm
-        sdcc_objs="$sdcc_objs veml7700-i2c.rel"
+        "$host_cc" -E -P -x assembler-with-cpp "$port/$transfer.S" -o "$transfer.asm"
+        "${SDAS8051:-sdas8051}" -lo "$transfer.asm"
+        sdcc_objs="$sdcc_objs $transfer.rel"
     fi
 fi
 
@@ -162,7 +202,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
     "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device -c "$@" circuit_api.c circuit_basic.c
     mkdir -p "$out/ack-basic"
     basic_api=circuit_api.o
-    if [ -n "$i2c_define" ]; then
+    if [ -n "$i2c_define" ] || [ "$define" = -DCRISP_STC89_SPI ]; then
         basic_api=
     fi
     for program in $programs; do
@@ -218,9 +258,9 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
     if [ "$scenario" != gpio-motor ]; then
         # The provider validates operands. Preserve the digit guard that
         # distinguishes Segment595Digit from the clear sentinel (16).
-        awk -v names="$names" -v expected="$count" '
+        awk -v names="$names" -v expected="$count" -v scenario="$scenario" '
             /^sub / { keep=(tolower($0) ~ ("^sub cl(" names ")[(]")); if (keep) count++ }
-            keep && /^    if / && $0 !~ /[(]digit / { skip=1 }
+            keep && /^    if / && $0 !~ /[(](digit|row|page|column) / && scenario != "ssd1306" { skip=1 }
             keep && !skip { print }
             /^    end if;/ { skip=0 }
             /^end sub;/ { keep=0 }
@@ -263,7 +303,7 @@ if [ -n "${LOGOC:-}" ]; then
         # SDCC cannot discard the rest of the generated binding at link time.
         awk -v names="$names" -v expected="$count" -v scenario="$scenario" '
             $0 ~ ("^to cl(" names ")( |$)") { keep=1; count++ }
-            keep && (scenario == "gpio-motor" || $1 != "if" || $2 == ":digit") { print }
+            keep && (scenario == "gpio-motor" || scenario == "max7219" || scenario == "ssd1306" || $1 != "if" || $2 == ":digit") { print }
             /^end$/ { keep=0 }
             END { if (count != expected || keep) exit 1 }
         ' "$lib/bindings/circuit/peripherals.lgo" > program.lgo
@@ -274,6 +314,12 @@ if [ -n "${LOGOC:-}" ]; then
                     print "  if notequalp :scl 6 [output -1]"
                     print "  if notequalp :sda 7 [output -1]"
                     sub(/[(]:scl [*] 128 [+] :sda[)]/, "775")
+                }
+                /^  output / && /[(]:page [*] 128 [+] :column[)]/ {
+                    print "  localmake \"position :page"
+                    for (shift = 0; shift < 7; shift++)
+                        print "  make \"position (:position + :position)"
+                    sub(/[(]:page [*] 128 [+] :column[)]/, "(:position + :column)")
                 }
                 { print }
             ' program.lgo > fixed-pin.lgo

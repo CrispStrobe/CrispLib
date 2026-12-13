@@ -1,0 +1,13 @@
+; SPDX-License-Identifier: MIT
+; Read both bytes of 40,000 lux
+to peripheral
+  if notequalp (cllightbegin 6 7 92) 0 [print "BUS-ERROR stop]
+  if notequalp (cllightsample 6 7 92) 0 [print "BUS-ERROR stop]
+  if notequalp cllightlowbyte 64 [print "BUS-ERROR stop]
+  if notequalp cllighthighbyte 156 [print "BUS-ERROR stop]
+  if notequalp (cllightsample 6 7 0) -1 [print "BUS-ERROR stop]
+  if notequalp cllightlowbyte -1 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral

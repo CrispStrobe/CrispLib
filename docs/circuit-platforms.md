@@ -55,7 +55,7 @@ The separate [STM32 I²C gallery benches](stm32-i2c-peripherals.md) cover HD4478
 | STM32F030F4 | All five languages pass native flash replay in the wired simulator. [STM32F030 guide](stm32f030-spi-sensors.md) |
 | STM32G030C6 | All five languages pass native flash replay in the wired simulator through board-specific gallery cards. [STM32G030 guide](stm32g030-circuit.md) |
 | micro:bit V2 | The five languages pass native HEX replay on the nRF52833. Use the edge connector’s SPI pins and P0/P1 for the independent I²C bus. [Wiring, native builds and replay](microbit-v2-spi-sensors.md) |
-| STC89C52RC | All five languages use the hosted Circuit fixture through the chip picker. The qualified native STC89 examples cover [GPIO, debounce, LED and L293D](stc89-circuit.md), [shift registers, digit, TMP36 and keypad](stc89-gpio-peripherals.md), [five I²C peripherals](stc89-i2c-peripherals.md), and [five I²C sensors](stc89-sensor-snapshots.md). |
+| STC89C52RC | All five languages use [native STC89 firmware](stc89-spi-peripherals.md) on dedicated fixtures. SSD1306 supports the page-mode API on this chip. |
 | Z80 / CP/M | All five languages pass native replay on the explicit `$40`/`$41` port adapter. [Z80 guide](z80-spi-sensors.md) |
 
 ## Build and replay native L293D firmware

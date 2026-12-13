@@ -8,29 +8,30 @@
 #define SCL_MASK 0x40
 #define SDA_MASK 0x80
 
-#if defined(CRISP_STC89_SENSOR) && CRISP_STC89_SENSOR == 4
+#ifdef CRISP_STC89_FAST_I2C
 #ifdef __SDCC_mcs51
 __xdata
 #endif
-unsigned char crisp_stc89_veml_frame[9];
-extern void crisp_stc89_veml_i2c(void);
+unsigned char crisp_stc89_i2c_frame[9];
+extern void crisp_stc89_i2c_transfer(void);
 
-static int crisp_stc89_i2c_exchange(int address, const unsigned char *output,
+int crisp_stc89_i2c_exchange(int address, const unsigned char *output,
     int write_count, unsigned char *input, int read_count)
 {
     unsigned char i;
-    if (write_count < 1 || write_count > 3 || read_count < 0 || read_count > 2)
+    if (write_count < 0 || write_count > 3 || read_count < 0 || read_count > 2 ||
+        (!write_count && !read_count))
         return CRISP_I2C_GPIO_INVALID;
-    crisp_stc89_veml_frame[0] = (unsigned char)(address * 2);
-    crisp_stc89_veml_frame[1] = (unsigned char)write_count;
-    crisp_stc89_veml_frame[2] = (unsigned char)read_count;
+    crisp_stc89_i2c_frame[0] = (unsigned char)(address * 2);
+    crisp_stc89_i2c_frame[1] = (unsigned char)write_count;
+    crisp_stc89_i2c_frame[2] = (unsigned char)read_count;
     for (i = 0; i < write_count; ++i)
-        crisp_stc89_veml_frame[3 + i] = output[i];
-    crisp_stc89_veml_i2c();
-    if (crisp_stc89_veml_frame[8])
-        return (int)crisp_stc89_veml_frame[8] - 256;
+        crisp_stc89_i2c_frame[3 + i] = output[i];
+    crisp_stc89_i2c_transfer();
+    if (crisp_stc89_i2c_frame[8])
+        return (int)crisp_stc89_i2c_frame[8] - 256;
     for (i = 0; i < read_count; ++i)
-        input[i] = crisp_stc89_veml_frame[6 + i];
+        input[i] = crisp_stc89_i2c_frame[6 + i];
     return 0;
 }
 #else
@@ -184,6 +185,8 @@ static int lcd_begin(int address, int backlight)
 
 #ifdef CRISP_STC89_SENSOR
 #include "i2c-snapshot.h"
+#elif defined(CRISP_I2C_BH1750_ONLY) || defined(CRISP_I2C_AS5600_ONLY) || defined(CRISP_I2C_OLED_PAGE_ONLY)
+#include "i2c-display-sensors.h"
 #else
 int clcircuit(int service, int a, int b, int c, int d)
 {

@@ -64,7 +64,7 @@ node scripts/verify-crisplib-stc89-sensors.mjs veml7700 /tmp/stc89-veml7700/cris
 ```
 
 The [STC89 provider](../c/ports/stc89/i2c-snapshot.h) stores only the raw
-bytes for the selected sensor. The [VEML7700 transport](../c/ports/stc89/veml7700-i2c.S)
+bytes for the selected sensor. The [VEML7700 transport](../c/ports/stc89/i2c-transfer.S)
 uses bit-addressed 8051 instructions to meet the sensor’s minimum 10 kHz
 clock rate. The longest simulated VEML7700 clock cycle across the five
 images was 45.8 μs. Physical-board qualification, including the STC89’s
