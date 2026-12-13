@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+sub Check(actual: int16, expected: int16) is
+    if actual != expected then
+        bw_print_text("BUS ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClAdcSelect(2, 3, 6, 4), 0);
+Check(ClTmp36Millivolts(0, 5000), 747);
+Check(ClDelayMs(100), 0);
+var reading := ClTmp36Millivolts(0, 5000);
+if reading == 400 then bw_print_text("LIVE OK"); else Check(reading, 747); end if;
+bw_print_text("BUS OK");

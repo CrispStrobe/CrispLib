@@ -5,6 +5,7 @@
 
 #include <crisp/circuit.h>
 
+#ifndef CRISP_GADGET_GPIO
 static int gadget_mode(int pin, int mode)
 {
     return clcircuit(CL_CIRCUIT_MODE, pin, mode, 0, 0);
@@ -19,6 +20,8 @@ static int gadget_read(int pin)
 {
     return clcircuit(CL_CIRCUIT_READ, pin, 0, 0, 0);
 }
+
+#endif
 
 static int gadget_distinct(int a, int b, int c)
 {
@@ -151,7 +154,11 @@ static int crisp_tmp36_mv(int channel, int ref_mv)
     unsigned high_code, low_code, high_ref, low_ref, fraction;
 
     if (channel < 0 || channel > 7 || ref_mv < 1 || ref_mv > 5500) return -1;
+#ifdef CRISP_GADGET_ADC_READ
+    code = CRISP_GADGET_ADC_READ(channel);
+#else
     code = clcircuit(CL_CIRCUIT_ADC_READ, channel, 1, 0, 0);
+#endif
     if (code < 0) return code;
 
     /* Split the rounded product in base 32 so all terms fit in 16 bits. */

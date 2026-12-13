@@ -1,0 +1,13 @@
+; SPDX-License-Identifier: MIT
+; 4x4 matrix keypad
+to checkperipherals
+  if notequalp (clkeypad4scan 0 4) 10 [print "BUS-ERROR stop]
+  if notequalp (clkeypad4scan 0 2) -1 [print "BUS-ERROR stop]
+  if notequalp (cldelayms 100) 0 [print "BUS-ERROR stop]
+  localmake "result (clkeypad4scan 0 4)
+  if equalp :result 0 [print "LIVE-OK print "BUS-OK stop]
+  if notequalp :result 10 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+checkperipherals

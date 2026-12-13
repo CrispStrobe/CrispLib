@@ -1,14 +1,7 @@
 ! SPDX-License-Identifier: MIT
 ! Low-byte port 40h drives the latch. Read 41h bit 2 for MISO.
 .sect .text
-.define _crisp_latch_read
 .define _crisp_z80_spi_frame
-
-_crisp_latch_read:
-    in 0x41
-    mov e,a
-    mvi d,0
-    ret
 
 _crisp_z80_spi_frame:
     push b

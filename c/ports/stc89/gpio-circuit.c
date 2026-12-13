@@ -52,6 +52,37 @@ static unsigned char pin_mask(int pin)
     return pin >= 0 && pin < 8 ? (unsigned char)(1 << pin) : 0;
 }
 
+static int gadget_mode(int pin, int mode)
+{
+    unsigned char mask = pin_mask(pin);
+    if (!mask || mode < 0 || mode > 2)
+        return -1;
+    if (mode == 1) {
+        drive(mask, 0);
+        outputs |= mask;
+    } else {
+        outputs &= (unsigned char)~mask;
+        drive(mask, 1);
+    }
+    return 0;
+}
+
+static int gadget_write(int pin, int level)
+{
+    unsigned char mask = pin_mask(pin);
+    if (!(outputs & mask) || level < 0 || level > 1)
+        return -1;
+    drive(mask, level);
+    return 0;
+}
+
+static int gadget_read(int pin)
+{
+    unsigned char mask = pin_mask(pin);
+    return !mask ? -1 : (P1 & mask) != 0;
+}
+
+#if !defined(CRISP_STC89_SHIFT) && !defined(CRISP_STC89_ADC) && !defined(CRISP_STC89_KEYPAD)
 static int motor(int enable, int first, int second, int command)
 {
     unsigned char en = pin_mask(enable);
@@ -71,28 +102,94 @@ static int motor(int enable, int first, int second, int command)
     return 0;
 }
 
+#endif
+
+#ifdef CRISP_STC89_ADC
+#define ADC_CLOCK 0x04
+#define ADC_MOSI  0x08
+#define ADC_MISO  0x10
+#define ADC_CS    0x40
+
+static unsigned char adc_ready;
+
+static unsigned char adc_octet(unsigned char output)
+{
+    unsigned char bit, value = 0;
+    for (bit = 128; bit; bit >>= 1) {
+        drive(ADC_MOSI, output & bit);
+        drive(ADC_CLOCK, 1);
+        value = (value << 1) | ((P1 & ADC_MISO) != 0);
+        drive(ADC_CLOCK, 0);
+    }
+    return value;
+}
+
+static int read_adc(int channel, int single_ended)
+{
+    unsigned char high, low;
+    if (!adc_ready || channel < 0 || channel > 7 || single_ended < 0 || single_ended > 1)
+        return -1;
+
+    /* MCP3008 mode 0. Start, mode/channel, then the remaining result bits. */
+    drive(ADC_CS, 0);
+    adc_octet(1);
+    high = adc_octet((unsigned char)(single_ended * 128 + channel * 16));
+    low = adc_octet(0);
+    drive(ADC_CS, 1);
+    return (high & 3) * 256 + low;
+}
+
+static int setup_adc(int clk, int mosi, int cs, int miso)
+{
+    if (clk != 2 || mosi != 3 || cs != 6 || miso != 4)
+        return -1;
+    drive(ADC_CS | ADC_MISO, 1);
+    drive(ADC_CLOCK | ADC_MOSI, 0);
+    adc_ready = 1;
+    return 0;
+}
+#endif
+
+#if defined(CRISP_STC89_SHIFT) || defined(CRISP_STC89_ADC) || defined(CRISP_STC89_KEYPAD)
+#define CRISP_GADGET_GPIO
+#ifdef CRISP_STC89_ADC
+#define CRISP_GADGET_ADC_READ(channel) read_adc(channel, 1)
+#endif
+#include <crisp/circuit_gadgets.h>
+#endif
+
 int clcircuit(int service, int a, int b, int c, int d)
 {
-    unsigned char mask = pin_mask(a);
     switch (service) {
-    case CL_CIRCUIT_MODE:
-        if (!mask || b < 0 || b > 2 || c || d) return -1;
-        if (b == 1) {
-            drive(mask, 0);
-            outputs |= mask;
-        } else {
-            outputs &= (unsigned char)~mask;
-            drive(mask, 1);
-        }
-        return 0;
-    case CL_CIRCUIT_WRITE:
-        if (!(outputs & mask) || b < 0 || b > 1 || c || d) return -1;
-        drive(mask, b);
-        return 0;
-    case CL_CIRCUIT_READ:
-        return !mask || b || c || d ? -1 : (P1 & mask) != 0;
+#ifdef CRISP_STC89_SHIFT
+    case CL_CIRCUIT_SHIFT595:
+        return crisp_shift595(a, b, c, d);
+    case CL_CIRCUIT_SHIFT165:
+        return d ? -1 : crisp_shift165(a, b, c);
+    case CL_CIRCUIT_SEGMENT595:
+        return crisp_segment595(a, b, c, d);
+#endif
+#ifdef CRISP_STC89_ADC
+    case CL_CIRCUIT_TMP36_MV:
+        return c || d ? -1 : crisp_tmp36_mv(a, b);
+    case CL_CIRCUIT_SPI_PINS:
+        return setup_adc(a, b, c, d);
+    case CL_CIRCUIT_ADC_READ:
+        return c || d ? -1 : read_adc(a, b);
+#endif
+#ifdef CRISP_STC89_KEYPAD
+    case CL_CIRCUIT_KEYPAD4:
+        return c || d || a > 4 || b > 4 ? -1 : crisp_keypad4(a, b);
+#endif
     case CL_CIRCUIT_WAIT:
         return a < 0 || b || c || d ? -1 : wait_ms(a);
+#if !defined(CRISP_STC89_SHIFT) && !defined(CRISP_STC89_ADC) && !defined(CRISP_STC89_KEYPAD)
+    case CL_CIRCUIT_MODE:
+        return c || d ? -1 : gadget_mode(a, b);
+    case CL_CIRCUIT_WRITE:
+        return c || d ? -1 : gadget_write(a, b);
+    case CL_CIRCUIT_READ:
+        return b || c || d ? -1 : gadget_read(a);
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
     case CL_CIRCUIT_MOTOR:
@@ -101,6 +198,7 @@ int clcircuit(int service, int a, int b, int c, int d)
         return d ? -1 : crisp_l293d_begin(a, b, c);
     case CL_CIRCUIT_L293D_COMMAND:
         return c || d ? -1 : crisp_l293d_command(a, b);
+#endif
     default:
         return -1;
     }

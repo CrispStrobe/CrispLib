@@ -1,0 +1,13 @@
+10 REM 4x4 matrix keypad
+20 IF FNCircuitKeypad4Scan(16, 12) <> 10 THEN GOTO 900
+30 IF FNCircuitKeypad4Scan(16, 16) <> -1 THEN GOTO 900
+40 IF FNCircuitDelayMs(100) <> 0 THEN GOTO 900
+700 result% = FNCircuitKeypad4Scan(16, 12)
+710 IF result% = 0 THEN GOTO 820
+720 IF result% <> 10 THEN GOTO 900
+800 PRINT "BUS OK"
+810 END
+820 PRINT "LIVE OK"
+830 GOTO 800
+900 PRINT "BUS ERROR"
+910 END

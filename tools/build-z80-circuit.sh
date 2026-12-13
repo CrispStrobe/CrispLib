@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|gpio-peripherals|keypad OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
@@ -15,7 +15,7 @@ examples=$lib/examples/circuit/z80-spi
 port=$lib/c/ports/z80-latch
 core=$lib/c/core
 scenario=$1
-case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
+case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|gpio-peripherals|keypad) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
 mkdir -p "$2"
 cd "$2"
 out=$(pwd)
@@ -48,6 +48,16 @@ elif [ "$scenario" = i2c-peripherals ]; then
     report=$examples/peripheral-console.c
     sed '/^int cloledtext(/,$d' "$core/circuit_text.c" > circuit_text.c
     sed '/^void clboledtext(/,$d' "$lib/bindings/ack/circuit_text_basic.c" > circuit_text_basic.c
+elif [ "$scenario" = gpio-peripherals ] || [ "$scenario" = keypad ]; then
+    if [ "$scenario" = gpio-peripherals ]; then
+        names='(shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms)[(]'
+        count=7
+    else
+        names='(keypad4scan|delayms)[(]'
+        count=2
+    fi
+    logo_source=$sources/$scenario.lgo
+    report=
 fi
 
 if [ "$scenario" != spi-sensors ]; then
@@ -91,6 +101,13 @@ cpm_circuit() {
                 "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c" \
                 "$work/circuit_api.c" "$work/circuit_text.c"
             ;;
+        gpio-peripherals)
+            set -- "$@" "$port/gpio-peripherals-circuit.c" "$port/spi-i80.s" \
+                "$core/spi_peripherals.c" "$work/circuit_api.c"
+            ;;
+        keypad)
+            set -- -DCRISP_Z80_KEYPAD "$@" "$port/gpio-peripherals-circuit.c" "$work/circuit_api.c"
+            ;;
         sensor-snapshots)
             set -- "$@" "$port/i2c-snapshot-circuit.c" "$port/i2c-i80.s" "$core/i2c_sensors.c" "$work/circuit_api.c"
             ;;
@@ -109,7 +126,7 @@ if [ "$scenario" != spi-sensors ]; then
     if [ "$scenario" = i2c-peripherals ]; then
         set -- "$examples/pascal-array.c"
     fi
-    cpm_circuit -.p "$sources/$scenario.p" "$report" "$@" -o "$out/pascal.com"
+    cpm_circuit -.p "$sources/$scenario.p" ${report:+"$report"} "$@" -o "$out/pascal.com"
     "$CRISPBASIC" compile "$sources/$scenario.bas" --target cpm8080 --allow-crisplib-circuit \
         --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
     "$LOGOC" --target c89 logo.lgo -o logo.c

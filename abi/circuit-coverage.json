@@ -187,6 +187,50 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "STC89C52RC"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment",
+        "keypad-4x4",
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stc89-gpio-peripherals.md",
+      "scope": "Native 8051 firmware in three 8 KiB fixtures. Port 1 quasi-bidirectional keypad and 5 V MCP3008 reference."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M with port latch"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment",
+        "keypad-4x4",
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-gpio-peripherals.md",
+      "scope": "Native COM programs with extracted ports, a 5 V MCP3008 reference, and low-side keypad row switches."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "Raspberry Pi Pico (RP2040)"
       ],
       "devices": [

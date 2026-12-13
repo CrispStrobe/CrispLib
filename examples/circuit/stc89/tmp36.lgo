@@ -1,0 +1,13 @@
+; SPDX-License-Identifier: MIT
+; TMP36 voltage through MCP3008
+to checkperipherals
+  if notequalp (cladcselect 2 3 6 4) 0 [print "BUS-ERROR stop]
+  if notequalp (cltmp36millivolts 0 5000) 747 [print "BUS-ERROR stop]
+  if notequalp (cldelayms 100) 0 [print "BUS-ERROR stop]
+  localmake "result (cltmp36millivolts 0 5000)
+  if equalp :result 400 [print "LIVE-OK print "BUS-OK stop]
+  if notequalp :result 747 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+checkperipherals

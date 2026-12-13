@@ -1,0 +1,13 @@
+10 REM TMP36 voltage through MCP3008
+20 IF FNCircuitAdcSelect(2, 3, 6, 4) <> 0 THEN GOTO 900
+30 IF FNCircuitTmp36Millivolts(0, 5000) <> 747 THEN GOTO 900
+40 IF FNCircuitDelayMs(100) <> 0 THEN GOTO 900
+700 result% = FNCircuitTmp36Millivolts(0, 5000)
+710 IF result% = 400 THEN GOTO 820
+720 IF result% <> 747 THEN GOTO 900
+800 PRINT "BUS OK"
+810 END
+820 PRINT "LIVE OK"
+830 GOTO 800
+900 PRINT "BUS ERROR"
+910 END

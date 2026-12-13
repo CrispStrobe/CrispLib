@@ -3,6 +3,7 @@
 .sect .text
 .define _crisp_latch_write
 .define _crisp_z80_tick_ms
+.define _crisp_latch_read
 _crisp_latch_write:
     lxi h,2
     dad sp
@@ -20,4 +21,10 @@ _crisp_z80_tick_ms:
     ora c
     jnz 1b
     pop b
+    ret
+
+_crisp_latch_read:
+    in 0x41
+    mov e,a
+    mvi d,0
     ret
