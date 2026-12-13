@@ -2290,6 +2290,64 @@
             124
           ]
         }
+      },
+      {
+        "name": "Keypad4SetRows",
+        "params": [
+          "r0",
+          "r1",
+          "r2",
+          "r3"
+        ],
+        "service": "KEYPAD4_ROWS",
+        "returns": "Save the four logical row GPIOs in order. Return 0 on success or −1 for an invalid or repeated pin. The previous row assignment remains in effect after a rejected call. No GPIO is driven by this call. Available in native micro:bit V2 firmware.",
+        "bounds": {
+          "r0": [
+            0,
+            127
+          ],
+          "r1": [
+            0,
+            127
+          ],
+          "r2": [
+            0,
+            127
+          ],
+          "r3": [
+            0,
+            127
+          ]
+        }
+      },
+      {
+        "name": "Keypad4ScanColumns",
+        "params": [
+          "c0",
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "service": "KEYPAD4_COLS",
+        "returns": "Scan the configured rows with the four logical column GPIOs. Return 0 for no key, 1–16 in row-major order, −1 if rows are unset or the pin assignment is invalid, and −2 for multiple closed positions. All rows return to high impedance after the scan. Available in native micro:bit V2 firmware.",
+        "bounds": {
+          "c0": [
+            0,
+            127
+          ],
+          "c1": [
+            0,
+            127
+          ],
+          "c2": [
+            0,
+            127
+          ],
+          "c3": [
+            0,
+            127
+          ]
+        }
       }
     ]
   },

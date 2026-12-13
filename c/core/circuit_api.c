@@ -621,6 +621,24 @@ int clkeypad4scan(int first_row, int first_column)
     return clcircuit(CL_CIRCUIT_KEYPAD4, first_row, first_column, 0, 0);
 }
 
+int clkeypad4setrows(int r0, int r1, int r2, int r3)
+{
+    if (r0 < 0 || r0 > 127) return -1;
+    if (r1 < 0 || r1 > 127) return -1;
+    if (r2 < 0 || r2 > 127) return -1;
+    if (r3 < 0 || r3 > 127) return -1;
+    return clcircuit(CL_CIRCUIT_KEYPAD4_ROWS, r0, r1, r2, r3);
+}
+
+int clkeypad4scancolumns(int c0, int c1, int c2, int c3)
+{
+    if (c0 < 0 || c0 > 127) return -1;
+    if (c1 < 0 || c1 > 127) return -1;
+    if (c2 < 0 || c2 > 127) return -1;
+    if (c3 < 0 || c3 > 127) return -1;
+    return clcircuit(CL_CIRCUIT_KEYPAD4_COLS, c0, c1, c2, c3);
+}
+
 int cltmp36millivolts(int channel, int reference_mv)
 {
     if (channel < 0 || channel > 7) return -1;

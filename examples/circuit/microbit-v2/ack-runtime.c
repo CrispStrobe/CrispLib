@@ -1,5 +1,40 @@
 /* SPDX-License-Identifier: MIT */
-#if defined(CRISP_MICROBIT_SENSOR_SNAPSHOTS) || defined(CRISP_MICROBIT_I2C_PERIPHERALS) || defined(CRISP_MICROBIT_SPI_SENSORS)
+#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS)
+#include "sensor-console.h"
+
+static void serial_line(const char *text)
+{
+    while (*text)
+        sensor_console_byte((unsigned char)*text++);
+}
+
+#ifdef CRISP_MICROBIT_KEYPAD
+void keyreport(int status)
+{
+    const char *line = status == 2 ? "MULTIPLE KEYS\n" : status == 3 ? "KEY RELEASED\n" :
+        status == 4 ? "KEY HELD\n" : "KEYPAD ERROR\n";
+    serial_line(line);
+}
+
+void clbkeyreport(const int *status) { keyreport(*status); }
+#else
+void clreport(int status)
+{
+    if (status == 2)
+        serial_line("LIVE OK\n");
+    serial_line(status == 1 ? "BUS ERROR\n" : "BUS OK\n");
+}
+void clbreport(const int *status) { clreport(*status); }
+#endif
+extern int crisp_microbit_gpio_init(void);
+
+void microbit_startup(void)
+{
+    sensor_console_init();
+    if (crisp_microbit_gpio_init())
+        serial_line("GPIO INIT ERROR\n");
+}
+#elif defined(CRISP_MICROBIT_SENSOR_SNAPSHOTS) || defined(CRISP_MICROBIT_I2C_PERIPHERALS) || defined(CRISP_MICROBIT_SPI_SENSORS)
 #include "sensor-console.h"
 
 extern int crisp_microbit_i2c_init(void);

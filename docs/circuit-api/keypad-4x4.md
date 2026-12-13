@@ -14,6 +14,7 @@ Connect R0–R3 to D2–D5 and C0–C3 to D6–D9. The columns use input pull-up
 | Native simulator | Arduino Uno R3, Arduino Nano (classic) | All five | Compiled 16 MHz ATmega328P firmware. Verified input order, LED current, live keypad and temperature variation, and unchanged gallery defaults. [Replay and setup](../atmega328p-gpio-peripherals.md) |
 | Native simulator | Raspberry Pi Pico (RP2040) | All five | Compiled RP2040 UF2. Wired 3.3 V fixture, live inputs, shift and ADC line fault cases. [Replay and setup](../pico-gpio-peripherals.md) |
 | Native simulator | STM32F030F4, STM32G030C6 | All five | Compiled Cortex-M firmware. Separate wired 3.3 V shift/ADC and keypad fixtures, live input and simulator fault checks. [Replay and setup](../stm32-gpio-peripherals.md) |
+| Native simulator | micro:bit V2 breakout | All five | Compiled nRF52833 firmware. Separate wired 3.3 V shift/ADC and nonconsecutive keypad fixtures, live input and simulator fault checks. [Replay and setup](../microbit-v2-gpio-peripherals.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 
@@ -115,6 +116,50 @@ Return 0 for no key or 1–16 in row-major order. Return −2 when the scan dete
 | CrispLogo | `make "result (clkeypad4scan :first_row :first_column)` | `:result` |
 | Cowgol | `result := ClKeypad4Scan(first_row, first_column);` | `result: int16` |
 | ACK Pascal | `result := ClKeypad4Scan(first_row, first_column);` | `result: integer` |
+
+</details>
+
+### Keypad4SetRows(r0, r1, r2, r3)
+
+Save the four logical row GPIOs in order. Return 0 on success or −1 for an invalid or repeated pin. The previous row assignment remains in effect after a rejected call. No GPIO is driven by this call. Available in native micro:bit V2 firmware.
+
+- `r0` — Logical GPIO wired to keypad R0.
+- `r1` — Logical GPIO wired to keypad R1.
+- `r2` — Logical GPIO wired to keypad R2.
+- `r3` — Logical GPIO wired to keypad R3.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbkeypad4setrows(R0%, R1%, R2%, R3%, RESULT%)` | `RESULT%` |
+| CrispBASIC (native) | `result% = FNCircuitKeypad4SetRows(r0%, r1%, r2%, r3%)` | `result%` |
+| CrispLogo | `make "result (clkeypad4setrows :r0 :r1 :r2 :r3)` | `:result` |
+| Cowgol | `result := ClKeypad4SetRows(r0, r1, r2, r3);` | `result: int16` |
+| ACK Pascal | `result := ClKeypad4SetRows(r0, r1, r2, r3);` | `result: integer` |
+
+</details>
+
+### Keypad4ScanColumns(c0, c1, c2, c3)
+
+Scan the configured rows with the four logical column GPIOs. Return 0 for no key, 1–16 in row-major order, −1 if rows are unset or the pin assignment is invalid, and −2 for multiple closed positions. All rows return to high impedance after the scan. Available in native micro:bit V2 firmware.
+
+- `c0` — Logical GPIO wired to keypad C0.
+- `c1` — Logical GPIO wired to keypad C1.
+- `c2` — Logical GPIO wired to keypad C2.
+- `c3` — Logical GPIO wired to keypad C3.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbkeypad4scancolumns(C0%, C1%, C2%, C3%, RESULT%)` | `RESULT%` |
+| CrispBASIC (native) | `result% = FNCircuitKeypad4ScanColumns(c0%, c1%, c2%, c3%)` | `result%` |
+| CrispLogo | `make "result (clkeypad4scancolumns :c0 :c1 :c2 :c3)` | `:result` |
+| Cowgol | `result := ClKeypad4ScanColumns(c0, c1, c2, c3);` | `result: int16` |
+| ACK Pascal | `result := ClKeypad4ScanColumns(c0, c1, c2, c3);` | `result: integer` |
 
 </details>
 

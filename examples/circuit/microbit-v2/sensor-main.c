@@ -2,7 +2,11 @@
 #include <stdio.h>
 #include "sensor-console.h"
 
+#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS)
+extern int crisp_microbit_gpio_init(void);
+#else
 extern int crisp_microbit_i2c_init(void);
+#endif
 extern int crisp_microbit_program(void);
 #ifdef CRISP_MICROBIT_I2C_PERIPHERALS
 extern int crisp_lcd_console_write(const char *, int);
@@ -30,7 +34,11 @@ int main(void)
     /* Capture and restore must bracket writes, including Logo's PRINT. */
     setvbuf(stdout, NULL, _IONBF, 0);
 #endif
+#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS)
+    if (crisp_microbit_gpio_init())
+#else
     if (crisp_microbit_i2c_init())
+#endif
         return 1;
     status = crisp_microbit_program();
     fflush(stdout);

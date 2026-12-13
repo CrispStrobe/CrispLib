@@ -1,0 +1,27 @@
+# micro:bit V2 rows P0/P1/P2/P8, columns P12/P13/P14/P16
+include "circuit.coh";
+include "peripherals.coh";
+include "cowgol.coh";
+include "brickwright.coh";
+
+sub CheckKeypad(): (status: int16) is
+    if ClKeypad4ScanColumns(12, 13, 14, 16) != -1 then status := 1; return; end if;
+    if ClKeypad4SetRows(0, 1, 2, 8) != 0 then status := 1; return; end if;
+    if ClKeypad4SetRows(0, 1, 2, 2) != -1 then status := 1; return; end if;
+    var key := ClKeypad4ScanColumns(12, 13, 14, 16);
+    if key == -2 then status := 2; return; end if;
+    if key != 10 then status := 1; return; end if;
+    if ClKeypad4ScanColumns(12, 13, 14, 8) != -1 then status := 1; return; end if;
+    if ClKeypad4ScanColumns(12, 13, 14, 7) != -1 then status := 1; return; end if;
+    if ClDelayMs(100) != 0 then status := 1; return; end if;
+    key := ClKeypad4ScanColumns(12, 13, 14, 16);
+    if key == 0 then status := 3;
+    elseif key == 10 then status := 4;
+    else status := 1; end if;
+end sub;
+
+var status := CheckKeypad();
+if status == 2 then bw_print_text("MULTIPLE KEYS");
+elseif status == 3 then bw_print_text("KEY RELEASED");
+elseif status == 4 then bw_print_text("KEY HELD");
+else bw_print_text("KEYPAD ERROR"); end if;

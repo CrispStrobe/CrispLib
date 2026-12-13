@@ -3,8 +3,18 @@
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
 #include <crisp/l293d_circuit.h>
+#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS)
+#include <crisp/circuit_gadgets.h>
+#include "timer1.h"
+#endif
+#ifdef CRISP_MICROBIT_GPIO_PERIPHERALS
+#include "spi-pins.h"
+static struct crisp_spi_bus spi;
+#endif
 
+#ifndef REG
 #define REG(address) (*(volatile uint32_t *)(uintptr_t)(address))
+#endif
 #define GPIO_OUT 0x504u
 #define GPIO_OUTSET 0x508u
 #define GPIO_OUTCLR 0x50cu
@@ -26,7 +36,7 @@ struct pin {
     unsigned number;
 };
 
-/* The six GPIO terminals exposed by the Brickwright micro:bit V2 breakout. */
+/* micro:bit V2 edge numbers map to the nRF52833 GPIO ports and bits. */
 static struct pin edge_pin(int number)
 {
     switch (number) {
@@ -35,6 +45,9 @@ static struct pin edge_pin(int number)
     case 2:  return (struct pin){0x50000000u, 4};
     case 8:  return (struct pin){0x50000000u, 10};
     case 12: return (struct pin){0x50000000u, 12};
+    case 13: return (struct pin){0x50000000u, 17};
+    case 14: return (struct pin){0x50000000u, 1};
+    case 15: return (struct pin){0x50000000u, 13};
     case 16: return (struct pin){0x50000300u, 2};
     default: return (struct pin){0, 0};
     }
@@ -106,10 +119,93 @@ static int motor(int enable, int first, int second, int command)
     return 0;
 }
 
+#ifdef CRISP_MICROBIT_KEYPAD
+static int rows[4];
+static int rows_ready;
+
+int crisp_microbit_gpio_init(void)
+{
+    rows_ready = 0;
+    microbit_timer_start();
+    return 0;
+}
+
+static int distinct_pins(const int *pins, int count)
+{
+    int i, j;
+    for (i = 0; i < count; ++i) {
+        if (!edge_pin(pins[i]).port)
+            return 0;
+        for (j = 0; j < i; ++j)
+            if (pins[i] == pins[j])
+                return 0;
+    }
+    return 1;
+}
+
+static int keypad_rows(int a, int b, int c, int d)
+{
+    int pins[4] = {a, b, c, d};
+    int i;
+    if (!distinct_pins(pins, 4))
+        return -1;
+    for (i = 0; i < 4; ++i)
+        rows[i] = pins[i];
+    rows_ready = 1;
+    return 0;
+}
+
+static void keypad_settle(void)
+{
+    const unsigned long start = microbit_micros(0);
+    while (microbit_micros(0) - start < 3u) {}
+}
+
+static int keypad_columns(int a, int b, int c, int d)
+{
+    int pins[8] = {rows[0], rows[1], rows[2], rows[3], a, b, c, d};
+    if (!rows_ready || !distinct_pins(pins, 8))
+        return -1;
+    return crisp_scan_keypad4(pins, keypad_settle);
+}
+#endif
+
+#ifdef CRISP_MICROBIT_GPIO_PERIPHERALS
+int crisp_microbit_gpio_init(void)
+{
+    spi_init_pin(&adc, 1, 1);
+    spi.transfer = 0;
+    microbit_timer_start();
+    return 0;
+}
+#endif
+
 int clcircuit(int service, int a, int b, int c, int d)
 {
     struct pin pin;
     switch (service) {
+#ifdef CRISP_MICROBIT_KEYPAD
+    case CL_CIRCUIT_KEYPAD4_ROWS:
+        return keypad_rows(a, b, c, d);
+    case CL_CIRCUIT_KEYPAD4_COLS:
+        return keypad_columns(a, b, c, d);
+#endif
+#ifdef CRISP_MICROBIT_GPIO_PERIPHERALS
+    case CL_CIRCUIT_SHIFT595:
+    case CL_CIRCUIT_SHIFT165:
+    case CL_CIRCUIT_SEGMENT595:
+    case CL_CIRCUIT_TMP36_MV:
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
+    case CL_CIRCUIT_SPI_PINS:
+        if (a != SPI_CLOCK || b != SPI_MOSI || c != ADC_SELECT || d != SPI_MISO)
+            return -1;
+        spi_init_pin(&mosi, 1, 0);
+        spi_init_pin(&miso, 0, 0);
+        spi_init_pin(&clock, 1, 0);
+        return bind_spi(&spi, c, d);
+    case CL_CIRCUIT_ADC_READ:
+        return c || d ? -1 : crisp_mcp3008_read(&spi, a, b);
+#endif
     case CL_CIRCUIT_MODE:
         pin = edge_pin(a);
         if (!pin.port || b < 0 || b > 2 || c || d)

@@ -114,6 +114,8 @@
     "FNCircuitSegment595Digit": "iiii",
     "FNCircuitSegment595Clear": "iii",
     "FNCircuitKeypad4Scan": "ii",
+    "FNCircuitKeypad4SetRows": "iiii",
+    "FNCircuitKeypad4ScanColumns": "iiii",
     "FNCircuitTmp36Millivolts": "ii",
     "FNCircuitLcd16Text": "s",
     "FNCircuitLcd20Text": "s",

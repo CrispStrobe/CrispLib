@@ -42,7 +42,7 @@ STM32F030 and STM32G030 have native examples in all five languages. The
 keypad uses a separate fixture from the shift registers, digit, and TMP36.
 [STM32 pin maps, flash images, and replay](stm32-gpio-peripherals.md)
 
-## Replay
+The micro:bit V2 breakout also has native firmware for the five devices in\nall five languages. [micro:bit pin maps, API calls and simulator replay](microbit-v2-gpio-peripherals.md)\n\n## Replay
 
 The browser suite runs each device check, each gallery program, and the
 five quick starts per device on the authored Uno. It also checks the

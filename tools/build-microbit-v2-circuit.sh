@@ -11,6 +11,14 @@ sources=$example
 runtime_define=
 case "$scenario" in
     gpio-motor) ;;
+    gpio-peripherals)
+        programs=gpio-peripherals
+        runtime_define=-DCRISP_MICROBIT_GPIO_PERIPHERALS
+        ;;
+    keypad)
+        programs=keypad
+        runtime_define=-DCRISP_MICROBIT_KEYPAD
+        ;;
     sensor-snapshots)
         programs=sensor-snapshots
         sources=$1/snapshot-source
@@ -40,7 +48,7 @@ case "$scenario" in
         runtime_define=-DCRISP_MICROBIT_SPI_SENSORS
         ;;
     *)
-        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals|spi-sensors]" >&2
+        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|keypad]" >&2
         exit 2
         ;;
 esac
@@ -53,7 +61,11 @@ link_image() {
     output=$2
     shift 2
     if [ "$scenario" != gpio-motor ]; then
-        if [ "$scenario" = sensor-snapshots ]; then
+        if [ "$scenario" = gpio-peripherals ]; then
+            set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$core/spi_peripherals.c" "$runtime_define" "$@"
+        elif [ "$scenario" = keypad ]; then
+            set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$runtime_define" "$@"
+        elif [ "$scenario" = sensor-snapshots ]; then
             set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c" "$@"
         elif [ "$scenario" = spi-sensors ]; then
             set -- "$port/spi-sensor-circuit.c" "$core/spi_peripherals.c" "$core/circuit_devices.c" "$@"
@@ -80,6 +92,20 @@ if [ "$scenario" = gpio-motor ]; then
     for program in $programs; do
         link_image "$example/$program.c" "$1/$program" -nostdlib -Werror
     done
+fi
+
+# The export archive builds just the edited CrispBASIC source.
+if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC compiler}"
+    case "$scenario" in
+        keypad|gpio-peripherals) ;;
+        *) echo "CrispBASIC export is unavailable for $scenario" >&2; exit 2 ;;
+    esac
+    "$CRISPBASIC" compile "$CRISPBASIC_PROGRAM" --target native --numeric-profile portable-integer \
+        --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" \
+        --emit-c -o "$1/crispbasic.c"
+    link_image "$1/crispbasic.c" "$1/crispbasic" -nostartfiles --specs=nano.specs --specs=nosys.specs
+    exit 0
 fi
 
 if [ -n "${CRISPBASIC:-}" ]; then
@@ -135,11 +161,17 @@ if [ -n "${ACK:-}" ]; then
     provider_ld=$example/ack-provider.ld
     if [ "$scenario" != gpio-motor ]; then
         stm=$lib/examples/circuit/stm32f030
+        init=crisp_microbit_i2c_init
+        case "$scenario" in keypad|gpio-peripherals) init=crisp_microbit_gpio_init ;; esac
         sed -e 's/0x0800200/0x0000800/g' \
-            -e 's/crisp_stm32f030_circuit_init/crisp_microbit_i2c_init/g' "$stm/ack-service.s" > ack-provider.s
-        sed 's/crisp_stm32f030_circuit_init/crisp_microbit_i2c_init/g' "$stm/service.c" > sensor-service.c
+            -e "s/crisp_stm32f030_circuit_init/$init/g" "$stm/ack-service.s" > ack-provider.s
+        sed "s/crisp_stm32f030_circuit_init/$init/g" "$stm/service.c" > sensor-service.c
         provider_ld=$example/sensor-service.ld
-        if [ "$scenario" = sensor-snapshots ]; then
+        if [ "$scenario" = gpio-peripherals ]; then
+            set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$core/spi_peripherals.c" "$runtime_define"
+        elif [ "$scenario" = keypad ]; then
+            set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$runtime_define"
+        elif [ "$scenario" = sensor-snapshots ]; then
             set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c"
         elif [ "$scenario" = spi-sensors ]; then
             set -- "$port/spi-sensor-circuit.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
@@ -174,7 +206,7 @@ if [ -n "${ACK:-}" ]; then
         "$ack" -m./microbit.descr -c.out -o ack-basic.out "$sources/$program-ack.bas" \
             basic-runtime.o circuit-basic.o circuit-api.o ack-provider.o ${ack_text:+"$ack_text"} ${basic_text:+"$basic_text"}
         pascal_source=$sources/$program.p
-        if [ "$scenario" = i2c-peripherals ] || [ "$scenario" = spi-sensors ]; then
+        if [ "$scenario" != gpio-motor ]; then
             # The ACK image records the Pascal source name for diagnostics.
             cp "$pascal_source" "$program.p"
             pascal_source=$program.p

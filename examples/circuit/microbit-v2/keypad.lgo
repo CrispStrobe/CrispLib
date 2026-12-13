@@ -1,0 +1,23 @@
+; micro:bit V2 rows P0/P1/P2/P8, columns P12/P13/P14/P16
+to keypadfail
+  print "KEYPAD-ERROR
+  stop
+end
+
+to keypadcheck
+  if notequalp (clkeypad4scancolumns 12 13 14 16) -1 [keypadfail stop]
+  if notequalp (clkeypad4setrows 0 1 2 8) 0 [keypadfail stop]
+  if notequalp (clkeypad4setrows 0 1 2 2) -1 [keypadfail stop]
+  make "key (clkeypad4scancolumns 12 13 14 16)
+  if equalp :key -2 [print "MULTIPLE-KEYS stop]
+  if notequalp :key 10 [keypadfail stop]
+  if notequalp (clkeypad4scancolumns 12 13 14 8) -1 [keypadfail stop]
+  if notequalp (clkeypad4scancolumns 12 13 14 7) -1 [keypadfail stop]
+  if notequalp (cldelayms 100) 0 [keypadfail stop]
+  make "key (clkeypad4scancolumns 12 13 14 16)
+  if equalp :key 0 [print "KEY-RELEASED stop]
+  if notequalp :key 10 [keypadfail stop]
+  print "KEY-HELD
+end
+
+keypadcheck

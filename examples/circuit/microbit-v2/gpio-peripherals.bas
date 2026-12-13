@@ -1,0 +1,25 @@
+10 REM SPDX-License-Identifier: MIT
+20 IF FNCircuitShift595Write(0, 13, 1, 165)<>0 THEN GOTO 900
+30 IF FNCircuitShift595Write(0, 13, 1, 256)<>-1 THEN GOTO 900
+40 IF FNCircuitDelayMs(100)<>0 THEN GOTO 900
+50 IF FNCircuitShift165Read(2, 13, 8)<>165 THEN GOTO 900
+60 IF FNCircuitSegment595Digit(0, 13, 1, 10)<>0 THEN GOTO 900
+70 IF FNCircuitDelayMs(100)<>0 THEN GOTO 900
+80 IF FNCircuitSegment595Clear(0, 13, 1)<>0 THEN GOTO 900
+90 IF FNCircuitAdcSelect(13, 15, 16, 14)<>0 THEN GOTO 900
+100 IF FNCircuitTmp36Millivolts(0, 0)<>-1 THEN GOTO 900
+110 volts%=FNCircuitTmp36Millivolts(0, 3300)
+111 IF volts%<748 OR volts%>751 THEN GOTO 900
+120 IF FNCircuitDelayMs(100)<>0 THEN GOTO 900
+700 reading%=FNCircuitTmp36Millivolts(0, 3300)
+710 IF reading%=400 THEN GOTO 820
+720 IF reading%=748 THEN GOTO 800
+730 IF reading%=751 THEN GOTO 800
+760 GOTO 900
+800 PRINT "BUS OK"
+810 END
+820 PRINT "LIVE OK"
+830 PRINT "BUS OK"
+840 END
+900 PRINT "BUS ERROR"
+910 END

@@ -666,6 +666,46 @@ sub ClKeypad4Scan(first_row: int16, first_column: int16): (result: int16) is
     result := ClCircuit(51, first_row, first_column, 0, 0);
 end sub;
 
+sub ClKeypad4SetRows(r0: int16, r1: int16, r2: int16, r3: int16): (result: int16) is
+    if (r0 < 0) or (r0 > 127) then
+        result := -1;
+        return;
+    end if;
+    if (r1 < 0) or (r1 > 127) then
+        result := -1;
+        return;
+    end if;
+    if (r2 < 0) or (r2 > 127) then
+        result := -1;
+        return;
+    end if;
+    if (r3 < 0) or (r3 > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(53, r0, r1, r2, r3);
+end sub;
+
+sub ClKeypad4ScanColumns(c0: int16, c1: int16, c2: int16, c3: int16): (result: int16) is
+    if (c0 < 0) or (c0 > 127) then
+        result := -1;
+        return;
+    end if;
+    if (c1 < 0) or (c1 > 127) then
+        result := -1;
+        return;
+    end if;
+    if (c2 < 0) or (c2 > 127) then
+        result := -1;
+        return;
+    end if;
+    if (c3 < 0) or (c3 > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(54, c0, c1, c2, c3);
+end sub;
+
 sub ClTmp36Millivolts(channel: int16, reference_mv: int16): (result: int16) is
     if (channel < 0) or (channel > 7) then
         result := -1;

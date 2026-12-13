@@ -117,6 +117,8 @@ int clshift165read(int serial_data, int shift_clock, int load_pin);
 int clsegment595digit(int serial_data, int shift_clock, int latch_pin, int digit);
 int clsegment595clear(int serial_data, int shift_clock, int latch_pin);
 int clkeypad4scan(int first_row, int first_column);
+int clkeypad4setrows(int r0, int r1, int r2, int r3);
+int clkeypad4scancolumns(int c0, int c1, int c2, int c3);
 int cltmp36millivolts(int channel, int reference_mv);
 int cllcd16text(const char *text, int length);
 int cllcd20text(const char *text, int length);

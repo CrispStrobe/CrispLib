@@ -39,7 +39,9 @@ TRANSPORT = {
 
 
 def available(fn):
-    return not fn['name'].startswith('Lcd20') and fn['service'] not in {'LCD_STDOUT', 'OLED_BEGIN', 'OLED_FILL', 'OLED_GLYPH', 'OLED_SHOW'}
+    return not fn['name'].startswith('Lcd20') and fn['service'] not in {
+        'LCD_STDOUT', 'OLED_BEGIN', 'OLED_FILL', 'OLED_GLYPH', 'OLED_SHOW', 'KEYPAD4_ROWS', 'KEYPAD4_COLS'
+    }
 
 
 def parameter(name):

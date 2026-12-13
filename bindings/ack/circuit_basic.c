@@ -568,6 +568,16 @@ void clbkeypad4scan(int *result, const int *first_column, const int *first_row)
     *result = clkeypad4scan(*first_row, *first_column);
 }
 
+void clbkeypad4setrows(int *result, const int *r3, const int *r2, const int *r1, const int *r0)
+{
+    *result = clkeypad4setrows(*r0, *r1, *r2, *r3);
+}
+
+void clbkeypad4scancolumns(int *result, const int *c3, const int *c2, const int *c1, const int *c0)
+{
+    *result = clkeypad4scancolumns(*c0, *c1, *c2, *c3);
+}
+
 void clbtmp36millivolts(int *result, const int *reference_mv, const int *channel)
 {
     *result = cltmp36millivolts(*channel, *reference_mv);

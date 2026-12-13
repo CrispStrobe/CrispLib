@@ -559,6 +559,30 @@ to clkeypad4scan :first_row :first_column
   output (clcircuit 51 :first_row :first_column 0 0)
 end
 
+to clkeypad4setrows :r0 :r1 :r2 :r3
+  if :r0 < 0 [output -1]
+  if :r0 > 127 [output -1]
+  if :r1 < 0 [output -1]
+  if :r1 > 127 [output -1]
+  if :r2 < 0 [output -1]
+  if :r2 > 127 [output -1]
+  if :r3 < 0 [output -1]
+  if :r3 > 127 [output -1]
+  output (clcircuit 53 :r0 :r1 :r2 :r3)
+end
+
+to clkeypad4scancolumns :c0 :c1 :c2 :c3
+  if :c0 < 0 [output -1]
+  if :c0 > 127 [output -1]
+  if :c1 < 0 [output -1]
+  if :c1 > 127 [output -1]
+  if :c2 < 0 [output -1]
+  if :c2 > 127 [output -1]
+  if :c3 < 0 [output -1]
+  if :c3 > 127 [output -1]
+  output (clcircuit 54 :c0 :c1 :c2 :c3)
+end
+
 to cltmp36millivolts :channel :reference_mv
   if :channel < 0 [output -1]
   if :channel > 7 [output -1]

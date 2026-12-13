@@ -165,6 +165,28 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "micro:bit V2 breakout"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment",
+        "keypad-4x4",
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-v2-gpio-peripherals.md",
+      "scope": "Compiled nRF52833 firmware. Separate wired 3.3 V shift/ADC and nonconsecutive keypad fixtures, live input and simulator fault checks."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "Raspberry Pi Pico (RP2040)"
       ],
       "devices": [

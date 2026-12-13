@@ -85,13 +85,14 @@ static int crisp_segment595(int data, int clk, int latch, int digit)
     return digit < 0 || digit > 16 ? -1 : crisp_shift595(data, clk, latch, glyphs[digit]);
 }
 
-static int gadget_scan_row(int pin, int columns)
+static int gadget_scan_row(int pin, const int columns[4], void (*settle)(void))
 {
     unsigned char samples[4];
     int col, reading, released, status = gadget_output_low(pin), mask = 0;
 
+    if (!status && settle) settle();
     for (col = 0; col < 4 && !status; ++col) {
-        reading = gadget_read(columns + col);
+        reading = gadget_read(columns[col]);
         if (reading < 0) status = reading;
         else samples[col] = (unsigned char)reading;
     }
@@ -103,23 +104,21 @@ static int gadget_scan_row(int pin, int columns)
     return mask;
 }
 
-static int crisp_keypad4(int rows, int columns)
+static int crisp_scan_keypad4(const int pins[8], void (*settle)(void))
 {
     unsigned char closed[4];
     int row, col, status, key = 0;
 
-    if (rows < 0 || columns < 0 || rows > 124 || columns > 124 ||
-        (rows <= columns + 3 && columns <= rows + 3)) return -1;
     for (row = 0; row < 4; ++row) {
-        status = gadget_mode(rows + row, 0);
+        status = gadget_mode(pins[row], 0);
         if (status) return status;
     }
     for (col = 0; col < 4; ++col) {
-        status = gadget_mode(columns + col, 2);
+        status = gadget_mode(pins[4 + col], 2);
         if (status) return status;
     }
     for (row = 0; row < 4; ++row) {
-        status = gadget_scan_row(rows + row, columns);
+        status = gadget_scan_row(pins[row], pins + 4, settle);
         if (status < 0) return status;
         closed[row] = (unsigned char)status;
     }
@@ -131,6 +130,19 @@ static int crisp_keypad4(int rows, int columns)
         }
     }
     return key;
+}
+
+static int crisp_keypad4(int rows, int columns)
+{
+    int pins[8], i;
+
+    if (rows < 0 || columns < 0 || rows > 124 || columns > 124 ||
+        (rows <= columns + 3 && columns <= rows + 3)) return -1;
+    for (i = 0; i < 4; ++i) {
+        pins[i] = rows + i;
+        pins[4 + i] = columns + i;
+    }
+    return crisp_scan_keypad4(pins, 0);
 }
 
 static int crisp_tmp36_mv(int channel, int ref_mv)

@@ -112,4 +112,6 @@ function ClShift165Read(serialdata, shiftclock, loadpin: integer): integer; exte
 function ClSegment595Digit(serialdata, shiftclock, latchpin, digit: integer): integer; extern;
 function ClSegment595Clear(serialdata, shiftclock, latchpin: integer): integer; extern;
 function ClKeypad4Scan(firstrow, firstcolumn: integer): integer; extern;
+function ClKeypad4SetRows(r0, r1, r2, r3: integer): integer; extern;
+function ClKeypad4ScanColumns(c0, c1, c2, c3: integer): integer; extern;
 function ClTmp36Millivolts(channel, referencemv: integer): integer; extern;

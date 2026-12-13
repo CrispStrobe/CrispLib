@@ -1,0 +1,22 @@
+; SPDX-License-Identifier: MIT
+to demo
+  if notequalp (clshift595write 0 13 1 165) 0 [print "BUS-ERROR stop]
+  if notequalp (clshift595write 0 13 1 256) -1 [print "BUS-ERROR stop]
+  if notequalp (cldelayms 100) 0 [print "BUS-ERROR stop]
+  if notequalp (clshift165read 2 13 8) 165 [print "BUS-ERROR stop]
+  if notequalp (clsegment595digit 0 13 1 10) 0 [print "BUS-ERROR stop]
+  if notequalp (cldelayms 100) 0 [print "BUS-ERROR stop]
+  if notequalp (clsegment595clear 0 13 1) 0 [print "BUS-ERROR stop]
+  if notequalp (cladcselect 13 15 16 14) 0 [print "BUS-ERROR stop]
+  if notequalp (cltmp36millivolts 0 0) -1 [print "BUS-ERROR stop]
+  make "reading (cltmp36millivolts 0 3300)
+  if notequalp :reading 748 [if notequalp :reading 751 [print "BUS-ERROR stop]]
+  if notequalp (cldelayms 100) 0 [print "BUS-ERROR stop]
+  make "reading (cltmp36millivolts 0 3300)
+  if equalp :reading 400 [print "LIVE-OK print "BUS-OK stop]
+  if equalp :reading 748 [print "BUS-OK stop]
+  if equalp :reading 751 [print "BUS-OK stop]
+  print "BUS-ERROR
+end
+
+demo
