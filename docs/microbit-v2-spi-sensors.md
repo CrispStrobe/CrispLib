@@ -89,9 +89,12 @@ finished the display and sensor sequence. The CLI used bw-board
 | Cowgol | 7/7 | 24 / 7 / 60 | 78.062 µs |
 | ACK Pascal | 7/7 | 24 / 7 / 60 | 78.063 µs |
 
-The earlier Chromium qualification opened each Circuit card and its
-schematic, ran its attached firmware, and verified the matrix and OLED
-state. Repeat that browser check on the next hosted release.
+Local Chromium on the pinned engine opened all five Circuit cards and their
+schematics, ran the attached native firmware, and verified `BUS OK`, the
+MAX7219 matrix, and pixels in the SSD1306 framebuffer. The same run series
+passed 20 more micro:bit V2 cards for GPIO, L293D, and I²C. Repeat the
+five mixed-bus checks on the hosted release.
+[Gallery replay commands and results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay)
 
 In Brickwright builds containing the gallery, search **Circuit →
 Examples** for **CrispLib micro:bit V2 SPI and I²C peripherals**. After

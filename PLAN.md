@@ -222,7 +222,8 @@ Choose an edge-pin map for SPI mode 0 and independent chip selects.
 - [x] Pass the initial supplier checks and merge the five cards into Brickwright main.
 - [x] Reproduce the Controller fullscreen failure from the [combined build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263) and verify that the CHIP-8 screen fills the viewport while keyboard and mouse input still reach the guest.
 - [ ] Qualify the ESP32-S3 flash and ESP32-S040 touch journeys on the currently pinned browser engine. Record the retained fixture release and the executing engine separately. Check the actual browser assets, ROM hashes, guest output, and touch frames.
-- [ ] Pass the remaining unit and CI guards on Brickwright main. Use one combined publication run, confirm the deployed commit, and open and run all five mixed-bus cards on that deployment.
+- [x] Pass the local gate coverage, scope rearm, and wait census tests on Brickwright. Rerun the five groups of native micro:bit V2 Circuit cards using the pinned engine in Chromium. [All 25 card results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay)
+- [ ] Use one combined publication run, confirm the deployed commit, and open and run all five mixed-bus cards on that deployment.
 
 [Wiring, APIs, build and replay](docs/microbit-v2-spi-sensors.md)
 

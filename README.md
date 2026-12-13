@@ -203,7 +203,10 @@ The micro:bit V2 mixed-bus example runs the MAX7219, MCP3008, BH1750,
 AS5600, and SSD1306 in all five firmware languages. It uses the edge
 connector’s SPI pins and a separate 3.3 V I²C bus.
 The five examples are on Brickwright main. All 35 wired simulator cases
-pass on LabWired `71be0f25`. Hosted gallery verification is pending.
+pass on LabWired `71be0f25`. Local Chromium also passed all 25 native
+micro:bit V2 Circuit cards, covering button and LED, L293D, 5 V I²C,
+sensor snapshots, and mixed SPI/I²C. Hosted gallery verification is pending.
+[Brickwright gallery results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay)
 [Wiring, named device APIs, and firmware](docs/microbit-v2-spi-sensors.md) ·
 [Hosted verification checklist](PLAN.md#qualify-the-mixed-spi-and-i²c-fixture-on-microbit-v2)
 
