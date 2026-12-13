@@ -88,6 +88,41 @@ def snippet(fn, hosted_basic):
         yield f'| {label} | {inline(call)} | {inline(result)} |'
 
 
+# The STM32 firmware uses native adapters with a board-defined I²C bus ID.
+# CrispBASIC compact takes pin numbers and maps them to the same bus.
+STM32_OLED_CALLS = {
+    'Sh1106Begin': (
+        'CALL clbsh1106begin(BUS%, ADDRESS%, OFFSET%, STATUS%)',
+        'FNCircuitSh1106Begin(0, 1, &3C, 2)', '(oled.begin 1 60 2)',
+        'Sh1106Begin(1, 60, 2)', 'crisp_oled_begin_sh1106(1, 60, 2)',
+    ),
+    'Ssd1306Begin': (
+        'CALL clboledbegin(BUS%, ADDRESS%, STATUS%)',
+        'FNCircuitSsd1306Begin(0, 1, &3C)', '(oled.begin 1 60)',
+        'OledBegin(1, 60)', 'crisp_oled_begin(1, 60)',
+    ),
+    'OledFill': (
+        'CALL clboledfill(INK%, STATUS%)', 'FNCircuitOledFill(0)', '(oled.fill 0)',
+        'OledFill(0)', 'crisp_oled_fill(0)',
+    ),
+    'OledGlyph': (
+        'CALL clboledtext(X%, Y%, MESSAGE$, LIGHT%, STATUS%)', 'FNCircuitOledGlyph(0, 0, 1, 65)',
+        '(oled.text 0 0 "A)', 'OledText(0, 0, "A", 1)', 'crisp_oled_text(0, 0, message, 1, 1)',
+    ),
+    'OledShow': (
+        'CALL clboledshow(STATUS%)', 'FNCircuitOledShow', '(oled.show)', 'OledShow()', 'crisp_oled_show',
+    ),
+}
+
+
+def stm32_oled_call_table(name):
+    lines = ['| Language | STM32 example call |', '| --- | --- |']
+    lines += [f'| {label} | {inline(call)} |'
+              for label, call in zip(LABELS.values(), STM32_OLED_CALLS[name])]
+    lines += ['']
+    return lines
+
+
 def example(key, device, lang, functions):
     examples = device['example']
     if key == 'hd44780':
@@ -99,9 +134,10 @@ def example(key, device, lang, functions):
                 examples += [['LcdCapture'], ['PrintToLcd', message], ['LcdRestore']]
             else:
                 examples.append(['Lcd16Text', message])
-    if key == 'sh1106' and lang == 'basic':
-        source = (Path(__file__).resolve().parents[1] / 'examples/circuit/stm32f030/sh1106-text.bas')
-        return source.read_text().strip()
+    if key == 'sh1106':
+        suffix = {'ack': '-ack.bas', 'basic': '.bas', 'logo': '.lgo', 'cowgol': '.cow', 'pascal': '.p'}
+        source_dir = Path(__file__).resolve().parents[1] / 'examples/circuit/stm32f030'
+        return (source_dir / ('sh1106-text' + suffix[lang])).read_text().strip()
     names = [name for name, *_ in examples]
     numeric_names = [name for name in dict.fromkeys(names) if name not in {'Lcd16Text', 'PrintToLcd'}]
     if lang == 'basic':
@@ -233,7 +269,12 @@ def render(catalog, basic_available):
                       'starting in the third column. Set the cursor before each whole-string write. '
                       'The program also prints a result on its console.', '']
         if key == 'sh1106':
-            lines += ['These examples require a native buffered OLED provider. Brickwright’s hosted route supports the SSD1306 page interface.', '']
+            lines += ['Open the SH1106 OLED text example for your language and STM32 chip in the Circuit gallery. '
+                      'The program draws SH1106, OLED-READY, and a clipped X at the lower-right corner, '
+                      'then sends the frame to the panel. Bus 1 uses PA0 for SCL and PA1 for SDA. '
+                      'The examples use the 7-bit address `0x3C` and visible column offset 2.', '',
+                      'The Logo tab includes the four STM32 helper definitions above the example. '
+                      'See the [firmware guide](../stm32-sh1106.md) for wiring and build commands.', '']
         if key == 'l293d':
             lines += ['For the C-generating Cowgol firmware backend, see the '
                       '[native L293D functions](#native-cowgol-l293d-functions).', '']
@@ -246,9 +287,27 @@ def render(catalog, basic_available):
             if params:
                 lines += [f'- {inline(param)} — {ARGUMENTS[param]}' for param in params]
                 lines.append('')
-            lines += ['<details>', '<summary>See calls in each language</summary>', '',
-                      '| Language | Example call | Result |', '| --- | --- | --- |',
-                      *snippet(fn, basic_available(fn)), '', '</details>', '']
+            if key == 'sh1106':
+                name = fn['name']
+                if name in {'Sh1106Begin', 'Ssd1306Begin'}:
+                    lines += ['For the STM32 bindings below, use bus 1 instead of the two pin arguments in '
+                              'the shared Circuit signature. CrispBASIC uses pin numbers 0 and 1. '
+                              'In ACK EM BASIC, set `BUS%=1` and `ADDRESS%=60` before calling. '
+                              'For SH1106, also set `OFFSET%=2`.', '']
+                if name == 'Ssd1306Begin':
+                    lines += ['For the SSD1306 version of the Logo setup helper, use '
+                              '[the SSD1306 program](../../examples/circuit/stm32f030/oled-text.lgo).', '']
+                if name == 'OledFill':
+                    lines += ['Set `INK%=0` for the ACK EM BASIC call shown below.', '']
+                if name == 'OledGlyph':
+                    lines += ['The native adapters in the quick starts draw a single glyph using '
+                              '[OledText](#oledtextx-y-ink-text) with a one-character string. '
+                              'Use coordinates (0, 0) and white ink for the calls below.', '']
+                lines += stm32_oled_call_table(name)
+            else:
+                lines += ['<details>', '<summary>See calls in each language</summary>', '',
+                          '| Language | Example call | Result |', '| --- | --- | --- |',
+                          *snippet(fn, basic_available(fn)), '', '</details>', '']
         if key == 'hd44780':
             lines += ['### Lcd16Text', '',
                       'Write a complete string at the current cursor. Each byte advances the cursor. Set the cursor explicitly before writing a second row. '
@@ -271,9 +330,12 @@ def render(catalog, basic_available):
                       'The native firmware guides below show the setup and complete programs for all five languages.', '']
         if key == 'sh1106':
             lines += ['### OledText(x, y, ink, text)', '',
-                      'Draw a counted string with the native C function ' + inline('cloledtext(x, y, ink, text, length)') + '. '
-                      'Characters advance horizontally by eight pixels. Call OledShow to transfer the result. '
-                      'CrispBASIC compact firmware accepts a text literal and returns the first drawing error, or 0.', '',
+                      'Draw text into the active framebuffer and return 0 on success or an error status. '
+                      'Pass the leftmost pixel as `x` (0–127), the top pixel as `y` (0–63), and `ink` '
+                      'as 0 for black or 1 for white. The Logo helper in the quick start uses white. '
+                      'Characters advance eight pixels. Drawing clips at the panel edges. Call OledShow to transfer the frame.', '',
+                      'The native counted-string entry point is ' + inline('crisp_oled_text(x, y, text, length, ink)') +
+                      '. Pass the number of characters to draw as `length`. CrispBASIC compact takes a text literal.', '',
                       '| Language | Native example at (20, 23) using white ink |', '| --- | --- |',
                       '| ACK EM BASIC | ' + inline('X%=20: Y%=23: MESSAGE$="OLED-READY": LIGHT%=1') + ', then ' + inline('CALL clboledtext(X%,Y%,MESSAGE$,LIGHT%,STATUS%)') + '. |',
                       '| CrispBASIC | ' + inline('result% = FNCircuitOledText(20, 23, 1, "OLED-READY")') + ' |',

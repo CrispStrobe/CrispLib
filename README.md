@@ -81,9 +81,11 @@ and using the same named functions in board firmware.
 | [VEML7700 ambient light sensor](docs/circuit-api/veml7700.md) | ALS and white counts at fixed gain and integration |
 | [SGP30 raw gas signals](docs/circuit-api/sgp30.md) | Timed raw acquisition and both CRC checks |
 
-The wired simulator checks GPIO levels, I²C transactions, SPI frames,
-and connected component behavior. The [platform coverage guide](docs/circuit-platforms.md)
-lists the supported compiler and board combinations.
+The [quick-start results](docs/circuit-api/README.md#tested-quick-starts)
+show what each of the 20 device-page programs produces on the wired Uno R3
+simulator in all five languages. The [SH1106 replay](docs/stm32-sh1106.md#build-and-verification)
+covers native STM32F030 and STM32G030 firmware. See the [platform coverage
+guide](docs/circuit-platforms.md) for the other qualified combinations.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
 W65C22 boards in all five languages. Search for **Z80 L293D motor

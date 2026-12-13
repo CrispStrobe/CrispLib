@@ -48,14 +48,39 @@ The device page states the units, scaling, and signedness.
 
 ## Tested quick starts
 
-The following programs were copied from their device pages and run through
-Brickwright's wired Uno R3 simulator in local Chromium. Every run released
-its GPIO drives on exit.
+The programs linked below ran in ACK EM BASIC, CrispBASIC, CrispLogo,
+Cowgol, and ACK Pascal on Brickwright’s wired Uno R3 simulator in local
+Chromium. Every run checked the exact console result, power-off state,
+and released GPIO drives. The fixture checks also inspected modeled
+pin timing, rotation, voltages, display bytes, and memory where applicable.
+[Wired replay and assertions](https://github.com/CrispStrobe/brickwright/blob/3ddeed10460bc138078ca126862a2ced2a098971/scripts/verify-crisplib-circuit.mjs)
 
-| Device page | ACK EM BASIC | CrispBASIC | CrispLogo | Cowgol | ACK Pascal | What the simulator showed |
-| --- | --- | --- | --- | --- | --- | --- |
-| [L293D motor channel](l293d.md#quick-start) | Pass | Pass | Pass | Pass | Pass | Forward rotation for a 250 ms program delay, then coast. |
-| [HD44780 16×2 display](hd44780.md#quick-start) | Pass | Pass | Pass | Pass | Pass | Row 1 shows CRISP. Row 2 shows OK starting at column 3. |
+| Device page | What the replay checked | Console result |
+| --- | --- | --- |
+| [GPIO](gpio.md#quick-start) | Output high at 0 ms and low at 50 ms. | `0` |
+| [LED PWM](led-pwm.md#quick-start) | Three 400 ms periods, with rising edges at 0, 400, and 800 ms. | `0` |
+| [L293D motor channel](l293d.md#quick-start) | Forward rotation for a 250 ms program delay, then coast. | `0` |
+| [PCF8574 I/O expander](pcf8574.md#quick-start) | Port readback is 254. | `254` |
+| [HD44780 16×2 display](hd44780.md#quick-start) | Row 1 shows CRISP. Row 2 shows OK starting at column 3. | `0` |
+| [DS3231 clock](ds3231.md#quick-start) | The sampled seconds field is zero on the scripted clock. | `0` |
+| [MCP4725 DAC](mcp4725.md#quick-start) | Output code 2048 produces 2.5 V on the model. | `2048` |
+| [AT24C02 EEPROM](at24c02.md#quick-start) | Address 7 holds 91 and a bus read returns that byte. | `91` |
+| [MAX7219 matrix](max7219.md#quick-start) | The display’s first row contains the bit pattern 129. | `0` |
+| [MCP3008 ADC](mcp3008.md#quick-start) | Channel 0 at midrail returns 512. | `512` |
+| [BH1750 light sensor](bh1750.md#quick-start) | The scaled light sample has high byte 156. | `156` |
+| [AS5600 angle sensor](as5600.md#quick-start) | The magnet status is 32, indicating a detected magnet. | `32` |
+| [SSD1306 OLED](ssd1306.md#quick-start) | The first framebuffer byte is 255, lighting the first eight pixels of column 0. | `0` |
+| [BMP280 pressure sensor](bmp280.md#quick-start) | The pressure reading uses the fixture value 9876. | `9876` |
+| [RC servo](servo.md#quick-start) | Twenty 1 ms pulses, followed by twenty 2 ms pulses. | `0` |
+| [TCS34725 color sensor](tcs34725.md#quick-start) | The clear-light snapshot has high byte 195. | `195` |
+| [INA219 power monitor](ina219.md#quick-start) | The shunt-voltage snapshot has high byte 251. | `251` |
+| [MPU6050 IMU](mpu6050.md#quick-start) | The X-axis acceleration snapshot has high byte 16. | `16` |
+| [VEML7700 light sensor](veml7700.md#quick-start) | The light sample has high byte 156. | `156` |
+| [SGP30 gas sensor](sgp30.md#quick-start) | The hydrogen snapshot has high byte 38. | `38` |
+
+The [SH1106 quick start](sh1106.md#quick-start) uses native STM32
+firmware. Its [firmware replay](../stm32-sh1106.md#build-and-verification)
+checks controller transactions and the rendered frame.
 
 ## Build firmware
 
