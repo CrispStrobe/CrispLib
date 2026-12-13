@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/circuit.h>
 #include <crisp/circuit_devices.h>
+#include <crisp/circuit_gadgets.h>
 #include <crisp/hd44780.h>
 #include <crisp/i2c_sensors.h>
 #include <crisp/rp2040_i2c.h>
@@ -118,6 +119,12 @@ int clcircuit(int service, int a, int b, int c, int d)
         return CRISP_I2C_GPIO_INVALID;
 
     switch (service) {
+    case CL_CIRCUIT_SHIFT595:
+    case CL_CIRCUIT_SHIFT165:
+    case CL_CIRCUIT_SEGMENT595:
+    case CL_CIRCUIT_KEYPAD4:
+    case CL_CIRCUIT_TMP36_MV:
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
     case CL_CIRCUIT_MODE:
     case CL_CIRCUIT_WRITE:
     case CL_CIRCUIT_READ:

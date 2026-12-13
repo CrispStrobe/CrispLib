@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 l293d|lcd20 OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 l293d|lcd20|gpio-peripherals OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the compact CrispBASIC CLI}"
@@ -16,7 +16,7 @@ fi
 : "${PICO_SDK_PATH:?Set PICO_SDK_PATH to the Raspberry Pi Pico SDK}"
 scenario=$1
 case "$scenario" in
-    l293d) gpio_only=ON; lcd20=OFF ;;
+    l293d|gpio-peripherals) gpio_only=ON; lcd20=OFF ;;
     lcd20) gpio_only=OFF; lcd20=ON ;;
     *) echo "Unsupported Pico Circuit example: $scenario" >&2; exit 2 ;;
 esac
@@ -34,10 +34,15 @@ languages=crispbasic
     --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "$work/crispbasic.c"
 if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
-    "$LOGOC" --target c89 "$examples/$scenario.lgo" -o "$work/logo.c"
+    logo_source=$examples/$scenario.lgo
+    if [ "$scenario" = gpio-peripherals ]; then
+        cat "$lib/bindings/circuit/peripherals.lgo" "$logo_source" > "$work/logo.lgo"
+        logo_source=$work/logo.lgo
+    fi
+    "$LOGOC" --target c89 "$logo_source" -o "$work/logo.c"
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
-        --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o "$work/cowgol.c"
+        --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o "$work/cowgol.c"
 fi
 
 for consumer in $languages; do
@@ -60,6 +65,10 @@ case "$scenario" in
     l293d)
         set -- -DCRISP_RP2040_L293D=1 "$@" "$core/l293d_circuit.c"
         ack_binding=$lib/bindings/ack/l293d_basic.c
+        ;;
+    gpio-peripherals)
+        set -- "$@" "$core/circuit_api.c"
+        ack_binding=$lib/bindings/ack/circuit_basic.c
         ;;
     lcd20)
         set -- "$@" "$core/lcd_circuit.c"

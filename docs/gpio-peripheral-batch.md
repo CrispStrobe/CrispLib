@@ -33,7 +33,10 @@ override.
 
 The hosted examples use Brickwright's wired Circuit runtime. Uno R3 and
 classic Nano also have native ATmega328P examples in all five languages.
-[Native pin maps, build commands, and replay](atmega328p-gpio-peripherals.md)
+[AVR pin maps, build commands, and replay](atmega328p-gpio-peripherals.md)
+
+Pico also has native RP2040 examples in all five languages, using a 3.3 V
+MCP3008 reference. [Pico pin map, UF2 builds, and replay](pico-gpio-peripherals.md)
 
 ## Replay
 

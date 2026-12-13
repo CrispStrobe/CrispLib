@@ -123,6 +123,28 @@
         "Raspberry Pi Pico (RP2040)"
       ],
       "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment",
+        "keypad-4x4",
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-peripherals.md",
+      "scope": "Compiled RP2040 UF2. Wired 3.3 V fixture, live inputs, shift and ADC line fault cases."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)"
+      ],
+      "devices": [
         "gpio",
         "led-pwm",
         "l293d"
