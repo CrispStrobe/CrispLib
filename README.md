@@ -28,7 +28,8 @@ The modules in the [SDK catalog](abi/modules) cover C, Pascal, Modula-2, ACK BAS
 | Greatest common divisor | `gcd(84,30)` gives 6. `gcd(0,32767)` gives 32767. | [GCD calls in all nine consumers](docs/gcd.md) |
 | Lowercase hexadecimal encoding | Encode the bytes 0, 128 and 255 as `0080ff`, including in place. | [Encoder and language calls](docs/hex_encode.md) · [Target measurements](reports/2026-12-05/hex_encode.md) |
 | Bounded JSON tokenization (jsmn) | In `{"names":["Ada"]}`, token 3 covers bytes 11 through 13. Slicing the source at offsets 11 and 14 yields `Ada`. | [Contract, all nine APIs and memory limits](docs/json.md) |
-| Bounded INI lookup (inih) | Read `color` from section `ui` in `[ui]\ncolor=blue`. An exact four-byte destination receives `blue`. | [API, limits and all nine language calls](docs/ini.md) |
+| Bounded INI lookup (inih) | Read `color` from section `ui` in `[ui]
+color=blue`. An exact four-byte destination receives `blue`. | [API, limits and all nine language calls](docs/ini.md) |
 | Signed Q8.8 multiplication | Multiply raw 384 (1.5) by −512 (−2) to get −768 (−3). Half steps round away from zero and overflow saturates. | [Q8.8 API, examples and language calls](docs/q8.md) |
 | Streaming CRC-8/SMBUS | Start at 0 and feed the bytes of `123456789` to get 244 (`0xf4`). | [Byte-step API in all nine languages](docs/crc8.md) |
 | 16-bit population count | The octets 41 and 177 of CRC-16 `0x29b1` contain seven set bits. The two-octet API works with signed 16-bit integers. | [API and all nine calls](docs/popcount16.md) · [Execution and size measurements](reports/2026-12-05/popcount16.md) |
@@ -95,7 +96,11 @@ seven-segment digit, keypad, and TMP36 in all five languages. The [native
 Pico guide](docs/pico-gpio-peripherals.md) covers the same parts with 3.3 V
 wiring and five RP2040 UF2 builds. The [native STM32
 guide](docs/stm32-gpio-peripherals.md) covers the same five devices across
-two fixtures on both the STM32F030 and STM32G030. The [micro:bit V2\nguide](docs/microbit-v2-gpio-peripherals.md) covers those parts and the keypad\nAPI for nonconsecutive GPIOs. The [STC89 guide](docs/stc89-gpio-peripherals.md)\nand [Z80/CP/M guide](docs/z80-gpio-peripherals.md) cover the five parts on\ntheir native wired fixtures. See the [platform coverage
+two fixtures on both the STM32F030 and STM32G030. The [micro:bit V2
+guide](docs/microbit-v2-gpio-peripherals.md) covers those parts and the keypad
+API for nonconsecutive GPIOs. The [STC89 guide](docs/stc89-gpio-peripherals.md)
+and [Z80/CP/M guide](docs/z80-gpio-peripherals.md) cover the five parts on
+their native wired fixtures. See the [platform coverage
 guide](docs/circuit-platforms.md) for the other qualified combinations.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
