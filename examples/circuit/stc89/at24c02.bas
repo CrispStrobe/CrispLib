@@ -1,0 +1,8 @@
+10 REM AT24C02 EEPROM
+20 IF FNCircuitEepromWriteByte(6, 7, 80, 7, 91) <> 0 THEN GOTO 900
+30 IF FNCircuitEepromReadByte(6, 7, 80, 7) <> 91 THEN GOTO 900
+40 IF FNCircuitEepromReadByte(6, 7, 81, 7) <> -3 THEN GOTO 900
+800 PRINT "BUS OK"
+810 END
+900 PRINT "BUS ERROR"
+910 END

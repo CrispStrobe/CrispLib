@@ -5,25 +5,42 @@
 #define DS3231_STATUS 0x0f
 #define DS3231_TEMPERATURE 0x11
 
+#ifdef CRISP_STC89_I2C
+/* The STC89 has one fixed bus. Direct calls avoid indirect-call stack
+ * frames when the EM BASIC runtime is already using on-chip XRAM. */
+int crisp_stc89_i2c_exchange(int, const unsigned char *, int, unsigned char *, int);
+int crisp_stc89_i2c_wait(int);
+#define TRANSFER(bus, addr, out, wn, in, rn) crisp_stc89_i2c_exchange(addr, out, wn, in, rn)
+#define WAIT(bus, ms) crisp_stc89_i2c_wait(ms)
+#define TRANSFER_READY(bus) ((bus) != 0)
+#define WAIT_READY(bus) ((bus) != 0)
+#else
+#define TRANSFER(bus, addr, out, wn, in, rn) (bus)->exchange((bus)->context, addr, out, wn, in, rn)
+#define WAIT(bus, ms) (bus)->delay_ms((bus)->context, ms)
+#define TRANSFER_READY(bus) ((bus) && (bus)->exchange)
+#define WAIT_READY(bus) ((bus) && (bus)->delay_ms)
+#endif
+
 static int read_registers(const struct crisp_i2c_bus *bus, int address,
     int reg, unsigned char *values, int count)
 {
     unsigned char pointer = (unsigned char)reg;
-    if (!bus || !bus->exchange)
+    if (!TRANSFER_READY(bus))
         return -1;
-    return bus->exchange(bus->context, address, &pointer, 1, values, count);
+    return TRANSFER(bus, address, &pointer, 1, values, count);
 }
 
 static int write_pair(const struct crisp_i2c_bus *bus, int address, int first, int second)
 {
     unsigned char bytes[2];
-    if (!bus || !bus->exchange)
+    if (!TRANSFER_READY(bus))
         return -1;
     bytes[0] = (unsigned char)first;
     bytes[1] = (unsigned char)second;
-    return bus->exchange(bus->context, address, bytes, 2, 0, 0);
+    return TRANSFER(bus, address, bytes, 2, 0, 0);
 }
 
+#if !defined(CRISP_I2C_DAC_ONLY)
 static int from_bcd(int packed)
 {
     if (packed % 16 > 9 || packed / 16 > 9)
@@ -39,17 +56,11 @@ static int field_valid(int field, int value)
         value >= minimum[field] && value <= maximum[field];
 }
 
-int crisp_ds3231_snapshot(const struct crisp_i2c_bus *bus, unsigned char fields[CRISP_RTC_FIELDS])
+int crisp_ds3231_decode(unsigned char raw[CRISP_RTC_FIELDS])
 {
     static const unsigned char mask[] = {0x7f, 0x7f, 0x3f, 0x07, 0x3f, 0x1f, 0xff};
-    unsigned char raw[CRISP_RTC_FIELDS], values[CRISP_RTC_FIELDS];
-    int i, hour, value, status;
-    if (!fields)
-        return -1;
-    status = read_registers(bus, DS3231_ADDRESS, 0, raw, CRISP_RTC_FIELDS);
-    if (status)
-        return status;
-    if (raw[CRISP_RTC_MONTH] & 0x80)
+    int i, hour, value;
+    if (!raw || (raw[CRISP_RTC_MONTH] & 0x80))
         return -1;
     for (i = 0; i < CRISP_RTC_FIELDS; ++i) {
         if (i == CRISP_RTC_HOURS && (raw[i] & 0x40)) {
@@ -62,10 +73,24 @@ int crisp_ds3231_snapshot(const struct crisp_i2c_bus *bus, unsigned char fields[
         }
         if (!field_valid(i, value))
             return -1;
-        values[i] = (unsigned char)value;
+        raw[i] = (unsigned char)value;
     }
+    return 0;
+}
+
+int crisp_ds3231_snapshot(const struct crisp_i2c_bus *bus, unsigned char fields[CRISP_RTC_FIELDS])
+{
+    unsigned char raw[CRISP_RTC_FIELDS];
+    int i, status;
+    if (!fields)
+        return -1;
+    status = read_registers(bus, DS3231_ADDRESS, 0, raw, CRISP_RTC_FIELDS);
+    if (!status)
+        status = crisp_ds3231_decode(raw);
+    if (status)
+        return status;
     for (i = 0; i < CRISP_RTC_FIELDS; ++i)
-        fields[i] = values[i];
+        fields[i] = raw[i];
     return 0;
 }
 
@@ -105,7 +130,9 @@ int crisp_ds3231_temperature(const struct crisp_i2c_bus *bus, int *quarters)
     *quarters = 4 * whole + bytes[1] / 64;
     return 0;
 }
+#endif
 
+#if !defined(CRISP_I2C_RTC_ONLY)
 int crisp_mcp4725_write(const struct crisp_i2c_bus *bus, int address, int code)
 {
     if (address < 0x60 || address > 0x67 || code < 0 || code > 4095)
@@ -117,20 +144,22 @@ int crisp_mcp4725_read(const struct crisp_i2c_bus *bus, int address)
 {
     unsigned char bytes[3];
     int status;
-    if (!bus || !bus->exchange || address < 0x60 || address > 0x67)
+    if (!TRANSFER_READY(bus) || address < 0x60 || address > 0x67)
         return -1;
-    status = bus->exchange(bus->context, address, 0, 0, bytes, 3);
+    status = TRANSFER(bus, address, 0, 0, bytes, 3);
     return status ? status : bytes[1] * 16 + bytes[2] / 16;
 }
+#endif
 
+#if !defined(CRISP_I2C_RTC_ONLY) && !defined(CRISP_I2C_DAC_ONLY)
 int crisp_at24c02_write(const struct crisp_i2c_bus *bus, int address, int word, int value)
 {
     int status;
-    if (!bus || !bus->delay_ms || address < 0x50 || address > 0x57 ||
+    if (!WAIT_READY(bus) || address < 0x50 || address > 0x57 ||
         word < 0 || word > 255 || value < 0 || value > 255)
         return -1;
     status = write_pair(bus, address, word, value);
-    return status ? status : bus->delay_ms(bus->context, 5);
+    return status ? status : WAIT(bus, 5);
 }
 
 int crisp_at24c02_read(const struct crisp_i2c_bus *bus, int address, int word)
@@ -142,3 +171,4 @@ int crisp_at24c02_read(const struct crisp_i2c_bus *bus, int address, int word)
     status = read_registers(bus, address, word, &value, 1);
     return status ? status : value;
 }
+#endif

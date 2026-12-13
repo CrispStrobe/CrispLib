@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780]" >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -23,6 +23,8 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 scenario=${2:-gpio-motor}
+i2c_define=
+i2c_device=
 core=$lib/c/core
 port=$lib/c/ports/stc89
 case "$scenario" in
@@ -54,6 +56,48 @@ case "$scenario" in
         define=-DCRISP_STC89_KEYPAD
         set -- "$port/gpio-circuit.c"
         ;;
+    pcf8574)
+        programs=$scenario
+        names='pcf8574(read|write)'
+        count=2
+        define='-DCRISP_STC89_PCF8574'
+        i2c_define=-DCRISP_STC89_I2C
+        set -- "$port/gpio-circuit.c" "$core/pcf8574.c"
+        ;;
+    mcp4725)
+        programs=$scenario
+        names='dac(read|write)'
+        count=2
+        define=-DCRISP_STC89_MCP4725
+        i2c_device=-DCRISP_I2C_DAC_ONLY
+        i2c_define=-DCRISP_STC89_I2C
+        set -- "$port/gpio-circuit.c" "$core/i2c_peripherals.c"
+        ;;
+    at24c02)
+        programs=$scenario
+        names='eeprom(readbyte|writebyte)'
+        count=2
+        define=-DCRISP_STC89_AT24C02
+        i2c_define=-DCRISP_STC89_I2C
+        set -- "$port/gpio-circuit.c"
+        ;;
+    ds3231)
+        programs=$scenario
+        names='rtc(readclock|second|minute|hour|weekday|day|month|year|setsecond|setminute|sethour|setweekday|setday|setmonth|setyear|oscillatorstopped|temperaturecode|clearoscillatorstop)'
+        count=18
+        define=-DCRISP_STC89_DS3231
+        i2c_define=-DCRISP_STC89_I2C
+        i2c_device=-DCRISP_I2C_RTC_ONLY
+        set -- "$port/gpio-circuit.c" "$core/i2c_peripherals.c"
+        ;;
+    hd44780)
+        programs=$scenario
+        names='lcd16(begin|cursor|clear|put)'
+        count=4
+        define=-DCRISP_STC89_HD44780
+        i2c_define=-DCRISP_STC89_I2C
+        set -- "$port/gpio-circuit.c" "$core/hd44780.c"
+        ;;
     *) echo "Unknown STC89 example: $scenario" >&2; exit 2 ;;
 esac
 
@@ -70,7 +114,11 @@ slice_bindings() {
 }
 slice_bindings "$core/circuit_api.c"
 if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
-    slice_bindings "$lib/bindings/ack/circuit_basic.c"
+    if [ -n "$i2c_define" ]; then
+        python3 "$lib/tools/generate-circuit-api.py" --ack-basic-direct "$names" "$count" > circuit_basic.c
+    else
+        slice_bindings "$lib/bindings/ack/circuit_basic.c"
+    fi
 fi
 native_objs=
 sdcc_objs=
@@ -82,14 +130,19 @@ done
 
 if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
     ack="${ACK:-$ACKDIR/bin/ack}"
-    "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" -c "$@" circuit_api.c circuit_basic.c
+    "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device -c "$@" circuit_api.c circuit_basic.c
     mkdir -p "$out/ack-basic"
+    basic_api=circuit_api.o
+    if [ -n "$i2c_define" ]; then
+        basic_api=
+    fi
     for program in $programs; do
-        cp "$example/$program.p" "$example/$program-ack.bas" .
-        "$ack" -mstc89 -O -o "$out/$program.ihx" "$program.p" \
+        cp "$example/$program.p" example.p
+        cp "$example/$program-ack.bas" example-ack.bas
+        "$ack" -mstc89 -O -o "$out/$program.ihx" example.p \
             $native_objs circuit_api.o
-        "$ack" -mstc89 -O -o "$out/ack-basic/$program.ihx" "$program-ack.bas" \
-            $native_objs circuit_api.o circuit_basic.o
+        "$ack" -mstc89 -O -o "$out/ack-basic/$program.ihx" example-ack.bas \
+            $native_objs $basic_api circuit_basic.o
     done
 fi
 
@@ -99,7 +152,7 @@ compile_sdcc_provider() {
     shift
     for source in "$@" circuit_api.c; do
         "$sdcc" -mmcs51 "--model-$model" --stack-auto --std-c99 --opt-code-size \
-            "$define" -I"$lib/include" -c "$source"
+            "$define" $i2c_define $i2c_device -I"$lib/include" -c "$source"
     done
 }
 
@@ -111,6 +164,12 @@ if [ -n "${CRISPBASIC:-}" ]; then
     fi
     mkdir -p "$basic_out"
     compile_sdcc_provider small "$@"
+    basic_text=
+    if [ "$scenario" = hd44780 ]; then
+        "$sdcc" -mmcs51 --model-small --stack-auto --std-c99 --opt-code-size \
+            -DCRISP_CIRCUIT_LCD_TEXT_ONLY -I"$lib/include" -c "$core/circuit_text.c"
+        basic_text=circuit_text.rel
+    fi
     for program in $programs; do
         "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$example/$program.bas}" --target stc89c52rc \
             --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" \
@@ -118,7 +177,7 @@ if [ -n "${CRISPBASIC:-}" ]; then
         python3 "$lib/tools/prepare-stc89-basic-c.py" "$program.c" program.c
         "$sdcc" -mmcs51 --model-small --stack-auto --std-c99 --opt-code-size \
             --iram-size 256 --xram-size 256 --code-size 8192 -I"$lib/include" \
-            program.c $sdcc_objs circuit_api.rel \
+            program.c $sdcc_objs circuit_api.rel $basic_text \
             -o "$basic_out/$program.ihx"
     done
 fi
@@ -138,6 +197,9 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
             /^end sub;/ { keep=0 }
             END { if (count != expected || keep || skip) exit 1 }
         ' "$cowgol_bindings/peripherals.coh" > peripherals.coh
+        if [ "$scenario" = hd44780 ]; then
+            cp "$cowgol_bindings/lcd-text.coh" .
+        fi
         cowgol_bindings=$work
     fi
     mkdir -p "$out/cowgol"
@@ -176,6 +238,18 @@ if [ -n "${LOGOC:-}" ]; then
             /^end$/ { keep=0 }
             END { if (count != expected || keep) exit 1 }
         ' "$lib/bindings/circuit/peripherals.lgo" > program.lgo
+        if [ "$scenario" = at24c02 ]; then
+            # The compact 8051 Logo target only accepts scalar call operands.
+            awk '
+                /^  output / {
+                    print "  if notequalp :scl 6 [output -1]"
+                    print "  if notequalp :sda 7 [output -1]"
+                    sub(/[(]:scl [*] 128 [+] :sda[)]/, "775")
+                }
+                { print }
+            ' program.lgo > fixed-pin.lgo
+            mv fixed-pin.lgo program.lgo
+        fi
         cat "$example/$program.lgo" >> program.lgo
         "$LOGOC" --target mcs51 program.lgo -o program.c
         "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \

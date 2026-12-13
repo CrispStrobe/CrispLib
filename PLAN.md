@@ -385,6 +385,12 @@ five L293D guide programs also run in the same wired Circuit.
 - [x] Deliver the two 65C02/W65C22 fixtures in all five languages and package editable CrispBASIC exports. Verify segment current, shared SPI and shift clock, keypad row release, and bad wiring on the wired simulator. [W65C22 build and replay](docs/w65c22-gpio-peripherals.md)
 - [ ] For each native platform, publish the wired fixture and five language programs. Verify shift edges, segment current, keypad release, ADC reference, and failure handling on the instruction-level simulator. Record unsupported combinations on the device pages with the condition that prevents them.
 
+### STC89 native I²C peripherals
+
+- [x] Deliver five dedicated 8 KiB fixtures for PCF8574, HD44780 16×2, DS3231, MCP4725 and AT24C02. Build and replay the five languages on every fixture.
+- [x] Decode the I²C frames, verify clock timing, test held SCL and SDA, and check the display, DAC voltage, clock state, expander LED, and EEPROM contents.
+- [x] Export and reload edited CrispBASIC for all five fixtures. Record the on-chip flash boundary, wiring, source and replay steps in the [STC89 I²C guide](docs/stc89-i2c-peripherals.md).
+
 ### Application-facing peripheral APIs
 
 All device references live under [Circuit peripheral API](docs/circuit-api/README.md).

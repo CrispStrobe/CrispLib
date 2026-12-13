@@ -1,0 +1,9 @@
+10 REM DS3231 clock
+20 IF FNCircuitRtcSetSecond(6, 7, 60) <> -1 THEN GOTO 900
+30 IF FNCircuitRtcSetSecond(6, 7, 12) <> 0 THEN GOTO 900
+40 IF FNCircuitRtcReadClock(6, 7) <> 0 THEN GOTO 900
+50 IF FNCircuitRtcSecond <> 12 THEN GOTO 900
+800 PRINT "BUS OK"
+810 END
+900 PRINT "BUS ERROR"
+910 END

@@ -1,0 +1,10 @@
+; SPDX-License-Identifier: MIT
+; MCP4725 DAC
+to peripheral
+  if notequalp (cldacwrite 6 7 97 2048) 0 [print "BUS-ERROR stop]
+  if notequalp (cldacread 6 7 97) 2048 [print "BUS-ERROR stop]
+  if notequalp (cldacread 6 7 96) -3 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral

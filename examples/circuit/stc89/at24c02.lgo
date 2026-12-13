@@ -1,0 +1,10 @@
+; SPDX-License-Identifier: MIT
+; AT24C02 EEPROM
+to peripheral
+  if notequalp (cleepromwritebyte 6 7 80 7 91) 0 [print "BUS-ERROR stop]
+  if notequalp (cleepromreadbyte 6 7 80 7) 91 [print "BUS-ERROR stop]
+  if notequalp (cleepromreadbyte 6 7 81 7) -3 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral

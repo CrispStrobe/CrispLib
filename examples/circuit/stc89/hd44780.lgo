@@ -1,0 +1,16 @@
+; SPDX-License-Identifier: MIT
+; HD44780 16x2 LCD
+to peripheral
+  if notequalp (cllcd16begin 6 7 38 1) -3 [print "BUS-ERROR stop]
+  if notequalp (cllcd16begin 6 7 39 1) 0 [print "BUS-ERROR stop]
+  if notequalp (cllcd16clear) 0 [print "BUS-ERROR stop]
+  if notequalp (cllcd16cursor 0 0) 0 [print "BUS-ERROR stop]
+  if notequalp (cllcd16put 72) 0 [print "BUS-ERROR stop]
+  if notequalp (cllcd16put 73) 0 [print "BUS-ERROR stop]
+  if notequalp (cllcd16cursor 2 1) 0 [print "BUS-ERROR stop]
+  if notequalp (cllcd16put 79) 0 [print "BUS-ERROR stop]
+  if notequalp (cllcd16put 75) 0 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral

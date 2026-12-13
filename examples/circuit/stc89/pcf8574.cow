@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClPcf8574Write(6, 7, 32, 251) != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClPcf8574Read(6, 7, 32) != 250 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClPcf8574Read(6, 7, 33) != -3 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+bw_print_text("BUS OK");

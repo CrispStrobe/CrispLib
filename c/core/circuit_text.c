@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/circuit_api.h>
+#ifndef CRISP_CIRCUIT_LCD_TEXT_ONLY
 #include <crisp/ssd1306_canvas.h>
+#endif
 
 int cllcd16text(const char *text, int length)
 {
@@ -20,6 +22,7 @@ int cllcd20text(const char *text, int length)
     return cllcd16text(text, length);
 }
 
+#ifndef CRISP_CIRCUIT_LCD_TEXT_ONLY
 int cloledtext(int x, int y, int ink, const char *text, int length)
 {
     int index, result;
@@ -33,3 +36,4 @@ int cloledtext(int x, int y, int ink, const char *text, int length)
     }
     return 0;
 }
+#endif

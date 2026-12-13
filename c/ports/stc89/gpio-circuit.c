@@ -15,8 +15,17 @@
  * Keep a shadow so a low external input never clears its output latch
  * when writing another pin. The provider owns Port 1 and Timer 0. */
 static unsigned char port_latch = 0xff;
+#ifndef CRISP_STC89_I2C
 static unsigned char outputs;
+#endif
 
+#if defined(CRISP_STC89_I2C) && !defined(__SDCC_mcs51)
+/* ACK EM BASIC has less stack headroom above the I²C byte routines. */
+#define drive(mask, high) do { \
+    if (high) port_latch |= (mask); else port_latch &= (unsigned char)~(mask); \
+    P1 = port_latch; \
+} while (0)
+#else
 static void drive(unsigned char mask, int high)
 {
     if (high)
@@ -25,6 +34,8 @@ static void drive(unsigned char mask, int high)
         port_latch &= (unsigned char)~mask;
     P1 = port_latch;
 }
+
+#endif
 
 static int wait_ms(int milliseconds)
 {
@@ -47,6 +58,7 @@ static int wait_ms(int milliseconds)
     return 0;
 }
 
+#ifndef CRISP_STC89_I2C
 static unsigned char pin_mask(int pin)
 {
     return pin >= 0 && pin < 8 ? (unsigned char)(1 << pin) : 0;
@@ -82,7 +94,9 @@ static int gadget_read(int pin)
     return !mask ? -1 : (P1 & mask) != 0;
 }
 
-#if !defined(CRISP_STC89_SHIFT) && !defined(CRISP_STC89_ADC) && !defined(CRISP_STC89_KEYPAD)
+#endif
+
+#if !defined(CRISP_STC89_SHIFT) && !defined(CRISP_STC89_ADC) && !defined(CRISP_STC89_KEYPAD) && !defined(CRISP_STC89_I2C)
 static int motor(int enable, int first, int second, int command)
 {
     unsigned char en = pin_mask(enable);
@@ -158,6 +172,9 @@ static int setup_adc(int clk, int mosi, int cs, int miso)
 #include <crisp/circuit_gadgets.h>
 #endif
 
+#ifdef CRISP_STC89_I2C
+#include "i2c-circuit.h"
+#else
 int clcircuit(int service, int a, int b, int c, int d)
 {
     switch (service) {
@@ -183,7 +200,7 @@ int clcircuit(int service, int a, int b, int c, int d)
 #endif
     case CL_CIRCUIT_WAIT:
         return a < 0 || b || c || d ? -1 : wait_ms(a);
-#if !defined(CRISP_STC89_SHIFT) && !defined(CRISP_STC89_ADC) && !defined(CRISP_STC89_KEYPAD)
+#if !defined(CRISP_STC89_SHIFT) && !defined(CRISP_STC89_ADC) && !defined(CRISP_STC89_KEYPAD) && !defined(CRISP_STC89_I2C)
     case CL_CIRCUIT_MODE:
         return c || d ? -1 : gadget_mode(a, b);
     case CL_CIRCUIT_WRITE:
@@ -203,3 +220,4 @@ int clcircuit(int service, int a, int b, int c, int d)
         return -1;
     }
 }
+#endif

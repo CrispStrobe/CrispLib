@@ -16,6 +16,9 @@ enum crisp_ds3231_field {
     CRISP_RTC_DAY, CRISP_RTC_MONTH, CRISP_RTC_YEAR, CRISP_RTC_FIELDS
 };
 
+/* Decode in place for small ports that own and invalidate their snapshot. */
+int crisp_ds3231_decode(unsigned char raw[CRISP_RTC_FIELDS]);
+
 /* Read all seven time registers in one transaction. Hours return 0..23,
  * weekday is 1..7 and year is 0..99 for 2000..2099. */
 int crisp_ds3231_snapshot(const struct crisp_i2c_bus *, unsigned char fields[CRISP_RTC_FIELDS]);

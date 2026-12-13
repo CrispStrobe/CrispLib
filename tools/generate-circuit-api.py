@@ -59,6 +59,20 @@ def ack_basic(fn):
     return f"void {basic_name(fn)}({params})\n{{\n    *result = {c_name(fn)}({args});\n}}"
 
 
+def ack_basic_direct(fn):
+    params = ", ".join(["int *result", *(f"const int *{p}" for p in reversed(fn["params"]))])
+    lines = [f"void {basic_name(fn)}({params})", "{"]
+    for name, (lo, hi) in fn.get("bounds", {}).items():
+        lines += [f"    if (*{name} < {lo} || *{name} > {hi}) {{", "        *result = -1;",
+                  "        return;", "    }"]
+    names = set(fn["params"])
+    args = ", ".join(re.sub(r"\b[a-z_][a-z_0-9]*\b",
+                            lambda m: "*" + m[0] if m[0] in names else m[0], str(arg))
+                     for arg in operands(fn))
+    lines += [f"    *result = clcircuit(CL_CIRCUIT_{fn['service']}, {args});", "}"]
+    return "\n".join(lines)
+
+
 def cowgol(fn):
     params = ", ".join(f"{p}: int16" for p in fn["params"])
     lines = [f"sub {pascal_symbol(fn)}({params}): (result: int16) is"]
@@ -147,7 +161,17 @@ def render():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="check the generated files without writing")
+    parser.add_argument("--ack-basic-direct", nargs=2, metavar=("FUNCTION_PATTERN", "COUNT"),
+                        help="emit selected direct ACK BASIC shims to stdout")
     options = parser.parse_args()
+    if options.ack_basic_direct:
+        pattern, expected = options.ack_basic_direct
+        selected = [fn for fn in FUNCTIONS.values() if re.fullmatch(pattern, fn["name"].lower())]
+        if len(selected) != int(expected):
+            parser.error(f"the direct ACK BASIC pattern selected {len(selected)} functions, expected {expected}")
+        print(C_NOTICE + "#include <crisp/circuit.h>\n\n" +
+              "\n\n".join(ack_basic_direct(fn) for fn in selected))
+        return
     validate()
     stale = []
     for name, content in render():

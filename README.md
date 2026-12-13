@@ -104,6 +104,10 @@ API for nonconsecutive GPIOs. The [STC89 guide](docs/stc89-gpio-peripherals.md),
 on their native wired fixtures. See the [platform coverage
 guide](docs/circuit-platforms.md) for the other qualified combinations.
 
+The [STC89 I²C guide](docs/stc89-i2c-peripherals.md) covers native
+PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 firmware in all
+five languages. Each device has its own fixture and fits in 8 KiB.
+
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
 W65C22 boards in all five languages. Search for **Z80 L293D motor
 control** or **65C02 L293D motor control** in Brickwright

@@ -1,40 +1,55 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/hd44780.h>
 
+#ifdef CRISP_STC89_HD44780
+int crisp_stc89_lcd_write(int address, int value);
+int crisp_stc89_i2c_wait(int milliseconds);
+#define WRITE(lcd, value) crisp_stc89_lcd_write((lcd)->address, value)
+#define BUS_READY(lcd) (1)
+#else
+#define WRITE(lcd, value) crisp_pcf8574_write((lcd)->bus, (lcd)->address, value)
+#define BUS_READY(lcd) ((lcd)->bus && (lcd)->bus->write_byte && (lcd)->delay_ms)
+#endif
+
 static int valid(const struct crisp_hd44780 *lcd)
 {
-    return lcd && lcd->bus && lcd->bus->write_byte && lcd->delay_ms &&
+    return lcd && BUS_READY(lcd) &&
         (lcd->backlight == 0 || lcd->backlight == 1) &&
         ((lcd->address >= 0x20 && lcd->address <= 0x27) ||
          (lcd->address >= 0x38 && lcd->address <= 0x3f));
 }
 
-static int pulse(const struct crisp_hd44780 *lcd, int nibble, int data)
+static int pulse(const struct crisp_hd44780 *lcd, unsigned char nibble, int data)
 {
     int value = nibble * 16 + lcd->backlight * 8 + data;
-    int status = crisp_pcf8574_write(lcd->bus, lcd->address, value);
+    int status = WRITE(lcd, value);
     if (status)
         return status;
-    status = crisp_pcf8574_write(lcd->bus, lcd->address, value + 4);
+    status = WRITE(lcd, value + 4);
     if (!status)
-        return crisp_pcf8574_write(lcd->bus, lcd->address, value);
+        return WRITE(lcd, value);
 
     /* A transport failure can leave the actual output state uncertain. */
-    (void)crisp_pcf8574_write(lcd->bus, lcd->address, value);
+    (void)WRITE(lcd, value);
     return status;
 }
 
 static int delay_ms(const struct crisp_hd44780 *lcd, int milliseconds)
 {
+#ifdef CRISP_STC89_HD44780
+    (void)lcd;
+    return crisp_stc89_i2c_wait(milliseconds);
+#else
     return lcd->delay_ms(lcd->bus->context, milliseconds);
+#endif
 }
 
-static int send(const struct crisp_hd44780 *lcd, int octet, int data, int wait_ms)
+static int send(const struct crisp_hd44780 *lcd, unsigned char octet, int data, int wait_ms)
 {
-    int status = pulse(lcd, octet / 16, data);
+    int status = pulse(lcd, octet >> 4, data);
     if (status)
         return status;
-    status = pulse(lcd, octet % 16, data);
+    status = pulse(lcd, octet & 15, data);
     return status ? status : delay_ms(lcd, wait_ms);
 }
 
@@ -51,7 +66,7 @@ int crisp_hd44780_init(const struct crisp_hd44780 *lcd)
     /* Park E low while RW is high before issuing the first instruction.
      * The expander powers up with E and RW released high. */
     if (!status)
-        status = crisp_pcf8574_write(lcd->bus, lcd->address, lcd->backlight * 8 + 2);
+        status = WRITE(lcd, lcd->backlight * 8 + 2);
     for (i = 0; i < 4 && !status; ++i) {
         status = pulse(lcd, nibbles[i], 0);
         if (!status)
