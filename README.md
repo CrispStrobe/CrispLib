@@ -54,8 +54,8 @@ choose a board and language. The device pages below describe the named
 functions, arguments, values, and examples for ACK EM BASIC, CrispBASIC,
 CrispLogo, Cowgol, and ACK Pascal. They also link to the available native
 firmware. Start with the [Circuit API setup guide](docs/circuit-api/README.md).
-It covers exporting editable CrispBASIC firmware projects from Brickwright
-and using the same named functions in board firmware.
+It covers named functions in board firmware and
+[exporting and returning a rebuilt CrispBASIC image to the wired circuit](docs/circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit).
 
 | Library | Qualified behavior |
 | --- | --- |

@@ -123,6 +123,24 @@ The preset exports cover the L293D on Uno, Nano, Pico, STM32F030, STM32G030,
 W65C22, and Z80/CP/M. They also cover HD44780 20×4 on Pico and both STM32
 profiles, and SSD1306, SH1106, and TCS34725 on both STM32 profiles.
 
+### Load rebuilt firmware onto your circuit
+
+1. Open the saved circuit and its CrispBASIC draft in Brickwright. Choose
+   **Export CrispLib firmware project…** and select a recipe. The chooser
+   lists the recipes that match the board on the open circuit.
+2. Extract the ZIP and run `sh build.sh`. With an authored circuit open, the
+   export includes `circuit.json` and the build writes
+   `build/crispbasic-result.json`.
+3. Return to the same project in the Code Editor. Choose **Load rebuilt
+   CrispLib firmware…** and select `crispbasic-result.json`. Switch to
+   **Circuit → Sim** to run it.
+
+The result file associates the native image with the source, wiring, board,
+and CrispLib provider used by the build. Export and build again after changing
+the source, wiring, board, or installed provider. A rejected import leaves
+the previously loaded firmware and circuit in place.
+[Wired editor replay](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#import-a-local-build-onto-the-same-circuit)
+
 ### Compile a CrispBASIC program
 
 The board recipe usually runs this step for you. To compile a program of
