@@ -94,6 +94,23 @@ node scripts/verify-crisplib-avr-l293d.mjs uno /tmp/avr-l293d/logo.hex
 node scripts/verify-crisplib-avr-l293d.mjs nano /tmp/avr-l293d/logo.hex
 ```
 
+#### ACK AVR compiler intake
+
+The AVR draft was combined with ACK main in review revision `c481aa9d`.
+The two UART probe programs assembled, linked, and ran in avr8js.
+The named L293D firmware then passed two cold boots and a stuck Timer 1
+fault on both the Uno R3 and the classic Nano.
+
+| Consumer | Flash | Static SRAM | Forward / reverse / brake | Enable release after Timer 1 fault |
+| --- | ---: | ---: | ---: | ---: |
+| ACK EM BASIC | 10,371 B | 60 B | 250.288 / 260.288 / 120.288 ms | 8.483 ms |
+| ACK Pascal | 9,601 B | 54 B | 250.275 / 260.277 / 120.275 ms | 8.467 ms |
+
+These numbers apply to the probe firmware with its fixture runtime.
+General BASIC and Pascal AVR application support remains a separate
+qualification task. [ACK review revision](https://github.com/CrispStrobe/ack/commit/c481aa9ddc2d330aeac7e207c2e578bcbe14fe36) ·
+[Open AVR draft](https://github.com/CrispStrobe/ack/pull/324)
+
 ### CrispBASIC on Pico and Uno
 
 Build the same program for either board. Use a CrispBASIC revision with

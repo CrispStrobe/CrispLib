@@ -88,8 +88,10 @@ CrispBASIC, CrispLogo, and Cowgol passed the same test on both boards.
 
 [ACK PR #324](https://github.com/CrispStrobe/ack/pull/324) owns the AVR
 assembler, relocation, and firmware probe changes. Its console and L293D
-probes use small fixture runtimes. Rebase that draft on current ACK main,
-then qualify the ordinary runtimes using the GPIO and stack checks above.
+probes use small fixture runtimes. The draft merged cleanly with ACK main
+in the review checkout. Both frontends compiled and ran the UART fixture,
+and both L293D images passed on Uno and Nano. The ordinary runtime task
+remains open. [Review revision and replay results](docs/circuit-platforms.md#ack-avr-compiler-intake)
 
 #### Extend native Uno and Nano bus firmware to both ACK consumers
 
@@ -373,6 +375,12 @@ measurements. Extend wired coverage across the remaining provider and
 device combinations before advertising their native support.
 
 ### Firmware adapters and physical qualification
+
+The native CrispBASIC micro:bit SDK branch has the matrix and pull-up
+button support used by the app. A review checkout combined those two
+commits with current compiler main and passed 22 SDK and pin tests.
+The app can adopt the combined compiler after the native HEX replay.
+[Combined SDK review revision](https://github.com/CrispStrobe/crispbasic/commit/2a64e7143e82729424cb97d3eec28dbebc976e0e)
 
 | Platform family | Firmware simulator evidence | Work remaining |
 | --- | --- | --- |
