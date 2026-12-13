@@ -44,6 +44,8 @@ void clreport(int status)
     const char *line = status ? "LCD ERROR\n" : "LCD OK\n";
 #elif defined(CRISP_I2C_PERIPHERALS_EXAMPLE)
     const char *line = status == 2 ? "I2C HELD\n" : status ? "I2C ERROR\n" : "I2C OK\n";
+#elif defined(CRISP_SERVO_EXAMPLE)
+    const char *line = status ? "SERVO ERROR\n" : "SERVO OK\n";
 #elif defined(CRISP_GPIO_MOTOR_EXAMPLE)
     const char *line = status ? "GPIO ERROR\n" : "GPIO OK\n";
 #elif defined(CRISP_GPIO_PERIPHERALS) || defined(CRISP_KEYPAD_EXAMPLE)

@@ -117,9 +117,9 @@ MAX7219, MCP3008, BH1750, AS5600, and SSD1306 page output in all five
 languages. Choose STC89 on the corresponding device card.
 
 The [native display, BMP280, and servo guide](docs/native-display-sensor-servo.md)
-shows where to use the five peripherals on Uno R3, classic Nano, micro:bit V2, Pico,
-STM32F030, and STM32G030. The guide shows which device cards offer each
-chip and where to find the combined benches.
+covers the five peripherals on Uno R3, classic Nano, micro:bit V2, Pico,
+STM32F030, and STM32G030. Open the device card and choose one of those
+boards and any of the five languages.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
 W65C22 boards in all five languages. In Brickwright **Circuit → Examples**,

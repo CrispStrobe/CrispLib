@@ -1,0 +1,14 @@
+; SPDX-License-Identifier: MIT
+; Read a compensated BMP280 snapshot
+to peripheral
+  if notequalp (clbmp280begin 5 4 119) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clbmp280sample 5 4 119) 0 [print "SENSOR-ERROR stop]
+  if notequalp clbmp280temperaturecode 2750 [print "SENSOR-ERROR stop]
+  if notequalp clbmp280pressure 9876 [print "SENSOR-ERROR stop]
+  if notequalp (clbmp280sample 5 4 118) -3 [print "SENSOR-ERROR stop]
+  if notequalp clbmp280temperaturecode -1 [print "SENSOR-ERROR stop]
+  if notequalp clbmp280pressure -1 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral

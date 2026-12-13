@@ -13,7 +13,7 @@ Connect the signal to an output-capable pin. Connect motor power and ground acco
 | Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030F4, STC89C52RC | All five | Named portable APIs. See below for native-only methods. [Replay and setup](../circuit-platforms.md#circuit-editor-chip-choices) |
 | Native simulator | Raspberry Pi Pico (RP2040) | All five |  [Replay and setup](../pico-bmp-servo.md) |
 | Native simulator | STM32F030F4, STM32G030C6 | All five |  [Replay and setup](../stm32f030-gpio-motor.md) |
-| Native simulator | Arduino Uno R3, Arduino Nano (classic), micro:bit V2 | All five | 1 ms and 2 ms pulses in 20 ms frames, verified servo movement, and output released low. [Replay and setup](../native-display-sensor-servo.md) |
+| Native simulator | Arduino Uno R3, Arduino Nano (classic), micro:bit V2, Raspberry Pi Pico (RP2040), STM32F030F4, STM32G030C6 | All five | 1 ms and 2 ms pulses in 20 ms frames, verified servo movement, and output released low. [Replay and setup](../native-display-sensor-servo.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Read a compensated BMP280 snapshot
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClBmp280Begin(5, 4, 119) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClBmp280Sample(5, 4, 119) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClBmp280TemperatureCode() != 2750 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClBmp280Pressure() != 9876 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClBmp280Sample(5, 4, 118) != -3 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClBmp280TemperatureCode() != -1 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClBmp280Pressure() != -1 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");

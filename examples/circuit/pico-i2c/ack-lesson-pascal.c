@@ -24,7 +24,13 @@ void _hlt(int status)
 
 void clreport(int status)
 {
+#if defined(CRISP_ACK_BMP280)
+    const char *line = status ? "SENSOR ERROR\n" : "SENSOR OK\n";
+#elif defined(CRISP_ACK_SERVO)
+    const char *line = status ? "SERVO ERROR\n" : "SERVO OK\n";
+#else
     const char *line = status ? "OLED ERROR\n" : "OLED OK\n";
+#endif
     while (*line) putchar((unsigned char)*line++);
     _hlt(status);
 }

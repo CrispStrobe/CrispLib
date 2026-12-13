@@ -431,8 +431,10 @@ device combinations before advertising their native support.
 - [x] Add HD44780 20×4, buffered SSD1306 and SH1106, BMP280, and RC servo to Uno R3, classic Nano, and micro:bit V2. Serve the five languages from the same device cards.
 - [x] Add BMP280 to both STM32 profiles and the two buffered OLED examples to Pico. Publish the exact [board and API matrix](docs/native-display-sensor-servo.md).
 - [x] Check firmware output on each wired simulator, including complete display output, calibrated readings, PWM timing, and injected faults.
-- [ ] Give Pico BMP280 and servo and both STM32 servo providers a dedicated native route on their existing device card. Done when all five languages select the matching wiring and firmware on each board and pass the same device-level wired replay.
-- [ ] Extend the matrix to Z80, 65C02, STC89 and RP2350. Measure available RAM before selecting a framebuffer or streaming API. Done when each compatible device has a wired native route in all supported consumers and the card exposes its verified chip choice. Record hardware, provider and memory limits per device where they block a route.
+- [x] Add standalone Pico BMP280 and servo firmware and standalone STM32F030/G030 servo firmware to their shared device cards. Check all 20 new board, device, and language choices, their wired behavior, and the four editable CrispBASIC exports.
+- [ ] Extend the 20×4 LCD and display lessons to the Z80 and 65C02 I²C benches. Start with the PCF8574 20×4 geometry and choose buffered or streamed OLED drawing once the available RAM is measured. Done when the shared cards load the correct chip, memory map, wiring, and firmware for each consumer. Check all LCD rows or the full visible OLED panel and an I²C error.
+- [ ] Qualify the remaining display and sensor variants on STC89. Start from the existing 8 KiB PCF8574 and OLED page providers. Done when the firmware fits the STC89C52RC flash and RAM, each supported consumer passes the wired fixture and fault replay, and the device card and API page list the same support.
+- [ ] Add the Pico 2 (RP2350) target. Validate startup and the board pin map in LabWired, then bring up I²C and the servo timer with one compiler before adding the other consumers. Done when the Pico 2 chip choice loads its own firmware and the device-level replays pass. Document consumer toolchain limits per device.
 - [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
 
 ### Firmware adapters and physical qualification

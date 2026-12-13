@@ -1108,7 +1108,10 @@
       "profiles": [
         "Arduino Uno R3",
         "Arduino Nano (classic)",
-        "micro:bit V2"
+        "micro:bit V2",
+        "Raspberry Pi Pico (RP2040)",
+        "STM32F030F4",
+        "STM32G030C6"
       ],
       "devices": [
         "servo"
@@ -1130,7 +1133,8 @@
         "Arduino Nano (classic)",
         "micro:bit V2",
         "STM32F030F4",
-        "STM32G030C6"
+        "STM32G030C6",
+        "Raspberry Pi Pico (RP2040)"
       ],
       "devices": [
         "bmp280"

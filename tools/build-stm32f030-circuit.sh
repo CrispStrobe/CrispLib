@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|oled-text|sh1106-text|gpio-peripherals|keypad OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -95,6 +95,11 @@ case "$scenario" in
     l293d)
         example_define=-DCRISP_L293D_EXAMPLE
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/circuit_devices.c" "$core/l293d_circuit.c"
+        ;;
+    servo)
+        example_define=-DCRISP_SERVO_EXAMPLE
+        peripheral_names='servopulse'
+        set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/circuit_devices.c"
         ;;
     gpio-motor)
         example_define=-DCRISP_GPIO_MOTOR_EXAMPLE
