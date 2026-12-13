@@ -4,7 +4,7 @@ In Brickwright, open **Circuit → Examples** and search for **CrispLib STC89**.
 Choose **Shift registers and seven-segment digit**, **TMP36 temperature**, or
 **4×4 keypad**, and then the card for your language. The three fixtures keep
 each STC89C52RC firmware image within its 8 KiB flash budget. Run in **Sim mode**
-and open the serial console. A successful gallery run ends with \`BUS OK\`.
+and open the serial console. A successful gallery run ends with `BUS OK`.
 
 ## Pins and named calls
 
@@ -20,15 +20,15 @@ in 12T mode.
 | [TMP36](circuit-api/tmp36.md) and [MCP3008](circuit-api/mcp3008.md) | TMP36 OUT → CH0. P1.2 → SCK, P1.3 → DIN, P1.6 → /CS, P1.4 ← DOUT. /CS has a 10 kΩ pull-up. | AdcSelect, Tmp36Millivolts |
 | [4×4 keypad](circuit-api/keypad-4x4.md) | P1.0–P1.3 → R0–R3. P1.4–P1.7 → C0–C3. | Keypad4Scan |
 
-The keypad call is \`Keypad4Scan(0, 4)\`. It drives the selected row low and
+The keypad call is `Keypad4Scan(0, 4)`. It drives the selected row low and
 writes a one to release it. The STC89's quasi-bidirectional mode then
 holds the row weakly high. The same weak pull-ups hold the columns
 high until a key connects a column to the selected low row. The authored
 key is R2/C1, which returns 10.
 [STC89C52RC datasheet, Port 1 and GPIO modes](https://www.stcmicro.com/datasheet/STC89C51RC-en.pdf)
 
-The temperature example calls \`AdcSelect(2, 3, 6, 4)\` and
-\`Tmp36Millivolts(0, 5000)\`. Pass the actual VREF in millivolts if it differs
+The temperature example calls `AdcSelect(2, 3, 6, 4)` and
+`Tmp36Millivolts(0, 5000)`. Pass the actual VREF in millivolts if it differs
 from 5 V. The 25 °C circuit measures 747 mV after ADC quantization, and
 a drop to −10 °C measures 400 mV in replay. Subtract 500 from the measured
 millivolts to obtain tenths of a degree Celsius.
@@ -46,14 +46,14 @@ millivolts to obtain tenths of a degree Celsius.
 
 ## Build and replay
 
-Set \`ACKDIR\`, \`CRISPBASIC\`, \`LOGOC\`, and \`COWGOL_SOURCE\` as in the
+Set `ACKDIR`, `CRISPBASIC`, `LOGOC`, and `COWGOL_SOURCE` as in the
 [STC89 build guide](stc89-circuit.md#build). CrispBASIC, CrispLogo and Cowgol use SDCC after compiling to C.
 
-\`\`\`sh
+```sh
 for fixture in shift-registers tmp36 keypad; do
   tools/build-stc89-circuit.sh "/tmp/stc89-$fixture" "$fixture"
 done
-\`\`\`
+```
 
 Run the following from the Brickwright checkout with its installed
 8051 simulator. The replay measures the LED currents, the 165 bit order,
@@ -61,7 +61,7 @@ the ADC reference and live temperature, and the keypad row release.
 It also tests an incorrect 165 strap, grounded ADC MISO, and two closed
 keypad contacts. These are simulator measurements.
 
-\`\`\`sh
+```sh
 for fixture in shift-registers tmp36 keypad; do
   for lang in ack-basic crispbasic logo cowgol pascal; do
     out="/tmp/stc89-$fixture"
@@ -73,4 +73,4 @@ for fixture in shift-registers tmp36 keypad; do
     node scripts/verify-crisplib-gpio-peripherals.mjs stc89 "$image" "$fixture"
   done
 done
-\`\`\`
+```
