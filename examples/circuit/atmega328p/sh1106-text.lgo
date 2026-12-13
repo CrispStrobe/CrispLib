@@ -1,0 +1,30 @@
+; SPDX-License-Identifier: MIT
+to oled.begin :bus :address :column
+  output (clcircuit 43 :bus :address 1 :column)
+end
+
+to oled.fill :ink
+  output (clcircuit 44 :ink 0 0 0)
+end
+
+to oled.show
+  output (clcircuit 46 0 0 0 0)
+end
+
+to example
+  if notequalp (oled.begin 2450 60 2) 0 [print "OLED-ERROR stop]
+  if notequalp (oled.fill 0) 0 [print "OLED-ERROR stop]
+  if notequalp (clcircuit 47 1 0 5 1) 0 [print "OLED-ERROR stop]
+  print "SH1106
+  if notequalp (clcircuit 47 0 0 0 0) 0 [print "OLED-ERROR stop]
+  if notequalp (clcircuit 47 1 20 23 1) 0 [print "OLED-ERROR stop]
+  print "OLED-READY
+  if notequalp (clcircuit 47 0 0 0 0) 0 [print "OLED-ERROR stop]
+  if notequalp (clcircuit 47 1 126 61 1) 0 [print "OLED-ERROR stop]
+  print "X
+  if notequalp (clcircuit 47 0 0 0 0) 0 [print "OLED-ERROR stop]
+  if notequalp (oled.show) 0 [print "OLED-ERROR stop]
+  print "OLED-OK
+end
+
+example

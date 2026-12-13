@@ -1,4 +1,39 @@
 /* SPDX-License-Identifier: MIT */
+#ifdef CRISP_MICROBIT_NATIVE_LESSON
+#include "sensor-console.h"
+
+void clreport(int status)
+{
+    const char *line = status ? "BUS ERROR\n" : "BUS OK\n";
+    while (*line) sensor_console_byte((unsigned char)*line++);
+}
+
+void clbreport(const int *status) { clreport(*status); }
+
+void _asnpca(char *array, int width, const char *literal, int length)
+{
+    int index;
+    for (index = 0; index < width; ++index)
+        array[index] = index < length ? literal[index] : ' ';
+}
+
+void microbit_startup(void)
+{
+    int status;
+#ifdef CRISP_MICROBIT_SERVO
+    extern int crisp_microbit_gpio_init(void);
+#else
+    extern int crisp_microbit_i2c_init(void);
+#endif
+    sensor_console_init();
+#ifdef CRISP_MICROBIT_SERVO
+    status = crisp_microbit_gpio_init();
+#else
+    status = crisp_microbit_i2c_init();
+#endif
+    if (status) clreport(status);
+}
+#else
 #if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS)
 #include "sensor-console.h"
 
@@ -104,6 +139,7 @@ void microbit_startup(void)
 }
 #else
 void microbit_startup(void) {}
+#endif
 #endif
 void _exit(int status) { (void)status; for (;;) {} }
 void _hlt(int status) { _exit(status); }

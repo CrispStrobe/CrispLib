@@ -4,7 +4,7 @@ ENTRY(service_entry)
 MEMORY
 {
     FLASH (rx) : ORIGIN = 0x8000, LENGTH = 8K
-    RAM (rw) : ORIGIN = 0x20010000, LENGTH = 1K
+    RAM (rw) : ORIGIN = 0x20010000, LENGTH = 2K
 }
 SECTIONS
 {

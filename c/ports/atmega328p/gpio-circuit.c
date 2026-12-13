@@ -107,6 +107,45 @@ static int motor(int enable, int first, int second, int command)
     return 0;
 }
 
+#ifdef CRISP_AVR_SERVO
+static int wait_ticks(unsigned start, unsigned ticks)
+{
+    unsigned polls = 1024, previous = start;
+    for (;;) {
+        unsigned now = TCNT1;
+        if ((unsigned)(now - start) >= ticks) return 0;
+        if (now != previous) {
+            previous = now;
+            polls = 1024;
+        } else if (!--polls) {
+            return -2;
+        }
+    }
+}
+
+static int servo_pulses(int pin, int pulse_ms, int frames)
+{
+    struct gpio_pin gpio;
+    int status = 0;
+    unsigned start;
+    if (pulse_ms < 1 || pulse_ms > 2 || frames < 1 || frames > 1000 || !gpio_pin(pin, &gpio))
+        return -1;
+    drive(&gpio, 0);
+    *gpio.direction |= gpio.mask;
+    start = TCNT1;
+    while (frames-- > 0) {
+        drive(&gpio, 1);
+        status = wait_ticks(start, (unsigned)pulse_ms * 250U);
+        drive(&gpio, 0);
+        if (status) return status;
+        status = wait_ticks(start, 5000U);
+        if (status) return status;
+        start += 5000U;
+    }
+    return 0;
+}
+#endif
+
 int clcircuit(int service, int a, int b, int c, int d)
 {
     struct gpio_pin gpio;
@@ -145,6 +184,10 @@ int clcircuit(int service, int a, int b, int c, int d)
         return (*gpio.input & gpio.mask) != 0;
     case CL_CIRCUIT_WAIT:
         return a < 0 || b || c || d ? -1 : wait_ms(a);
+#ifdef CRISP_AVR_SERVO
+    case CL_CIRCUIT_SERVO:
+        return d ? -1 : servo_pulses(a, b, c);
+#endif
     case CL_CIRCUIT_MOTOR:
         return motor(a, b, c, d);
     case CL_CIRCUIT_L293D_BEGIN:

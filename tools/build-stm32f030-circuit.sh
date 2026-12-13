@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|oled-text|sh1106-text|gpio-peripherals|keypad OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|oled-text|sh1106-text|gpio-peripherals|keypad OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -56,6 +56,11 @@ case "$scenario" in
         ack_ram=2176
         set -- "$port/ssd1306-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c" \
             "$core/ssd1306_canvas.c"
+        ;;
+    bmp280)
+        example_define=-DCRISP_BMP280_FIXED32
+        peripheral_names='bmp280(begin|sample|temperaturecode|pressure)'
+        set -- "$port/bmp280-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c"
         ;;
     tcs34725)
         example_define=-DCRISP_TCS34725_EXAMPLE

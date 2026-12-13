@@ -1,7 +1,10 @@
 /* Public domain 8x8 basic Latin glyphs, printable ASCII subset.
  * Daniel Hepper, derived from Marcel Sondaar and IBM public domain VGA fonts.
  * https://github.com/dhepper/font8x8/blob/master/font8x8_basic.h */
-static const unsigned char glyphs[95][8] = {
+#ifndef CRISP_GLYPH_STORAGE
+#define CRISP_GLYPH_STORAGE
+#endif
+static const unsigned char glyphs[95][8] CRISP_GLYPH_STORAGE = {
     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
     { 0x18, 0x3C, 0x3C, 0x18, 0x18, 0x00, 0x18, 0x00},
     { 0x36, 0x36, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},

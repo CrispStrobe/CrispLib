@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-peripherals OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -23,7 +23,39 @@ scenario=$1
 out_dir=$2
 core=$lib/c/core
 port=$lib/c/ports/atmega328p
+lesson=
+api=
 case "$scenario" in
+    bmp280)
+        names='bmp280(begin|sample|temperaturecode|pressure)'
+        count=4
+        define=-DCRISP_BMP280_EXTERNAL_COMPENSATION
+        lesson=bmp280
+        set -- "$port/bmp280-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c"
+        ;;
+    servo)
+        names='servopulse'
+        count=1
+        define=-DCRISP_AVR_SERVO
+        lesson=servo
+        set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
+        ;;
+    lcd20)
+        names='lcd20(begin|clear|cursor)|lcd(capture|restore)'
+        count=5
+        define=-DCRISP_LCD20_EXAMPLE
+        lesson=lcd20
+        set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" \
+            "$core/pcf8574.c" "$core/i2c_peripherals.c" "$core/lcd_circuit.c"
+        ;;
+    oled-text|sh1106-text)
+        names='oledpagebegin'
+        count=1
+        define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
+        lesson=oled
+        set -- "$port/oled-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c" \
+            "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c"
+        ;;
     gpio-peripherals)
         names='shift595write|shift165read|segment595(digit|clear)|keypad4scan|adcselect|tmp36millivolts|delayms'
         count=8
@@ -70,17 +102,47 @@ compile() {
     "$assembler" -u -o "$name.o" "$name.s"
 }
 
+objects=
 for unit do
-    compile "$unit" -ansi "$define" -DF_CPU=16000000UL \
+    compile "$unit" -ansi $define -DF_CPU=16000000UL -DCRISP_AVR_ACK_FONT \
         -DPB1=1 -DPB2=2 -DPB3=3 -DPB4=4 -DPB5=5 -DPC4=4 -DPC5=5 \
         -I"$lib/include" -I"$platform/probe-include"
+    objects="$objects ${unit##*/}.o"
 done
 if [ "$scenario" = i2c-peripherals ]; then
     # ACK links a whole object, so only retain the LCD text helpers.
     sed '/^int cloledtext(/,$d' "$core/circuit_text.c" > circuit_text.c
     compile circuit_text.c -ansi -I"$lib/include"
-
-    compile "$examples/ack-pascal-array.c" -ansi
+    objects="$objects circuit_text.c.o"
+fi
+case "$scenario" in
+    i2c-peripherals|lcd20|oled-text|sh1106-text)
+        compile "$examples/ack-pascal-array.c" -ansi
+        "$assembler" -u -o ack-read-char.o "$examples/ack-read-char.s"
+        objects="$objects ack-pascal-array.c.o ack-read-char.o"
+        ;;
+esac
+if [ "$scenario" = bmp280 ]; then
+    # Keep the ACK AVR application's 16-bit calls and I²C. The shared
+    # compensation needs libgcc's supported 32-bit arithmetic.
+    "$assembler" -u -o bmp280-entry.o "$examples/ack-bmp280-entry.s"
+    objects="$objects bmp280-entry.o"
+    "${AVR_CC:-avr-gcc}" -mmcu=atmega328p -Os -ffunction-sections -fdata-sections -nostartfiles -nostdlib \
+        -DCRISP_BMP280_FIXED32 -DCRISP_BMP280_COMPENSATION_EXPORT -I"$lib/include" \
+        -Wl,--gc-sections,--section-start=.text=0x7000,-e,crisp_bmp280_service \
+        "$examples/bmp280-service.S" "$core/circuit_devices.c" -lgcc -o compensation.elf
+    "${AVR_OBJCOPY:-avr-objcopy}" -O ihex -j .text compensation.elf compensation.hex
+fi
+if [ -n "$lesson" ]; then
+    if [ "$lesson" = oled ]; then
+        compile "$lib/bindings/ack/oled.c" -ansi -I"$lib/include"
+        objects="$objects oled.c.o"
+        python3 "$lib/tools/emit-avr-oled-font.py" "$core/ssd1306_font.h" > oled-font.s
+        "$assembler" -u -o oled-font.o oled-font.s
+        objects="$objects oled-font.o"
+    fi
+    compile "$examples/ack-lesson.c" -ansi -I"$lib/include"
+    objects="$objects ack-lesson.c.o"
 fi
 
 # The compact ACK AVR link keeps only the named wrappers used by the fixture.
@@ -102,7 +164,6 @@ done
 case "$scenario" in
     spi-sensors|gpio-peripherals)
         cp "$platform/boot.s" boot.s
-        # Keep the ACK pilot's startup and UART receipt for SPI.
         sed -e 's/motorok/busok/g' -e 's/motorerror/buserror/g' -e 's/MOTOR/BUS/g' \
             "$platform/l293d-probe-runtime.s" > fixture-runtime.s
         if [ "$scenario" = gpio-peripherals ]; then
@@ -117,27 +178,36 @@ liveok:
 live_text:
     .asciz "LIVE OK\n"
 ASM
-            set -- gpio-circuit.c.o gpio.c.o l293d_circuit.c.o spi_peripherals.c.o
-        else
-            set -- spi-sensor-circuit.c.o i2c_gpio.c.o spi_peripherals.c.o circuit_devices.c.o
         fi
         ;;
     i2c-peripherals)
-        # Interpose on console output so Logo and ACK BASIC share LCD capture.
-        sed 's/_avr_putc/_avr_uart_putc/g' "$platform/boot.s" > boot.s
+        cp "$platform/boot.s" boot.s
+        cp "$examples/ack-i2c-runtime.s" fixture-runtime.s
+        ;;
+    sensor-snapshots)
+        cp "$platform/boot.s" boot.s
+        cp "$examples/ack-snapshot-runtime.s" fixture-runtime.s
+        ;;
+    *)
+        cp "$platform/boot.s" boot.s
+        sed -e 's/sensorreport/clreport/g' -e 's/SENSOR/BUS/g' \
+            "$examples/ack-snapshot-runtime.s" > fixture-runtime.s
+        ;;
+esac
+case "$scenario" in
+    i2c-peripherals|lcd20|oled-text|sh1106-text)
+        sed 's/_avr_putc/_avr_uart_putc/g' boot.s > capture-boot.s
+        mv capture-boot.s boot.s
+        # The receipt must bypass the capture hook even on the error path.
+        sed 's/_avr_putc/_avr_uart_putc/g' fixture-runtime.s > capture-runtime.s
+        mv capture-runtime.s fixture-runtime.s
+        "$assembler" -u -o ack-console-capture.o "$examples/ack-console-capture.s"
+        objects="$objects ack-console-capture.o"
         cat >> boot.s <<'ASM'
 .define crisp_avr_rom_start
 .sect .rom
 crisp_avr_rom_start:
 ASM
-        cp "$examples/ack-i2c-runtime.s" fixture-runtime.s
-        set -- i2c-peripheral-circuit.c.o i2c_gpio.c.o hd44780.c.o pcf8574.c.o \
-            i2c_peripherals.c.o circuit_text.c.o ack-pascal-array.c.o
-        ;;
-    sensor-snapshots)
-        cp "$platform/boot.s" boot.s
-        cp "$examples/ack-snapshot-runtime.s" fixture-runtime.s
-        set -- i2c-snapshot-circuit.c.o i2c_gpio.c.o i2c_sensors.c.o
         ;;
 esac
 "$assembler" -u -o boot.o boot.s
@@ -154,17 +224,22 @@ link() {
         boot.o probe-begin.o "$@" fixture-runtime.o console-probe-runtime.o \
         circuit_api.c.o libem.o probe-end.o
     "$ACKDIR/bin/anm" -n "$image.out" > "$image.symbols"
-    if [ "$scenario" = i2c-peripherals ]; then
+    case "$scenario" in
+    i2c-peripherals|lcd20|oled-text|sh1106-text)
         # The Pascal literal reader distinguishes flash from SRAM by address.
         rom_start=$(awk '$NF == "crisp_avr_rom_start" { print $1 }' "$image.symbols")
         if [ -z "$rom_start" ] || [ "$((0x$rom_start))" -lt "$((0x900))" ]; then
             echo "ACK AVR fixture ROM overlaps the Pascal reader's SRAM address range" >&2
             exit 1
         fi
-    fi
+        ;;
+    esac
     "$ACKDIR/bin/aout2hex" -b 0 -r "$image.out" "$out/$image.hex"
+    if [ "$scenario" = bmp280 ]; then
+        python3 "$lib/tools/join-avr-service.py" "$out/$image.hex" compensation.hex
+    fi
     end_bss=$(awk '$NF == "endbss" { print $1 }' "$image.symbols")
     printf '%s: %d bytes static SRAM including alignment\n' "$image" "$((0x$end_bss - 0x100))"
 }
-link ack-basic "$scenario-ack.bas.o" circuit_basic.c.o "$@"
-link ack-pascal probe-pascal-entry.o "$scenario.p.o" "$@"
+link ack-basic "$scenario-ack.bas.o" circuit_basic.c.o $objects
+link ack-pascal probe-pascal-entry.o "$scenario.p.o" $objects

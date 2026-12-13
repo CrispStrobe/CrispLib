@@ -154,6 +154,15 @@ void _readint(int *value)
     *value = sign * (int)number;
 }
 #else
+#if defined(CRISP_SSD1306_CANVAS_EXAMPLE) || defined(CRISP_LCD20_EXAMPLE)
+/* Resolve ACK Pascal's packed character array assignment locally. */
+void _asnpca(char *array, int width, const char *literal, int length)
+{
+    int index;
+    for (index = 0; index < width; ++index)
+        array[index] = index < length ? literal[index] : ' ';
+}
+#endif
 void _ini(char **args, int count, void *files, void *main_frame)
 {
     (void)args;

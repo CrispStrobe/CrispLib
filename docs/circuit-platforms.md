@@ -28,6 +28,9 @@ Select **Run in Circuit** there. Use **Code → Examples** to open and
 edit a portable version directly. The available chips vary by lesson.
 
 
+See the [native board matrix for BMP280, servo and displays](native-display-sensor-servo.md#qualified-native-boards)
+for the current six-board coverage.
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the

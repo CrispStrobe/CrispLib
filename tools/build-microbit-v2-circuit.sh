@@ -47,8 +47,30 @@ case "$scenario" in
         programs=spi-sensors
         runtime_define=-DCRISP_MICROBIT_SPI_SENSORS
         ;;
+    bmp280|lcd20|oled-text|sh1106-text|servo)
+        programs=$scenario
+        if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+            if [ "$scenario" = servo ]; then
+                sources=$1/servo-source
+                mkdir -p "$sources"
+                for variant in bas lgo cow p; do
+                    sed -e 's/ServoPulse(9,/ServoPulse(8,/g' -e 's/clservopulse 9 /clservopulse 8 /g' \
+                        "$lib/examples/circuit/atmega328p/servo.$variant" > "$sources/servo.$variant"
+                done
+                sed 's/PIN%=9/PIN%=8/g' "$lib/examples/circuit/atmega328p/servo-ack.bas" > "$sources/servo-ack.bas"
+            else
+                sources=$lib/examples/circuit/stm32f030
+            fi
+        fi
+        case "$scenario" in
+            bmp280) runtime_define="-DCRISP_MICROBIT_NATIVE_LESSON -DCRISP_BMP280_FIXED32" ;;
+            servo) runtime_define="-DCRISP_MICROBIT_NATIVE_LESSON -DCRISP_MICROBIT_SERVO" ;;
+            lcd20) runtime_define="-DCRISP_MICROBIT_NATIVE_LESSON -DCRISP_MICROBIT_I2C_PERIPHERALS" ;;
+            oled-text|sh1106-text) runtime_define="-DCRISP_MICROBIT_NATIVE_LESSON -DCRISP_MICROBIT_OLED" ;;
+        esac
+        ;;
     *)
-        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|keypad]" >&2
+        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|keypad|bmp280|servo|lcd20|oled-text|sh1106-text]" >&2
         exit 2
         ;;
 esac
@@ -69,6 +91,16 @@ link_image() {
             set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c" "$@"
         elif [ "$scenario" = spi-sensors ]; then
             set -- "$port/spi-sensor-circuit.c" "$core/spi_peripherals.c" "$core/circuit_devices.c" "$@"
+        elif [ "$scenario" = bmp280 ]; then
+            set -- "$port/bmp280-circuit.c" "$core/circuit_devices.c" $runtime_define "$@"
+        elif [ "$scenario" = servo ]; then
+            set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" $runtime_define "$@"
+        elif [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
+            set -- "$port/oled-circuit.c" "$core/circuit_devices.c" "$core/ssd1306_canvas.c" \
+                "$core/ssd1306_circuit.c" "$core/circuit_text.c" $runtime_define "$@"
+        elif [ "$scenario" = lcd20 ]; then
+            set -- "$port/i2c-peripheral-circuit.c" "$core/hd44780.c" "$core/pcf8574.c" \
+                "$core/i2c_peripherals.c" "$core/lcd_circuit.c" "$core/circuit_text.c" $runtime_define "$@"
         else
             set -- "$port/i2c-peripheral-circuit.c" "$core/hd44780.c" "$core/pcf8574.c" \
                 "$core/i2c_peripherals.c" "$core/circuit_text.c" "$runtime_define" "$@"
@@ -98,7 +130,7 @@ fi
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC compiler}"
     case "$scenario" in
-        keypad|gpio-peripherals) ;;
+        keypad|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text) ;;
         *) echo "CrispBASIC export is unavailable for $scenario" >&2; exit 2 ;;
     esac
     "$CRISPBASIC" compile "$CRISPBASIC_PROGRAM" --target native --numeric-profile portable-integer \
@@ -162,7 +194,7 @@ if [ -n "${ACK:-}" ]; then
     if [ "$scenario" != gpio-motor ]; then
         stm=$lib/examples/circuit/stm32f030
         init=crisp_microbit_i2c_init
-        case "$scenario" in keypad|gpio-peripherals) init=crisp_microbit_gpio_init ;; esac
+        case "$scenario" in keypad|gpio-peripherals|servo) init=crisp_microbit_gpio_init ;; esac
         sed -e 's/0x0800200/0x0000800/g' \
             -e "s/crisp_stm32f030_circuit_init/$init/g" "$stm/ack-service.s" > ack-provider.s
         sed "s/crisp_stm32f030_circuit_init/$init/g" "$stm/service.c" > sensor-service.c
@@ -175,6 +207,12 @@ if [ -n "${ACK:-}" ]; then
             set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c"
         elif [ "$scenario" = spi-sensors ]; then
             set -- "$port/spi-sensor-circuit.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
+        elif [ "$scenario" = bmp280 ]; then
+            set -- "$port/bmp280-circuit.c" "$core/circuit_devices.c" $runtime_define
+        elif [ "$scenario" = servo ]; then
+            set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" $runtime_define
+        elif [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
+            set -- "$port/oled-circuit.c" "$core/circuit_devices.c" "$core/ssd1306_canvas.c" -DCRISP_ACK_SERVICE
         else
             set -- "$port/i2c-peripheral-circuit.c" "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
         fi
@@ -185,9 +223,21 @@ if [ -n "${ACK:-}" ]; then
     fi
     "$ack" -m./microbit.descr -c -o ack-provider.o ack-provider.s
     "$ack" -m./microbit.descr -c -I"$lib/include" -o circuit-api.o "$lib/c/core/circuit_api.c"
-    "$ack" -m./microbit.descr -c -I"$lib/include" -o circuit-basic.o "$lib/bindings/ack/circuit_basic.c"
-    "$ack" -m./microbit.descr -c ${runtime_define:+"$runtime_define"} -DACK_BASIC -o basic-runtime.o "$example/ack-runtime.c"
-    "$ack" -m./microbit.descr -c ${runtime_define:+"$runtime_define"} -o pascal-runtime.o "$example/ack-runtime.c"
+    basic_api=$lib/bindings/ack/circuit_basic.c
+    case "$scenario" in
+        oled-text|sh1106-text)
+            # The string-based OLED surface provides these three wrappers.
+            awk '
+                /^void clb(oledfill|oledshow|sh1106begin)\(/ { skip=1 }
+                !skip { print }
+                /^}/ { skip=0 }
+            ' "$basic_api" > basic-api.c
+            basic_api=$PWD/basic-api.c
+            ;;
+    esac
+    "$ack" -m./microbit.descr -c -I"$lib/include" -o circuit-basic.o "$basic_api"
+    "$ack" -m./microbit.descr -c $runtime_define -DACK_BASIC -o basic-runtime.o "$example/ack-runtime.c"
+    "$ack" -m./microbit.descr -c $runtime_define -o pascal-runtime.o "$example/ack-runtime.c"
     "${ARM_CC:-arm-none-eabi-gcc}" -std=c99 -mcpu=cortex-m4 -mthumb -Os \
         -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -nostdlib -Wl,--gc-sections \
         -T "$provider_ld" -I "$lib/include" "$@" \
@@ -200,11 +250,27 @@ if [ -n "${ACK:-}" ]; then
         "$ack" -m./microbit.descr -c -I"$lib/include" -o lcd-basic.o "$lib/bindings/ack/circuit_text_basic.c"
         ack_text=lcd-text.o
     fi
+    ack_device=
+    ack_basic_device=
+    case "$scenario" in
+        lcd20)
+            "$ack" -m./microbit.descr -c -I"$lib/include" -o device.o "$core/lcd_circuit.c"
+            "$ack" -m./microbit.descr -c -I"$lib/include" -o device-basic.o "$lib/bindings/ack/lcd.c"
+            ack_device=device.o
+            ack_basic_device=device-basic.o
+            ;;
+        oled-text|sh1106-text)
+            "$ack" -m./microbit.descr -c -I"$lib/include" -o device.o "$core/ssd1306_circuit.c"
+            "$ack" -m./microbit.descr -c -I"$lib/include" -o device-basic.o "$lib/bindings/ack/oled.c"
+            ack_device=device.o
+            ack_basic_device=device-basic.o
+            ;;
+    esac
     for program in $programs; do
         basic_text=
         if [ -n "$ack_text" ]; then basic_text=lcd-basic.o; fi
         "$ack" -m./microbit.descr -c.out -o ack-basic.out "$sources/$program-ack.bas" \
-            basic-runtime.o circuit-basic.o circuit-api.o ack-provider.o ${ack_text:+"$ack_text"} ${basic_text:+"$basic_text"}
+            basic-runtime.o circuit-basic.o circuit-api.o ack-provider.o ${ack_text:+"$ack_text"} ${basic_text:+"$basic_text"} $ack_device $ack_basic_device
         pascal_source=$sources/$program.p
         if [ "$scenario" != gpio-motor ]; then
             # The ACK image records the Pascal source name for diagnostics.
@@ -212,7 +278,7 @@ if [ -n "${ACK:-}" ]; then
             pascal_source=$program.p
         fi
         "$ack" -m./microbit.descr -c.out -o pascal.out "$pascal_source" \
-            pascal-runtime.o circuit-api.o ack-provider.o ${ack_text:+"$ack_text"}
+            pascal-runtime.o circuit-api.o ack-provider.o ${ack_text:+"$ack_text"} $ack_device
         for language in ack-basic pascal; do
             if [ "$scenario" != gpio-motor ]; then
                 end_bss=$("$ack_bin/anm" -n "$language.out" | awk '$NF == "endbss" { print $1 }')

@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [spi-sensors|i2c-peripherals|sensor-snapshots|l293d|gpio-peripherals]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [spi-sensors|i2c-peripherals|sensor-snapshots|l293d|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -23,6 +23,20 @@ core=$lib/c/core
 output=$1
 scenario=${2:-spi-sensors}
 case "$scenario" in
+    bmp280)
+        set -- -DCRISP_BMP280_FIXED32 "$port/bmp280-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c"
+        ;;
+    servo)
+        set -- -DCRISP_AVR_SERVO "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
+        ;;
+    lcd20)
+        set -- -DCRISP_LCD20_EXAMPLE "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" \
+            "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c" "$core/lcd_circuit.c"
+        ;;
+    oled-text|sh1106-text)
+        set -- -DCRISP_AVR_OLED_EXAMPLE -DCRISP_I2C_DISPLAY_SENSORS_ONLY "$port/oled-circuit.c" \
+            "$core/i2c_gpio.c" "$core/circuit_devices.c" "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c"
+        ;;
     spi-sensors)
         set -- -DCRISP_I2C_DISPLAY_SENSORS_ONLY "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" \
             "$core/spi_peripherals.c" "$core/circuit_devices.c"
@@ -51,6 +65,7 @@ mkdir -p "$output"
 cd "$output"
 out=$(pwd)
 work=$(mktemp -d "$out/atmega328p-build.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 languages=crispbasic
@@ -59,17 +74,25 @@ languages=crispbasic
 if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
     case "$scenario" in
-        i2c-peripherals|sensor-snapshots|gpio-peripherals)
+        i2c-peripherals|sensor-snapshots|gpio-peripherals|bmp280|servo)
             cat "$lib/bindings/circuit/peripherals.lgo" "$examples/$scenario.lgo" > logo.lgo
             "$LOGOC" --target c89 logo.lgo -o logo.c
+            ;;
+        oled-text|sh1106-text)
+            # The compact integer emitter has no interpreter frame table.
+            "$LOGOC" --target mcs51 "$examples/$scenario.lgo" -o logo.c
             ;;
         *)
             "$LOGOC" --target c89 "$examples/$scenario.lgo" -o logo.c
             ;;
     esac
+    cowgol_ram=1024
+    case "$scenario" in
+        oled-text|sh1106-text) cowgol_ram=256 ;;
+    esac
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
-        --ram-size 1024 --emit c -I "$lib/bindings/circuit" -I "$lib/bindings/cowgol/cgen" -o "cowgol.c"
+        --ram-size "$cowgol_ram" --emit c -I "$lib/bindings/circuit" -I "$lib/bindings/cowgol/cgen" -o "cowgol.c"
 fi
 
 for language in $languages; do

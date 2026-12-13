@@ -426,6 +426,15 @@ device combinations before advertising their native support.
 - [x] Check the picker in Chromium on native and editable routes. Keep portable source accessible in Code → Examples.
 - [ ] Verify the grouped cards on the published Brickwright site after the next combined release.
 
+### Extend native display, BMP280, and servo coverage
+
+- [x] Add HD44780 20×4, buffered SSD1306 and SH1106, BMP280, and RC servo to Uno R3, classic Nano, and micro:bit V2. Serve the five languages from the same device cards.
+- [x] Add BMP280 to both STM32 profiles and the two buffered OLED examples to Pico. Publish the exact [board and API matrix](docs/native-display-sensor-servo.md).
+- [x] Check firmware output on each wired simulator, including complete display output, calibrated readings, PWM timing, and injected faults.
+- [ ] Give Pico BMP280 and servo and both STM32 servo providers a dedicated native route on their existing device card. Done when all five languages select the matching wiring and firmware on each board and pass the same device-level wired replay.
+- [ ] Extend the matrix to Z80, 65C02, STC89 and RP2350. Measure available RAM before selecting a framebuffer or streaming API. Done when each compatible device has a wired native route in all supported consumers and the card exposes its verified chip choice. Record hardware, provider and memory limits per device where they block a route.
+- [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
+
 ### Firmware adapters and physical qualification
 
 The native CrispBASIC micro:bit SDK branch has the matrix and pull-up

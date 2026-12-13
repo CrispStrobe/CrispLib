@@ -180,11 +180,6 @@ int crisp_sh1106_init(const struct crisp_i2c_bus *bus, int address)
 
 #if !defined(CRISP_I2C_DISPLAY_SENSORS_ONLY) && !defined(CRISP_I2C_BH1750_ONLY) && \
     !defined(CRISP_I2C_AS5600_ONLY) && !defined(CRISP_I2C_OLED_PAGE_ONLY)
-static long raw20(const unsigned char *bytes)
-{
-    return bytes[0] * 4096L + bytes[1] * 16L + bytes[2] / 16;
-}
-
 int crisp_bmp280_start(const struct crisp_i2c_bus *bus, int address)
 {
     unsigned char id;
@@ -198,6 +193,7 @@ int crisp_bmp280_start(const struct crisp_i2c_bus *bus, int address)
     return status ? status : bus->delay_ms(bus->context, 10);
 }
 
+#ifndef CRISP_BMP280_EXTERNAL_COMPENSATION
 #if defined(CRISP_BMP280_FIXED32) || (defined(__ACK) && defined(__rp2040))
 
 /* Bosch BMP280 rev. 1.26 section 8.2. Keep the 32-bit intermediates
@@ -222,7 +218,7 @@ static int multiply32(long a, long b, long *result)
     int negative = (a < 0) != (b < 0);
     unsigned long limit = negative ? 2147483648UL : 2147483647UL;
     unsigned long magnitude;
-    if (right && left > limit / right)
+    if (right && left > (limit / right))
         return -1;
     magnitude = left * right;
     *result = negative && magnitude ? -1L - (long)(magnitude - 1) : (long)magnitude;
@@ -240,10 +236,10 @@ static int add32(long a, long b, long *result)
 static int compensate(const unsigned char *cal, long adc_t, long adc_p,
     struct crisp_bmp280_sample *sample)
 {
-    long delta = adc_t / 16 - trim(cal, 0, 0);
+    long delta = (adc_t >> 4) - trim(cal, 0, 0);
     long linear, quadratic, fine, temp, offset, scale, correction, x, square;
     unsigned long denominator, pressure;
-    if (multiply32(adc_t / 8 - trim(cal, 0, 0) * 2, trim(cal, 1, 1), &linear) ||
+    if (multiply32((adc_t >> 3) - trim(cal, 0, 0) * 2, trim(cal, 1, 1), &linear) ||
         multiply32(delta, delta, &quadratic) ||
         multiply32(quadratic >> 12, trim(cal, 2, 1), &quadratic))
         return -1;
@@ -271,7 +267,7 @@ static int compensate(const unsigned char *cal, long adc_t, long adc_p,
         return -1;
     pressure = (unsigned long)delta * 3125UL;
     if (pressure < 2147483648UL) {
-        pressure = pressure * 2 / denominator;
+        pressure = (pressure * 2 / denominator);
     } else {
         pressure /= denominator;
         if (pressure > 100000UL)
@@ -329,10 +325,32 @@ static int compensate(const unsigned char *cal, long adc_t, long adc_p,
 
 #endif
 
+static long raw20(const unsigned char *bytes)
+{
+    return bytes[0] * 4096L + bytes[1] * 16L + bytes[2] / 16;
+}
+
+#ifdef CRISP_BMP280_COMPENSATION_EXPORT
+int crisp_bmp280_decode(const unsigned char *cal, const unsigned char *bytes,
+    struct crisp_bmp280_sample *sample)
+#else
+static int crisp_bmp280_decode(const unsigned char *cal, const unsigned char *bytes,
+    struct crisp_bmp280_sample *sample)
+#endif
+{
+    long adc_p = raw20(bytes), adc_t = raw20(bytes + 3);
+    if (adc_p == 0x80000L || adc_t == 0x80000L)
+        return -1;
+    return compensate(cal, adc_t, adc_p, sample);
+}
+#else
+extern int crisp_bmp280_decode(const unsigned char *cal, const unsigned char *bytes,
+    struct crisp_bmp280_sample *sample);
+#endif
+
 int crisp_bmp280_read(const struct crisp_i2c_bus *bus, int address, struct crisp_bmp280_sample *sample)
 {
     unsigned char cal[24], bytes[6];
-    long adc_p, adc_t;
     int offset, status;
     if (!sample || (address != 0x76 && address != 0x77))
         return -1;
@@ -344,12 +362,7 @@ int crisp_bmp280_read(const struct crisp_i2c_bus *bus, int address, struct crisp
     status = read_registers(bus, address, 0xf7, bytes, 6);
     if (status)
         return status;
-    adc_p = raw20(bytes);
-    adc_t = raw20(bytes + 3);
-    if (adc_p == 0x80000L || adc_t == 0x80000L)
-        return -1;
-
-    return compensate(cal, adc_t, adc_p, sample);
+    return crisp_bmp280_decode(cal, bytes, sample);
 }
 
 int crisp_servo_duty(int pulse_ms)

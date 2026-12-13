@@ -1082,6 +1082,90 @@
       ],
       "evidence": "../microbit-v2-spi-sensors.md",
       "scope": "Native nRF52833 SPI and I²C. All 35 wired cases passed on LabWired 71be0f25, including SCL and SDA recovery. The Circuit cards are on Brickwright main. Hosted verification is pending."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "micro:bit V2"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md",
+      "scope": "20\u00d74 text with PCF8574 backpack. The wired replay checks all four rows and the final character cell."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "micro:bit V2"
+      ],
+      "devices": [
+        "servo"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md",
+      "scope": "1 ms and 2 ms pulses in 20 ms frames, verified servo movement, and output released low."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "micro:bit V2",
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "bmp280"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md",
+      "scope": "Compensated temperature and pressure, measured conversion wait, address NACK, and wrong chip ID."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "micro:bit V2",
+        "Raspberry Pi Pico (RP2040)"
+      ],
+      "devices": [
+        "ssd1306",
+        "sh1106"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md",
+      "scope": "Buffered text verified against the full panel, including clipping and the SH1106 column offset."
     }
   ]
 }

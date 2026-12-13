@@ -7,6 +7,9 @@
 #include <crisp/circuit_gadgets.h>
 #include "timer1.h"
 #endif
+#ifdef CRISP_MICROBIT_SERVO
+#include "timer1.h"
+#endif
 #ifdef CRISP_MICROBIT_GPIO_PERIPHERALS
 #include "spi-pins.h"
 static struct crisp_spi_bus spi;
@@ -180,6 +183,52 @@ int crisp_microbit_gpio_init(void)
 }
 #endif
 
+#ifdef CRISP_MICROBIT_SERVO
+int crisp_microbit_gpio_init(void)
+{
+    microbit_timer_start();
+    return 0;
+}
+
+static int servo_wait(uint32_t start, uint32_t duration)
+{
+    unsigned polls = 8192u;
+    uint32_t previous = start;
+    for (;;) {
+        uint32_t now = microbit_micros(0);
+        if ((uint32_t)(now - start) >= duration) return 0;
+        if (now != previous) {
+            previous = now;
+            polls = 8192u;
+        } else if (!--polls) {
+            return -2;
+        }
+    }
+}
+
+static int servo_pulses(int number, int width, int frames)
+{
+    struct pin pin = edge_pin(number);
+    int status;
+    uint32_t start;
+    if (!pin.port || (width != 1 && width != 2) || frames < 1 || frames > 1000)
+        return -1;
+    write_pin(pin, 0);
+    REG(pin.port + GPIO_PIN_CNF + 4u * pin.number) = GPIO_OUTPUT;
+    start = microbit_micros(0);
+    while (frames--) {
+        write_pin(pin, 1);
+        status = servo_wait(start, (uint32_t)width * 1000u);
+        write_pin(pin, 0);
+        if (status) return status;
+        status = servo_wait(start, 20000u);
+        if (status) return status;
+        start += 20000u;
+    }
+    return 0;
+}
+#endif
+
 int clcircuit(int service, int a, int b, int c, int d)
 {
     struct pin pin;
@@ -230,6 +279,10 @@ int clcircuit(int service, int a, int b, int c, int d)
         return a < 0 || a > 32767 || b || c || d ? -1 : wait_ms(a);
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
+#ifdef CRISP_MICROBIT_SERVO
+    case CL_CIRCUIT_SERVO:
+        return d ? -1 : servo_pulses(a, b, c);
+#endif
     case CL_CIRCUIT_MOTOR:
         return motor(a, b, c, d);
     case CL_CIRCUIT_L293D_BEGIN:

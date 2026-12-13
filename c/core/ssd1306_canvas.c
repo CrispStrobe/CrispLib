@@ -2,7 +2,26 @@
 #include <crisp/circuit_devices.h>
 #include <crisp/ssd1306_canvas.h>
 
+#if defined(CRISP_AVR_ACK_FONT)
+extern int crisp_avr_glyph_row(int index);
+#else
+#ifdef __AVR__
+#include <avr/pgmspace.h>
+#define CRISP_GLYPH_STORAGE PROGMEM
+#endif
 #include "ssd1306_font.h"
+#endif
+
+static unsigned char glyph_row(int glyph, int row)
+{
+#if defined(CRISP_AVR_ACK_FONT)
+    return (unsigned char)crisp_avr_glyph_row(glyph * 8 + row);
+#elif defined(__AVR__)
+    return pgm_read_byte(&glyphs[glyph][row]);
+#else
+    return glyphs[glyph][row];
+#endif
+}
 
 
 static int begin(struct crisp_ssd1306_canvas *display, const struct crisp_i2c_bus *bus,
@@ -49,13 +68,14 @@ static void draw_glyph(struct crisp_ssd1306_canvas *display, int x, int y,
     unsigned char ch, int ink)
 {
     int row, column;
-    const unsigned char *glyph = glyphs[(ch >= 32 && ch <= 126 ? ch : '?') - 32];
+    int glyph = (ch >= 32 && ch <= 126 ? ch : '?') - 32;
     for (row = 0; row < CRISP_SSD1306_GLYPH_SIZE && y + row < CRISP_SSD1306_HEIGHT; ++row) {
+        unsigned char bits = glyph_row(glyph, row);
         int pixel_y = y + row;
         unsigned char mask = (unsigned char)(1U << (pixel_y % 8));
         unsigned char *pixels = display->frame + pixel_y / 8 * CRISP_SSD1306_WIDTH + x;
         for (column = 0; column < CRISP_SSD1306_GLYPH_SIZE && x + column < CRISP_SSD1306_WIDTH; ++column) {
-            if (glyph[row] & (1U << column)) {
+            if (bits & (1U << column)) {
                 if (ink)
                     pixels[column] |= mask;
                 else

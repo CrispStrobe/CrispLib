@@ -18,6 +18,19 @@ static int board_ready;
 static struct crisp_i2c_gpio gpio;
 static struct crisp_i2c_bus bus;
 static struct crisp_i2c_byte_bus byte_bus;
+#ifdef CRISP_RP2040_OLED
+#define SCL gpio.scl
+#define SDA gpio.sda
+#define CRISP_OLED_EXTERNAL_BUS
+#define clcircuit oled_service
+#include "../../core/oled-canvas-circuit.h"
+#undef clcircuit
+#undef SCL
+#undef SDA
+#endif
+#ifdef CRISP_RP2040_OLED_STDOUT
+extern void crisp_rp2040_oled_stdout_route(int enable);
+#endif
 static struct crisp_hd44780 lcd;
 static unsigned char rtc_fields[CRISP_RTC_FIELDS];
 static int lcd_ready, rtc_ready;
@@ -119,6 +132,21 @@ int clcircuit(int service, int a, int b, int c, int d)
         return CRISP_I2C_GPIO_INVALID;
 
     switch (service) {
+#ifdef CRISP_RP2040_OLED
+    case CL_CIRCUIT_OLED_BEGIN:
+    case CL_CIRCUIT_OLED_FILL:
+    case CL_CIRCUIT_OLED_GLYPH:
+    case CL_CIRCUIT_OLED_SHOW:
+    case CL_CIRCUIT_OLED_CONSOLE:
+        status = oled_service(service, a, b, c, d);
+#ifdef CRISP_RP2040_OLED_STDOUT
+        if (!status && service == CL_CIRCUIT_OLED_CONSOLE)
+            crisp_rp2040_oled_stdout_route(a);
+        if (!status && service == CL_CIRCUIT_OLED_BEGIN)
+            crisp_rp2040_oled_stdout_route(0);
+#endif
+        return status;
+#endif
     case CL_CIRCUIT_SHIFT595:
     case CL_CIRCUIT_SHIFT165:
     case CL_CIRCUIT_SEGMENT595:

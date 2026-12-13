@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "sensor-console.h"
 
-#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS)
+#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS) || defined(CRISP_MICROBIT_SERVO)
 extern int crisp_microbit_gpio_init(void);
 #else
 extern int crisp_microbit_i2c_init(void);
@@ -10,6 +10,8 @@ extern int crisp_microbit_i2c_init(void);
 extern int crisp_microbit_program(void);
 #ifdef CRISP_MICROBIT_I2C_PERIPHERALS
 extern int crisp_lcd_console_write(const char *, int);
+#elif defined(CRISP_MICROBIT_OLED)
+extern int crisp_oled_console_write(const char *, int);
 #endif
 
 int _write(int fd, const char *text, int length)
@@ -19,6 +21,9 @@ int _write(int fd, const char *text, int length)
         return -1;
 #ifdef CRISP_MICROBIT_I2C_PERIPHERALS
     if (fd == 1 && crisp_lcd_console_write(text, length))
+        return length;
+#elif defined(CRISP_MICROBIT_OLED)
+    if (fd == 1 && crisp_oled_console_write(text, length))
         return length;
 #endif
     for (index = 0; index < length; ++index)
@@ -30,11 +35,11 @@ int main(void)
 {
     int status;
     sensor_console_init();
-#ifdef CRISP_MICROBIT_I2C_PERIPHERALS
+#if defined(CRISP_MICROBIT_I2C_PERIPHERALS) || defined(CRISP_MICROBIT_OLED)
     /* Capture and restore must bracket writes, including Logo's PRINT. */
     setvbuf(stdout, NULL, _IONBF, 0);
 #endif
-#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS)
+#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS) || defined(CRISP_MICROBIT_SERVO)
     if (crisp_microbit_gpio_init())
 #else
     if (crisp_microbit_i2c_init())
