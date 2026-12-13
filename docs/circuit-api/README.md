@@ -139,6 +139,11 @@ The result file associates the native image with the source, wiring, board,
 and CrispLib provider used by the build. Export and build again after changing
 the source, wiring, board, or installed provider. A rejected import leaves
 the previously loaded firmware and circuit in place.
+
+Save the Brickwright project to keep the BASIC draft, wiring, and firmware
+recipe together. After reopening, the export chooser preselects that recipe
+if it still matches the board. Keep the separately built
+`crispbasic-result.json` if you want to load the same firmware again.
 [Wired editor replay](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#import-a-local-build-onto-the-same-circuit)
 
 ### Compile a CrispBASIC program
