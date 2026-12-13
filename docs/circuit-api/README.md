@@ -53,7 +53,7 @@ Cowgol, and ACK Pascal on Brickwright’s wired Uno R3 simulator in local
 Chromium. Every run checked the exact console result, power-off state,
 and released GPIO drives. The fixture checks also inspected modeled
 pin timing, rotation, voltages, display bytes, and memory where applicable.
-[Wired replay and assertions](https://github.com/CrispStrobe/brickwright/blob/3ddeed10460bc138078ca126862a2ced2a098971/scripts/verify-crisplib-circuit.mjs)
+[Wired replay and assertions](https://github.com/CrispStrobe/brickwright/blob/main/scripts/verify-crisplib-circuit.mjs)
 
 | Device page | What the replay checked | Console result |
 | --- | --- | --- |
@@ -77,6 +77,11 @@ pin timing, rotation, voltages, display bytes, and memory where applicable.
 | [MPU6050 IMU](mpu6050.md#quick-start) | The X-axis acceleration snapshot has high byte 16. | `16` |
 | [VEML7700 light sensor](veml7700.md#quick-start) | The light sample has high byte 156. | `156` |
 | [SGP30 gas sensor](sgp30.md#quick-start) | The hydrogen snapshot has high byte 38. | `38` |
+| [74HC595](74hc595.md#quick-start) | QA through QH latch the byte 165. | `0` |
+| [74HC165](74hc165.md#quick-start) | The strapped inputs read back as 165. | `165` |
+| [Seven-segment display](seven-segment.md#quick-start) | The display shows A, blanks, then shows A again. | `0` |
+| [4×4 keypad](keypad-4x4.md#quick-start) | The held R2/C1 key reads as 10. | `10` |
+| [TMP36](tmp36.md#quick-start) | Simulated 25 °C at a 5 V reference gives a 747 mV reconstruction. | `747` |
 
 The [SH1106 quick start](sh1106.md#quick-start) uses native STM32
 firmware. Its [firmware replay](../stm32-sh1106.md#build-and-verification)

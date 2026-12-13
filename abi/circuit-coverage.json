@@ -44,6 +44,57 @@
       "scope": "Named portable APIs. See below for native-only methods."
     },
     {
+      "mode": "Hosted Circuit",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "Arduino Mega",
+        "Raspberry Pi Pico (RP2040)",
+        "STM32F030F4",
+        "STC89C52RC",
+        "micro:bit breakout",
+        "ESP8266"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment",
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../gpio-peripheral-batch.md",
+      "scope": "Named APIs with measured output patterns, shifted input, segment currents, or ADC conversion."
+    },
+    {
+      "mode": "Hosted Circuit",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "Arduino Mega",
+        "Raspberry Pi Pico (RP2040)",
+        "STM32F030F4",
+        "STC89C52RC"
+      ],
+      "devices": [
+        "keypad-4x4"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../gpio-peripheral-batch.md",
+      "scope": "One live key and release, plus high-impedance rows between scans."
+    },
+    {
       "mode": "Native simulator",
       "profiles": [
         "Raspberry Pi Pico (RP2040)"

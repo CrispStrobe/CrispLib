@@ -109,6 +109,12 @@
     "FNCircuitSgp30Sample": "iii",
     "FNCircuitSgp30HydrogenByte": "i",
     "FNCircuitSgp30EthanolByte": "i",
+    "FNCircuitShift595Write": "iiii",
+    "FNCircuitShift165Read": "iii",
+    "FNCircuitSegment595Digit": "iiii",
+    "FNCircuitSegment595Clear": "iii",
+    "FNCircuitKeypad4Scan": "ii",
+    "FNCircuitTmp36Millivolts": "ii",
     "FNCircuitLcd16Text": "s",
     "FNCircuitLcd20Text": "s",
     "FNCircuitOledText": "iiis"

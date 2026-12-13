@@ -94,6 +94,11 @@ instances by passing the bus and address on each operation. The SPI selector is 
 | 45 | x, y, ink, character octet | Draw one glyph into the local OLED frame. |
 | 46 | 0, 0, 0, 0 | Show the local OLED frame on the panel. |
 | 47 | capture flag, x, y, ink | Route compact native standard output to the OLED frame at a pixel position with 1. Restore serial with four zeros. |
+| 48 | SER, SRCLK, RCLK, byte | Shift and latch an eight-bit value on a 74HC595. |
+| 49 | QH, CLK, /SH/LD | Capture the 74HC165 inputs and return the byte. |
+| 50 | SER, SRCLK, RCLK, digit | Write a seven-segment digit 0–15 through a 74HC595. Operand 16 clears it. |
+| 51 | first row pin, first column pin | Scan a 4×4 switch matrix. Return 0 for no key or 1–16 for a single key. |
+| 52 | channel, VREF in millivolts | Read TMP36 output through the selected MCP3008. Return millivolts. |
 
 Command success is 0. Read operations return their documented value.
 `-1` denotes invalid arguments, `-5` unavailable EM transport, `-3` an

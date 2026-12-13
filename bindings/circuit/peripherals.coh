@@ -581,3 +581,99 @@ end sub;
 sub ClSgp30EthanolByte(byte_index: int16): (result: int16) is
     result := ClCircuit(38, 1, byte_index, 0, 0);
 end sub;
+
+sub ClShift595Write(serial_data: int16, shift_clock: int16, latch_pin: int16, octet: int16): (result: int16) is
+    if (serial_data < 0) or (serial_data > 127) then
+        result := -1;
+        return;
+    end if;
+    if (shift_clock < 0) or (shift_clock > 127) then
+        result := -1;
+        return;
+    end if;
+    if (latch_pin < 0) or (latch_pin > 127) then
+        result := -1;
+        return;
+    end if;
+    if (octet < 0) or (octet > 255) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(48, serial_data, shift_clock, latch_pin, octet);
+end sub;
+
+sub ClShift165Read(serial_data: int16, shift_clock: int16, load_pin: int16): (result: int16) is
+    if (serial_data < 0) or (serial_data > 127) then
+        result := -1;
+        return;
+    end if;
+    if (shift_clock < 0) or (shift_clock > 127) then
+        result := -1;
+        return;
+    end if;
+    if (load_pin < 0) or (load_pin > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(49, serial_data, shift_clock, load_pin, 0);
+end sub;
+
+sub ClSegment595Digit(serial_data: int16, shift_clock: int16, latch_pin: int16, digit: int16): (result: int16) is
+    if (serial_data < 0) or (serial_data > 127) then
+        result := -1;
+        return;
+    end if;
+    if (shift_clock < 0) or (shift_clock > 127) then
+        result := -1;
+        return;
+    end if;
+    if (latch_pin < 0) or (latch_pin > 127) then
+        result := -1;
+        return;
+    end if;
+    if (digit < 0) or (digit > 15) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(50, serial_data, shift_clock, latch_pin, digit);
+end sub;
+
+sub ClSegment595Clear(serial_data: int16, shift_clock: int16, latch_pin: int16): (result: int16) is
+    if (serial_data < 0) or (serial_data > 127) then
+        result := -1;
+        return;
+    end if;
+    if (shift_clock < 0) or (shift_clock > 127) then
+        result := -1;
+        return;
+    end if;
+    if (latch_pin < 0) or (latch_pin > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(50, serial_data, shift_clock, latch_pin, 16);
+end sub;
+
+sub ClKeypad4Scan(first_row: int16, first_column: int16): (result: int16) is
+    if (first_row < 0) or (first_row > 124) then
+        result := -1;
+        return;
+    end if;
+    if (first_column < 0) or (first_column > 124) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(51, first_row, first_column, 0, 0);
+end sub;
+
+sub ClTmp36Millivolts(channel: int16, reference_mv: int16): (result: int16) is
+    if (channel < 0) or (channel > 7) then
+        result := -1;
+        return;
+    end if;
+    if (reference_mv < 1) or (reference_mv > 5500) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(52, channel, reference_mv, 0, 0);
+end sub;

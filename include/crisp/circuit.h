@@ -51,7 +51,12 @@ enum crisp_circuit_service {
     CL_CIRCUIT_OLED_FILL,     /* ink, 0, 0, 0 */
     CL_CIRCUIT_OLED_GLYPH,    /* x, y, ink, character octet */
     CL_CIRCUIT_OLED_SHOW,     /* 0, 0, 0, 0 */
-    CL_CIRCUIT_OLED_CONSOLE   /* 1, x, y, ink to capture stdout; 0, 0, 0, 0 to restore */
+    CL_CIRCUIT_OLED_CONSOLE,  /* 1, x, y, ink to capture stdout; 0, 0, 0, 0 to restore */
+    CL_CIRCUIT_SHIFT595,      /* data, clock, latch, byte */
+    CL_CIRCUIT_SHIFT165,      /* data, clock, load */
+    CL_CIRCUIT_SEGMENT595,    /* data, clock, latch, hex digit (16 clears) */
+    CL_CIRCUIT_KEYPAD4,       /* first row pin, first column pin */
+    CL_CIRCUIT_TMP36_MV      /* MCP3008 channel, reference millivolts */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

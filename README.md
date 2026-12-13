@@ -80,9 +80,14 @@ It covers named functions in board firmware and
 | [MPU6050 motion sensor](docs/circuit-api/mpu6050.md) | A single burst for acceleration, temperature, and gyro |
 | [VEML7700 ambient light sensor](docs/circuit-api/veml7700.md) | ALS and white counts at fixed gain and integration |
 | [SGP30 raw gas signals](docs/circuit-api/sgp30.md) | Timed raw acquisition and both CRC checks |
+| [74HC595 output shift register](docs/circuit-api/74hc595.md) | Latch eight output bits together |
+| [74HC165 input shift register](docs/circuit-api/74hc165.md) | Capture and read eight input bits |
+| [Seven-segment display](docs/circuit-api/seven-segment.md) | Draw one hexadecimal digit or clear it |
+| [4×4 matrix keypad](docs/circuit-api/keypad-4x4.md) | Scan a passive matrix and return a row-major key number |
+| [TMP36 temperature sensor](docs/circuit-api/tmp36.md) | Read output millivolts through an MCP3008 with an explicit reference |
 
 The [quick-start results](docs/circuit-api/README.md#tested-quick-starts)
-show what each of the 20 device-page programs produces on the wired Uno R3
+show what each of the 25 device-page programs produces on the wired Uno R3
 simulator in all five languages. The [SH1106 replay](docs/stm32-sh1106.md#build-and-verification)
 covers native STM32F030 and STM32G030 firmware. See the [platform coverage
 guide](docs/circuit-platforms.md) for the other qualified combinations.

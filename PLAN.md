@@ -363,6 +363,22 @@ cases are included. Each has an editable Code Examples variant. The
 five L293D guide programs also run in the same wired Circuit.
 [API examples](docs/circuit-api-examples.md)
 
+### Shift registers, keypad, display, and analog temperature
+
+[Device APIs, wiring, and replay](docs/gpio-peripheral-batch.md)
+
+**Hosted definition of done**
+
+- [x] Deliver five parts with named calls and a device page per part. Each page covers arguments, units, errors, wiring, and programs in all five languages.
+- [x] Offer editable Circuit and Code cards with the same wiring, five language choices, schematic previews, and a board picker limited to qualified pin maps.
+- [x] In offline Chromium, assert 74HC595 byte latching and measured LED current, 74HC165 bit order, all hexadecimal segment patterns, a live keypad press and release, and TMP36 conversions above and below zero.
+- [x] Replay the complete device-page programs on Uno R3 and the wired examples on each offered board.
+
+**Native adapter definition of done**
+
+- [ ] Add host-independent GPIO and ADC dispatch to the AVR Uno/Nano, RP2040, STM32, micro:bit V2, STC89 and Z80/CP/M providers. Document where a provider can preserve keypad row high impedance and supply column pull-ups. Give the micro:bit a nonconsecutive pin API or a separate keypad interface.
+- [ ] For each native platform, publish the wired fixture and five language programs. Verify shift edges, segment current, keypad release, ADC reference, and failure handling on the instruction-level simulator. Record unsupported combinations on the device pages with the condition that prevents them.
+
 ### Application-facing peripheral APIs
 
 All device references live under [Circuit peripheral API](docs/circuit-api/README.md).

@@ -30,6 +30,10 @@ TRANSPORT = {
     'SENSOR_READ': ('clsensorread', ('a', 'b', 'c')),
     'SENSOR_BYTE': ('clsensorbyte', ('a', 'b')),
     'SERVO': ('clservo', ('a', 'b', 'c')),
+    'SHIFT595': ('clshift595', ('a', 'b', 'c', 'd')),
+    'SHIFT165': ('clshift165', ('a', 'b', 'c')),
+    'SEGMENT595': ('clsegment595', ('a', 'b', 'c', 'd')),
+    'KEYPAD4': ('clkeypad4', ('a', 'b')),
     'DEBOUNCE': ('cldebounce', ('a', 'b', 'c')),
 }
 
@@ -76,6 +80,10 @@ def render_function(fn, operands):
         if service in {'MATRIX_INIT', 'MATRIX_WRITE', 'ADC_READ'}:
             body.append('IF NOT clCircuitSpiReady% THEN =-1')
         body.append(f'=FN{callee}({", ".join(values.get(arg, parameter(arg)) for arg in args)})')
+    elif service == 'TMP36_MV':
+        body = ['LOCAL adcCode%', 'adcCode%=FNCircuitAdcReadSingle(channel%)',
+                'IF adcCode% < 0 THEN =adcCode%',
+                '=(adcCode% * referencemv% + 512) DIV 1024']
     elif service == 'MODE':
         body = [f'PROCpinMode(pin%, "{["input", "output", "input-pullup"][operands[1]]}")', '=0']
     elif service == 'WRITE':

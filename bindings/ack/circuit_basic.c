@@ -542,3 +542,33 @@ void clbsgp30ethanolbyte(int *result, const int *byte_index)
 {
     *result = clsgp30ethanolbyte(*byte_index);
 }
+
+void clbshift595write(int *result, const int *octet, const int *latch_pin, const int *shift_clock, const int *serial_data)
+{
+    *result = clshift595write(*serial_data, *shift_clock, *latch_pin, *octet);
+}
+
+void clbshift165read(int *result, const int *load_pin, const int *shift_clock, const int *serial_data)
+{
+    *result = clshift165read(*serial_data, *shift_clock, *load_pin);
+}
+
+void clbsegment595digit(int *result, const int *digit, const int *latch_pin, const int *shift_clock, const int *serial_data)
+{
+    *result = clsegment595digit(*serial_data, *shift_clock, *latch_pin, *digit);
+}
+
+void clbsegment595clear(int *result, const int *latch_pin, const int *shift_clock, const int *serial_data)
+{
+    *result = clsegment595clear(*serial_data, *shift_clock, *latch_pin);
+}
+
+void clbkeypad4scan(int *result, const int *first_column, const int *first_row)
+{
+    *result = clkeypad4scan(*first_row, *first_column);
+}
+
+void clbtmp36millivolts(int *result, const int *reference_mv, const int *channel)
+{
+    *result = cltmp36millivolts(*channel, *reference_mv);
+}

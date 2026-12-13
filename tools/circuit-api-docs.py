@@ -29,6 +29,13 @@ ARGUMENTS = {
     'channel': 'ADC channel or differential-pair selector, 0–7.',
     'value': 'Decimal value in the range of this clock field.',
     'state': 'Packed state returned by the previous debounce call.',
+    'serial_data': 'SER output pin on the controller for a 595, or the pin wired to QH for a 165.',
+    'shift_clock': 'GPIO wired to the shift clock input.',
+    'latch_pin': 'GPIO wired to RCLK.', 'load_pin': 'GPIO wired to active-low /SH/LD.',
+    'digit': 'Hexadecimal digit, 0–15.',
+    'first_row': 'First of four consecutive GPIO pins wired to R0–R3.',
+    'first_column': 'First of four consecutive GPIO pins wired to C0–C3. This range must be separate from the rows.',
+    'reference_mv': 'Measured MCP3008 reference in millivolts, 1–5500.',
     'samples': 'Number of consecutive matching readings, 1–255.'
 }
 
@@ -68,7 +75,7 @@ def spell(name, lang, values):
 
 
 def ack_var(param):
-    return {'input1': 'IN1', 'input2': 'IN2'}.get(param, param.replace('_', '').upper()) + '%'
+    return {'input1': 'IN1', 'input2': 'IN2', 'load_pin': 'PLPIN'}.get(param, param.replace('_', '').upper()) + '%'
 
 def snippet(fn, hosted_basic):
     name, params = fn['name'], fn['params']
@@ -142,7 +149,10 @@ def example(key, device, lang, functions):
     numeric_names = [name for name in dict.fromkeys(names) if name not in {'Lcd16Text', 'PrintToLcd'}]
     if lang == 'basic':
         gpio = key != 'gpio' and any(n.startswith('Gpio') or n == 'DelayMs' for n in names)
-        lines = ['REM USE CRISPLIB ' + ('gpio, ' if gpio else '') + key]
+        modules = ['gpio'] if gpio else []
+        if 'AdcSelect' in names and key != 'mcp3008':
+            modules.append('mcp3008')
+        lines = ['REM USE CRISPLIB ' + ', '.join([*modules, key])]
     elif lang == 'pascal':
         lines = ['program demo(output);']
         if 'Lcd16Text' in names:
@@ -373,9 +383,17 @@ def render(catalog, basic_available):
                       'subsequent command or board reset. Use a board delay and L293DCoast for a timed move.', '',
                       '[Cowgol binding](../../bindings/cowgol/cgen/l293d.coh) · '
                       '[Complete Uno and Nano example](../../examples/circuit/atmega328p/l293d.cow)', '']
-        lines += ['## Wiring and native builds', '']
-        native = NATIVE.get(key, [('Wiring and firmware examples', '../' + device['guide'])])
+        hosted_guide = device['guide'] == 'gpio-peripheral-batch.md'
+        lines += ['## Wiring and replay' if hosted_guide else '## Wiring and native builds', '']
+        label = 'Fixture wiring and replay' if hosted_guide else 'Wiring and firmware examples'
+        native = NATIVE.get(key, [(label, '../' + device['guide'])])
         lines += [f'- [{text}]({link})' for text, link in native]
+        if hosted_guide:
+            basic_source = ('../../tools/circuit-api-basic.py' if key == 'tmp36' else
+                            '../../bindings/basic/gpio-peripherals.bas')
+            lines += ['', '## Library source', '',
+                      '- [Shared C implementation](../../include/crisp/circuit_gadgets.h)',
+                      f'- [CrispBASIC implementation]({basic_source})']
         lines += ['', '[Native C declarations](../../include/crisp/circuit_api.h) · '
                       '[Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)', '']
         yield f'docs/circuit-api/{key}.md', '\n'.join(lines)

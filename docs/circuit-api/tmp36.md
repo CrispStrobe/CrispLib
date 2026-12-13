@@ -1,0 +1,139 @@
+# TMP36 analog temperature sensor
+
+Read the sensor on an MCP3008 channel. Subtract 500 from the result in millivolts to obtain tenths of a degree Celsius. For example, 750 mV corresponds to 25.0 °C and 400 mV corresponds to −10.0 °C.
+
+Connect TMP36 OUT to CH0 and share ground with the ADC. Connect the ADC as in the MCP3008 guide and pass its measured VREF in millivolts. The example uses D13/D11/D10/D12 for SPI and a 5 V reference.
+
+[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
+
+## Tested boards and languages
+
+| Execution route | Board profiles | Languages | Scope and evidence |
+| --- | --- | --- | --- |
+| Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Arduino Mega, Raspberry Pi Pico (RP2040), STM32F030F4, STC89C52RC, micro:bit breakout, ESP8266 | All five | Named APIs with measured output patterns, shifted input, segment currents, or ADC conversion. [Replay and setup](../gpio-peripheral-batch.md) |
+
+All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
+
+Physical board measurements are pending.
+
+## Quick start
+
+Choose your language. A negative return is an error. Read functions return the reading directly.
+
+<details>
+<summary>ACK EM BASIC</summary>
+
+```basic
+10 CLK%=13: MOSI%=11: CS%=10: MISO%=12
+20 CALL clbadcselect(CLK%, MOSI%, CS%, MISO%, RESULT%)
+30 IF RESULT% < 0 THEN 9000
+40 CHANNEL%=0: REFERENCEMV%=5000
+50 CALL clbtmp36millivolts(CHANNEL%, REFERENCEMV%, RESULT%)
+60 IF RESULT% < 0 THEN 9000
+70 PRINT RESULT%
+80 END
+9000 PRINT RESULT%
+9010 END
+```
+
+</details>
+
+<details>
+<summary>CrispBASIC</summary>
+
+```basic
+REM USE CRISPLIB mcp3008, tmp36
+result% = FNCircuitAdcSelect(13, 11, 10, 12)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitTmp36Millivolts(0, 5000)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+PRINT result%
+END
+```
+
+</details>
+
+<details>
+<summary>CrispLogo</summary>
+
+```logo
+to demo
+  make "result (cladcselect 13 11 10 12)
+  if :result < 0 [print :result stop]
+  make "result (cltmp36millivolts 0 5000)
+  if :result < 0 [print :result stop]
+  print :result
+end
+demo
+```
+
+</details>
+
+<details>
+<summary>Cowgol</summary>
+
+```cowgol
+include "cowgol.coh";
+include "circuit.coh";
+include "peripherals.coh";
+var result: int16;
+result := ClAdcSelect(13, 11, 10, 12);
+if result < 0 then ExitWithError(); end if;
+result := ClTmp36Millivolts(0, 5000);
+if result < 0 then ExitWithError(); end if;
+print_i16(result as uint16); print_nl();
+```
+
+</details>
+
+<details>
+<summary>ACK Pascal</summary>
+
+```pascal
+program demo(output);
+var result: integer;
+function ClAdcSelect(clk, mosi, cs, miso: integer): integer; extern;
+function ClTmp36Millivolts(channel, referencemv: integer): integer; extern;
+begin
+  result := ClAdcSelect(13, 11, 10, 12);
+  if result < 0 then halt;
+  result := ClTmp36Millivolts(0, 5000);
+  if result < 0 then halt;
+  writeln(result:1)
+end.
+```
+
+</details>
+
+## Functions
+
+### Tmp36Millivolts(channel, reference_mv)
+
+Return the sensor voltage in millivolts, rounded to the nearest millivolt. Call AdcSelect first. The ADC still limits measurement resolution.
+
+- `channel` — ADC channel or differential-pair selector, 0–7.
+- `reference_mv` — Measured MCP3008 reference in millivolts, 1–5500.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbtmp36millivolts(CHANNEL%, REFERENCEMV%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitTmp36Millivolts(channel%, referencemv%)` | `result%` |
+| CrispLogo | `make "result (cltmp36millivolts :channel :reference_mv)` | `:result` |
+| Cowgol | `result := ClTmp36Millivolts(channel, reference_mv);` | `result: int16` |
+| ACK Pascal | `result := ClTmp36Millivolts(channel, reference_mv);` | `result: integer` |
+
+</details>
+
+## Wiring and replay
+
+- [Fixture wiring and replay](../gpio-peripheral-batch.md)
+
+## Library source
+
+- [Shared C implementation](../../include/crisp/circuit_gadgets.h)
+- [CrispBASIC implementation](../../tools/circuit-api-basic.py)
+
+[Native C declarations](../../include/crisp/circuit_api.h) · [Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)

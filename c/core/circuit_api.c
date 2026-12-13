@@ -579,3 +579,51 @@ int clsgp30ethanolbyte(int byte_index)
 {
     return clcircuit(CL_CIRCUIT_SENSOR_BYTE, 1, byte_index, 0, 0);
 }
+
+int clshift595write(int serial_data, int shift_clock, int latch_pin, int octet)
+{
+    if (serial_data < 0 || serial_data > 127) return -1;
+    if (shift_clock < 0 || shift_clock > 127) return -1;
+    if (latch_pin < 0 || latch_pin > 127) return -1;
+    if (octet < 0 || octet > 255) return -1;
+    return clcircuit(CL_CIRCUIT_SHIFT595, serial_data, shift_clock, latch_pin, octet);
+}
+
+int clshift165read(int serial_data, int shift_clock, int load_pin)
+{
+    if (serial_data < 0 || serial_data > 127) return -1;
+    if (shift_clock < 0 || shift_clock > 127) return -1;
+    if (load_pin < 0 || load_pin > 127) return -1;
+    return clcircuit(CL_CIRCUIT_SHIFT165, serial_data, shift_clock, load_pin, 0);
+}
+
+int clsegment595digit(int serial_data, int shift_clock, int latch_pin, int digit)
+{
+    if (serial_data < 0 || serial_data > 127) return -1;
+    if (shift_clock < 0 || shift_clock > 127) return -1;
+    if (latch_pin < 0 || latch_pin > 127) return -1;
+    if (digit < 0 || digit > 15) return -1;
+    return clcircuit(CL_CIRCUIT_SEGMENT595, serial_data, shift_clock, latch_pin, digit);
+}
+
+int clsegment595clear(int serial_data, int shift_clock, int latch_pin)
+{
+    if (serial_data < 0 || serial_data > 127) return -1;
+    if (shift_clock < 0 || shift_clock > 127) return -1;
+    if (latch_pin < 0 || latch_pin > 127) return -1;
+    return clcircuit(CL_CIRCUIT_SEGMENT595, serial_data, shift_clock, latch_pin, 16);
+}
+
+int clkeypad4scan(int first_row, int first_column)
+{
+    if (first_row < 0 || first_row > 124) return -1;
+    if (first_column < 0 || first_column > 124) return -1;
+    return clcircuit(CL_CIRCUIT_KEYPAD4, first_row, first_column, 0, 0);
+}
+
+int cltmp36millivolts(int channel, int reference_mv)
+{
+    if (channel < 0 || channel > 7) return -1;
+    if (reference_mv < 1 || reference_mv > 5500) return -1;
+    return clcircuit(CL_CIRCUIT_TMP36_MV, channel, reference_mv, 0, 0);
+}

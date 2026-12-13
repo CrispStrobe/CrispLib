@@ -506,3 +506,63 @@ end
 to clsgp30ethanolbyte :byte_index
   output (clcircuit 38 1 :byte_index 0 0)
 end
+
+to clshift595write :serial_data :shift_clock :latch_pin :octet
+  if :serial_data < 0 [output -1]
+  if :serial_data > 127 [output -1]
+  if :shift_clock < 0 [output -1]
+  if :shift_clock > 127 [output -1]
+  if :latch_pin < 0 [output -1]
+  if :latch_pin > 127 [output -1]
+  if :octet < 0 [output -1]
+  if :octet > 255 [output -1]
+  output (clcircuit 48 :serial_data :shift_clock :latch_pin :octet)
+end
+
+to clshift165read :serial_data :shift_clock :load_pin
+  if :serial_data < 0 [output -1]
+  if :serial_data > 127 [output -1]
+  if :shift_clock < 0 [output -1]
+  if :shift_clock > 127 [output -1]
+  if :load_pin < 0 [output -1]
+  if :load_pin > 127 [output -1]
+  output (clcircuit 49 :serial_data :shift_clock :load_pin 0)
+end
+
+to clsegment595digit :serial_data :shift_clock :latch_pin :digit
+  if :serial_data < 0 [output -1]
+  if :serial_data > 127 [output -1]
+  if :shift_clock < 0 [output -1]
+  if :shift_clock > 127 [output -1]
+  if :latch_pin < 0 [output -1]
+  if :latch_pin > 127 [output -1]
+  if :digit < 0 [output -1]
+  if :digit > 15 [output -1]
+  output (clcircuit 50 :serial_data :shift_clock :latch_pin :digit)
+end
+
+to clsegment595clear :serial_data :shift_clock :latch_pin
+  if :serial_data < 0 [output -1]
+  if :serial_data > 127 [output -1]
+  if :shift_clock < 0 [output -1]
+  if :shift_clock > 127 [output -1]
+  if :latch_pin < 0 [output -1]
+  if :latch_pin > 127 [output -1]
+  output (clcircuit 50 :serial_data :shift_clock :latch_pin 16)
+end
+
+to clkeypad4scan :first_row :first_column
+  if :first_row < 0 [output -1]
+  if :first_row > 124 [output -1]
+  if :first_column < 0 [output -1]
+  if :first_column > 124 [output -1]
+  output (clcircuit 51 :first_row :first_column 0 0)
+end
+
+to cltmp36millivolts :channel :reference_mv
+  if :channel < 0 [output -1]
+  if :channel > 7 [output -1]
+  if :reference_mv < 1 [output -1]
+  if :reference_mv > 5500 [output -1]
+  output (clcircuit 52 :channel :reference_mv 0 0)
+end

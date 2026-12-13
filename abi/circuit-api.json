@@ -404,10 +404,37 @@
       },
       {
         "name": "Lcd20Begin",
-        "params": ["scl", "sda", "address", "backlight"],
+        "params": [
+          "scl",
+          "sda",
+          "address",
+          "backlight"
+        ],
         "service": "LCD_BEGIN",
-        "args": ["scl * 128 + sda", "address", 1, "backlight"],
-        "bounds": {"scl": [0, 127], "sda": [0, 127], "address": [0, 127], "backlight": [0, 1]},
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          1,
+          "backlight"
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ],
+          "address": [
+            0,
+            127
+          ],
+          "backlight": [
+            0,
+            1
+          ]
+        },
         "returns": "Initialize a 20×4 module and make it active. Requires a native provider with 20×4 support. Returns 0."
       },
       {
@@ -418,10 +445,25 @@
       },
       {
         "name": "Lcd20Cursor",
-        "params": ["column", "row"],
+        "params": [
+          "column",
+          "row"
+        ],
         "service": "LCD_SEEK",
-        "args": ["row", "column"],
-        "bounds": {"column": [0, 19], "row": [0, 3]},
+        "args": [
+          "row",
+          "column"
+        ],
+        "bounds": {
+          "column": [
+            0,
+            19
+          ],
+          "row": [
+            0,
+            3
+          ]
+        },
         "returns": "Move to column 0–19 and row 0–3 on the active 20×4 module. Returns 0."
       },
       {
@@ -2023,6 +2065,272 @@
           1,
           "byte_index"
         ]
+      }
+    ]
+  },
+  "74hc595": {
+    "title": "74HC595 output shift register",
+    "description": "Write eight digital outputs with three GPIO pins. The outputs update together on the latch edge.",
+    "wiring": "Connect SER to D11, SRCLK to D13 and RCLK to D10. Tie /SRCLR high and /OE low. QA through QH represent bits 0 through 7.",
+    "guide": "gpio-peripheral-batch.md",
+    "example": [
+      [
+        "Shift595Write",
+        11,
+        13,
+        10,
+        165
+      ],
+      [
+        "DelayMs",
+        600
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Shift595Write",
+        "params": [
+          "serial_data",
+          "shift_clock",
+          "latch_pin",
+          "octet"
+        ],
+        "service": "SHIFT595",
+        "returns": "Shift the byte most significant bit first, then latch it. Returns 0 on success.",
+        "bounds": {
+          "serial_data": [
+            0,
+            127
+          ],
+          "shift_clock": [
+            0,
+            127
+          ],
+          "latch_pin": [
+            0,
+            127
+          ],
+          "octet": [
+            0,
+            255
+          ]
+        }
+      }
+    ]
+  },
+  "74hc165": {
+    "title": "74HC165 input shift register",
+    "description": "Sample eight digital inputs with three GPIO pins using an active-low parallel-load pulse.",
+    "wiring": "Connect QH to D12, CLK to D13 and /SH/LD to D10. Tie CLK INH and SER low. The example straps A, C, F and H high, with the other inputs grounded.",
+    "guide": "gpio-peripheral-batch.md",
+    "example": [
+      [
+        "Shift165Read",
+        12,
+        13,
+        10
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Shift165Read",
+        "params": [
+          "serial_data",
+          "shift_clock",
+          "load_pin"
+        ],
+        "service": "SHIFT165",
+        "returns": "Return one byte with A in bit 0 and H in bit 7. The example reads 165 (hex A5).",
+        "bounds": {
+          "serial_data": [
+            0,
+            127
+          ],
+          "shift_clock": [
+            0,
+            127
+          ],
+          "load_pin": [
+            0,
+            127
+          ]
+        }
+      }
+    ]
+  },
+  "seven-segment": {
+    "title": "Seven-segment display via 74HC595",
+    "description": "Display one hexadecimal digit on a common-cathode LED display.",
+    "wiring": "Wire the shift register as in the 74HC595 example. Connect QA through QG to segments A through G, each through its own resistor, and common cathode to ground. Leave the decimal point disconnected or connect it to QH through a resistor.",
+    "guide": "gpio-peripheral-batch.md",
+    "example": [
+      [
+        "Segment595Digit",
+        11,
+        13,
+        10,
+        10
+      ],
+      [
+        "DelayMs",
+        600
+      ],
+      [
+        "Segment595Clear",
+        11,
+        13,
+        10
+      ],
+      [
+        "DelayMs",
+        600
+      ],
+      [
+        "Segment595Digit",
+        11,
+        13,
+        10,
+        10
+      ],
+      [
+        "DelayMs",
+        600
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Segment595Digit",
+        "params": [
+          "serial_data",
+          "shift_clock",
+          "latch_pin",
+          "digit"
+        ],
+        "service": "SEGMENT595",
+        "returns": "Display 0–9 or A, b, C, d, E, F. The decimal point stays off. Returns 0 on success.",
+        "bounds": {
+          "serial_data": [
+            0,
+            127
+          ],
+          "shift_clock": [
+            0,
+            127
+          ],
+          "latch_pin": [
+            0,
+            127
+          ],
+          "digit": [
+            0,
+            15
+          ]
+        }
+      },
+      {
+        "name": "Segment595Clear",
+        "params": [
+          "serial_data",
+          "shift_clock",
+          "latch_pin"
+        ],
+        "service": "SEGMENT595",
+        "returns": "Turn off all segments. Returns 0 on success.",
+        "bounds": {
+          "serial_data": [
+            0,
+            127
+          ],
+          "shift_clock": [
+            0,
+            127
+          ],
+          "latch_pin": [
+            0,
+            127
+          ]
+        },
+        "args": [
+          "serial_data",
+          "shift_clock",
+          "latch_pin",
+          16
+        ]
+      }
+    ]
+  },
+  "keypad-4x4": {
+    "title": "4×4 matrix keypad",
+    "description": "Read a single key from a passive switch matrix. Scan repeatedly and debounce in your program if you need key-down events.",
+    "wiring": "Connect R0–R3 to D2–D5 and C0–C3 to D6–D9. The columns use input pull-ups. The example holds R2/C1.",
+    "guide": "gpio-peripheral-batch.md",
+    "example": [
+      [
+        "Keypad4Scan",
+        2,
+        6
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Keypad4Scan",
+        "params": [
+          "first_row",
+          "first_column"
+        ],
+        "service": "KEYPAD4",
+        "returns": "Return 0 for no key or 1–16 in row-major order. Return −2 when the scan detects multiple closed positions. Rows return to high impedance after the scan.",
+        "bounds": {
+          "first_row": [
+            0,
+            124
+          ],
+          "first_column": [
+            0,
+            124
+          ]
+        }
+      }
+    ]
+  },
+  "tmp36": {
+    "title": "TMP36 analog temperature sensor",
+    "description": "Read the sensor on an MCP3008 channel. Subtract 500 from the result in millivolts to obtain tenths of a degree Celsius. For example, 750 mV corresponds to 25.0 °C and 400 mV corresponds to −10.0 °C.",
+    "wiring": "Connect TMP36 OUT to CH0 and share ground with the ADC. Connect the ADC as in the MCP3008 guide and pass its measured VREF in millivolts. The example uses D13/D11/D10/D12 for SPI and a 5 V reference.",
+    "guide": "gpio-peripheral-batch.md",
+    "example": [
+      [
+        "AdcSelect",
+        13,
+        11,
+        10,
+        12
+      ],
+      [
+        "Tmp36Millivolts",
+        0,
+        5000
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Tmp36Millivolts",
+        "params": [
+          "channel",
+          "reference_mv"
+        ],
+        "service": "TMP36_MV",
+        "returns": "Return the sensor voltage in millivolts, rounded to the nearest millivolt. Call AdcSelect first. The ADC still limits measurement resolution.",
+        "bounds": {
+          "channel": [
+            0,
+            7
+          ],
+          "reference_mv": [
+            1,
+            5500
+          ]
+        }
       }
     ]
   }
