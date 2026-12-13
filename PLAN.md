@@ -86,6 +86,11 @@ CrispBASIC, CrispLogo, and Cowgol passed the same test on both boards.
 - [x] Publish the qualified Circuit gallery cards and verify the package against the checked HEX images and board profiles. [Brickwright release #2688](https://github.com/CrispStrobe/brickwright/pull/2688)
 - [ ] Register the ATmega328P target in the ACK driver and qualify its ordinary BASIC and Pascal runtimes. Add an independent GPIO input/readback program, record the stack budget in both runtimes, and document the board bootloader limits for physical uploads.
 
+[ACK PR #324](https://github.com/CrispStrobe/ack/pull/324) owns the AVR
+assembler, relocation, and firmware probe changes. Its console and L293D
+probes use small fixture runtimes. Rebase that draft on current ACK main,
+then qualify the ordinary runtimes using the GPIO and stack checks above.
+
 #### Extend native Uno and Nano bus firmware to both ACK consumers
 
 **Scope.** Run the existing 16 MHz [ATmega328P SPI and I²C fixture](docs/atmega328p-spi-sensors.md)
@@ -210,6 +215,7 @@ Choose an edge-pin map for SPI mode 0 and independent chip selects.
 - [x] Disconnect MISO and hold SCL and SDA separately. Check the failure receipts and run the complete fixture after releasing SCL.
 - [x] Reproduce the SDA release failure and replay recovery with all five native firmware variants against the simulator fix.
 - [x] Pin the SDA recovery fix after its [supplier CI](https://github.com/CrispStrobe/bw-board/actions/runs/49034505654) passes.
+- [x] Replay all 35 wired cases against LabWired `71be0f25` after the engine update. [Per-consumer simulator results](docs/microbit-v2-spi-sensors.md#simulator-qualification)
 - [x] Open and run five Circuit cards with schematic previews in Chromium. Link the device pages to the firmware and simulator evidence.
 - [x] Pass the initial supplier checks and merge the five cards into Brickwright main.
 - [x] Reproduce the Controller fullscreen failure from the [combined build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263) and verify that the CHIP-8 screen fills the viewport while keyboard and mouse input still reach the guest.
@@ -267,6 +273,7 @@ CrispBASIC, CrispLogo, and Cowgol. The ACK Pascal gallery cards are published.
 
 - [x] Build and run native ACK Pascal, ACK EM BASIC, CrispBASIC, and Cowgol firmware within the STC89C52RC flash budget. [Compiler and memory measurements](docs/stc89-circuit.md)
 - [x] Compile CrispLogo with the MCS-51 integer profile and pass both named Circuit replays within the STC89C52RC flash and RAM budgets.
+- [ ] Adopt the released MCS-51 compiler once [CrispLogo PR #88](https://github.com/CrispStrobe/CrispLogo/pull/88) graduates from draft. Its 21 host compiler tests pass. Rebuild and replay the existing STC89 GPIO and motor firmware with the published compiler and verify flash, RAM and the same wired signals.
 - [x] For all five consumers, measure button readback, LED current, L293D forward and reverse, coast and brake, enable ordering, and enable falling when simulated power is removed.
 - [ ] The installed Circuit gallery offers the qualified language choices and runs the same images. Update the device pages with the native coverage and any remaining compiler or provider gaps. Keep I²C and SPI as follow-up work after GPIO and timing pass.
 

@@ -73,11 +73,25 @@ All five native images reported `BUS OK` after SDA was released.
 
 ## Simulator qualification
 
-All five native images passed 35 wired replay cases. The ten cold boots
-each reported `BUS OK` and produced 24 MAX7219 frames, seven MCP3008
-frames and 60 I²C frames. The longest simulated ADC conversion was
-78.9 µs. Chromium also opened each Circuit card and its schematic, ran
-its attached firmware, and verified the matrix and OLED state.
+The five published HEX images passed all 35 wired circuit replays on the
+LabWired engine now pinned by Brickwright. Each language passed two cold
+boots, rejected a sample with MISO disconnected, and passed the held and
+released tests for SCL and SDA. The clock and data recovery runs both
+finished the display and sensor sequence. The CLI used bw-board
+`8318abe9` and the verified web WASM from LabWired `71be0f25`.
+[Published HEX images](https://github.com/CrispStrobe/brickwright/tree/6da977535e7a66e5e39b5a5e8c68a246924e876d/overlay/scratch-gui/native-examples/crisplib-microbit-v2-spi-sensors) · [Engine release and assets](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-71be0f25)
+
+| Consumer | Cases passed | Matrix / ADC / I²C frames per healthy run | Longest ADC conversion |
+| --- | ---: | --- | ---: |
+| ACK EM BASIC | 7/7 | 24 / 7 / 60 | 78.062 µs |
+| CrispBASIC | 7/7 | 24 / 7 / 60 | 78.062 µs |
+| CrispLogo | 7/7 | 24 / 7 / 60 | 78.875 µs |
+| Cowgol | 7/7 | 24 / 7 / 60 | 78.062 µs |
+| ACK Pascal | 7/7 | 24 / 7 / 60 | 78.063 µs |
+
+The earlier Chromium qualification opened each Circuit card and its
+schematic, ran its attached firmware, and verified the matrix and OLED
+state. Repeat that browser check on the next hosted release.
 
 In Brickwright builds containing the gallery, search **Circuit →
 Examples** for **CrispLib micro:bit V2 SPI and I²C peripherals**. After

@@ -808,7 +808,7 @@
         "pascal"
       ],
       "evidence": "../microbit-v2-spi-sensors.md",
-      "scope": "Native nRF52833 SPI and I²C. The wired simulator and local Circuit gallery checks passed. The gallery is on Brickwright main. The wired replay also qualifies SCL and SDA recovery with the engine pinned on Brickwright main."
+      "scope": "Native nRF52833 SPI and I²C. All 35 wired cases passed on LabWired 71be0f25, including SCL and SDA recovery. The Circuit cards are on Brickwright main. Hosted verification is pending."
     }
   ]
 }
