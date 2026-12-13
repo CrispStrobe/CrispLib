@@ -63,14 +63,17 @@ for language in ack-basic crispbasic logo cowgol pascal; do
 done
 ```
 
-The fault replay disconnects MISO, holds either SCL or SDA low, and
-releases SCL before the first I²C transaction. A separate attempt at
-releasing SDA in-place reached the BH1750 but got a NACK on its read.
-SDA release recovery remains open.
+The fault replay disconnects MISO, holds either I²C line low, and
+releases each line in a separate run before the first I²C transaction.
+The SDA case exposed a simulator defect. The fast clock path decoded the
+BH1750 ACK while the electrical SDA voltage stayed stale. The supplier
+fix settles the slower data net when the slave changes its drive.
+All five native images reported `BUS OK` after SDA was released.
+[Solver change and regression test](https://github.com/CrispStrobe/bw-board/commit/8318abe9663bd3fe2fafe81316e7f2903fd6a40b)
 
 ## Simulator qualification
 
-All five native images passed 30 wired replay cases. The ten cold boots
+All five native images passed 35 wired replay cases. The ten cold boots
 each reported `BUS OK` and produced 24 MAX7219 frames, seven MCP3008
 frames and 60 I²C frames. The longest simulated ADC conversion was
 78.9 µs. Chromium also opened each Circuit card and its schematic, ran
@@ -79,6 +82,7 @@ its attached firmware, and verified the matrix and OLED state.
 In Brickwright builds containing the gallery, search **Circuit →
 Examples** for **CrispLib micro:bit V2 SPI and I²C peripherals**. After
 selecting a language, switch to **Sim mode** and open the Controller
-serial console. Hosted publication depends on the supplier checks.
-[Brickwright gallery verification](https://github.com/CrispStrobe/brickwright/blob/feat/crisplib-microbit-spi-sensors/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-spi-and-i²c-peripherals) ·
-[Simulator supplier CI](https://github.com/CrispStrobe/bw-board/actions/runs/49028542716)
+serial console. The gallery is on Brickwright GitHub `main`. The
+SDA recovery fix is pinned there following successful supplier checks. Hosted publication is pending.
+[Brickwright gallery verification](https://github.com/CrispStrobe/brickwright/blob/179cd62d/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-spi-and-i²c-peripherals) ·
+[SDA recovery supplier CI](https://github.com/CrispStrobe/bw-board/actions/runs/49034505654)
