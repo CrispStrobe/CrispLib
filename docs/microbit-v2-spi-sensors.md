@@ -73,12 +73,11 @@ All five native images reported `BUS OK` after SDA was released.
 
 ## Simulator qualification
 
-The five published HEX images passed all 35 wired circuit replays on the
-LabWired engine now pinned by Brickwright. Each language passed two cold
+The five published HEX images passed all 35 wired circuit replays with
+bw-board `8318abe9` and LabWired `71be0f25`. Each language passed two cold
 boots, rejected a sample with MISO disconnected, and passed the held and
 released tests for SCL and SDA. The clock and data recovery runs both
-finished the display and sensor sequence. The CLI used bw-board
-`8318abe9` and the verified web WASM from LabWired `71be0f25`.
+finished the display and sensor sequence.
 [Published HEX images](https://github.com/CrispStrobe/brickwright/tree/6da977535e7a66e5e39b5a5e8c68a246924e876d/overlay/scratch-gui/native-examples/crisplib-microbit-v2-spi-sensors) · [Engine release and assets](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-71be0f25)
 
 | Consumer | Cases passed | Matrix / ADC / I²C frames per healthy run | Longest ADC conversion |
@@ -89,11 +88,12 @@ finished the display and sensor sequence. The CLI used bw-board
 | Cowgol | 7/7 | 24 / 7 / 60 | 78.062 µs |
 | ACK Pascal | 7/7 | 24 / 7 / 60 | 78.063 µs |
 
-Local Chromium on the pinned engine opened all five Circuit cards and their
-schematics, ran the attached native firmware, and verified `BUS OK`, the
-MAX7219 matrix, and pixels in the SSD1306 framebuffer. The same run series
-passed 20 more micro:bit V2 cards for GPIO, L293D, and I²C. Repeat the
-five mixed-bus checks on the hosted release.
+All five cards also passed in local Chromium with LabWired `2edfa4d6`,
+using the previously qualified GUI bundle from Brickwright `94f2dc3c`
+and its bw-board `8318abe9` and bw-circuit-ui `cc1ff08` dependencies.
+The replay loaded each schematic and attached HEX, then checked `BUS OK`,
+the eight MAX7219 rows, SSD1306 framebuffer bytes, and both idle I²C lines.
+[LabWired `2edfa4d6` assets](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-2edfa4d6)
 [Gallery replay commands and results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay)
 
 In Brickwright builds containing the gallery, search **Circuit →

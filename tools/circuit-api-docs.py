@@ -262,8 +262,13 @@ def render(catalog, basic_available):
     for key, device in catalog.items():
         lines = [f"# {device['title']}", '', device['description'], '', device['wiring'], '',
                  '[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)', '',
-                 *coverage_table(key, records), '## Quick start', '',
-                 'Choose your language. A negative return is an error. Read functions return the reading directly.', '']
+                 *coverage_table(key, records), '## Quick start', '']
+        if key == 'sh1106':
+            lines += ['Choose your language. The native OLED calls return 0 on success. '
+                      'Treat any other status as an error.', '']
+        else:
+            lines += ['Choose your language. A negative return is an error. '
+                      'Read functions return the reading directly.', '']
         if key == 'hd44780':
             lines += ['On the 16×2 display, the first row shows CRISP. The second row shows OK '
                       'starting in the third column. Set the cursor before each whole-string write. '
