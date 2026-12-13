@@ -391,6 +391,13 @@ five L293D guide programs also run in the same wired Circuit.
 - [x] Decode the I²C frames, verify clock timing, test held SCL and SDA, and check the display, DAC voltage, clock state, expander LED, and EEPROM contents.
 - [x] Export and reload edited CrispBASIC for all five fixtures. Record the on-chip flash boundary, wiring, source and replay steps in the [STC89 I²C guide](docs/stc89-i2c-peripherals.md).
 
+### STC89 native I²C sensor snapshots
+
+- [x] Deliver native TCS34725, INA219, MPU6050, VEML7700, and SGP30 Circuit examples with schematic previews and firmware in all five languages.
+- [x] Replay 25 firmware images across 100 wired cases. Check measurements, address NACK, the documented ID, readiness and CRC failures, and the VEML7700 clock range.
+- [x] Export, edit, rebuild, and reimport one CrispBASIC project per sensor. Link the named device API, wiring, sources, and replay commands from the [STC89 sensor guide](docs/stc89-sensor-snapshots.md).
+- [ ] Qualify the bus, voltage translation and sensor responses on a physical STC89 board.
+
 ### Application-facing peripheral APIs
 
 All device references live under [Circuit peripheral API](docs/circuit-api/README.md).

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var status0 := ClVeml7700Begin(6, 7, 16);
+if status0 != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+var status1 := ClVeml7700Sample(6, 7, 16);
+if status1 != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClVeml7700AmbientByte(0) != 64 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClVeml7700AmbientByte(1) != 156 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClVeml7700WhiteByte(1) != 100 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClVeml7700Sample(6, 7, 0) != -1 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClVeml7700AmbientByte(0) != -1 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");

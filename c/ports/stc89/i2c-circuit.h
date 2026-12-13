@@ -8,6 +8,32 @@
 #define SCL_MASK 0x40
 #define SDA_MASK 0x80
 
+#if defined(CRISP_STC89_SENSOR) && CRISP_STC89_SENSOR == 4
+#ifdef __SDCC_mcs51
+__xdata
+#endif
+unsigned char crisp_stc89_veml_frame[9];
+extern void crisp_stc89_veml_i2c(void);
+
+static int crisp_stc89_i2c_exchange(int address, const unsigned char *output,
+    int write_count, unsigned char *input, int read_count)
+{
+    unsigned char i;
+    if (write_count < 1 || write_count > 3 || read_count < 0 || read_count > 2)
+        return CRISP_I2C_GPIO_INVALID;
+    crisp_stc89_veml_frame[0] = (unsigned char)(address * 2);
+    crisp_stc89_veml_frame[1] = (unsigned char)write_count;
+    crisp_stc89_veml_frame[2] = (unsigned char)read_count;
+    for (i = 0; i < write_count; ++i)
+        crisp_stc89_veml_frame[3 + i] = output[i];
+    crisp_stc89_veml_i2c();
+    if (crisp_stc89_veml_frame[8])
+        return (int)crisp_stc89_veml_frame[8] - 256;
+    for (i = 0; i < read_count; ++i)
+        input[i] = crisp_stc89_veml_frame[6 + i];
+    return 0;
+}
+#else
 static int raise_clock(void)
 {
     unsigned char polls = 200;
@@ -106,6 +132,8 @@ int crisp_stc89_i2c_exchange(int address, const unsigned char *output,
 }
 #endif
 
+#endif
+
 #ifdef CRISP_STC89_PCF8574
 static int byte_read(void *context, int address)
 {
@@ -154,6 +182,9 @@ static int lcd_begin(int address, int backlight)
 }
 #endif
 
+#ifdef CRISP_STC89_SENSOR
+#include "i2c-snapshot.h"
+#else
 int clcircuit(int service, int a, int b, int c, int d)
 {
 #ifdef CRISP_STC89_DS3231
@@ -233,3 +264,4 @@ int clcircuit(int service, int a, int b, int c, int d)
 #endif
     return CRISP_I2C_GPIO_INVALID;
 }
+#endif

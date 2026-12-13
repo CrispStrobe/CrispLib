@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|tcs34725|ina219|mpu6050|veml7700|sgp30]" >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -98,6 +98,20 @@ case "$scenario" in
         i2c_define=-DCRISP_STC89_I2C
         set -- "$port/gpio-circuit.c" "$core/hd44780.c"
         ;;
+    tcs34725|ina219|mpu6050|veml7700|sgp30)
+        programs=$scenario
+        names="$scenario[a-z]+"
+        case "$scenario" in
+            tcs34725) sensor=1; count=6 ;;
+            ina219) sensor=2; count=4 ;;
+            mpu6050) sensor=3; count=9 ;;
+            veml7700) sensor=4; count=4 ;;
+            sgp30) sensor=5; count=3 ;;
+        esac
+        define="-DCRISP_STC89_SENSOR=$sensor"
+        i2c_define=-DCRISP_STC89_I2C
+        set -- "$port/gpio-circuit.c"
+        ;;
     *) echo "Unknown STC89 example: $scenario" >&2; exit 2 ;;
 esac
 
@@ -127,6 +141,21 @@ for source do
     native_objs="$native_objs ${name%.c}.o"
     sdcc_objs="$sdcc_objs ${name%.c}.rel"
 done
+
+if [ "$scenario" = veml7700 ]; then
+    # Feed the same instructions to both assemblers with their own directives.
+    host_cc=${CC:-cc}
+    if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
+        "$host_cc" -E -P -x assembler-with-cpp -DCRISP_VEML_ACK "$port/veml7700-i2c.S" -o veml7700-i2c.s
+        "${ACK:-$ACKDIR/bin/ack}" -mstc89 -c veml7700-i2c.s
+        native_objs="$native_objs veml7700-i2c.o"
+    fi
+    if [ -n "${CRISPBASIC:-}${COWGOL_SOURCE:-}${LOGOC:-}" ]; then
+        "$host_cc" -E -P -x assembler-with-cpp "$port/veml7700-i2c.S" -o veml7700-i2c.asm
+        "${SDAS8051:-sdas8051}" -lo veml7700-i2c.asm
+        sdcc_objs="$sdcc_objs veml7700-i2c.rel"
+    fi
+fi
 
 if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
     ack="${ACK:-$ACKDIR/bin/ack}"
@@ -238,10 +267,10 @@ if [ -n "${LOGOC:-}" ]; then
             /^end$/ { keep=0 }
             END { if (count != expected || keep) exit 1 }
         ' "$lib/bindings/circuit/peripherals.lgo" > program.lgo
-        if [ "$scenario" = at24c02 ]; then
+        if [ -n "$i2c_define" ]; then
             # The compact 8051 Logo target only accepts scalar call operands.
             awk '
-                /^  output / {
+                /^  output / && /[(]:scl [*] 128 [+] :sda[)]/ {
                     print "  if notequalp :scl 6 [output -1]"
                     print "  if notequalp :sda 7 [output -1]"
                     sub(/[(]:scl [*] 128 [+] :sda[)]/, "775")

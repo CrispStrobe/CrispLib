@@ -231,6 +231,28 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "STC89C52RC"
+      ],
+      "devices": [
+        "tcs34725",
+        "ina219",
+        "mpu6050",
+        "veml7700",
+        "sgp30"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stc89-sensor-snapshots.md",
+      "scope": "Dedicated STC89C52RC fixture per sensor with level translation and two cold boots per image. Covers address NACK, device ID, readiness, CRC, and VEML7700 bus timing."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "Z80/CP/M with port latch"
       ],
       "devices": [

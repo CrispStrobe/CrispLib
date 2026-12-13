@@ -108,6 +108,10 @@ The [STC89 I²C guide](docs/stc89-i2c-peripherals.md) covers native
 PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 firmware in all
 five languages. Each device has its own fixture and fits in 8 KiB.
 
+The [STC89 sensor guide](docs/stc89-sensor-snapshots.md) covers native
+TCS34725, INA219, MPU6050, VEML7700, and SGP30 firmware. Each sensor
+has a Circuit gallery example in all five languages.
+
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
 W65C22 boards in all five languages. Search for **Z80 L293D motor
 control** or **65C02 L293D motor control** in Brickwright

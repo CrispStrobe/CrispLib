@@ -8,13 +8,13 @@ A byte lookup reads the last sample without issuing another transfer.
 
 ## Choose a sensor
 
-| Kind | Address | Fields in order | Setup and measurement |
+| Device API | Address | Fields in order | Setup and measurement |
 | --- | --- | --- | --- |
-| 1 · TCS34725 | `0x29` | Clear, red, green, blue counts | Verify ID `0x44`. Configure 1× gain and 153.6 ms integration, then wait for the first conversion. Check AVALID and read all four channels in one burst. |
-| 2 · INA219 | `0x40`–`0x4F` | Signed shunt voltage code, unsigned bus-voltage register | Check that the configuration register responds. The driver uses the sensor’s acquisition settings as configured by the caller or at power-on. It reads shunt and bus registers separately. |
-| 3 · MPU6050 | `0x68` or `0x69` | Signed acceleration X/Y/Z, temperature, and gyro X/Y/Z codes | Verify WHO_AM_I `0x68`, wake the sensor, and set ±2 g and ±250 °/s. A single 14-byte burst captures all seven fields. |
-| 4 · VEML7700 | `0x10` | ALS and white counts | Set 1× gain, 100 ms integration, and continuous measurement. Wait 110 ms before reading the two channels. |
-| 5 · SGP30 | `0x58` | Raw H₂ and ethanol signals | Call the read operation directly. It sends `0x2050`, waits 25 ms, and checks both CRC-8 bytes before publishing either word. |
+| [TCS34725](circuit-api/tcs34725.md) | `0x29` | Clear, red, green, blue counts | Verify ID `0x44`. Configure 1× gain and 153.6 ms integration, then wait for the first conversion. Check AVALID and read all four channels in one burst. |
+| [INA219](circuit-api/ina219.md) | `0x40`–`0x4F` | Signed shunt voltage code, unsigned bus-voltage register | Check that the configuration register responds. The driver uses the sensor’s acquisition settings as configured by the caller or at power-on. It reads shunt and bus registers separately. |
+| [MPU6050](circuit-api/mpu6050.md) | `0x68` or `0x69` | Signed acceleration X/Y/Z, temperature, and gyro X/Y/Z codes | Verify WHO_AM_I `0x68`, wake the sensor, and set ±2 g and ±250 °/s. A single 14-byte burst captures all seven fields. |
+| [VEML7700](circuit-api/veml7700.md) | `0x10` | ALS and white counts | Set 1× gain, 100 ms integration, and continuous measurement. Wait 110 ms before reading the two channels. |
+| [SGP30](circuit-api/sgp30.md) | `0x58` | Raw H₂ and ethanol signals | Call the read operation directly. It sends `0x2050`, waits 25 ms, and checks both CRC-8 bytes before publishing either word. |
 
 INA219 shunt codes use 10 µV per count. Bus voltage is
 `(busWord div 8) × 4 mV`. Bit 1 is CNVR and bit 0 is OVF.
@@ -31,13 +31,14 @@ datasheet describes a separate compensated air-quality measurement.
 
 ## Calls and return values
 
-| C routine | Compact service and arguments | Contract |
-| --- | --- | --- |
-| `crisp_sensor_init(bus, kind, address)` | 36 with `packedPins,address,kind,0` | Configure or probe kinds 1–4. Returns 0 on success. |
-| `crisp_sensor_read(bus, kind, address, &sample)` | 37 with `packedPins,address,kind,0` | Acquire one sample. Returns 0 and fills the words and count. A failed acquisition clears the count. The compact interface also clears its cache at initialization. |
-| `crisp_sensor_byte(&sample, field, byte)` | 38 with `field,byte,0,0` | Return 0–255. Field indices start at zero. Byte 0 is low and byte 1 is high, regardless of wire order. |
+Use the named functions in the device references above. Each sensor
+has a sample call and one byte reader per channel. Configure the sensor
+with its begin call where provided, then take a sample and check its
+return value before reading the channels. Pass byte index 0 for the
+low byte and 1 for the high byte, regardless of wire order.
 
-`packedPins = SCL × 128 + SDA`. Invalid arguments or a missing
+For C integrations, see the [shared driver declarations](../include/crisp/i2c_sensors.h).
+Invalid arguments or a missing
 sample return −1. A mismatched chip ID returns −7, a TCS34725
 conversion that is still pending returns −8, and a bad SGP30 CRC
 returns −9. Other errors come from the I²C transport, including
@@ -58,13 +59,16 @@ common ground. The circuits have only one device at each address.
 The fixture powers the SGP30 module at its modeled breakout input.
 A bare SGP30 requires its datasheet’s 1.8 V supply and I²C levels.
 
-| Consumer | Native Pico program | Calling syntax |
-| --- | --- | --- |
-| ACK EM BASIC | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots-ack.bas) | `CALL clbcircuit(OP%,A%,B%,C%,D%,RESULT%)` with integer variables. |
-| CrispBASIC | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots.bas) | `FNclcircuit(service,a,b,c,d)` in firmware. In the editor, use `FNclsensorinit(pins%,address%,kind%)`, `FNclsensorread(pins%,address%,kind%)`, and `FNclsensorbyte(field%,byte%)`. |
-| CrispLogo | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots.lgo) | `(clcircuit service a b c d)`. |
-| Cowgol | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots.cow) | Include `circuit.coh` and call `ClCircuit(service,a,b,c,d)`. |
-| ACK Pascal | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots.p) | Declare and call the external integer function `clcircuit(service,a,b,c,d)`. |
+| Consumer | Native Pico replay program |
+| --- | --- |
+| ACK EM BASIC | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots-ack.bas) |
+| CrispBASIC | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots.bas) |
+| CrispLogo | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots.lgo) |
+| Cowgol | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots.cow) |
+| ACK Pascal | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots.p) |
+
+The Pico replay programs exercise the transport ABI. For application
+source, use the named calls and the examples on each device page.
 
 The simulated stimuli come from the component parameters. The INA219
 model supplies its shunt and bus registers from the fixture’s current,
@@ -87,6 +91,11 @@ node scripts/verify-crisplib-sensor-firmware.mjs /path/to/firmware.uf2
 [CrispBASIC binding](../bindings/basic/i2c-sensors.bas) ·
 [Uno fixture](https://github.com/CrispStrobe/brickwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-sensor-snapshots-bench.json) ·
 [Pico fixture](https://github.com/CrispStrobe/brickwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-pico-sensor-snapshots-bench.json)
+
+## Native STC89 sensor firmware
+
+Use the [STC89 wiring, named API, sources, and replay guide](stc89-sensor-snapshots.md)
+for individual Circuit examples in all five languages.
 
 ## Native W65C22 sensor ROMs
 
