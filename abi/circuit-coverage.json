@@ -97,6 +97,29 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment",
+        "keypad-4x4",
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../atmega328p-gpio-peripherals.md",
+      "scope": "Compiled 16 MHz ATmega328P firmware. Verified input order, LED current, live keypad and temperature variation, and unchanged gallery defaults."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "Raspberry Pi Pico (RP2040)"
       ],
       "devices": [

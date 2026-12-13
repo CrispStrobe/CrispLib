@@ -51,6 +51,7 @@ static int crisp_shift595(int data, int clk, int latch, int octet)
 
 static int crisp_shift165(int data, int clk, int load)
 {
+    unsigned char samples[8];
     int status, index, bit, octet = 0;
 
     if (!gadget_distinct(data, clk, load)) return -1;
@@ -61,13 +62,16 @@ static int crisp_shift165(int data, int clk, int load)
     for (index = 0; index < 8 && !status; ++index) {
         bit = gadget_read(data);
         if (bit < 0) return bit;
-        octet = octet * 2 + bit;
+        samples[index] = (unsigned char)bit;
         if (index != 7) {
             status = gadget_write(clk, 1);
             if (!status) status = gadget_write(clk, 0);
         }
     }
-    return status ? status : octet;
+    if (status) return status;
+    for (index = 0; index < 8; ++index)
+        octet = octet * 2 + samples[index];
+    return octet;
 }
 
 static int crisp_segment595(int data, int clk, int latch, int digit)
@@ -81,9 +85,28 @@ static int crisp_segment595(int data, int clk, int latch, int digit)
     return digit < 0 || digit > 16 ? -1 : crisp_shift595(data, clk, latch, glyphs[digit]);
 }
 
+static int gadget_scan_row(int pin, int columns)
+{
+    unsigned char samples[4];
+    int col, reading, released, status = gadget_output_low(pin), mask = 0;
+
+    for (col = 0; col < 4 && !status; ++col) {
+        reading = gadget_read(columns + col);
+        if (reading < 0) status = reading;
+        else samples[col] = (unsigned char)reading;
+    }
+    released = gadget_mode(pin, 0);
+    if (status) return status;
+    if (released) return released;
+    for (col = 0; col < 4; ++col)
+        if (!samples[col]) mask |= 1 << col;
+    return mask;
+}
+
 static int crisp_keypad4(int rows, int columns)
 {
-    int row, col, status, released, value, key = 0;
+    unsigned char closed[4];
+    int row, col, status, key = 0;
 
     if (rows < 0 || columns < 0 || rows > 124 || columns > 124 ||
         (rows <= columns + 3 && columns <= rows + 3)) return -1;
@@ -96,17 +119,16 @@ static int crisp_keypad4(int rows, int columns)
         if (status) return status;
     }
     for (row = 0; row < 4; ++row) {
-        status = gadget_output_low(rows + row);
-        for (col = 0; col < 4 && !status; ++col) {
-            value = gadget_read(columns + col);
-            if (value < 0) status = value;
-            else if (!value) {
-                if (key) status = -2;
-                else key = row * 4 + col + 1;
-            }
+        status = gadget_scan_row(rows + row, columns);
+        if (status < 0) return status;
+        closed[row] = (unsigned char)status;
+    }
+    for (row = 0; row < 4; ++row) {
+        for (col = 0; col < 4; ++col) {
+            if (!(closed[row] & (1 << col))) continue;
+            if (key) return -2;
+            key = row * 4 + col + 1;
         }
-        released = gadget_mode(rows + row, 0);
-        if (status || released) return status ? status : released;
     }
     return key;
 }
@@ -114,10 +136,33 @@ static int crisp_keypad4(int rows, int columns)
 static int crisp_tmp36_mv(int channel, int ref_mv)
 {
     int code;
+    unsigned high_code, low_code, high_ref, low_ref, fraction;
 
     if (channel < 0 || channel > 7 || ref_mv < 1 || ref_mv > 5500) return -1;
     code = clcircuit(CL_CIRCUIT_ADC_READ, channel, 1, 0, 0);
-    return code < 0 ? code : (int)((code * (long)ref_mv + 512L) / 1024L);
+    if (code < 0) return code;
+
+    /* Split the rounded product in base 32 so all terms fit in 16 bits. */
+    high_code = (unsigned)code >> 5;
+    low_code = code & 31;
+    high_ref = (unsigned)ref_mv >> 5;
+    low_ref = ref_mv & 31;
+    fraction = high_code * low_ref + low_code * high_ref +
+        ((low_code * low_ref + 512U) >> 5);
+    return (int)(high_code * high_ref + (fraction >> 5));
+}
+
+/* Called only for the peripheral services. Unused operands must be zero. */
+static int crisp_gpio_peripheral_service(int service, int a, int b, int c, int d)
+{
+    switch (service) {
+    case CL_CIRCUIT_SHIFT595: return crisp_shift595(a, b, c, d);
+    case CL_CIRCUIT_SHIFT165: return d ? -1 : crisp_shift165(a, b, c);
+    case CL_CIRCUIT_SEGMENT595: return crisp_segment595(a, b, c, d);
+    case CL_CIRCUIT_KEYPAD4: return c || d ? -1 : crisp_keypad4(a, b);
+    case CL_CIRCUIT_TMP36_MV: return c || d ? -1 : crisp_tmp36_mv(a, b);
+    default: return -1;
+    }
 }
 
 #endif

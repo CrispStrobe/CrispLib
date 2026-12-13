@@ -3,6 +3,14 @@
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
 #include <crisp/l293d_circuit.h>
+#ifdef CRISP_AVR_GPIO_PERIPHERALS
+#include <crisp/circuit_gadgets.h>
+/* Timer 1 advances every four microseconds on the GPIO profile. */
+#define CRISP_AVR_SPI_TICKS 2U
+#include "spi-pins.h"
+
+static struct crisp_spi_bus spi;
+#endif
 
 #if F_CPU != 16000000UL
 #error The ATmega328P GPIO provider requires a 16 MHz clock
@@ -19,6 +27,10 @@ static int gpio_pin(int pin, struct gpio_pin *gpio)
 {
     if (pin < 2 || pin > 19)
         return 0;
+#ifdef CRISP_AVR_GPIO_PERIPHERALS
+    if (spi.transfer && (pin == SPI_CLOCK || pin == SPI_MOSI || pin == 9 || pin == 12))
+        return 0;
+#endif
     if (pin <= 7) {
         gpio->direction = &DDRD;
         gpio->output = &PORTD;
@@ -46,6 +58,9 @@ int crisp_atmega328p_circuit_init(void)
     TCCR1A = 0;
     TCNT1 = 0;
     TCCR1B = _BV(CS11) | _BV(CS10);
+#ifdef CRISP_AVR_GPIO_PERIPHERALS
+    spi.transfer = 0;
+#endif
     return 0;
 }
 
@@ -96,14 +111,29 @@ int clcircuit(int service, int a, int b, int c, int d)
 {
     struct gpio_pin gpio;
     switch (service) {
+#ifdef CRISP_AVR_GPIO_PERIPHERALS
+    case CL_CIRCUIT_SHIFT595:
+    case CL_CIRCUIT_SHIFT165:
+    case CL_CIRCUIT_SEGMENT595:
+    case CL_CIRCUIT_KEYPAD4:
+    case CL_CIRCUIT_TMP36_MV:
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
+    case CL_CIRCUIT_SPI_PINS:
+        if (a != SPI_CLOCK || b != SPI_MOSI || c != 9 || d != 12) return -1;
+        if (!spi.transfer)
+            init_spi(_BV(PB1));
+        return bind_spi(&spi, c, d);
+    case CL_CIRCUIT_ADC_READ:
+        return c || d ? -1 : crisp_mcp3008_read(&spi, a, b);
+#endif
     case CL_CIRCUIT_MODE:
-        if (!gpio_pin(a, &gpio) || b < 0 || b > 1 || c || d) return -1;
-        if (b) {
+        if (!gpio_pin(a, &gpio) || b < 0 || b > 2 || c || d) return -1;
+        if (b == 1) {
             drive(&gpio, 0);
             *gpio.direction |= gpio.mask;
         } else {
             *gpio.direction &= (unsigned char)~gpio.mask;
-            drive(&gpio, 0);
+            drive(&gpio, b == 2);
         }
         return 0;
     case CL_CIRCUIT_WRITE:

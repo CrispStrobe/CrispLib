@@ -31,7 +31,9 @@ difference from the nominal 750 mV. Change **Bench temperature** to see
 the output follow the environment when the part has no temperature
 override.
 
-These examples run against the wired Circuit simulator. Native firmware and physical board qualification are pending for these five device APIs.
+The hosted examples use Brickwright's wired Circuit runtime. Uno R3 and
+classic Nano also have native ATmega328P examples in all five languages.
+[Native pin maps, build commands, and replay](atmega328p-gpio-peripherals.md)
 
 ## Replay
 

@@ -376,7 +376,8 @@ five L293D guide programs also run in the same wired Circuit.
 
 **Native adapter definition of done**
 
-- [ ] Add host-independent GPIO and ADC dispatch to the AVR Uno/Nano, RP2040, STM32, micro:bit V2, STC89 and Z80/CP/M providers. Document where a provider can preserve keypad row high impedance and supply column pull-ups. Give the micro:bit a nonconsecutive pin API or a separate keypad interface.
+- [x] Publish the five Uno and classic Nano firmware examples and verify them on both wired ATmega328P profiles. [Build and replay](docs/atmega328p-gpio-peripherals.md)
+- [ ] Add host-independent GPIO and ADC dispatch to the RP2040, STM32, micro:bit V2, STC89 and Z80/CP/M providers. Document where a provider can preserve keypad row high impedance and supply column pull-ups. Give the micro:bit a nonconsecutive pin API or a separate keypad interface.
 - [ ] For each native platform, publish the wired fixture and five language programs. Verify shift edges, segment current, keypad release, ADC reference, and failure handling on the instruction-level simulator. Record unsupported combinations on the device pages with the condition that prevents them.
 
 ### Application-facing peripheral APIs

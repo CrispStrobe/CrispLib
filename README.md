@@ -89,7 +89,9 @@ It covers named functions in board firmware and
 The [quick-start results](docs/circuit-api/README.md#tested-quick-starts)
 show what each of the 25 device-page programs produces on the wired Uno R3
 simulator in all five languages. The [SH1106 replay](docs/stm32-sh1106.md#build-and-verification)
-covers native STM32F030 and STM32G030 firmware. See the [platform coverage
+covers native STM32F030 and STM32G030 firmware. The [native Uno and Nano
+guide](docs/atmega328p-gpio-peripherals.md) covers the shift registers,
+seven-segment digit, keypad, and TMP36 in all five languages. See the [platform coverage
 guide](docs/circuit-platforms.md) for the other qualified combinations.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02

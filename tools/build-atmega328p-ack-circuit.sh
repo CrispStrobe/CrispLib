@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-peripherals OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -24,6 +24,12 @@ out_dir=$2
 core=$lib/c/core
 port=$lib/c/ports/atmega328p
 case "$scenario" in
+    gpio-peripherals)
+        names='shift595write|shift165read|segment595(digit|clear)|keypad4scan|adcselect|tmp36millivolts|delayms'
+        count=8
+        define=-DCRISP_AVR_GPIO_PERIPHERALS
+        set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$core/spi_peripherals.c"
+        ;;
     spi-sensors)
         names='matrix(select|begin|test|row)|adc(select|readsingle|readdifferential)|light(begin|sample|lowbyte|highbyte)|angle(raw|filtered|magnetstatus|gain|magnitude)|oledpage(begin|write)'
         count=18
@@ -94,12 +100,27 @@ for unit in console-probe-runtime probe-begin probe-end probe-pascal-entry; do
     "$assembler" -u -o "$unit.o" "$platform/$unit.s"
 done
 case "$scenario" in
-    spi-sensors)
+    spi-sensors|gpio-peripherals)
         cp "$platform/boot.s" boot.s
         # Keep the ACK pilot's startup and UART receipt for SPI.
         sed -e 's/motorok/busok/g' -e 's/motorerror/buserror/g' -e 's/MOTOR/BUS/g' \
             "$platform/l293d-probe-runtime.s" > fixture-runtime.s
-        set -- spi-sensor-circuit.c.o i2c_gpio.c.o spi_peripherals.c.o circuit_devices.c.o
+        if [ "$scenario" = gpio-peripherals ]; then
+            cat >> fixture-runtime.s <<'ASM'
+.define liveok
+.sect .text
+liveok:
+    ldi r30, lo8(live_text)
+    ldi r31, hi8(live_text)
+    jmp report
+.sect .rom
+live_text:
+    .asciz "LIVE OK\n"
+ASM
+            set -- gpio-circuit.c.o gpio.c.o l293d_circuit.c.o spi_peripherals.c.o
+        else
+            set -- spi-sensor-circuit.c.o i2c_gpio.c.o spi_peripherals.c.o circuit_devices.c.o
+        fi
         ;;
     i2c-peripherals)
         # Interpose on console output so Logo and ACK BASIC share LCD capture.

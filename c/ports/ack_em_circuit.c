@@ -229,11 +229,12 @@ int clcircuit(int service, int a, int b, int c, int d)
     extended.exchange = i2c_exchange;
     extended.delay_ms = i2c_delay;
     switch (service) {
-    case CL_CIRCUIT_SHIFT595: return crisp_shift595(a, b, c, d);
-    case CL_CIRCUIT_SHIFT165: return d ? INVALID : crisp_shift165(a, b, c);
-    case CL_CIRCUIT_SEGMENT595: return crisp_segment595(a, b, c, d);
-    case CL_CIRCUIT_KEYPAD4: return c || d ? INVALID : crisp_keypad4(a, b);
-    case CL_CIRCUIT_TMP36_MV: return c || d ? INVALID : crisp_tmp36_mv(a, b);
+    case CL_CIRCUIT_SHIFT595:
+    case CL_CIRCUIT_SHIFT165:
+    case CL_CIRCUIT_SEGMENT595:
+    case CL_CIRCUIT_KEYPAD4:
+    case CL_CIRCUIT_TMP36_MV:
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
     case CL_CIRCUIT_MODE: return c || d ? INVALID : request(WIRE_MODE, a, b, 0, 0);
     case CL_CIRCUIT_WRITE: return c || d ? INVALID : write_pin(a, b);
     case CL_CIRCUIT_READ: return b || c || d ? INVALID : request(WIRE_READ, a, 0, 0, 0);
