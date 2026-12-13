@@ -14,19 +14,19 @@ python3 tools/check-catalog.py
 python3 tests/catalog/test-coverage.py
 ```
 
-## Work already in review
+## Merged work and remaining qualification
 
-| Continue the existing work | Next action |
+| Merged work | Next action |
 | --- | --- |
-| [Five-module PR #12](https://github.com/CrispStrobe/CrispLib/pull/12): CRC-8, Gregorian month length, GCD, hex encoder and population count, folded from #12, #17, #18, #20 and #21 | Rebuild the Brickwright worker once from this revision and fold the matching Brickwright and frontend PRs onto it. Rerun CI on the revisions that will merge. |
+| [Five-module PR #12](https://github.com/CrispStrobe/CrispLib/pull/12) merged CRC-8, Gregorian month length, GCD, hex encoder, and population count. The superseded PRs #17, #18, #20 and #21 are closed. | Check the installed Brickwright worker against the merged provider and reuse any matching qualification receipts before scheduling a rebuild. |
 | [Base64 decoder pin repair #19](https://github.com/CrispStrobe/CrispLib/pull/19), [ceiling division #25](https://github.com/CrispStrobe/CrispLib/pull/25) and [packed BCD #27](https://github.com/CrispStrobe/CrispLib/pull/27) | Merged into `main`. Retain the immutable installed-worker replays for the individual frontends. The combined 18-module worker replay passed in both offline consoles. |
 
 ## Next deliverables
 
 | Task | Finish when |
 | --- | --- |
-| **Package the hex codecs offline** (CLIB02/03/13/15). After the encoder in #12 lands, package both C providers, headers, Pascal sources, descriptors and notices. | Two clean builds produce identical contents. From a relocated unpacked SDK, C and Pascal each encode two bytes and decode them back. Removing a provider or changing a file yields a diagnostic naming the affected input. |
-| **Measure adapter workspace** (CLIB05/08/16). Start with the INI binding on EM22 and CP/M-80. After GCD in #12 lands, measure GCD and its division helper on zero and a longest remainder chain. | Record stack high-water marks for the baseline, direct C caller and language adapter separately. Report static workspace, exact capacity and the first rejected input. [Existing stack probes](tools/measure-ini-stack.py) |
+| **Package the hex codecs offline** (CLIB02/03/13/15). Package both C providers, headers, Pascal sources, descriptors and notices. | Two clean builds produce identical contents. From a relocated unpacked SDK, C and Pascal each encode two bytes and decode them back. Removing a provider or changing a file yields a diagnostic naming the affected input. |
+| **Measure adapter workspace** (CLIB05/08/16). Start with the INI binding on EM22 and CP/M-80. Measure GCD and its division helper on zero and a longest remainder chain. | Record stack high-water marks for the baseline, direct C caller and language adapter separately. Report static workspace, exact capacity and the first rejected input. [Existing stack probes](tools/measure-ini-stack.py) |
 | **Verify signed comparison on 8080** (CLIB04/12). Run the [sort reproducer](docs/sort-ack-cowgol.md#executed-coverage) in ACK with −32768 and 32767 in both orders. | Branches and stored Boolean results agree on the 8080 runner. Rerun the CrispLib sort and search fixtures before retiring the sign guard. |
 | **Finish Gregorian date validation** (CLIB02/03/05). Continue #24, do not implement a duplicate. | All nine callers agree on month ends, leap-century boundaries and invalid year, month and day values. |
 
@@ -152,7 +152,8 @@ and additional micro:bit revisions get their own qualification.
 
 - [x] Publish the supported revision, clock, pin map, simulated wiring, and firmware recipes. [Native micro:bit V2 wiring and builds](docs/microbit-v2-circuit.md)
 - [x] Boot native images from all five consumers in the wired replay. Verify button readback and debounce, LED current, L293D forward, reverse, coast and brake, enable ordering, and release after reset under load.
-- [ ] The installed Circuit gallery runs the same images and publishes the evidence on the GPIO and L293D device pages. Record any unavailable consumer route and keep its work open until its firmware replay passes.
+- [x] Run all ten native GPIO and L293D cards in the installed local Circuit gallery with schematic previews, named firmware and simulated output. [Button, LED and motor replay](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay)
+- [ ] Verify those cards on the published Brickwright site.
 
 #### Qualify the five I²C sensors on micro:bit V2
 

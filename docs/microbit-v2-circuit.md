@@ -69,4 +69,9 @@ node examples/circuit/microbit-v2/replay.mjs \
 ```
 
 The new native images are qualified in the wired simulator replay. The
-Brickwright gallery rollout is tracked in the [peripheral roadmap](../PLAN.md#qualify-native-microbit-gpio-and-motor-control).
+In **Circuit → Examples**, search for **CrispLib micro:bit V2 button and LED**
+or **CrispLib micro:bit V2 L293D motor control**, choose a language, and
+switch to **Sim mode**. All ten cards loaded their schematics and passed
+the button, LED, or motor checks in local Chromium with LabWired `71be0f25`.
+[Gallery replay and checks](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay) ·
+[Hosted rollout](../PLAN.md#qualify-native-microbit-gpio-and-motor-control)
