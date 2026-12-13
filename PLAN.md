@@ -212,7 +212,7 @@ Choose an edge-pin map for SPI mode 0 and independent chip selects.
 - [x] Pin the SDA recovery fix after its [supplier CI](https://github.com/CrispStrobe/bw-board/actions/runs/49034505654) passes.
 - [x] Open and run five Circuit cards with schematic previews in Chromium. Link the device pages to the firmware and simulator evidence.
 - [x] Pass the initial supplier checks and merge the five cards into Brickwright main.
-- [ ] Publish and replay the cards in the hosted Circuit gallery.
+- [ ] Verify the remaining hosted gates before spending another full CI run. The [combined build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263) exposed Controller fullscreen, ESP32 engine-identity and other unit failures. Re-run the affected checks against the current app and the exact installed engine, then verify the five cards on the published site after a single combined build.
 
 [Wiring, APIs, build and replay](docs/microbit-v2-spi-sensors.md)
 

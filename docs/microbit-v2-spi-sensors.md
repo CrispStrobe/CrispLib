@@ -83,6 +83,7 @@ In Brickwright builds containing the gallery, search **Circuit →
 Examples** for **CrispLib micro:bit V2 SPI and I²C peripherals**. After
 selecting a language, switch to **Sim mode** and open the Controller
 serial console. The gallery is on Brickwright GitHub `main`. The
-SDA recovery fix is pinned there following successful supplier checks. Hosted publication is pending.
-[Brickwright gallery verification](https://github.com/CrispStrobe/brickwright/blob/179cd62d/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-spi-and-i²c-peripherals) ·
+SDA recovery fix is pinned there following successful supplier checks. Hosted publication is pending after the combined build failed its release checks.
+[Brickwright gallery verification](https://github.com/CrispStrobe/brickwright/blob/15352de4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-spi-and-i²c-peripherals) ·
+[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263) ·
 [SDA recovery supplier CI](https://github.com/CrispStrobe/bw-board/actions/runs/49034505654)
