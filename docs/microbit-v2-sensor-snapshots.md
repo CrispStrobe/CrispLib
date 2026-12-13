@@ -76,6 +76,9 @@ In a build that includes the gallery cards, search for **CrispLib
 micro:bit V2 I²C sensor snapshots** under **Circuit → Examples**.
 Switch to **Sim**, reveal the right pane if it is hidden, and select
 **Controller**. The serial console shows `SENSOR OK` when the readings
-match the example circuit. Chromium verified all five cards with the
-published engine. [Deterministic LabWired release](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-8a051879) ·
+match the example circuit. All five cards passed in local Chromium with
+LabWired `2edfa4d6`, using the qualified Brickwright `94f2dc3c` GUI bundle,
+bw-board `8318abe9`, and bw-circuit-ui `cc1ff08`. The replay checked the
+serial message, both released I²C lines, and the complete SGP30 read.
+[Original LabWired release](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-8a051879) ·
 [bw-board release evidence](https://github.com/CrispStrobe/bw-board/actions/runs/49015803146)

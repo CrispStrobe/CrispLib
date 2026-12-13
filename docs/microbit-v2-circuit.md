@@ -68,10 +68,12 @@ node examples/circuit/microbit-v2/replay.mjs \
   /path/to/bw-board /path/to/labwired_wasm.js /tmp/microbit-circuit/crispbasic
 ```
 
-The new native images are qualified in the wired simulator replay. The
 In **Circuit → Examples**, search for **CrispLib micro:bit V2 button and LED**
 or **CrispLib micro:bit V2 L293D motor control**, choose a language, and
-switch to **Sim mode**. All ten cards loaded their schematics and passed
-the button, LED, or motor checks in local Chromium with LabWired `71be0f25`.
+switch to **Sim mode**. All ten cards opened their schematics and passed
+the button, LED, or motor checks in local Chromium with LabWired `2edfa4d6`,
+using the qualified Brickwright `94f2dc3c` GUI bundle, bw-board `8318abe9`,
+and bw-circuit-ui `cc1ff08`. The motor replay checked forward, reverse,
+brake, coast, and enable-pin release after leaving Sim mode.
 [Gallery replay and checks](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay) ·
 [Hosted rollout](../PLAN.md#qualify-native-microbit-gpio-and-motor-control)
