@@ -1,0 +1,15 @@
+; SPDX-License-Identifier: MIT
+; Sgp30 snapshot
+to peripheral
+  localmake "status (clsgp30sample 5 4 88)
+  if equalp :status -9 [print "SENSOR-CRC stop]
+  if notequalp :status 0 [print "SENSOR-ERROR stop]
+  if notequalp (clsgp30hydrogenbyte 0) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clsgp30hydrogenbyte 1) 38 [print "SENSOR-ERROR stop]
+  if notequalp (clsgp30ethanolbyte 1) 26 [print "SENSOR-ERROR stop]
+  if notequalp (clsgp30sample 5 4 0) -1 [print "SENSOR-ERROR stop]
+  if notequalp (clsgp30hydrogenbyte 0) -1 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral

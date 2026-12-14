@@ -442,6 +442,7 @@ device combinations before advertising their native support.
 - [x] Add the Pico 2 Code Editor ZIP profile. Edit each of the five CrispBASIC examples, build its RP2350 ELF and UF2 from the ZIP, and replay the imported result against the saved Circuit wiring.
 - [x] Add the level-shifted 5 V I²C fixture, mixed SPI/I²C fixture, and five I²C sensor snapshots to the Pico 2 chooser. Verify open-drain retries, SPI signal timing, full outputs, fault responses, and edited CrispBASIC ZIPs across those devices.
 - [x] Add individual PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 cards for Pico and Pico 2. Qualify 50 firmware routes using named APIs, ten edited CrispBASIC exports, and the same wired fixtures for cold boots, held lines, and disconnected devices. [Pico device cards and replay](docs/pico-i2c-device-cards.md)
+- [x] Add individual TCS34725, INA219, MPU6050, VEML7700, and SGP30 cards for Pico and Pico 2. Require 50 firmware routes, 200 wired runs including sensor fault cases, and ten edited CrispBASIC ZIP exports. [Pico sensor cards and replay](docs/pico-i2c-sensor-cards.md)
 - [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
 
 ### Firmware adapters and physical qualification

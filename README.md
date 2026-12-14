@@ -149,6 +149,9 @@ Each card uses its named library API in all five languages and has a matching
 CrispBASIC firmware ZIP recipe. [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c)
 [Pico device cards, source, and replay commands](docs/pico-i2c-device-cards.md)
 
+TCS34725, INA219, MPU6050, VEML7700, and SGP30 also have individual
+Pico and Pico 2 cards in all five languages. [Pico sensor wiring, source, and replay commands](docs/pico-i2c-sensor-cards.md)
+
 The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
 and classic Nano in all five languages.
 [AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)

@@ -1739,6 +1739,101 @@
       ],
       "evidence": "../pico-i2c-device-cards.md",
       "scope": "Dedicated level-shifted fixture. Write and read byte 91 at offset 7. Check the EEPROM write-cycle delay, repeated START, and NACK at 0x51."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "tcs34725"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c-sensor-cards.md",
+      "scope": "Read the four color channels after integration. Check the chip ID and a not-ready reply."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "ina219"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c-sensor-cards.md",
+      "scope": "Read the signed shunt code and the 4 mV-step bus-voltage register."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "mpu6050"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c-sensor-cards.md",
+      "scope": "Read acceleration, temperature and gyro in one burst. Check the chip ID."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "veml7700"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c-sensor-cards.md",
+      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 \u00b5s."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "sgp30"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c-sensor-cards.md",
+      "scope": "Read raw hydrogen and ethanol signals after the measurement delay. Check both CRC bytes with independent corruptions."
     }
   ]
 }

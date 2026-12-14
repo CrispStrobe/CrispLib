@@ -53,7 +53,14 @@ void clreport(int status)
 #elif defined(CRISP_ACK_SPI_SENSORS) || defined(CRISP_ACK_BUS)
     const char *line = status ? "BUS ERROR\n" : "BUS OK\n";
 #elif defined(CRISP_ACK_SENSOR_SNAPSHOTS)
-    const char *line = status ? "SENSOR ERROR\n" : "SENSOR OK\n";
+    const char *line;
+    switch (status) {
+    case 0: line = "SENSOR OK\n"; break;
+    case -7: line = "SENSOR ID\n"; break;
+    case -8: line = "SENSOR READY\n"; break;
+    case -9: line = "SENSOR CRC\n"; break;
+    default: line = "SENSOR ERROR\n"; break;
+    }
 #elif defined(CRISP_ACK_GPIO_MOTOR)
     const char *line = status ? "GPIO ERROR\n" : "GPIO OK\n";
 #elif defined(CRISP_ACK_SERVO)

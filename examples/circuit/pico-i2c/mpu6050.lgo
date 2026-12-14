@@ -1,0 +1,18 @@
+; SPDX-License-Identifier: MIT
+; Mpu6050 snapshot
+to peripheral
+  localmake "status (clmpu6050begin 5 4 104)
+  if equalp :status -7 [print "SENSOR-ID stop]
+  if notequalp :status 0 [print "SENSOR-ERROR stop]
+  localmake "status (clmpu6050sample 5 4 104)
+  if equalp :status -7 [print "SENSOR-ID stop]
+  if notequalp :status 0 [print "SENSOR-ERROR stop]
+  if notequalp (clmpu6050accelxbyte 1) 16 [print "SENSOR-ERROR stop]
+  if notequalp (clmpu6050accelybyte 1) 224 [print "SENSOR-ERROR stop]
+  if notequalp (clmpu6050gyroybyte 1) 25 [print "SENSOR-ERROR stop]
+  if notequalp (clmpu6050sample 5 4 0) -1 [print "SENSOR-ERROR stop]
+  if notequalp (clmpu6050accelxbyte 0) -1 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral
