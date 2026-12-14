@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -26,6 +26,7 @@ scenario=${2:-gpio-motor}
 i2c_define=
 i2c_device=
 transfer=
+transfer_flags=
 console_define=
 core=$lib/c/core
 port=$lib/c/ports/stc89
@@ -110,6 +111,25 @@ case "$scenario" in
         transfer=i2c-transfer
         console_define=-DCRISP_STC89_LCD20_CONSOLE
         set -- "$port/gpio-circuit.c" "$core/hd44780.c"
+        ;;
+    bmp280)
+        programs=$scenario
+        names='bmp280(begin|sample|temperaturecode|pressure)'
+        count=4
+        define=-DCRISP_STC89_BMP280
+        i2c_define=-DCRISP_STC89_I2C
+        i2c_device="-DCRISP_STC89_FAST_I2C -DCRISP_BMP280_DECODER_ONLY -DCRISP_BMP280_FIXED32 -DCRISP_BMP280_COMPENSATION_EXPORT"
+        transfer=i2c-transfer
+        transfer_flags=$define
+        set -- "$port/gpio-circuit.c" "$core/circuit_devices.c"
+        ;;
+    servo)
+        programs=$scenario
+        names='servopulse'
+        count=1
+        define=-DCRISP_STC89_SERVO
+        transfer=servo-transfer
+        set -- "$port/gpio-circuit.c"
         ;;
     tcs34725|ina219|mpu6050|veml7700|sgp30)
         programs=$scenario
@@ -215,12 +235,12 @@ if [ -n "$transfer" ]; then
     # Feed the same instructions to both assemblers with their own directives.
     host_cc=${CC:-cc}
     if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
-        "$host_cc" -E -P -x assembler-with-cpp -DCRISP_STC89_ASM_ACK "$port/$transfer.S" -o "$transfer.s"
+        "$host_cc" -E -P -x assembler-with-cpp -DCRISP_STC89_ASM_ACK $transfer_flags "$port/$transfer.S" -o "$transfer.s"
         "${ACK:-$ACKDIR/bin/ack}" -mstc89 -c "$transfer.s"
         native_objs="$native_objs $transfer.o"
     fi
     if [ -n "${CRISPBASIC:-}${COWGOL_SOURCE:-}${LOGOC:-}" ]; then
-        "$host_cc" -E -P -x assembler-with-cpp "$port/$transfer.S" -o "$transfer.asm"
+        "$host_cc" -E -P -x assembler-with-cpp $transfer_flags "$port/$transfer.S" -o "$transfer.asm"
         "${SDAS8051:-sdas8051}" -lo "$transfer.asm"
         sdcc_objs="$sdcc_objs $transfer.rel"
     fi
@@ -235,28 +255,35 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
         native_objs="$native_objs oled-font.o"
         ack_font=-DCRISP_STC89_ACK_FLASH_FONT
     fi
+    ack_bindings="circuit_api.c circuit_basic.c"
+    if [ "$scenario" = bmp280 ]; then ack_bindings=; fi
     "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device ${ack_font:+"$ack_font"} \
-        -c "$@" circuit_api.c circuit_basic.c
-    # Capture literal BASIC PRINT output before sending it over I2C.
-    # The polled BASIC startup can use the interrupt stack reserve. Keep
-    # at least 64 bytes above static XRAM for the heap guard and EM stack.
-    if [ -n "$console_define" ]; then
-        "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device \
-            $ack_font "$console_define" -DCRISP_STC89_ACK_CAPTURE \
-            -c -o display-provider.o "$port/gpio-circuit.c"
-        "$ack" -mstc89 -c "$example/display-capture-ack.s"
-        python3 - "$ACKDIR/share/ack/stc89/boot.o" <<'BOOT'
+        -c "$@" $ack_bindings
+    if [ -n "$console_define" ] || [ "$scenario" = bmp280 ]; then
+        # These polled programs can use the interrupt stack reserve.
+        # Keep at least 64 bytes above static XRAM for the heap guard and EM stack.
+        python3 - "$ACKDIR/share/ack/stc89/boot.o" "$console_define" <<'BOOT'
 from pathlib import Path
 import sys
 
 boot = Path(sys.argv[1]).read_bytes()
-renames = [(b".putc\0", b".prtc\0"), (b".stacktop\0", b".oldstopx\0")]
+renames = [(b".stacktop\0", b".oldstopx\0")]
+if sys.argv[2]:
+    renames.append((b".putc\0", b".prtc\0"))
 for original, replacement in renames:
     assert len(original) == len(replacement) and boot.count(original) == 1, original
     boot = boot.replace(original, replacement)
-Path("capture-boot.o").write_bytes(boot)
+Path("image-boot.o").write_bytes(boot)
 BOOT
-        sed -e 's|{PLATFORMDIR}/boot.o|capture-boot.o|' -e 's|-m 0xb0|-m 0xc0|' "$ACKDIR/share/ack/descr/stc89" > stc89-capture
+        sed -e 's|{PLATFORMDIR}/boot.o|image-boot.o|' -e 's|-m 0xb0|-m 0xc0|' "$ACKDIR/share/ack/descr/stc89" > stc89-image
+        "$ack" -mstc89 -c "$example/application-stack.s"
+    fi
+    if [ -n "$console_define" ]; then
+        # Capture literal BASIC PRINT output before sending it over I2C.
+        "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device \
+            $ack_font "$console_define" -DCRISP_STC89_ACK_CAPTURE \
+            -c -o display-provider.o "$port/gpio-circuit.c"
+        "$ack" -mstc89 -c "$example/display-capture-ack.s"
         basic_display_objs=
         for obj in $native_objs; do
             case "$obj" in gpio-circuit.o) obj=display-provider.o ;; esac
@@ -274,14 +301,20 @@ BOOT
         if [ "$scenario" = lcd20 ]; then
             "$ack" -mstc89 -O -ansi -I"$lib/include" -o "$out/$program.ihx" example.p $native_objs \
                 "$core/lcd_circuit.c" "$lib/examples/circuit/z80-spi/pascal-array.c"
-            "$ack" -m./stc89-capture -O -o "$out/ack-basic/$program.ihx" example-ack.bas \
-                $basic_display_objs display-capture-ack.o
+            "$ack" -m./stc89-image -O -o "$out/ack-basic/$program.ihx" example-ack.bas \
+                $basic_display_objs display-capture-ack.o application-stack.o
         elif [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
             "$ack" -mstc89 -O -ansi -I"$lib/include" -o "$out/$program.ihx" example.p $native_objs \
                 "$core/ssd1306_circuit.c" "$lib/examples/circuit/z80-spi/pascal-array.c"
-            "$ack" -m./stc89-capture -O -ansi -I"$lib/include" \
+            "$ack" -m./stc89-image -O -ansi -I"$lib/include" \
                 -o "$out/ack-basic/$program.ihx" example-ack.bas \
-                $basic_display_objs display-capture-ack.o
+                $basic_display_objs display-capture-ack.o application-stack.o
+        elif [ "$scenario" = bmp280 ]; then
+            "$ack" -m./stc89-image -O -o "$out/$program.ihx" example.p $native_objs application-stack.o
+            "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device \
+                -DCRISP_STC89_ACK_BMP_BASIC -c -o gpio-circuit.o "$port/gpio-circuit.c"
+            "$ack" -m./stc89-image -O -ansi -o "$out/ack-basic/$program.ihx" example-ack.bas \
+                $native_objs application-stack.o "$example/bmp280-ack-report.c"
         else
             "$ack" -mstc89 -O -o "$out/$program.ihx" example.p \
                 $native_objs circuit_api.o
@@ -368,6 +401,10 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
             -e 's/)(intptr_t)(ws+/)(ws+/g' \
             -e 's@i8\* __himem = .*;@i8* __himem = \&ram[COWGOL_RAM_SIZE / 8];@' \
             cowgol.c > program.c
+        if [ "$scenario" = bmp280 ]; then
+            python3 "$lib/tools/prepare-stc89-cowgol-c.py" program.c compact.c
+            mv compact.c program.c
+        fi
         "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
             --iram-size 256 --xram-size 256 --code-size 8192 \
             -D__BYTE_ORDER__=1234 -D__ORDER_BIG_ENDIAN__=4321 -I"$lib/include" \
@@ -413,7 +450,7 @@ if [ -n "${LOGOC:-}" ]; then
         fi
         cat "$example/$program.lgo" >> program.lgo
         "$LOGOC" --target mcs51 program.lgo -o program.c
-        if [ -n "$console_define" ]; then
+        if [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = servo ]; then
             # The SDCC startup jumps to main. Returning from the top level
             # falls back into startup and can start a second transaction.
             sed 's/^int main(void)$/int crisp_display_program(void)/' program.c > display-program.c

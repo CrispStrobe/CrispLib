@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/circuit_devices.h>
 
+#ifndef CRISP_BMP280_DECODER_ONLY
 #ifdef CRISP_I2C_FIXED_EXCHANGE
 extern int CRISP_I2C_FIXED_EXCHANGE(int, const unsigned char *, int, unsigned char *, int);
 #define exchange_bytes(bus, address, output, writes, input, reads) \
@@ -171,8 +172,11 @@ int crisp_sh1106_init(const struct crisp_i2c_bus *bus, int address)
 #endif
 #endif
 
+#endif /* CRISP_BMP280_DECODER_ONLY */
+
 #if !defined(CRISP_I2C_DISPLAY_SENSORS_ONLY) && !defined(CRISP_I2C_BH1750_ONLY) && \
     !defined(CRISP_I2C_AS5600_ONLY) && !defined(CRISP_I2C_OLED_PAGE_ONLY)
+#ifndef CRISP_BMP280_DECODER_ONLY
 int crisp_bmp280_start(const struct crisp_i2c_bus *bus, int address)
 {
     unsigned char id;
@@ -186,25 +190,36 @@ int crisp_bmp280_start(const struct crisp_i2c_bus *bus, int address)
     return status ? status : bus->delay_ms(bus->context, 10);
 }
 
+#endif
+
 #ifndef CRISP_BMP280_EXTERNAL_COMPENSATION
 #if defined(CRISP_BMP280_FIXED32) || (defined(__ACK) && defined(__rp2040))
 
 /* Bosch BMP280 rev. 1.26 section 8.2. Keep the 32-bit intermediates
  * representable even when a bus returns damaged calibration data. */
-static long trim(const unsigned char *bytes, int index, int sign)
+static long trim(const unsigned char *bytes, unsigned char index, unsigned char sign)
 {
-    long value = bytes[index * 2] + 256L * bytes[index * 2 + 1];
-    return sign && value >= 32768L ? value - 65536L : value;
+    unsigned short value = bytes[index * 2] | ((unsigned short)bytes[index * 2 + 1] << 8);
+    if (sign && value >= 32768U)
+        return (long)(value & 32767U) - 32768L;
+    return value;
 }
 
-static long floor_shift(long value, int bits)
+static long floor_shift(long value, unsigned char bits)
 {
     if (value >= 0)
         return value >> bits;
     return -1L - ((-1L - value) >> bits);
 }
 
+#if defined(CRISP_BMP280_DECODER_ONLY) && defined(__SDCC_mcs51)
+static __data long bmp_product;
+static int multiply_checked(long a, long b)
+#define PRODUCT bmp_product
+#else
 static int multiply32(long a, long b, long *result)
+#define PRODUCT (*result)
+#endif
 {
     unsigned long left = a < 0 ? 0UL - (unsigned long)a : (unsigned long)a;
     unsigned long right = b < 0 ? 0UL - (unsigned long)b : (unsigned long)b;
@@ -214,9 +229,17 @@ static int multiply32(long a, long b, long *result)
     if (right && left > (limit / right))
         return -1;
     magnitude = left * right;
-    *result = negative && magnitude ? -1L - (long)(magnitude - 1) : (long)magnitude;
+    if (negative && magnitude == 2147483648UL)
+        PRODUCT = -2147483647L - 1;
+    else
+        PRODUCT = negative ? -(long)magnitude : (long)magnitude;
     return 0;
 }
+
+#undef PRODUCT
+#if defined(CRISP_BMP280_DECODER_ONLY) && defined(__SDCC_mcs51)
+#define multiply32(a, b, result) (multiply_checked((a), (b)) ? -1 : (*(result) = bmp_product, 0))
+#endif
 
 static int add32(long a, long b, long *result)
 {
@@ -229,9 +252,21 @@ static int add32(long a, long b, long *result)
 static int compensate(const unsigned char *cal, long adc_t, long adc_p,
     struct crisp_bmp280_sample *sample)
 {
-    long delta = (adc_t >> 4) - trim(cal, 0, 0);
-    long linear, quadratic, fine, temp, offset, scale, correction, x, square;
+#ifdef CRISP_BMP280_DECODER_ONLY
+    /* The dedicated bare-metal reader serializes calls. Static scratch
+     * reduces stack pressure on 16-bit compilers with small stacks. */
+#ifdef __SDCC_mcs51
+    static __data long delta, linear, quadratic, fine, temp, offset, scale, correction, x, square;
+    static __data unsigned long denominator, pressure;
+#else
+    static long delta, linear, quadratic, fine, temp, offset, scale, correction, x, square;
+    static unsigned long denominator, pressure;
+#endif
+#else
+    long delta, linear, quadratic, fine, temp, offset, scale, correction, x, square;
     unsigned long denominator, pressure;
+#endif
+    delta = (adc_t >> 4) - trim(cal, 0, 0);
     if (multiply32((adc_t >> 3) - trim(cal, 0, 0) * 2, trim(cal, 1, 1), &linear) ||
         multiply32(delta, delta, &quadratic) ||
         multiply32(quadratic >> 12, trim(cal, 2, 1), &quadratic))
@@ -249,10 +284,11 @@ static int compensate(const unsigned char *cal, long adc_t, long adc_p,
         add32(offset, linear, &offset) ||
         add32(floor_shift(offset, 2), trim(cal, 6, 1) * 65536L, &offset) ||
         multiply32(square >> 13, trim(cal, 5, 1), &quadratic) ||
-        multiply32(x, trim(cal, 4, 1), &linear) ||
-        add32(floor_shift(quadratic, 3), floor_shift(linear, 1), &scale))
+        multiply32(x, trim(cal, 4, 1), &linear))
         return -1;
 
+    /* The shifted 32-bit intermediates sum within the signed range. */
+    scale = floor_shift(quadratic, 3) + floor_shift(linear, 1);
     scale = 32768L + floor_shift(scale, 18);
     denominator = ((unsigned long)scale * (unsigned long)trim(cal, 3, 0)) >> 15;
     delta = 1048576L - adc_p - floor_shift(offset, 12);
@@ -271,10 +307,9 @@ static int compensate(const unsigned char *cal, long adc_t, long adc_p,
         return -1;
     delta = (long)(pressure >> 3);
     if (multiply32((delta * delta) >> 13, trim(cal, 11, 1), &quadratic) ||
-        multiply32((long)(pressure >> 2), trim(cal, 10, 1), &linear) ||
-        add32(floor_shift(quadratic, 12), floor_shift(linear, 13), &correction) ||
-        add32(correction, trim(cal, 9, 1), &correction))
+        multiply32((long)(pressure >> 2), trim(cal, 10, 1), &linear))
         return -1;
+    correction = floor_shift(quadratic, 12) + floor_shift(linear, 13) + trim(cal, 9, 1);
     delta = (long)pressure + floor_shift(correction, 4);
     if (delta < 30000L || delta > 110000L)
         return -1;
@@ -320,7 +355,7 @@ static int compensate(const unsigned char *cal, long adc_t, long adc_p,
 
 static long raw20(const unsigned char *bytes)
 {
-    return bytes[0] * 4096L + bytes[1] * 16L + bytes[2] / 16;
+    return ((long)(bytes[0] * 256U + bytes[1]) << 4) + (bytes[2] >> 4);
 }
 
 #ifdef CRISP_BMP280_COMPENSATION_EXPORT
@@ -341,6 +376,7 @@ extern int crisp_bmp280_decode(const unsigned char *cal, const unsigned char *by
     struct crisp_bmp280_sample *sample);
 #endif
 
+#ifndef CRISP_BMP280_DECODER_ONLY
 int crisp_bmp280_read(const struct crisp_i2c_bus *bus, int address, struct crisp_bmp280_sample *sample)
 {
     unsigned char cal[24], bytes[6];
@@ -362,4 +398,5 @@ int crisp_servo_duty(int pulse_ms)
 {
     return pulse_ms == 1 || pulse_ms == 2 ? pulse_ms * 5 : -1;
 }
+#endif
 #endif

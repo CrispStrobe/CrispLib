@@ -18,8 +18,9 @@
 #define SCL 0x96
 #define SDA 0x97
 #define FRAME _crisp_stc89_i2c_frame
-#define STATUS 8
-#define READ_OFFSET 6
+#include "i2c-frame.h"
+#define STATUS CRISP_STC89_I2C_STATUS
+#define READ_OFFSET CRISP_STC89_I2C_READ_OFFSET
 
 _crisp_stc89_i2c_transfer:
     push 0xe0

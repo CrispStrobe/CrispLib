@@ -9,9 +9,7 @@
 .sect .idata
 .sect .ibss
 
-.define .putc, .stacktop
-! This polled UART/I2C application leaves hardware interrupts disabled.
-.stacktop = 0x0100
+.define .putc
 .extern .prtc, _crisp_stc89_display_capture
 .sect .text
 .putc:

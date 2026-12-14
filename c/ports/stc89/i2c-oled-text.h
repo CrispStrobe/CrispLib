@@ -23,7 +23,7 @@ static int oled_send(unsigned char count)
     crisp_stc89_i2c_frame[1] = count;
     crisp_stc89_i2c_frame[2] = 0;
     crisp_stc89_i2c_transfer();
-    return crisp_stc89_i2c_frame[8] ? (int)crisp_stc89_i2c_frame[8] - 256 : 0;
+    return crisp_stc89_i2c_frame[CRISP_STC89_I2C_STATUS] ? (int)crisp_stc89_i2c_frame[CRISP_STC89_I2C_STATUS] - 256 : 0;
 }
 
 static int oled_command(unsigned char command)

@@ -1,0 +1,26 @@
+{ SPDX-License-Identifier: MIT }
+program Peripheral(output);
+label 900;
+var status: integer;
+function ClBmp280Begin(a, b, c: integer): integer; extern;
+function ClBmp280Sample(a, b, c: integer): integer; extern;
+function ClBmp280TemperatureCode: integer; extern;
+function ClBmp280Pressure: integer; extern;
+begin
+  status := ClBmp280Begin(6, 7, 119);
+  if status <> 0 then goto 900;
+  status := ClBmp280Sample(6, 7, 119);
+  if status <> 0 then goto 900;
+  status := ClBmp280TemperatureCode;
+  if status <> 2750 then goto 900;
+  status := ClBmp280Pressure;
+  if status <> 9876 then goto 900;
+  status := ClBmp280Sample(6, 7, 118);
+  if status <> -3 then goto 900;
+  status := ClBmp280TemperatureCode;
+  if status <> -1 then goto 900;
+  status := ClBmp280Pressure;
+  if status <> -1 then goto 900;
+  writeln('SENSOR OK'); halt;
+900: writeln('SENSOR ERROR');
+end.

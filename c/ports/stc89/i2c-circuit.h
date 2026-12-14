@@ -9,10 +9,11 @@
 #define SDA_MASK 0x80
 
 #ifdef CRISP_STC89_FAST_I2C
+#include "i2c-frame.h"
 #ifdef __SDCC_mcs51
 __xdata
 #endif
-unsigned char crisp_stc89_i2c_frame[9];
+unsigned char crisp_stc89_i2c_frame[CRISP_STC89_I2C_STATUS + 1];
 extern void crisp_stc89_i2c_transfer(void);
 
 #ifdef CRISP_STC89_LCD20
@@ -23,7 +24,7 @@ int crisp_stc89_lcd_write(int address, int value)
     crisp_stc89_i2c_frame[2] = 0;
     crisp_stc89_i2c_frame[3] = (unsigned char)value;
     crisp_stc89_i2c_transfer();
-    return crisp_stc89_i2c_frame[8] ? (int)crisp_stc89_i2c_frame[8] - 256 : 0;
+    return crisp_stc89_i2c_frame[CRISP_STC89_I2C_STATUS] ? (int)crisp_stc89_i2c_frame[CRISP_STC89_I2C_STATUS] - 256 : 0;
 }
 
 int crisp_stc89_i2c_wait(int milliseconds)
@@ -32,11 +33,12 @@ int crisp_stc89_i2c_wait(int milliseconds)
 }
 #endif
 
+#ifndef CRISP_STC89_BMP280
 int crisp_stc89_i2c_exchange(int address, const unsigned char *output,
     int write_count, unsigned char *input, int read_count)
 {
     unsigned char i;
-    if (write_count < 0 || write_count > 3 || read_count < 0 || read_count > 2 ||
+    if (write_count < 0 || write_count > 3 || read_count < 0 || read_count > CRISP_STC89_I2C_READ_LIMIT ||
         (!write_count && !read_count))
         return CRISP_I2C_GPIO_INVALID;
     crisp_stc89_i2c_frame[0] = (unsigned char)(address * 2);
@@ -45,12 +47,13 @@ int crisp_stc89_i2c_exchange(int address, const unsigned char *output,
     for (i = 0; i < write_count; ++i)
         crisp_stc89_i2c_frame[3 + i] = output[i];
     crisp_stc89_i2c_transfer();
-    if (crisp_stc89_i2c_frame[8])
-        return (int)crisp_stc89_i2c_frame[8] - 256;
+    if (crisp_stc89_i2c_frame[CRISP_STC89_I2C_STATUS])
+        return (int)crisp_stc89_i2c_frame[CRISP_STC89_I2C_STATUS] - 256;
     for (i = 0; i < read_count; ++i)
         input[i] = crisp_stc89_i2c_frame[6 + i];
     return 0;
 }
+#endif
 #else
 static int raise_clock(void)
 {
@@ -264,6 +267,8 @@ void clblcdrestore(int *result)
 
 #ifdef CRISP_STC89_OLED_TEXT
 #include "i2c-oled-text.h"
+#elif defined(CRISP_STC89_BMP280)
+#include "i2c-bmp280.h"
 #elif defined(CRISP_STC89_SENSOR)
 #include "i2c-snapshot.h"
 #elif defined(CRISP_I2C_BH1750_ONLY) || defined(CRISP_I2C_AS5600_ONLY) || defined(CRISP_I2C_OLED_PAGE_ONLY)

@@ -25,7 +25,7 @@ ACK Pascal.
 | STM32G030C6 | Device card | Device card | Device card | Device card | Device card |
 | Z80/CP/M | — | — | Device card | Device card | Device card |
 | 6502 Breadboard | — | — | Device card | Device card | Device card |
-| STC89C52RC | — | — | Device card | Page-aligned text | Page-aligned text |
+| STC89C52RC | Device card | Device card | Device card | Page-aligned text | Page-aligned text |
 
 Choose **CrispLib BMP280 pressure and temperature** or **CrispLib RC
 servo** to run a standalone sensor or servo. The
@@ -144,6 +144,44 @@ checkout, run `node scripts/verify-crisplib-display-sensor-servo-matrix.mjs stc8
 to replay those device cards. Code can export an editable CrispBASIC
 project for each display. Follow the ZIP's build instructions, then
 load the resulting Intel HEX onto the same circuit.
+
+
+## BMP280 and RC servo on STC89C52RC
+
+Choose **STC89C52RC** on the BMP280 or RC servo card in **Circuit → Examples**.
+The firmware runs with the board's 22.1184 MHz oscillator in 12T mode.
+
+- **BMP280** uses P1.6 for SCL and P1.7 for SDA, pulled up through a
+  level shifter to the 3.3 V sensor. Tie CSB high for I²C. SDO high
+  selects 0x77, and SDO low selects 0x76. Call
+  `Bmp280Begin(scl, sda, address)`, then `Bmp280Sample(scl, sda, address)`.
+  `Bmp280TemperatureCode()` returns centidegrees Celsius plus 4,000.
+  `Bmp280Pressure()` returns decapascals. The example verifies
+  `2750` (−12.50 °C) and `9876` (98,760 Pa), then checks that a
+  NACK invalidates both cached readings. See the [BMP280 API](circuit-api/bmp280.md)
+  and the [Bosch BMP280 datasheet](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf).
+- **RC servo** uses P1.0, with a 5 V servo supply and common ground.
+  `ServoPulse(0, pulseMs, frames)` sends one or two milliseconds of high
+  time per 20 ms frame. Pass 1–1,000 frames. It returns after the burst
+  and leaves P1.0 low. The driver owns Timer 0, and Timer 1 continues to
+  serve the UART. P1.0 starts released high at reset, then the driver
+  establishes a low interval before its first timed pulse. See the
+  [servo API](circuit-api/servo.md) and the [STC89 timer manual](https://www.stcmicro.com/datasheet/STC89C51RC-en.pdf#page=89).
+
+| Part | ACK EM BASIC | CrispBASIC | CrispLogo | Cowgol | ACK Pascal |
+| --- | --- | --- | --- | --- | --- |
+| BMP280 | [Source](../examples/circuit/stc89/bmp280-ack.bas) | [Source](../examples/circuit/stc89/bmp280.bas) | [Source](../examples/circuit/stc89/bmp280.lgo) | [Source](../examples/circuit/stc89/bmp280.cow) | [Source](../examples/circuit/stc89/bmp280.p) |
+| RC servo | [Source](../examples/circuit/stc89/servo-ack.bas) | [Source](../examples/circuit/stc89/servo.bas) | [Source](../examples/circuit/stc89/servo.lgo) | [Source](../examples/circuit/stc89/servo.cow) | [Source](../examples/circuit/stc89/servo.p) |
+
+Build either scenario with `tools/build-stc89-circuit.sh /tmp/stc89 DEVICE`,
+where `DEVICE` is `bmp280` or `servo`. To rebuild a CrispBASIC edit,
+export its STC89 firmware ZIP from Code, run the included build script
+and import the result onto the original circuit. Replay the two cards
+from a Brickwright checkout with
+
+```sh
+node scripts/verify-crisplib-display-sensor-servo-matrix.mjs stc89 bmp280 servo
+```
 
 ## Wiring and device settings
 

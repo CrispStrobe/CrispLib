@@ -14,6 +14,7 @@ Connect the signal to an output-capable pin. Connect motor power and ground acco
 | Native simulator | Raspberry Pi Pico (RP2040) | All five |  [Replay and setup](../pico-bmp-servo.md) |
 | Native simulator | STM32F030F4, STM32G030C6 | All five |  [Replay and setup](../stm32f030-gpio-motor.md) |
 | Native simulator | Arduino Uno R3, Arduino Nano (classic), micro:bit V2, Raspberry Pi Pico (RP2040), STM32F030F4, STM32G030C6 | All five | 1 ms and 2 ms pulses in 20 ms frames, verified servo movement, and output released low. [Replay and setup](../native-display-sensor-servo.md) |
+| Native simulator | STC89C52RC | All five | Timer 0 drives P1.0 with 1 ms and 2 ms pulses in 20 ms frames. Verifies shaft movement, idle-low output, and disconnected signal behavior. [Replay and setup](../native-display-sensor-servo.md#bmp280-and-rc-servo-on-stc89c52rc) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 
@@ -144,6 +145,7 @@ Send frames pulses. Pulse is 1 or 2 ms and the period is 20 ms. Returns 0.
 
 ## Wiring and native builds
 
-- [Wiring and firmware examples](../w65c22-gpio-motor.md)
+- [Pico firmware](../pico-bmp-servo.md)
+- [STC89 wiring, sources, and builds](../native-display-sensor-servo.md#bmp280-and-rc-servo-on-stc89c52rc)
 
 [Native C declarations](../../include/crisp/circuit_api.h) · [Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)

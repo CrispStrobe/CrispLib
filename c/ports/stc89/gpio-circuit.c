@@ -14,6 +14,9 @@
 /* STC89C52RC reset leaves the quasi-bidirectional Port 1 latch high.
  * Keep a shadow so a low external input never clears its output latch
  * when writing another pin. The provider owns Port 1 and Timer 0. */
+#ifdef CRISP_STC89_SERVO
+#include "servo-circuit.h"
+#else
 static unsigned char port_latch = 0xff;
 #if !defined(CRISP_STC89_I2C) && !defined(CRISP_STC89_SPI)
 static unsigned char outputs;
@@ -222,4 +225,6 @@ int clcircuit(int service, int a, int b, int c, int d)
         return -1;
     }
 }
+#endif
+
 #endif

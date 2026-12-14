@@ -121,7 +121,8 @@ covers the five peripherals on Uno R3, classic Nano, micro:bit V2, Pico,
 STM32F030, and STM32G030. Open the device card and choose one of those
 boards and any of the five languages. The HD44780 20×4, SSD1306 text,
 and SH1106 text cards also support Z80/CP/M, 6502 Breadboard, and
-STC89C52RC. The STC89 LCD supports all four rows. Its OLED drivers write
+STC89C52RC. The BMP280 and RC servo cards also offer all five languages
+on STC89C52RC. The STC89 LCD supports all four rows. Its OLED drivers write
 page-aligned text directly to the display.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
