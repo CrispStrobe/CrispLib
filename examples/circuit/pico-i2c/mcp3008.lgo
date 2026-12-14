@@ -1,0 +1,12 @@
+; SPDX-License-Identifier: MIT
+; Read the MCP3008 divider inputs
+to peripheral
+  if notequalp (cladcselect 18 19 20 16) 0 [print "BUS-ERROR stop]
+  if notequalp (cladcreadsingle 0) 512 [print "BUS-ERROR stop]
+  if notequalp (cladcreadsingle 3) 767 [print "BUS-ERROR stop]
+  if notequalp (cladcreaddifferential 0) 512 [print "BUS-ERROR stop]
+  if notequalp (cladcreadsingle 8) -1 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral

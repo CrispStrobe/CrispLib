@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-peripherals|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30 OUTPUT_DIRECTORY [pico|pico2]" >&2
+    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-peripherals|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306 OUTPUT_DIRECTORY [pico|pico2]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the compact CrispBASIC CLI}"
@@ -19,8 +19,8 @@ case "$board" in pico|pico2) ;; *) echo "Unsupported Pico SDK board: $board" >&2
 scenario=$1
 oled=OFF
 case "$scenario" in
-    l293d|gpio-motor|gpio-peripherals|servo) gpio_only=ON; lcd20=OFF ;;
-    bmp280|peripherals|spi-sensors|sensor-snapshots|pcf8574|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30) gpio_only=OFF; lcd20=OFF ;;
+    l293d|gpio-motor|gpio-peripherals|servo|max7219|mcp3008) gpio_only=ON; lcd20=OFF ;;
+    bmp280|peripherals|spi-sensors|sensor-snapshots|pcf8574|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|bh1750|as5600|ssd1306) gpio_only=OFF; lcd20=OFF ;;
     lcd20|hd44780) gpio_only=OFF; lcd20=ON ;;
     oled-text|sh1106-text) gpio_only=OFF; lcd20=OFF; oled=ON ;;
     *) echo "Unsupported Pico Circuit example: $scenario" >&2; exit 2 ;;
@@ -42,7 +42,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
     logo_source=$examples/$scenario.lgo
     case "$scenario" in
-        gpio-peripherals|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30)
+        gpio-peripherals|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306)
             cat "$lib/bindings/circuit/peripherals.lgo" "$logo_source" > "$work/logo.lgo"
             logo_source=$work/logo.lgo
             ;;
@@ -93,7 +93,7 @@ case "$scenario" in
         set -- -DCRISP_RP2040_L293D=1 "$@" "$core/l293d_circuit.c"
         ack_binding=$lib/bindings/ack/l293d_basic.c
         ;;
-    pcf8574|hd44780|ds3231|mcp4725|at24c02)
+    pcf8574|hd44780|ds3231|mcp4725|at24c02|max7219|mcp3008|bh1750|as5600|ssd1306)
         set -- -DCRISP_ACK_BUS "$@" "$core/circuit_api.c"
         if [ "$scenario" = hd44780 ]; then
             set -- "$@" "$core/circuit_text.c" "$lib/bindings/ack/circuit_text_basic.c"

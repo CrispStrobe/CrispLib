@@ -1834,6 +1834,101 @@
       ],
       "evidence": "../pico-i2c-sensor-cards.md",
       "scope": "Read raw hydrogen and ethanol signals after the measurement delay. Check both CRC bytes with independent corruptions."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "max7219"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-spi-device-cards.md",
+      "scope": "Write all eight rows of an X and check the intensity setting. Disconnect LOAD to check that the display stays in shutdown."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "mcp3008"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-spi-device-cards.md",
+      "scope": "Read CH0 and CH3 in single-ended mode and CH0 minus CH1 in differential mode. Check returned codes, conversion time, and disconnected MISO."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "bh1750"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-spi-device-cards.md",
+      "scope": "Wait for the high-resolution measurement and read both bytes of 40,000 lux."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "as5600"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-spi-device-cards.md",
+      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture\u2019s 270\u00b0 angle is 3072 counts."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "ssd1306"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-spi-device-cards.md",
+      "scope": "Draw a glyph in page zero and set the last byte in page seven. Check that page eight is rejected."
     }
   ]
 }
