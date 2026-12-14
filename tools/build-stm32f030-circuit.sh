@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|mcp3008|as5600|ssd1306 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -102,11 +102,15 @@ case "$scenario" in
         peripheral_names='keypad4scan|delayms'
         set -- "$port/gpio-circuit.c"
         ;;
-    spi-sensors|bh1750)
+    spi-sensors|bh1750|max7219|mcp3008|as5600|ssd1306)
         example_define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
-        if [ "$scenario" = bh1750 ]; then
-            peripheral_names='light(begin|sample|lowbyte|highbyte)'
-        fi
+        case "$scenario" in
+            bh1750) peripheral_names='light(begin|sample|lowbyte|highbyte)' ;;
+            max7219) peripheral_names='matrix(select|begin|row)' ;;
+            mcp3008) peripheral_names='adc(select|readsingle|readdifferential)' ;;
+            as5600) peripheral_names='angle(raw|filtered|magnitude)' ;;
+            ssd1306) peripheral_names='oledpage(begin|write)' ;;
+        esac
         set -- "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
         ;;
     l293d)
@@ -135,11 +139,14 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
     logo_source=$examples/$scenario.lgo
     if [ -n "$peripheral_names" ]; then
-        # The provider validates the operands. Keep the digit guard that
-        # distinguishes Segment595Digit from the clear sentinel (16).
+        # Keep checks for operands that the Logo wrapper transforms before
+        # the provider sees them, such as a row number turned into a register.
         awk -v names="$peripheral_names" '
-            $0 ~ ("^to cl(" names ")( |$)") { keep=1 }
-            keep && ($1 != "if" || $2 == ":digit") { print }
+            $0 ~ ("^to cl(" names ")( |$)") {
+                keep=1
+                check = ($2 ~ /^cl(matrixrow|oledpagewrite)$/)
+            }
+            keep && ($1 != "if" || $2 == ":digit" || check) { print }
             /^end$/ { keep=0 }
         ' "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
         cat "$logo_source" >> logo.lgo

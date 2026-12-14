@@ -180,6 +180,10 @@ MAX7219, MCP3008, BH1750, AS5600, and SSD1306 page mode also have
 standalone micro:bit V2 cards and editable CrispBASIC projects. All five
 languages run on the wired simulator. [micro:bit V2 SPI and I²C wiring, source, and replay commands](docs/microbit-v2-spi-device-cards.md)
 
+MAX7219, MCP3008, BH1750, AS5600, and SSD1306 page mode have standalone
+STM32F030 and STM32G030 cards and editable CrispBASIC projects. All five
+languages run on the wired simulator. [STM32 SPI and I²C wiring, source, and replay commands](docs/stm32-spi-device-cards.md)
+
 INA219, MPU6050, VEML7700, SGP30, and BH1750 also have standalone STM32F030
 and STM32G030 cards in all five languages. [STM32 sensor wiring, source, and replay commands](docs/stm32-i2c-sensor-cards.md)
 [AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)

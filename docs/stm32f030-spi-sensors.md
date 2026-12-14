@@ -32,35 +32,23 @@ and reference respectively. [ST reference manual RM0360](https://www.st.com/reso
 
 ## API and language bindings
 
-The port calls [the shared Circuit service implementation](../c/core/spi-sensor-circuit.h).
-Each call takes a service number and four operands. Fill unused operands with
-zero. Select the SPI device with service 22 before sending its commands.
+Use the [standalone examples](stm32-spi-device-cards.md) to start a new
+project. They show the named library calls in ACK EM BASIC, CrispBASIC,
+CrispLogo, Cowgol, and ACK Pascal.
 
-| Consumer | Source and example call to write matrix row 1 |
+| Device | Use the API to |
 | --- | --- |
-| ACK EM BASIC | [spi-sensors-ack.bas](../examples/circuit/stm32f030/spi-sensors-ack.bas). Assign `OP%=24`, `A%=1`, `B%=129`, `C%=0`, `D%=0`. Then `CALL clbcircuit(OP%,A%,B%,C%,D%,R%)`. |
-| CrispBASIC | [spi-sensors.bas](../examples/circuit/stm32f030/spi-sensors.bas). `R% = FNclcircuit(24,1,129,0,0)` |
-| CrispLogo | [spi-sensors.lgo](../examples/circuit/stm32f030/spi-sensors.lgo). `make "result (clcircuit 24 1 129 0 0)` |
-| Cowgol | [spi-sensors.cow](../examples/circuit/stm32f030/spi-sensors.cow). `var result := ClCircuit(24, 1, 129, 0, 0);` |
-| ACK Pascal | [spi-sensors.p](../examples/circuit/stm32f030/spi-sensors.p). `result := clcircuit(24, 1, 129, 0, 0);` |
+| [MAX7219](circuit-api/max7219.md) | Select the SPI pins, set the intensity, and write a row of eight LEDs. |
+| [MCP3008](circuit-api/mcp3008.md) | Select the SPI pins and read single-ended or differential channels. |
+| [BH1750](circuit-api/bh1750.md) | Start a high-resolution conversion and read the lux measurement. |
+| [AS5600](circuit-api/as5600.md) | Read angle counts, magnet status, and magnitude. |
+| [SSD1306](circuit-api/ssd1306.md) | Initialize the OLED and write a column of eight pixels with the page API. |
 
-| Service | Operation and result | Example call operands |
-| --- | --- | --- |
-| 22 | Bind SPI mode 0 using SCK, MOSI, active-low CS, and MISO. Use 127 for transmit-only. Returns 0 on success. | `22,2,3,5,127` for the matrix or `22,2,3,6,4` for the ADC |
-| 23 | Initialize MAX7219 in raw eight-row mode at intensity 0–15. Returns 0 on success. | `23,7,0,0,0` |
-| 24 | Write one MAX7219 register. Registers 1–8 take row bytes, 9 sets decode mode, 10 sets intensity, 11 sets scan limit, 12 sets shutdown/normal, and 15 sets display test. Returns 0 on success. | `24,1,129,0,0` |
-| 25 | Read ADC channel 0–7 in single-ended mode (1) or pseudo-differential mode (0). Returns a raw code from 0 to 1023. | `25,0,1,0,0` returns 512 |
-| 26 | Start BH1750 continuous high-resolution mode and wait 180 ms at the default MTreg. Returns 0 on success. | `26,0,1,92,0` |
-| 27 | Read and cache the BH1750 whole-lux measurement. A failed transfer invalidates the cached result. Returns 0 on success. | `27,0,1,92,0` |
-| 28 | Read byte 0 (low) or byte 1 (high) of the last successful light sample. Combine as `lo + 256 * hi` in a wide integer. | `28,0,0,0,0` returns 64 and `28,1,0,0,0` returns 156 |
-| 29 | Read AS5600 selector 0 raw angle, 1 filtered angle, 2 magnet status, 3 AGC, or 4 magnitude. Both angle values have 4096 counts per turn. | `29,0,1,0,0` returns 3072 for 270° |
-| 30 | Initialize SSD1306 page mode at address 60 or 61. Returns 0 on success. | `30,0,1,60,0` |
-| 31 | Write one vertical pixel byte. Encode the bus as `SCL*128+SDA` and the position as `page*128+column`. Bit zero is at the top. Returns 0 on success. | `31,1,60,1023,165` writes page 7, column 127 |
-
-Invalid arguments return −1. I²C uses −2 for a line held low and −3
-for an address or byte NACK. SPI has no peripheral acknowledgement.
-The examples compare the returned ADC code to a known input, which
-is how they detect the missing MISO connection.
+The combined fixture's `spi-sensors` programs exercise the underlying
+[Circuit service calls](circuit-peripherals.md). These calls return −1
+for invalid arguments, −2 for a held I²C line, and −3 for an I²C NACK.
+SPI provides no acknowledgement. The ADC example detects a disconnected
+MISO wire by comparing the returned code to a known input.
 
 ## Build and verify
 
