@@ -1,0 +1,11 @@
+; SPDX-License-Identifier: MIT
+; DS3231 clock
+to peripheral
+  if notequalp (clrtcsetsecond 14 15 60) -1 [print "I2C-ERROR stop]
+  if notequalp (clrtcsetsecond 14 15 12) 0 [print "I2C-ERROR stop]
+  if notequalp (clrtcreadclock 14 15) 0 [print "I2C-ERROR stop]
+  if notequalp (clrtcsecond) 12 [print "I2C-ERROR stop]
+  print "I2C-OK
+end
+
+peripheral

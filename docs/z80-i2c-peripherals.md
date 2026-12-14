@@ -22,6 +22,9 @@ CrispLogo example, `cllcdcapture` and `cllcdrestore` send a `PRINT` of a
 word to the display. The [HD44780 API page](circuit-api/hd44780.md) documents
 arguments, return values, and examples.
 
+The [standalone Z80 device cards](z80-i2c-device-cards.md) each use a
+separate circuit and show the named library calls in all five languages.
+
 ## Build the five CP/M programs
 
 Use the [Z80 tool setup](z80-sensor-snapshots.md#build-the-five-cpm-programs).

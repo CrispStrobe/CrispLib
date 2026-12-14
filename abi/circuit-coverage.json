@@ -2750,6 +2750,96 @@
       ],
       "evidence": "../stm32-spi-device-cards.md",
       "scope": "Draw a glyph in page zero and set the last byte in page seven. Check that page eight is rejected."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "pcf8574"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-i2c-device-cards.md",
+      "scope": "Checks 5 V port-expander readback, LED sink current, and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-i2c-device-cards.md",
+      "scope": "Writes HI and OK at two cursor positions through a 5 V PCF8574 backpack. Checks both display rows and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "ds3231"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-i2c-device-cards.md",
+      "scope": "Rejects seconds 60, sets seconds to 12, and reads the clock snapshot with a repeated START."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "mcp4725"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-i2c-device-cards.md",
+      "scope": "Checks DAC code 2048, the 2.5 V output on the 5 V device rail, and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "at24c02"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-i2c-device-cards.md",
+      "scope": "Checks byte 91 at offset 7, the write-cycle delay, repeated START, and address NACK."
     }
   ]
 }

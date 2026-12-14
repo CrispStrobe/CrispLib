@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClEepromWriteByte(14, 15, 80, 7, 91) != 0 then print("I2C ERROR"); print_nl(); ExitWithError(); end if;
+if ClEepromReadByte(14, 15, 80, 7) != 91 then print("I2C ERROR"); print_nl(); ExitWithError(); end if;
+if ClEepromReadByte(14, 15, 81, 7) != -3 then print("I2C ERROR"); print_nl(); ExitWithError(); end if;
+print("I2C OK"); print_nl();
