@@ -189,8 +189,7 @@ node scripts/verify-crisplib-display-sensor-servo-matrix.mjs stc89 bmp280 servo
 
 Choose **Pico 2** in **Circuit → Examples** on the BMP280, RC servo,
 HD44780 20×4, SSD1306 text, or SH1106 text card. The chip picker offers
-CrispBASIC, CrispLogo, and Cowgol for this board. ACK EM BASIC and ACK Pascal
-await an RP2350 ACK startup, runtime, and linker profile.
+ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal for this board.
 
 Both Pico boards use GP5 for SCL and GP4 for SDA on these examples.
 The servo uses GP9. The 20×4 backpack runs from 5 V through a level
@@ -201,17 +200,30 @@ RP2350 SIO, pads, and microsecond timer from the Raspberry Pi SDK.
 The source programs live in [examples/circuit/pico-i2c](../examples/circuit/pico-i2c).
 Use Raspberry Pi Pico SDK 2.2.0 with the ARM toolchain, CMake, Ninja, and
 picotool. Set `CRISPBASIC`, `LOGOC`, `COWGOL_SOURCE`, and
-`PICO_SDK_PATH` as for Pico. For a single CrispBASIC source, set
-`CRISPBASIC_PROGRAM` to the program path.
+`PICO_SDK_PATH` as for Pico. Set `ACK` to the installed ACK compiler
+with the `rp2040` target and `ACKDIR` to its install prefix. The Pico 2
+build reuses ACK's Thumb backend and language runtimes. The Pico SDK initializes
+RP2350 clocks and UART before entering the linked ACK program.
 
 ```sh
 tools/build-pico-circuit.sh bmp280 /tmp/pico2-bmp280 pico2
 ```
 
 The builder produces a separate ARM ELF and UF2 per language.
-Brickwright's wired LabWired runner uses the ELF. The Code Editor's
-Pico firmware ZIP chooser currently targets RP2040. From Brickwright,
-replay the Pico 2 cards with
+Brickwright uses the ELF in LabWired. The UF2 is the Pico 2 flash artifact.
+The examples were verified in the simulator.
+
+To change a CrispBASIC example, open its Pico 2 version in **Code**, edit
+the source, and choose **Export CrispLib firmware project…** with the Pico 2
+profile. Unzip the project and run `sh build.sh` with the tools listed in
+its README. Return to the same Code Editor project, choose **Load rebuilt
+CrispLib firmware…**, and select `build/crispbasic-result.json`. Brickwright
+checks the board, source, and wiring before loading the ELF and starts
+the simulation paused. The command-line equivalent sets
+`CRISPBASIC_PROGRAM` to the edited program path when calling the builder.
+
+From the Brickwright checkout, replay all Pico 2 versions and their fault
+cases with
 
 ```sh
 node scripts/verify-crisplib-display-sensor-servo-matrix.mjs pico2

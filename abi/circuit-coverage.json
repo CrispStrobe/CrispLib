@@ -1359,8 +1359,10 @@
       ],
       "languages": [
         "basic",
+        "ack",
         "logo",
-        "cowgol"
+        "cowgol",
+        "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
       "scope": "RP2350 ARM ELF through LabWired. Level-shifted 20×4 text, two full OLED frames, compensated BMP280, and 20 ms servo frames."

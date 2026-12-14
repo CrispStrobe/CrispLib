@@ -118,13 +118,11 @@ languages. Choose STC89 on the corresponding device card.
 
 The [native display, BMP280, and servo guide](docs/native-display-sensor-servo.md)
 covers the five peripherals on Uno R3, classic Nano, micro:bit V2, Pico,
-STM32F030, and STM32G030. Open the device card and choose one of those
-boards and any of the five languages. Pico 2 offers CrispBASIC, CrispLogo,
-and Cowgol for the same five peripherals. The HD44780 20×4, SSD1306 text,
-and SH1106 text cards also support Z80/CP/M, 6502 Breadboard, and
-STC89C52RC. The BMP280 and RC servo cards also offer all five languages
-on STC89C52RC. The STC89 LCD supports all four rows. Its OLED drivers write
-page-aligned text directly to the display.
+Pico 2, STM32F030, STM32G030, and STC89C52RC. Open the device card and
+choose a board and any of the five languages. The HD44780 20×4, SSD1306
+text, and SH1106 text cards also support Z80/CP/M and 6502 Breadboard.
+The STC89 LCD supports all four rows. Its OLED drivers write page-aligned
+text directly to the display.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
 W65C22 boards in all five languages. In Brickwright **Circuit → Examples**,

@@ -26,6 +26,8 @@ void clreport(int status)
 {
 #if defined(CRISP_ACK_BMP280)
     const char *line = status ? "SENSOR ERROR\n" : "SENSOR OK\n";
+#elif defined(CRISP_ACK_LCD20)
+    const char *line = status ? "LCD ERROR\n" : "LCD OK\n";
 #elif defined(CRISP_ACK_SERVO)
     const char *line = status ? "SERVO ERROR\n" : "SERVO OK\n";
 #else

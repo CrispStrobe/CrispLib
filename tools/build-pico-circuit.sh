@@ -65,15 +65,29 @@ for consumer in $languages; do
     "${PICOTOOL:-picotool}" uf2 convert "$work/$consumer/crisplib_pico_i2c.elf" "$out/$consumer.uf2"
 done
 
-[ -z "${CRISPBASIC_PROGRAM:-}" ] && [ "$board" = pico ] || exit 0
+[ -z "${CRISPBASIC_PROGRAM:-}" ] || exit 0
 ack=$(command -v "${ACK:-ack}")
 cd "$work"
+ack_target=rp2040
+ack_ext=uf2
+if [ "$board" = pico2 ]; then
+    # Keep ACK's Thumb backend and language libraries. The SDK host boots
+    # RP2350, then enters a separately linked EM image in XIP flash.
+    ack_dir=${ACKDIR:-$(dirname "$(dirname "$ack")")}
+    sed -e 's/0x10000100/0x10010000/g; s/0x20000000/0x20010000/g' \
+        -e 's|{PLATFORMDIR}/boot.o|ack-pico2-boot.o|' \
+        -e '/^name cv$/,$d' "$ack_dir/share/ack/descr/rp2040" > ack-pico2
+    "$ack" -mrp2040 -c "$examples/ack-pico2-boot.s"
+    ack_target=./ack-pico2
+    ack_ext=out
+fi
 set -- "$port/i2c_bare.c" "$port/spi_gpio.c" "$port/i2c_circuit.c" "$port/servo.c" \
     "$port/gpio_circuit.c" "$core/i2c_gpio.c" "$core/pcf8574.c" "$core/hd44780.c" \
     "$core/i2c_peripherals.c" "$core/circuit_devices.c" "$core/spi_peripherals.c" \
     "$core/gpio.c" "$core/i2c_sensors.c"
 ack_binding=
 pascal_runtime=
+if [ "$board" = pico2 ]; then set -- -DCRISP_RP2350_ACK=1 "$@"; fi
 case "$scenario" in
     l293d)
         set -- -DCRISP_RP2040_L293D=1 "$@" "$core/l293d_circuit.c"
@@ -98,14 +112,38 @@ case "$scenario" in
         pascal_runtime=$examples/ack-lesson-pascal.c
         ;;
     lcd20)
-        set -- "$@" "$core/lcd_circuit.c"
+        set -- -DCRISP_ACK_LCD20 "$@" "$core/lcd_circuit.c"
         ack_binding=$lib/bindings/ack/lcd.c
+        pascal_runtime=$examples/ack-lesson-pascal.c
         ;;
 esac
-"$ack" -mrp2040 -.bas -ansi -O -I"$lib/include" \
-    -o "$out/ack-basic.uf2" "$examples/$scenario-ack.bas" "$@" "$port/i2c_ack_basic.c" ${ack_binding:+"$ack_binding"}
+ack_output=$out
+if [ "$board" = pico2 ]; then ack_output=$work; fi
+"$ack" -m"$ack_target" -.bas -ansi -O -I"$lib/include" \
+    -o "$ack_output/ack-basic.$ack_ext" "$examples/$scenario-ack.bas" "$@" "$port/i2c_ack_basic.c" ${ack_binding:+"$ack_binding"}
 # ACK names its intermediate objects by basename. The Pascal servo lesson
 # and the C provider both have the basename "servo".
 cp "$examples/$scenario.p" lesson.p
-"$ack" -mrp2040 -.p -ansi -O -I"$lib/include" \
-    -o "$out/pascal.uf2" lesson.p "$@" ${pascal_runtime:+"$pascal_runtime"}
+"$ack" -m"$ack_target" -.p -ansi -O -I"$lib/include" \
+    -o "$ack_output/pascal.$ack_ext" lesson.p "$@" ${pascal_runtime:+"$pascal_runtime"}
+
+if [ "$board" = pico2 ]; then
+    for consumer in ack-basic pascal; do
+        "$ack_dir/bin/aout2bin" -b 0x10010000 -r \
+            "$work/$consumer.out" "$work/$consumer.bin"
+        cat > "$work/$consumer.S" <<ASM
+.section .ack_payload,"ax",%progbits
+.balign 4
+.global crisp_ack_vectors
+crisp_ack_vectors:
+.incbin "$work/$consumer.bin"
+ASM
+        cmake -S "$examples" -B "$work/$consumer" -G Ninja \
+            -DCMAKE_BUILD_TYPE=MinSizeRel -DPICO_BOARD=pico2 -DPICO_SDK_PATH="$PICO_SDK_PATH" \
+            -DACK_IMAGE="$work/$consumer.S" -DPICO_NO_PICOTOOL=1
+        cmake --build "$work/$consumer" --parallel "${PICO_BUILD_JOBS:-2}"
+        "${PICO_OBJCOPY:-arm-none-eabi-objcopy}" --strip-debug \
+            "$work/$consumer/crisplib_pico_i2c.elf" "$out/$consumer.elf"
+        "${PICOTOOL:-picotool}" uf2 convert "$work/$consumer/crisplib_pico_i2c.elf" "$out/$consumer.uf2"
+    done
+fi

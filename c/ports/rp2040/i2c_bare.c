@@ -5,6 +5,13 @@
 
 #include "gpio_mmio.h"
 
+#ifdef CRISP_RP2350_ACK
+int crisp_rp2040_clock_init(void)
+{
+    /* The RP2350 SDK host configures the clocks before entering ACK. */
+    return 0;
+}
+#else
 static int wait_for(volatile unsigned long *reg, unsigned long mask)
 {
     unsigned long attempts = 100000UL;
@@ -33,6 +40,7 @@ int crisp_rp2040_clock_init(void)
     MMIO(0x4005802cUL) = (1UL << 9) | 12UL;
     return 0;
 }
+#endif
 
 static void drive_low(void *context, int pin, int low)
 {
@@ -50,7 +58,7 @@ static int read_pin(void *context, int pin)
 static unsigned long micros(void *context)
 {
     (void)context;
-    return MMIO(0x40054028UL);
+    return TIMER_LOW;
 }
 
 int crisp_rp2040_i2c_init(struct crisp_i2c_gpio *gpio, int scl, int sda,

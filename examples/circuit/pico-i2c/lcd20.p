@@ -7,14 +7,11 @@ function crisp_lcd_clear: integer; extern;
 function crisp_lcd_set_cursor(column, row: integer): integer; extern;
 function crisp_lcd_write(var text: LcdLine; length: integer): integer; extern;
 function crisp_rp2040_i2c_circuit_init(scl, sda: integer): integer; extern;
+procedure clreport(status: integer); extern;
 
 procedure check(status: integer);
 begin
-  if status <> 0 then
-    begin
-      writeln('LCD ERROR');
-      halt
-    end
+  if status <> 0 then clreport(status)
 end;
 
 begin
@@ -33,5 +30,5 @@ begin
   check(crisp_lcd_set_cursor(15, 3));
   message := 'EDGE!               ';
   check(crisp_lcd_write(message, 5));
-  writeln('LCD OK')
+  clreport(0)
 end.
