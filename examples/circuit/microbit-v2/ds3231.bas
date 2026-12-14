@@ -1,0 +1,10 @@
+1 REM SPDX-License-Identifier: MIT
+10 REM DS3231 clock
+20 IF FNCircuitRtcSetSecond(0, 1, 60) <> -1 THEN GOTO 900
+30 IF FNCircuitRtcSetSecond(0, 1, 12) <> 0 THEN GOTO 900
+40 IF FNCircuitRtcReadClock(0, 1) <> 0 THEN GOTO 900
+50 IF FNCircuitRtcSecond <> 12 THEN GOTO 900
+800 PRINT "I2C OK"
+810 END
+900 PRINT "I2C ERROR"
+910 END

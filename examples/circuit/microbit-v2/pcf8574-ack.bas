@@ -1,0 +1,13 @@
+1 REM SPDX-License-Identifier: MIT
+10 REM PCF8574 expander
+20 A%=0: B%=1: C%=32: D%=251: CALL clbpcf8574write(A%, B%, C%, D%, R%)
+21 IF R% <> 0 THEN 900
+30 A%=0: B%=1: C%=32: CALL clbpcf8574read(A%, B%, C%, R%)
+31 IF R% <> 250 THEN 900
+40 A%=0: B%=1: C%=33: CALL clbpcf8574read(A%, B%, C%, R%)
+41 IF R% <> -3 THEN 900
+800 R%=0: CALL clbi2creport(R%)
+810 END
+900 R%=1: CALL clbi2creport(R%)
+910 END
+950 DATA 0

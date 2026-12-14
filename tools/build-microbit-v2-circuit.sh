@@ -43,6 +43,10 @@ case "$scenario" in
             "$sources/i2c-peripherals-ack.bas" > "$sources/peripheral-ack.tmp"
         mv "$sources/peripheral-ack.tmp" "$sources/i2c-peripherals-ack.bas"
         ;;
+    pcf8574|hd44780|ds3231|mcp4725|at24c02)
+        programs=$scenario
+        runtime_define=-DCRISP_MICROBIT_I2C_PERIPHERALS
+        ;;
     spi-sensors)
         programs=spi-sensors
         runtime_define=-DCRISP_MICROBIT_SPI_SENSORS
@@ -70,7 +74,7 @@ case "$scenario" in
         esac
         ;;
     *)
-        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|keypad|bmp280|servo|lcd20|oled-text|sh1106-text]" >&2
+        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|keypad|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02]" >&2
         exit 2
         ;;
 esac
@@ -130,7 +134,7 @@ fi
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC compiler}"
     case "$scenario" in
-        keypad|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text) ;;
+        keypad|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02) ;;
         *) echo "CrispBASIC export is unavailable for $scenario" >&2; exit 2 ;;
     esac
     "$CRISPBASIC" compile "$CRISPBASIC_PROGRAM" --target native --numeric-profile portable-integer \
@@ -245,7 +249,7 @@ if [ -n "${ACK:-}" ]; then
     "${ARM_OBJCOPY:-arm-none-eabi-objcopy}" -O binary provider.elf provider.bin
 
     ack_text=
-    if [ "$scenario" = i2c-peripherals ]; then
+    if [ "$scenario" = i2c-peripherals ] || [ "$scenario" = hd44780 ]; then
         "$ack" -m./microbit.descr -c -I"$lib/include" -o lcd-text.o "$core/circuit_text.c"
         "$ack" -m./microbit.descr -c -I"$lib/include" -o lcd-basic.o "$lib/bindings/ack/circuit_text_basic.c"
         ack_text=lcd-text.o

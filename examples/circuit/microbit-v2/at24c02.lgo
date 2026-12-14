@@ -1,0 +1,10 @@
+; SPDX-License-Identifier: MIT
+; AT24C02 EEPROM
+to peripheral
+  if notequalp (cleepromwritebyte 0 1 80 7 91) 0 [print "I2C-ERROR stop]
+  if notequalp (cleepromreadbyte 0 1 80 7) 91 [print "I2C-ERROR stop]
+  if notequalp (cleepromreadbyte 0 1 81 7) -3 [print "I2C-ERROR stop]
+  print "I2C-OK
+end
+
+peripheral

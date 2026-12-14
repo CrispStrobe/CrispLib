@@ -2404,6 +2404,96 @@
       ],
       "evidence": "../stm32-i2c-sensor-cards.md",
       "scope": "Wait for the high-resolution measurement and read both bytes of 40,000 lux."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2"
+      ],
+      "devices": [
+        "pcf8574"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-v2-i2c-device-cards.md",
+      "scope": "Checks 5 V port-expander readback, LED sink current, and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-v2-i2c-device-cards.md",
+      "scope": "Writes HI and OK at two cursor positions through a 5 V PCF8574 backpack. Checks both display rows and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2"
+      ],
+      "devices": [
+        "ds3231"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-v2-i2c-device-cards.md",
+      "scope": "Rejects seconds 60, sets seconds to 12, and reads the clock snapshot with a repeated START."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2"
+      ],
+      "devices": [
+        "mcp4725"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-v2-i2c-device-cards.md",
+      "scope": "Checks DAC code 2048, the 2.5 V output on the 5 V device rail, and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2"
+      ],
+      "devices": [
+        "at24c02"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-v2-i2c-device-cards.md",
+      "scope": "Checks byte 91 at offset 7, the write-cycle delay, repeated START, and address NACK."
     }
   ]
 }
