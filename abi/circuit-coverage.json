@@ -2309,6 +2309,101 @@
       ],
       "evidence": "../stm32-i2c-device-cards.md",
       "scope": "Checks byte 91 at offset 7, the write-cycle delay, repeated START, and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "ina219"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-sensor-cards.md",
+      "scope": "Read the signed shunt code and the 4 mV-step bus-voltage register."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "mpu6050"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-sensor-cards.md",
+      "scope": "Read acceleration, temperature, and gyro in one burst. Check the chip ID."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "veml7700"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-sensor-cards.md",
+      "scope": "Read ALS and white counts after integration. Check that the clock period stays at or below 100 \u00b5s."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "sgp30"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-sensor-cards.md",
+      "scope": "Read raw hydrogen and ethanol signals after the measurement delay. Check both CRC bytes."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "bh1750"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-sensor-cards.md",
+      "scope": "Wait for the high-resolution measurement and read both bytes of 40,000 lux."
     }
   ]
 }

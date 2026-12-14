@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -66,8 +66,14 @@ case "$scenario" in
         example_define=-DCRISP_TCS34725_EXAMPLE
         set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
         ;;
-    sensor-snapshots)
+    sensor-snapshots|ina219|mpu6050|veml7700|sgp30)
         example_define=-DCRISP_SENSOR_SNAPSHOTS_EXAMPLE
+        case "$scenario" in
+            ina219) peripheral_names='ina219(begin|sample|shuntbyte|busbyte)' ;;
+            mpu6050) peripheral_names='mpu6050(begin|sample|accelxbyte|accelybyte|gyroybyte)' ;;
+            veml7700) peripheral_names='veml7700(begin|sample|ambientbyte|whitebyte)' ;;
+            sgp30) peripheral_names='sgp30(sample|hydrogenbyte|ethanolbyte)' ;;
+        esac
         set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
         ;;
     lcd20|i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02)
@@ -96,8 +102,11 @@ case "$scenario" in
         peripheral_names='keypad4scan|delayms'
         set -- "$port/gpio-circuit.c"
         ;;
-    spi-sensors)
+    spi-sensors|bh1750)
         example_define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
+        if [ "$scenario" = bh1750 ]; then
+            peripheral_names='light(begin|sample|lowbyte|highbyte)'
+        fi
         set -- "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
         ;;
     l293d)

@@ -1,0 +1,25 @@
+{ SPDX-License-Identifier: MIT }
+program Peripheral(output);
+label 900;
+var status: integer;
+procedure clreport(status: integer); extern;
+function ClLightBegin(a, b, c: integer): integer; extern;
+function ClLightSample(a, b, c: integer): integer; extern;
+function ClLightLowByte: integer; extern;
+function ClLightHighByte: integer; extern;
+begin
+  status := ClLightBegin(0, 1, 92);
+  if status <> 0 then goto 900;
+  status := ClLightSample(0, 1, 92);
+  if status <> 0 then goto 900;
+  status := ClLightLowByte;
+  if status <> 64 then goto 900;
+  status := ClLightHighByte;
+  if status <> 156 then goto 900;
+  status := ClLightSample(0, 1, 0);
+  if status <> -1 then goto 900;
+  status := ClLightLowByte;
+  if status <> -1 then goto 900;
+  clreport(0);
+900: clreport(1)
+end.

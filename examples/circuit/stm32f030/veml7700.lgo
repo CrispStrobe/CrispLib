@@ -1,0 +1,16 @@
+; SPDX-License-Identifier: MIT
+; Veml7700 snapshot
+to peripheral
+  localmake "status (clveml7700begin 0 1 16)
+  if notequalp :status 0 [print "SENSOR-ERROR stop]
+  localmake "status (clveml7700sample 0 1 16)
+  if notequalp :status 0 [print "SENSOR-ERROR stop]
+  if notequalp (clveml7700ambientbyte 0) 64 [print "SENSOR-ERROR stop]
+  if notequalp (clveml7700ambientbyte 1) 156 [print "SENSOR-ERROR stop]
+  if notequalp (clveml7700whitebyte 1) 100 [print "SENSOR-ERROR stop]
+  if notequalp (clveml7700sample 0 1 0) -1 [print "SENSOR-ERROR stop]
+  if notequalp (clveml7700ambientbyte 0) -1 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral
