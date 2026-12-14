@@ -84,6 +84,22 @@ def cowgol(fn):
     return "\n".join(lines)
 
 
+COWGOL_OLED_TEXT = """# Write a zero-terminated string, clipping at the edge of the display.
+sub ClOledText(x: int16, y: int16, ink: int16, text: [uint8]): (status: int16) is
+    if (x < 0) or (x >= 128) or (y < 0) or (y >= 64) or (ink < 0) or (ink > 1) then
+        status := -1;
+        return;
+    end if;
+    status := 0;
+    while ([text] != 0) and (x < 128) loop
+        status := ClOledGlyph(x, y, ink, [text] as int16);
+        if status != 0 then return; end if;
+        x := x + 8;
+        text := @next text;
+    end loop;
+end sub;"""
+
+
 def logo(fn):
     args = " ".join(":" + p for p in fn["params"])
     lines = [f"to {c_name(fn)} {args}".rstrip()]
@@ -150,7 +166,7 @@ def render():
         + "\n\n".join(ack_basic(fn) for fn in all_functions) + "\n")
     yield "bindings/circuit/peripherals.coh", "# SPDX-License-Identifier: MIT\n# " + NOTICE + (
         "\n# Include circuit.coh before this file.\n\n"
-        + "\n\n".join(cowgol(fn) for fn in all_functions) + "\n")
+        + "\n\n".join(cowgol(fn) for fn in all_functions) + "\n\n" + COWGOL_OLED_TEXT + "\n")
     yield "bindings/circuit/peripherals.lgo", "; SPDX-License-Identifier: MIT\n; " + NOTICE + "\n\n" + (
         "\n\n".join(logo(fn) for fn in all_functions) + "\n")
     yield "bindings/circuit/peripherals.p.inc", "{ SPDX-License-Identifier: MIT. " + NOTICE + " }\n" + (

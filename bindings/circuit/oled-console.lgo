@@ -1,0 +1,9 @@
+; SPDX-License-Identifier: MIT
+; Select the OLED as the destination for PRINT. Restore resumes serial output.
+to cloledcapture :x :y :ink
+  output (clcircuit 47 1 :x :y :ink)
+end
+
+to cloledrestore
+  output (clcircuit 47 0 0 0 0)
+end

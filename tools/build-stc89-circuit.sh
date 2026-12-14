@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text]" >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -26,6 +26,7 @@ scenario=${2:-gpio-motor}
 i2c_define=
 i2c_device=
 transfer=
+console_define=
 core=$lib/c/core
 port=$lib/c/ports/stc89
 case "$scenario" in
@@ -99,6 +100,17 @@ case "$scenario" in
         i2c_define=-DCRISP_STC89_I2C
         set -- "$port/gpio-circuit.c" "$core/hd44780.c"
         ;;
+    lcd20)
+        programs=$scenario
+        names='lcd(16put|20(begin|clear|cursor)|capture|restore)'
+        count=6
+        define=-DCRISP_STC89_HD44780
+        i2c_define=-DCRISP_STC89_I2C
+        i2c_device="-DCRISP_STC89_LCD20 -DCRISP_STC89_FAST_I2C"
+        transfer=i2c-transfer
+        console_define=-DCRISP_STC89_LCD20_CONSOLE
+        set -- "$port/gpio-circuit.c" "$core/hd44780.c"
+        ;;
     tcs34725|ina219|mpu6050|veml7700|sgp30)
         programs=$scenario
         names="$scenario[a-z]+"
@@ -152,6 +164,23 @@ case "$scenario" in
         esac
         set -- "$port/gpio-circuit.c" "$core/circuit_devices.c"
         ;;
+    oled-text|sh1106-text)
+        programs=$scenario
+        define=-DCRISP_STC89_FAST_I2C
+        i2c_define=-DCRISP_STC89_I2C
+        transfer=i2c-transfer
+        console_define=-DCRISP_STC89_OLED_CONSOLE
+        if [ "$scenario" = oled-text ]; then
+            names='ssd1306begin|oled(fill|glyph)'
+            column=0
+        else
+            names='sh1106begin|oled(fill|glyph)'
+            column=2
+        fi
+        count=3
+        i2c_device="-DCRISP_STC89_OLED_TEXT -DCRISP_STC89_OLED_COLUMN=$column"
+        set -- "$port/gpio-circuit.c"
+        ;;
     *) echo "Unknown STC89 example: $scenario" >&2; exit 2 ;;
 esac
 
@@ -199,7 +228,41 @@ fi
 
 if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
     ack="${ACK:-$ACKDIR/bin/ack}"
-    "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device -c "$@" circuit_api.c circuit_basic.c
+    ack_font=
+    if [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
+        python3 "$lib/tools/emit-oled-font.py" "$core/ssd1306_font.h" stc89 > oled-font.s
+        "$ack" -mstc89 -c oled-font.s
+        native_objs="$native_objs oled-font.o"
+        ack_font=-DCRISP_STC89_ACK_FLASH_FONT
+    fi
+    "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device ${ack_font:+"$ack_font"} \
+        -c "$@" circuit_api.c circuit_basic.c
+    # Capture literal BASIC PRINT output before sending it over I2C.
+    # The polled BASIC startup can use the interrupt stack reserve. Keep
+    # at least 64 bytes above static XRAM for the heap guard and EM stack.
+    if [ -n "$console_define" ]; then
+        "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device \
+            $ack_font "$console_define" -DCRISP_STC89_ACK_CAPTURE \
+            -c -o display-provider.o "$port/gpio-circuit.c"
+        "$ack" -mstc89 -c "$example/display-capture-ack.s"
+        python3 - "$ACKDIR/share/ack/stc89/boot.o" <<'BOOT'
+from pathlib import Path
+import sys
+
+boot = Path(sys.argv[1]).read_bytes()
+renames = [(b".putc\0", b".prtc\0"), (b".stacktop\0", b".oldstopx\0")]
+for original, replacement in renames:
+    assert len(original) == len(replacement) and boot.count(original) == 1, original
+    boot = boot.replace(original, replacement)
+Path("capture-boot.o").write_bytes(boot)
+BOOT
+        sed -e 's|{PLATFORMDIR}/boot.o|capture-boot.o|' -e 's|-m 0xb0|-m 0xc0|' "$ACKDIR/share/ack/descr/stc89" > stc89-capture
+        basic_display_objs=
+        for obj in $native_objs; do
+            case "$obj" in gpio-circuit.o) obj=display-provider.o ;; esac
+            basic_display_objs="$basic_display_objs $obj"
+        done
+    fi
     mkdir -p "$out/ack-basic"
     basic_api=circuit_api.o
     if [ -n "$i2c_define" ] || [ "$define" = -DCRISP_STC89_SPI ]; then
@@ -208,20 +271,34 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
     for program in $programs; do
         cp "$example/$program.p" example.p
         cp "$example/$program-ack.bas" example-ack.bas
-        "$ack" -mstc89 -O -o "$out/$program.ihx" example.p \
-            $native_objs circuit_api.o
-        "$ack" -mstc89 -O -o "$out/ack-basic/$program.ihx" example-ack.bas \
-            $native_objs $basic_api circuit_basic.o
+        if [ "$scenario" = lcd20 ]; then
+            "$ack" -mstc89 -O -ansi -I"$lib/include" -o "$out/$program.ihx" example.p $native_objs \
+                "$core/lcd_circuit.c" "$lib/examples/circuit/z80-spi/pascal-array.c"
+            "$ack" -m./stc89-capture -O -o "$out/ack-basic/$program.ihx" example-ack.bas \
+                $basic_display_objs display-capture-ack.o
+        elif [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
+            "$ack" -mstc89 -O -ansi -I"$lib/include" -o "$out/$program.ihx" example.p $native_objs \
+                "$core/ssd1306_circuit.c" "$lib/examples/circuit/z80-spi/pascal-array.c"
+            "$ack" -m./stc89-capture -O -ansi -I"$lib/include" \
+                -o "$out/ack-basic/$program.ihx" example-ack.bas \
+                $basic_display_objs display-capture-ack.o
+        else
+            "$ack" -mstc89 -O -o "$out/$program.ihx" example.p \
+                $native_objs circuit_api.o
+            "$ack" -mstc89 -O -o "$out/ack-basic/$program.ihx" example-ack.bas \
+                $native_objs $basic_api circuit_basic.o
+        fi
     done
 fi
 
 sdcc=${SDCC:-sdcc}
+capture_define=
 compile_sdcc_provider() {
     model=$1
     shift
     for source in "$@" circuit_api.c; do
         "$sdcc" -mmcs51 "--model-$model" --stack-auto --std-c99 --opt-code-size \
-            "$define" $i2c_define $i2c_device -I"$lib/include" -c "$source"
+            "$define" $i2c_define $i2c_device ${capture_define:+"$capture_define"} -I"$lib/include" -c "$source"
     done
 }
 
@@ -234,9 +311,13 @@ if [ -n "${CRISPBASIC:-}" ]; then
     mkdir -p "$basic_out"
     compile_sdcc_provider small "$@"
     basic_text=
-    if [ "$scenario" = hd44780 ]; then
+    if [ "$scenario" = hd44780 ] || [ "$scenario" = lcd20 ]; then
         "$sdcc" -mmcs51 --model-small --stack-auto --std-c99 --opt-code-size \
             -DCRISP_CIRCUIT_LCD_TEXT_ONLY -I"$lib/include" -c "$core/circuit_text.c"
+        basic_text=circuit_text.rel
+    elif [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
+        "$sdcc" -mmcs51 --model-small --stack-auto --std-c99 --opt-code-size \
+            -DCRISP_CIRCUIT_OLED_TEXT_ONLY -I"$lib/include" -c "$core/circuit_text.c"
         basic_text=circuit_text.rel
     fi
     for program in $programs; do
@@ -259,14 +340,15 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
         # The provider validates operands. Preserve the digit guard that
         # distinguishes Segment595Digit from the clear sentinel (16).
         awk -v names="$names" -v expected="$count" -v scenario="$scenario" '
-            /^sub / { keep=(tolower($0) ~ ("^sub cl(" names ")[(]")); if (keep) count++ }
-            keep && /^    if / && $0 !~ /[(](digit|row|page|column) / && scenario != "ssd1306" { skip=1 }
+            BEGIN { text=(scenario == "oled-text" || scenario == "sh1106-text") }
+            /^sub / { keep=(tolower($0) ~ ("^sub cl(" names ")[(]") || text && /^sub ClOledText[(]/); if (keep) count++ }
+            keep && !text && /^    if / && $0 !~ /[(](digit|row|page|column) / && scenario != "ssd1306" { skip=1 }
             keep && !skip { print }
             /^    end if;/ { skip=0 }
             /^end sub;/ { keep=0 }
-            END { if (count != expected || keep || skip) exit 1 }
+            END { if (count != expected + text || keep || skip) exit 1 }
         ' "$cowgol_bindings/peripherals.coh" > peripherals.coh
-        if [ "$scenario" = hd44780 ]; then
+        if [ "$scenario" = hd44780 ] || [ "$scenario" = lcd20 ]; then
             cp "$cowgol_bindings/lcd-text.coh" .
         fi
         cowgol_bindings=$work
@@ -296,9 +378,10 @@ fi
 
 if [ -n "${LOGOC:-}" ]; then
     mkdir -p "$out/logo"
+    capture_define=$console_define
     compile_sdcc_provider large "$@"
     "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
-        -c "$example/sdcc-console.c"
+        ${console_define:+"$console_define"} -c "$example/sdcc-console.c"
     for program in $programs; do
         # SDCC cannot discard the rest of the generated binding at link time.
         awk -v names="$names" -v expected="$count" -v scenario="$scenario" '
@@ -325,8 +408,25 @@ if [ -n "${LOGOC:-}" ]; then
             ' program.lgo > fixed-pin.lgo
             mv fixed-pin.lgo program.lgo
         fi
+        if [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
+            cat "$lib/bindings/circuit/oled-console.lgo" >> program.lgo
+        fi
         cat "$example/$program.lgo" >> program.lgo
         "$LOGOC" --target mcs51 program.lgo -o program.c
+        if [ -n "$console_define" ]; then
+            # The SDCC startup jumps to main. Returning from the top level
+            # falls back into startup and can start a second transaction.
+            sed 's/^int main(void)$/int crisp_display_program(void)/' program.c > display-program.c
+            cat >> display-program.c <<'HALT'
+
+int main(void)
+{
+    crisp_display_program();
+    for (;;) {}
+}
+HALT
+            mv display-program.c program.c
+        fi
         "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
             --iram-size 256 --xram-size 256 --code-size 8192 \
             program.c sdcc-console.rel $sdcc_objs circuit_api.rel \

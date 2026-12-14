@@ -15,6 +15,23 @@ __xdata
 unsigned char crisp_stc89_i2c_frame[9];
 extern void crisp_stc89_i2c_transfer(void);
 
+#ifdef CRISP_STC89_LCD20
+int crisp_stc89_lcd_write(int address, int value)
+{
+    crisp_stc89_i2c_frame[0] = (unsigned char)(address * 2);
+    crisp_stc89_i2c_frame[1] = 1;
+    crisp_stc89_i2c_frame[2] = 0;
+    crisp_stc89_i2c_frame[3] = (unsigned char)value;
+    crisp_stc89_i2c_transfer();
+    return crisp_stc89_i2c_frame[8] ? (int)crisp_stc89_i2c_frame[8] - 256 : 0;
+}
+
+int crisp_stc89_i2c_wait(int milliseconds)
+{
+    return wait_ms(milliseconds);
+}
+#endif
+
 int crisp_stc89_i2c_exchange(int address, const unsigned char *output,
     int write_count, unsigned char *input, int read_count)
 {
@@ -172,18 +189,82 @@ static unsigned char rtc_ready;
 static struct crisp_hd44780 lcd;
 static unsigned char lcd_ready;
 
+#ifdef CRISP_STC89_LCD20
+static unsigned char lcd_geometry;
+#endif
+
+#ifdef CRISP_STC89_LCD20_CONSOLE
+#ifdef CRISP_STC89_ACK_CAPTURE
+#include "display-capture.h"
+#else
+#include "../../core/lcd-console.h"
+static struct crisp_lcd_console lcd_console;
+
+int crisp_stc89_lcd_putchar(int octet)
+{
+    char byte = (char)octet;
+    return lcd_console_write(&lcd_console, &lcd, &byte, 1);
+}
+#endif
+#endif
+
 static int lcd_begin(int address, int backlight)
 {
     int status;
+#ifdef CRISP_STC89_LCD20_CONSOLE
+#ifdef CRISP_STC89_ACK_CAPTURE
+    (void)end_capture();
+#else
+    lcd_console.active = lcd_console.error = 0;
+#endif
+#endif
+#ifdef CRISP_STC89_LCD20
+    lcd_geometry = CRISP_LCD_16X2;
+#endif
     lcd.address = address;
     lcd.backlight = backlight;
     status = crisp_hd44780_init(&lcd);
     lcd_ready = status == 0;
     return status;
 }
+
+#ifdef CRISP_STC89_ACK_CAPTURE
+void clblcd20begin(int *result, const int *backlight, const int *address, const int *sda, const int *scl)
+{
+    *result = *scl == SCL && *sda == SDA ? lcd_begin(*address, *backlight) : -1;
+}
+
+void clblcd20clear(int *result)
+{
+    *result = lcd_ready ? crisp_hd44780_clear(&lcd) : -1;
+}
+
+void clblcd20cursor(int *result, const int *row, const int *column)
+{
+    *result = lcd_ready ? crisp_hd44780_seek_geometry(&lcd, CRISP_LCD_20X4, *row, *column) : -1;
+}
+
+void clblcdcapture(int *result)
+{
+    *result = lcd_ready ? 0 : -1;
+    if (lcd_ready)
+        begin_capture();
+}
+
+void clblcdrestore(int *result)
+{
+    unsigned char i, count = end_capture();
+    int status = 0;
+    for (i = 0; i < count && !status; ++i)
+        status = crisp_hd44780_put(&lcd, crisp_stc89_display_capture[2 + i]);
+    *result = status;
+}
+#endif
 #endif
 
-#ifdef CRISP_STC89_SENSOR
+#ifdef CRISP_STC89_OLED_TEXT
+#include "i2c-oled-text.h"
+#elif defined(CRISP_STC89_SENSOR)
 #include "i2c-snapshot.h"
 #elif defined(CRISP_I2C_BH1750_ONLY) || defined(CRISP_I2C_AS5600_ONLY) || defined(CRISP_I2C_OLED_PAGE_ONLY)
 #include "i2c-display-sensors.h"
@@ -219,10 +300,31 @@ int clcircuit(int service, int a, int b, int c, int d)
         return c || d || b || a < 0 || a >= CRISP_RTC_FIELDS || !rtc_ready ? -1 : rtc[a];
 #endif
 #ifdef CRISP_STC89_HD44780
+#ifdef CRISP_STC89_LCD20
+    if (service == CL_CIRCUIT_LCD_BEGIN) {
+        int result;
+        if (a != SCL * 128 + SDA || c != CRISP_LCD_20X4)
+            return -1;
+        result = lcd_begin(b, d);
+        lcd_geometry = CRISP_LCD_20X4;
+        return result;
+    }
+#endif
+#if defined(CRISP_STC89_LCD20_CONSOLE) && !defined(CRISP_STC89_ACK_CAPTURE)
+    if (service == CL_CIRCUIT_LCD_STDOUT) {
+        if ((a != 0 && a != 1) || b || c || d || (a && !lcd_ready))
+            return -1;
+        return lcd_console_select(&lcd_console, a);
+    }
+#endif
     if (service == CL_CIRCUIT_LCD_CLEAR)
         return a || b || c || d || !lcd_ready ? -1 : crisp_hd44780_clear(&lcd);
     if (service == CL_CIRCUIT_LCD_SEEK)
+#ifdef CRISP_STC89_LCD20
+        return c || d || !lcd_ready ? -1 : crisp_hd44780_seek_geometry(&lcd, lcd_geometry, a, b);
+#else
         return c || d || !lcd_ready ? -1 : crisp_hd44780_seek(&lcd, a, b);
+#endif
     if (service == CL_CIRCUIT_LCD_PUT)
         return b || c || d || !lcd_ready ? -1 : crisp_hd44780_put(&lcd, a);
 #endif

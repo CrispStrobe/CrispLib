@@ -1,0 +1,17 @@
+; SPDX-License-Identifier: MIT
+to example
+  if notequalp (clssd1306begin 6 7 60) 0 [print "OLED-ERROR stop]
+  if notequalp (cloledfill 0) 0 [print "OLED-ERROR stop]
+  if notequalp (cloledcapture 4 8 1) 0 [print "OLED-ERROR stop]
+  print "CRISPLIB
+  if notequalp (cloledrestore) 0 [print "OLED-ERROR stop]
+  if notequalp (cloledcapture 20 24 1) 0 [print "OLED-ERROR stop]
+  print "OLED-READY
+  if notequalp (cloledrestore) 0 [print "OLED-ERROR stop]
+  if notequalp (cloledcapture 126 56 1) 0 [print "OLED-ERROR stop]
+  print "X
+  if notequalp (cloledrestore) 0 [print "OLED-ERROR stop]
+  print "OLED-OK
+end
+
+example

@@ -15,8 +15,21 @@ unsigned char _sdcc_external_startup(void)
     return 0;
 }
 
+#ifdef CRISP_STC89_LCD20_CONSOLE
+extern int crisp_stc89_lcd_putchar(int);
+#elif defined(CRISP_STC89_OLED_CONSOLE)
+extern int crisp_stc89_oled_putchar(int);
+#endif
+
 int putchar(int value)
 {
+#ifdef CRISP_STC89_LCD20_CONSOLE
+    if (crisp_stc89_lcd_putchar(value))
+        return value;
+#elif defined(CRISP_STC89_OLED_CONSOLE)
+    if (crisp_stc89_oled_putchar(value))
+        return value;
+#endif
     while (!TI) {}
     TI = 0;
     SBUF = (unsigned char)value;

@@ -1,0 +1,23 @@
+; SPDX-License-Identifier: MIT
+to lcd.error
+  localmake "status (cllcdrestore)
+  print "LCD-ERROR
+end
+
+to example
+  if notequalp (cllcd20begin 6 7 39 1) 0 [lcd.error stop]
+  if notequalp cllcd20clear 0 [lcd.error stop]
+  if notequalp cllcdcapture 0 [lcd.error stop]
+  if notequalp (cllcd20cursor 0 0) 0 [lcd.error stop]
+  print "CRISPLIB
+  if notequalp (cllcd20cursor 2 1) 0 [lcd.error stop]
+  print "READY
+  if notequalp (cllcd20cursor 0 2) 0 [lcd.error stop]
+  print "ROW-THREE
+  if notequalp (cllcd20cursor 15 3) 0 [lcd.error stop]
+  print "EDGE!
+  if notequalp cllcdrestore 0 [lcd.error stop]
+  print "LCD-OK
+end
+
+example

@@ -25,6 +25,7 @@ ACK Pascal.
 | STM32G030C6 | Device card | Device card | Device card | Device card | Device card |
 | Z80/CP/M | — | — | Device card | Device card | Device card |
 | 6502 Breadboard | — | — | Device card | Device card | Device card |
+| STC89C52RC | — | — | Device card | Page-aligned text | Page-aligned text |
 
 Choose **CrispLib BMP280 pressure and temperature** or **CrispLib RC
 servo** to run a standalone sensor or servo. The
@@ -99,6 +100,50 @@ Pass `z80 via oled-text sh1106-text` to the Brickwright matrix to run
 the 20 firmware choices. It checks every page byte, the SH1106 offset,
 clipping at the final column, address and data NACK, and release after
 a held clock or data line.
+
+## HD44780, SSD1306 and SH1106 on STC89C52RC
+
+In Brickwright, open **Circuit → Examples** and choose **STC89C52RC**
+on the display card. Each circuit has a schematic and firmware for ACK EM
+BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal.
+
+| Display | Supply and address | Text operations |
+| --- | --- | --- |
+| HD44780 20×4 with PCF8574 | 5 V, address 0x27 | Begin in 20×4 mode, clear, move to a zero-based column and row, then write text. |
+| SSD1306 | 3.3 V through an I²C level shifter, address 0x3C | Begin, clear with a fill value of 0, and write text on an eight-pixel page boundary. |
+| SH1106 | 3.3 V through an I²C level shifter, address 0x3C | Same text operations as SSD1306, with a two-column RAM offset. |
+
+All three circuits use P1.6 for SCL and P1.7 for SDA, with external pull-ups.
+Use `OledText` or `OledGlyph` with ink 1 and a y coordinate of
+0, 8, 16, 24, 32, 40, 48, or 56. Glyphs occupy eight columns and clip
+at column 127. Writes appear immediately. This provider supports a full
+clear and opaque ASCII text. The 1,024-byte framebuffer, arbitrary pixel
+drawing, and `OledShow` belong to boards with more RAM.
+
+On this board, ACK EM BASIC writes whole strings with
+`CALL clblcdcapture(STATUS%)` or
+`CALL clboledcapture(X%,Y%,LIGHT%,STATUS%)`, followed by `PRINT "text"`.
+Call `clblcdrestore(STATUS%)` or `clboledrestore(STATUS%)` to send the
+captured bytes and resume terminal output. Check the returned status
+after each call. Capture holds up to 16 characters, excluding the line
+ending. Additional characters are discarded. CrispLogo uses `cllcdcapture` and
+`cllcdrestore`, or `cloledcapture x y ink` and `cloledrestore`.
+The [OLED Logo binding](../bindings/circuit/oled-console.lgo) supplies the
+latter pair. CrispBASIC,
+Cowgol, and ACK Pascal pass strings directly to the display functions.
+
+| Display | ACK EM BASIC | CrispBASIC | CrispLogo | Cowgol | ACK Pascal |
+| --- | --- | --- | --- | --- | --- |
+| HD44780 20×4 | [Source](../examples/circuit/stc89/lcd20-ack.bas) | [Source](../examples/circuit/stc89/lcd20.bas) | [Source](../examples/circuit/stc89/lcd20.lgo) | [Source](../examples/circuit/stc89/lcd20.cow) | [Source](../examples/circuit/stc89/lcd20.p) |
+| SSD1306 | [Source](../examples/circuit/stc89/oled-text-ack.bas) | [Source](../examples/circuit/stc89/oled-text.bas) | [Source](../examples/circuit/stc89/oled-text.lgo) | [Source](../examples/circuit/stc89/oled-text.cow) | [Source](../examples/circuit/stc89/oled-text.p) |
+| SH1106 | [Source](../examples/circuit/stc89/sh1106-text-ack.bas) | [Source](../examples/circuit/stc89/sh1106-text.bas) | [Source](../examples/circuit/stc89/sh1106-text.lgo) | [Source](../examples/circuit/stc89/sh1106-text.cow) | [Source](../examples/circuit/stc89/sh1106-text.p) |
+
+Pass `lcd20`, `oled-text`, or `sh1106-text` as the second argument to
+`tools/build-stc89-circuit.sh /tmp/stc89-display DEVICE`. From a Brickwright
+checkout, run `node scripts/verify-crisplib-display-sensor-servo-matrix.mjs stc89 lcd20 oled-text sh1106-text`
+to replay those device cards. Code can export an editable CrispBASIC
+project for each display. Follow the ZIP's build instructions, then
+load the resulting Intel HEX onto the same circuit.
 
 ## Wiring and device settings
 

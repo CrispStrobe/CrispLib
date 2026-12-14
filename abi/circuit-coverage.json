@@ -1271,6 +1271,43 @@
       ],
       "evidence": "../native-display-sensor-servo.md#ssd1306-and-sh1106-on-z80-and-65c02",
       "scope": "Buffered OLED text over PB6/PB7, using the G-Pascal VIA at $7FF0. Full frames, clipping, and I²C faults verified."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STC89C52RC"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md#hd44780-ssd1306-and-sh1106-on-stc89c52rc",
+      "scope": "20×4 text with a PCF8574 at 0x27. All four rows and I²C faults are replayed."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STC89C52RC"
+      ],
+      "devices": [
+        "ssd1306",
+        "sh1106"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md#hd44780-ssd1306-and-sh1106-on-stc89c52rc",
+      "scope": "Page-aligned text streamed over level-shifted I²C. Full clear, clipping, address and data NACK, and release after held SCL and SDA are replayed."
     }
   ]
 }

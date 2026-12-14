@@ -717,3 +717,18 @@ sub ClTmp36Millivolts(channel: int16, reference_mv: int16): (result: int16) is
     end if;
     result := ClCircuit(52, channel, reference_mv, 0, 0);
 end sub;
+
+# Write a zero-terminated string, clipping at the edge of the display.
+sub ClOledText(x: int16, y: int16, ink: int16, text: [uint8]): (status: int16) is
+    if (x < 0) or (x >= 128) or (y < 0) or (y >= 64) or (ink < 0) or (ink > 1) then
+        status := -1;
+        return;
+    end if;
+    status := 0;
+    while ([text] != 0) and (x < 128) loop
+        status := ClOledGlyph(x, y, ink, [text] as int16);
+        if status != 0 then return; end if;
+        x := x + 8;
+        text := @next text;
+    end loop;
+end sub;

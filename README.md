@@ -73,7 +73,7 @@ It covers named functions in board firmware and
 | [BH1750 ambient light sensor](docs/circuit-api/bh1750.md) | Continuous high-resolution sampling, address strap, whole-lux conversion |
 | [AS5600 angle sensor](docs/circuit-api/as5600.md) | Raw and filtered angle registers, magnet status, AGC, and magnitude |
 | [SSD1306 OLED](docs/circuit-api/ssd1306.md) | Initialize a 128×64 I²C display and write bounded page spans or draw and show a buffered frame |
-| [SH1106 OLED](docs/circuit-api/sh1106.md) | Native STM32 buffered text and a configurable visible column offset |
+| [SH1106 OLED](docs/circuit-api/sh1106.md) | Display whole strings using buffered drawing or page-aligned STC89 text, with a configurable visible column offset |
 | [BMP280 environmental sensor](docs/circuit-api/bmp280.md) | Trim-based temperature and pressure compensation, including subzero temperature |
 | [RC servo](docs/circuit-api/servo.md) | Bounded 20 ms frames, measured 1 ms and 2 ms high times, and simulated shaft travel |
 | [TCS34725 color sensor](docs/circuit-api/tcs34725.md) | Clear, red, green, and blue counts from one burst |
@@ -120,7 +120,9 @@ The [native display, BMP280, and servo guide](docs/native-display-sensor-servo.m
 covers the five peripherals on Uno R3, classic Nano, micro:bit V2, Pico,
 STM32F030, and STM32G030. Open the device card and choose one of those
 boards and any of the five languages. The HD44780 20×4, SSD1306 text,
-and SH1106 text cards also support Z80/CP/M and 6502 Breadboard.
+and SH1106 text cards also support Z80/CP/M, 6502 Breadboard, and
+STC89C52RC. The STC89 LCD supports all four rows. Its OLED drivers write
+page-aligned text directly to the display.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
 W65C22 boards in all five languages. In Brickwright **Circuit → Examples**,

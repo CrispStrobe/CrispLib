@@ -137,7 +137,7 @@ if [ -n "$lesson" ]; then
     if [ "$lesson" = oled ]; then
         compile "$lib/bindings/ack/oled.c" -ansi -I"$lib/include"
         objects="$objects oled.c.o"
-        python3 "$lib/tools/emit-avr-oled-font.py" "$core/ssd1306_font.h" > oled-font.s
+        python3 "$lib/tools/emit-oled-font.py" "$core/ssd1306_font.h" > oled-font.s
         "$assembler" -u -o oled-font.o oled-font.s
         objects="$objects oled-font.o"
     fi

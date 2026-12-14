@@ -4,6 +4,7 @@
 #include <crisp/ssd1306_canvas.h>
 #endif
 
+#ifndef CRISP_CIRCUIT_OLED_TEXT_ONLY
 int cllcd16text(const char *text, int length)
 {
     int index, result;
@@ -21,6 +22,8 @@ int cllcd20text(const char *text, int length)
 {
     return cllcd16text(text, length);
 }
+
+#endif
 
 #ifndef CRISP_CIRCUIT_LCD_TEXT_ONLY
 int cloledtext(int x, int y, int ink, const char *text, int length)

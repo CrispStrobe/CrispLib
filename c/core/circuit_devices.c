@@ -83,6 +83,7 @@ int crisp_as5600_read(const struct crisp_i2c_bus *bus, int selector)
 #endif
 
 #if !defined(CRISP_I2C_BH1750_ONLY) && !defined(CRISP_I2C_AS5600_ONLY)
+#include "oled-init.h"
 static int oled_command(const struct crisp_i2c_bus *bus, int address, int command)
 {
     unsigned char data[2];
@@ -94,11 +95,7 @@ static int oled_command(const struct crisp_i2c_bus *bus, int address, int comman
 
 int crisp_ssd1306_init(const struct crisp_i2c_bus *bus, int address)
 {
-    static const unsigned char sequence[] = {
-        0xae, 0xd5, 0x80, 0xa8, 63, 0xd3, 0, 0x40, 0x8d, 0x14,
-        0x20, 2, 0xa0, 0xc0, 0xda, 0x12, 0x81, 0x7f, 0xd9, 0xf1,
-        0xdb, 0x40, 0xa4, 0xa6, 0xaf
-    };
+    static const unsigned char sequence[] = CRISP_SSD1306_INIT_BYTES;
     unsigned i;
     int status = 0;
     if (address != 0x3c && address != 0x3d)
@@ -161,11 +158,7 @@ int crisp_ssd1306_write_frame(const struct crisp_i2c_bus *bus, int address,
 int crisp_sh1106_init(const struct crisp_i2c_bus *bus, int address)
 {
     /* SH1106 v2.6, power-on initialization for the internal DC-DC supply. */
-    static const unsigned char sequence[] = {
-        0xae, 0xad, 0x8b, 0xd5, 0x80, 0xa8, 63, 0xd3, 0, 0x40,
-        0xa0, 0xc0, 0xda, 0x12, 0x81, 0x80, 0xd9, 0x22, 0xdb, 0x35,
-        0xa4, 0xa6, 0xaf
-    };
+    static const unsigned char sequence[] = CRISP_SH1106_INIT_BYTES;
     unsigned i;
     int status = 0;
     if (address != 0x3c && address != 0x3d)

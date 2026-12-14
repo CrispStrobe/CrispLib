@@ -55,15 +55,21 @@ NATIVE = {
     'hd44780': [('16×2 STM32 builds', '../stm32-i2c-peripherals.md'),
                 ('20×4 STM32 string API', '../stm32-lcd20.md'), ('20×4 Pico string API', '../pico-lcd20.md'),
                 ('20×4 Z80 and 65C02 wiring, sources, and builds',
-                 '../native-display-sensor-servo.md#hd44780-on-z80-and-65c02')],
+                 '../native-display-sensor-servo.md#hd44780-on-z80-and-65c02'),
+                ('STC89 20×4 wiring, sources, and builds',
+                 '../native-display-sensor-servo.md#hd44780-ssd1306-and-sh1106-on-stc89c52rc')],
     'tcs34725': [('STM32 clear-light API and firmware', '../i2c-sensor-snapshots.md#native-stm32-sensor-firmware')],
     'ssd1306': [('STM32 buffered text and five complete programs', '../stm32-ssd1306.md'),
                 ('Z80 and 65C02 wiring, sources, and memory use',
                  '../native-display-sensor-servo.md#ssd1306-and-sh1106-on-z80-and-65c02'),
+                ('STC89 page-aligned text',
+                 '../native-display-sensor-servo.md#hd44780-ssd1306-and-sh1106-on-stc89c52rc'),
                 ('Framebuffer operations', 'sh1106.md')],
     'sh1106': [('STM32 buffered text and five complete programs', '../stm32-sh1106.md'),
                ('Z80 and 65C02 wiring, sources, and memory use',
-                '../native-display-sensor-servo.md#ssd1306-and-sh1106-on-z80-and-65c02')],
+                '../native-display-sensor-servo.md#ssd1306-and-sh1106-on-z80-and-65c02'),
+               ('STC89 page-aligned text',
+                 '../native-display-sensor-servo.md#hd44780-ssd1306-and-sh1106-on-stc89c52rc')],
 }
 
 
