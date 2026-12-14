@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Read the MCP3008 divider inputs
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClAdcSelect(13, 15, 16, 14) != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClAdcReadSingle(0) != 512 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClAdcReadSingle(3) != 767 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClAdcReadDifferential(0) != 512 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClAdcReadSingle(8) != -1 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+bw_print_text("BUS OK");

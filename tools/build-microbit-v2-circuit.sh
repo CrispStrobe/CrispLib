@@ -51,8 +51,8 @@ case "$scenario" in
         programs=$scenario
         runtime_define=-DCRISP_MICROBIT_I2C_PERIPHERALS
         ;;
-    spi-sensors)
-        programs=spi-sensors
+    spi-sensors|max7219|mcp3008|bh1750|as5600|ssd1306)
+        programs=$scenario
         runtime_define=-DCRISP_MICROBIT_SPI_SENSORS
         ;;
     bmp280|lcd20|oled-text|sh1106-text|servo)
@@ -78,7 +78,7 @@ case "$scenario" in
         esac
         ;;
     *)
-        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|keypad|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30]" >&2
+        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|keypad|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306]" >&2
         exit 2
         ;;
 esac
@@ -97,7 +97,7 @@ link_image() {
             set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$runtime_define" "$@"
         elif [ "$runtime_define" = -DCRISP_MICROBIT_SENSOR_SNAPSHOTS ]; then
             set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c" "$@"
-        elif [ "$scenario" = spi-sensors ]; then
+        elif [ "$runtime_define" = -DCRISP_MICROBIT_SPI_SENSORS ]; then
             set -- "$port/spi-sensor-circuit.c" "$core/spi_peripherals.c" "$core/circuit_devices.c" "$@"
         elif [ "$scenario" = bmp280 ]; then
             set -- "$port/bmp280-circuit.c" "$core/circuit_devices.c" $runtime_define "$@"
@@ -138,7 +138,7 @@ fi
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC compiler}"
     case "$scenario" in
-        keypad|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30) ;;
+        keypad|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
         *) echo "CrispBASIC export is unavailable for $scenario" >&2; exit 2 ;;
     esac
     "$CRISPBASIC" compile "$CRISPBASIC_PROGRAM" --target native --numeric-profile portable-integer \
@@ -213,7 +213,7 @@ if [ -n "${ACK:-}" ]; then
             set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$runtime_define"
         elif [ "$runtime_define" = -DCRISP_MICROBIT_SENSOR_SNAPSHOTS ]; then
             set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c"
-        elif [ "$scenario" = spi-sensors ]; then
+        elif [ "$runtime_define" = -DCRISP_MICROBIT_SPI_SENSORS ]; then
             set -- "$port/spi-sensor-circuit.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
         elif [ "$scenario" = bmp280 ]; then
             set -- "$port/bmp280-circuit.c" "$core/circuit_devices.c" $runtime_define
