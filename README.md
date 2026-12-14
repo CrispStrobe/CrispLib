@@ -1,5 +1,9 @@
 # CrispLib
 
+## Planned NES and Amiga providers
+
+The [provider tasks in PLAN](PLAN.md#nes-and-amiga-native-compilation--14-december-2026) and [shared roadmap](https://github.com/CrispStrobe/brickwright/blob/main/docs/NES-AMIGA-ROADMAP.md) scope compact NROM tile/sprite/input/APU and Amiga OCS bitplane/blitter/Paula/input services. These are proposed target-specific providers with independent ABI, resource and actual guest execution gates, not cataloged support. Shared C89/C99 and language bindings remain separate from language/game semantics and SDL host providers.
+
 **A portable, permissively licensed library SDK for multiple programming languages — from retrocomputers and microcontrollers to desktop and WebAssembly.**
 
 CrispLib combines two complementary stacks in one project:
