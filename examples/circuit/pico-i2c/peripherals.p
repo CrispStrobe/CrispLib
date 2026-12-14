@@ -4,25 +4,24 @@ var status: integer;
 function crisp_rp2040_i2c_circuit_init(scl, sda: integer): integer; extern;
 function clcircuit(service, a, b, c, d: integer): integer; extern;
 
+procedure clreport(status: integer); extern;
+procedure cli2ctimeout; extern;
+
 procedure check(actual, expected: integer);
 begin
-  if actual <> expected then begin
-    writeln('I2C ERROR ', actual:1, ' EXPECTED ', expected:1);
-    halt
-  end
+  if actual <> expected then clreport(1)
 end;
 
 begin
   check(crisp_rp2040_i2c_circuit_init(5, 4), 0);
   status := clcircuit(9, 5, 4, 32, 251);
   if status = -2 then begin
-    writeln('I2C TIMEOUT');
+    cli2ctimeout;
     check(clcircuit(4, 5, 0, 0, 0), 0);
     status := clcircuit(9, 5, 4, 32, 251)
   end;
   if status = -2 then begin
-    writeln('I2C HELD');
-    halt
+    clreport(2)
   end;
   check(status, 0);
   check(clcircuit(8, 5, 4, 32, 0), 251);
@@ -47,5 +46,5 @@ begin
   check(clcircuit(20, 644, 80, 255, 0), 195);
   check(clcircuit(21, 644, 81, 255, 166), 0);
   check(clcircuit(20, 644, 81, 255, 0), 255);
-  writeln('I2C OK')
+  clreport(0)
 end.

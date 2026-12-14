@@ -134,16 +134,18 @@ STM32G030, and STC89C52RC firmware.
 ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal pass native STC89C52RC
 GPIO, button, LED, and L293D replays. [STC89 wiring, builds, and memory use](docs/stc89-circuit.md)
 
-The native Pico I²C examples drive the PCF8574, HD44780, DS3231,
-MCP4725, and AT24C02 in a wired simulation. ACK EM BASIC, CrispBASIC,
-CrispLogo, Cowgol, and ACK Pascal all compile to Pico UF2 and pass the
-same replay. [Pico wiring, API, and firmware builds](docs/pico-i2c.md)
-The same five devices run as native ATmega328P firmware on Uno R3 and
-classic Nano in all five languages. [AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)
+Pico 2 offers three additional cards in all five languages. The 5 V I²C
+bench uses a level shifter for PCF8574, HD44780, DS3231, MCP4725, and
+AT24C02. The mixed bench covers MAX7219, MCP3008, BH1750, AS5600, and
+SSD1306. The third card reads TCS34725, INA219, MPU6050, VEML7700, and
+SGP30 on one I²C bus.
+[5 V I²C wiring and builds](docs/pico-i2c.md) ·
+[Mixed SPI and I²C](docs/pico-spi-sensors.md) ·
+[I²C sensor snapshots](docs/i2c-sensor-snapshots.md#use-the-examples)
 
-A second native Pico example adds MAX7219, MCP3008, BH1750, AS5600,
-and SSD1306. The same five firmware consumers pass the wired replay.
-[Pico SPI and sensor wiring, API, and examples](docs/pico-spi-sensors.md)
+The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
+and classic Nano in all five languages.
+[AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)
 
 The **GPIO and motor timing**, **L293D motor control**, and **Shift
 registers, display, and analog input** cards offer **Pico** and **Pico 2**

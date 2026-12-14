@@ -78,12 +78,25 @@ motion and shunt values and unsigned counts above 32,767. The Pico
 replay checks the repeated starts and confirms that the SGP30 command
 and reply occupy separate transactions with the required delay.
 
-For native firmware, set `PROGRAM=sensor-snapshots` in the
-[Pico SDK or ACK build commands](pico-i2c.md#build-with-pico-sdk).
-Replay each UF2 from the Brickwright checkout.
+For native firmware, build the examples with the [Pico
+toolchains](pico-gpio-peripherals.md#build-and-replay). In **Circuit →
+Examples**, open **CrispLib I²C sensor snapshots** and choose **Pico 2**
+and a language. The serial console reports `SENSOR OK` when the five
+snapshots complete.
 
 ```sh
-node scripts/verify-crisplib-sensor-firmware.mjs /path/to/firmware.uf2
+tools/build-pico-circuit.sh sensor-snapshots /tmp/pico-sensors pico
+tools/build-pico-circuit.sh sensor-snapshots /tmp/pico2-sensors pico2
+```
+
+From Brickwright, replay either firmware format. The Pico 2 suite checks
+the color-sensor chip ID and ready flag, both SGP30 CRC bytes, the I²C
+clock, and the command-to-read delay. The Pico 2 snapshot test program
+prints `SENSOR ERROR` when it stops on an invalid reply.
+
+```sh
+node scripts/verify-crisplib-sensor-firmware.mjs /tmp/pico-sensors/crispbasic.uf2
+node scripts/verify-crisplib-sensor-snapshots.mjs pico2 /tmp/pico2-sensors/crispbasic.elf
 ```
 
 [Sensor C implementation](../c/core/i2c_sensors.c) ·

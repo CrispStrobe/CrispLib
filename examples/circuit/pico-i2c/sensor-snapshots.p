@@ -1,20 +1,16 @@
 (* SPDX-License-Identifier: MIT *)
 program sensors(output);
-var step: integer;
 function crisp_rp2040_i2c_circuit_init(scl, sda: integer): integer; extern;
 function clcircuit(service, a, b, c, d: integer): integer; extern;
 
+procedure clreport(status: integer); extern;
+
 procedure check(actual, expected: integer);
 begin
-  step := step + 1;
-  if actual <> expected then begin
-    writeln('SENSOR ERROR ', step:1, ': ', actual:1, ' EXPECTED ', expected:1);
-    halt
-  end
+  if actual <> expected then clreport(1)
 end;
 
 begin
-  step := 0;
   check(crisp_rp2040_i2c_circuit_init(5, 4), 0);
   check(clcircuit(38, 0, 0, 0, 0), -1);
   check(clcircuit(36, 644, 41, 1, 0), 0);
@@ -70,5 +66,5 @@ begin
   check(clcircuit(37, 644, 41, 3, 0), -1);
   check(clcircuit(37, 645, 41, 1, 0), -1);
   check(clcircuit(38, 0, 2, 0, 0), -1);
-  writeln('SENSOR OK')
+  clreport(0)
 end.

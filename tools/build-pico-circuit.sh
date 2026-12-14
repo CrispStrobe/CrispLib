@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-peripherals|bmp280|servo|oled-text|sh1106-text OUTPUT_DIRECTORY [pico|pico2]" >&2
+    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-peripherals|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots OUTPUT_DIRECTORY [pico|pico2]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the compact CrispBASIC CLI}"
@@ -20,7 +20,7 @@ scenario=$1
 oled=OFF
 case "$scenario" in
     l293d|gpio-motor|gpio-peripherals|servo) gpio_only=ON; lcd20=OFF ;;
-    bmp280) gpio_only=OFF; lcd20=OFF ;;
+    bmp280|peripherals|spi-sensors|sensor-snapshots) gpio_only=OFF; lcd20=OFF ;;
     lcd20) gpio_only=OFF; lcd20=ON ;;
     oled-text|sh1106-text) gpio_only=OFF; lcd20=OFF; oled=ON ;;
     *) echo "Unsupported Pico Circuit example: $scenario" >&2; exit 2 ;;
@@ -92,6 +92,14 @@ case "$scenario" in
     l293d)
         set -- -DCRISP_RP2040_L293D=1 "$@" "$core/l293d_circuit.c"
         ack_binding=$lib/bindings/ack/l293d_basic.c
+        ;;
+    peripherals|spi-sensors|sensor-snapshots)
+        case "$scenario" in
+            peripherals) set -- -DCRISP_ACK_I2C_PERIPHERALS "$@" ;;
+            spi-sensors) set -- -DCRISP_ACK_SPI_SENSORS "$@" ;;
+            sensor-snapshots) set -- -DCRISP_ACK_SENSOR_SNAPSHOTS "$@" ;;
+        esac
+        pascal_runtime=$examples/ack-lesson-pascal.c
         ;;
     gpio-motor)
         set -- -DCRISP_ACK_GPIO_MOTOR "$@"

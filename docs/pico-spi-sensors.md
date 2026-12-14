@@ -2,13 +2,15 @@
 
 The example uses a single Raspberry Pi Pico to drive a MAX7219 LED
 matrix, read an MCP3008 ADC, and operate BH1750, AS5600, and SSD1306
-devices. The five language programs build to RP2040 UF2 firmware.
-Qualification covers Brickwright’s wired simulator.
+devices. The same five language sources build as UF2 for Pico and as ELF
+and UF2 for Pico 2. Qualification covers Brickwright’s wired simulators.
 
 ## Wired circuit
 
-Download the circuit JSON and open it with **File → Open circuit…**
-in Brickwright. [Editable Pico circuit](https://raw.githubusercontent.com/CrispStrobe/brickwright/main/overlay/scratch-gui/static/code-examples/crisplib-pico-spi-sensors-bench.json)
+Open **Circuit → Examples**, choose **CrispLib SPI and I²C peripherals**,
+and select **Pico 2** and a language. Start the simulation and open the
+serial console. To open the original Pico schematic separately, download
+its circuit JSON. [Editable Pico circuit](https://raw.githubusercontent.com/CrispStrobe/brickwright/main/overlay/scratch-gui/static/code-examples/crisplib-pico-spi-sensors-bench.json)
 
 | Pico signal | Connection |
 | --- | --- |
@@ -32,12 +34,14 @@ uses inputs at zero, half scale, three-quarter scale, and full scale.
 
 ## Build and run
 
-Use the Pico SDK or ACK build commands and set `PROGRAM=spi-sensors`
-before running the chosen command block. Both builds link the same
-GPIO SPI provider and peripheral libraries. The table links the full
-programs for editing or copying into the corresponding Code editor.
-[Pico SDK build](pico-i2c.md#build-with-pico-sdk) ·
-[ACK builds](pico-i2c.md#build-with-ack-em-basic-or-ack-pascal)
+Set up the [Pico SDK and compilers](pico-gpio-peripherals.md#build-and-replay).
+The table links the full programs and the device references describe the
+named functions for each device.
+
+```sh
+tools/build-pico-circuit.sh spi-sensors /tmp/pico-spi pico
+tools/build-pico-circuit.sh spi-sensors /tmp/pico2-spi pico2
+```
 
 | Consumer | Source |
 | --- | --- |
@@ -47,13 +51,13 @@ programs for editing or copying into the corresponding Code editor.
 | Cowgol | [spi-sensors.cow](../examples/circuit/pico-i2c/spi-sensors.cow) |
 | ACK Pascal | [spi-sensors.p](../examples/circuit/pico-i2c/spi-sensors.p) |
 
-Brickwright’s native replay runs the compiled UF2 on an RP2040 model
-connected to the fixture. The Code editor’s existing **Run in Circuit**
-examples for these peripherals use the wired Uno host path.
-[Code editor and target coverage](circuit-platforms.md)
+Run the verifier from Brickwright. To edit CrispBASIC and rebuild, choose
+the matching Pico 2 SPI and I²C profile in **Export CrispLib firmware
+project…**. [ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
 ```sh
-node scripts/verify-crisplib-spi-sensors-firmware.mjs /path/to/firmware.uf2
+node scripts/verify-crisplib-spi-sensors-firmware.mjs /tmp/pico-spi/crispbasic.uf2
+node scripts/verify-crisplib-spi-sensors-firmware.mjs /tmp/pico2-spi/crispbasic.elf pico2
 ```
 
 The replay checks MAX7219 configuration and every row, MCP3008

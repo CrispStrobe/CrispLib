@@ -1578,6 +1578,72 @@
       ],
       "evidence": "../pico-gpio-peripherals.md",
       "scope": "Read two simulated temperatures through MCP3008 and detect grounded MISO."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "pcf8574",
+        "hd44780",
+        "ds3231",
+        "mcp4725",
+        "at24c02"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c.md",
+      "scope": "5 V I²C through a level shifter. Checks bus release and retry, LCD text, DAC voltage, and EEPROM write delay and protection."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "max7219",
+        "mcp3008",
+        "bh1750",
+        "as5600",
+        "ssd1306"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-spi-sensors.md",
+      "scope": "Checks the full LED matrix, ADC conversion and disconnected MISO, and light, angle, and OLED I²C transactions."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "tcs34725",
+        "ina219",
+        "mpu6050",
+        "veml7700",
+        "sgp30"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../i2c-sensor-snapshots.md#use-the-examples",
+      "scope": "Checks native sensor snapshots, repeated starts and bus timing, incorrect color sensor ID, a not-ready reply, and both SGP30 CRC bytes."
     }
   ]
 }

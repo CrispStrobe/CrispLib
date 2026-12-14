@@ -19,6 +19,7 @@ The example uses a 7-bit address of 0x58. Match the module voltage and pull-ups 
 | Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal |  [Replay and setup](../i2c-sensor-snapshots.md#native-w65c22-sensor-roms) |
 | Native simulator | micro:bit V2 | All five | Qualified with the published LabWired TIMER correction and bw-board GPIO bridge. The gallery and both pins are on Brickwright main. [Replay and setup](../microbit-v2-sensor-snapshots.md) |
 | Native simulator | Z80/CP/M with port latch | All five | Two cold boots and four injected faults per language on the 7.3728 MHz latch board, with measured Standard-mode bus timing. [Replay and setup](../z80-sensor-snapshots.md) |
+| Native simulator | Raspberry Pi Pico 2 (RP2350) | All five | Checks native sensor snapshots, repeated starts and bus timing, incorrect color sensor ID, a not-ready reply, and both SGP30 CRC bytes. [Replay and setup](../i2c-sensor-snapshots.md#use-the-examples) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

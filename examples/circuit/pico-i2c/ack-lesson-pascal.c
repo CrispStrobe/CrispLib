@@ -35,12 +35,25 @@ void clstep(int phase)
 }
 #endif
 
+#ifdef CRISP_ACK_I2C_PERIPHERALS
+void cli2ctimeout(void)
+{
+    write_line("I2C TIMEOUT\n");
+}
+#endif
+
 void clreport(int status)
 {
 #if defined(CRISP_ACK_BMP280)
     const char *line = status ? "SENSOR ERROR\n" : "SENSOR OK\n";
 #elif defined(CRISP_ACK_LCD20)
     const char *line = status ? "LCD ERROR\n" : "LCD OK\n";
+#elif defined(CRISP_ACK_I2C_PERIPHERALS)
+    const char *line = status == 2 ? "I2C HELD\n" : status ? "I2C ERROR\n" : "I2C OK\n";
+#elif defined(CRISP_ACK_SPI_SENSORS)
+    const char *line = status ? "BUS ERROR\n" : "BUS OK\n";
+#elif defined(CRISP_ACK_SENSOR_SNAPSHOTS)
+    const char *line = status ? "SENSOR ERROR\n" : "SENSOR OK\n";
 #elif defined(CRISP_ACK_GPIO_MOTOR)
     const char *line = status ? "GPIO ERROR\n" : "GPIO OK\n";
 #elif defined(CRISP_ACK_SERVO)
