@@ -1,4 +1,14 @@
 ; SPDX-License-Identifier: MIT
+to wait.button :wanted
+  repeat 32767 [
+    if equalp :button :wanted [output 0]
+    if notequalp (clcircuit 4 4 0 0 0) 0 [output -1]
+    make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
+    if equalp :button -1 [output -1]
+  ]
+  output -1
+end
+
 to gpio.motor
   make "button 1
   if notequalp (clcircuit 3 99 0 0 0) -1 [print "GPIO-ERROR-3 stop]
@@ -14,31 +24,9 @@ to gpio.motor
   if notequalp (clcircuit 4 10 0 0 0) 0 [print "GPIO-ERROR-13 stop]
   if notequalp (clcircuit 2 13 0 0 0) 0 [print "GPIO-ERROR-14 stop]
   print "PRESS
-  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-16 stop]
-  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
-  if notequalp :button 3 [print "GPIO-ERROR-17 stop]
-  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-18 stop]
-  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
-  if notequalp :button 1 [print "GPIO-ERROR-19 stop]
-  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-20 stop]
-  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
-  if notequalp :button 3 [print "GPIO-ERROR-21 stop]
-  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-22 stop]
-  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
-  if notequalp :button 5 [print "GPIO-ERROR-23 stop]
-  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-24 stop]
-  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
-  if notequalp :button 0 [print "GPIO-ERROR-25 stop]
+  if notequalp (wait.button 0) 0 [print "GPIO-ERROR-25 stop]
   print "RELEASE
-  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-27 stop]
-  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
-  if notequalp :button 2 [print "GPIO-ERROR-28 stop]
-  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-29 stop]
-  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
-  if notequalp :button 4 [print "GPIO-ERROR-30 stop]
-  if notequalp (clcircuit 4 4 0 0 0) 0 [print "GPIO-ERROR-31 stop]
-  make "button (clcircuit 5 :button (clcircuit 3 2 0 0 0) 3 0)
-  if notequalp :button 1 [print "GPIO-ERROR-32 stop]
+  if notequalp (wait.button 1) 0 [print "GPIO-ERROR-32 stop]
   print "PWM
   if notequalp (clcircuit 6 2 25 20 1) -1 [print "GPIO-ERROR-34 stop]
   if notequalp (clcircuit 6 13 101 20 1) -1 [print "GPIO-ERROR-35 stop]

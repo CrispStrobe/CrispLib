@@ -22,17 +22,32 @@ void _hlt(int status)
     for (;;) {}
 }
 
+static void write_line(const char *line)
+{
+    while (*line) putchar((unsigned char)*line++);
+}
+
+#ifdef CRISP_ACK_GPIO_MOTOR
+void clstep(int phase)
+{
+    static const char *const lines[] = {"PRESS\n", "RELEASE\n", "PWM\n", "MOTOR\n"};
+    write_line(lines[phase - 1]);
+}
+#endif
+
 void clreport(int status)
 {
 #if defined(CRISP_ACK_BMP280)
     const char *line = status ? "SENSOR ERROR\n" : "SENSOR OK\n";
 #elif defined(CRISP_ACK_LCD20)
     const char *line = status ? "LCD ERROR\n" : "LCD OK\n";
+#elif defined(CRISP_ACK_GPIO_MOTOR)
+    const char *line = status ? "GPIO ERROR\n" : "GPIO OK\n";
 #elif defined(CRISP_ACK_SERVO)
     const char *line = status ? "SERVO ERROR\n" : "SERVO OK\n";
 #else
     const char *line = status ? "OLED ERROR\n" : "OLED OK\n";
 #endif
-    while (*line) putchar((unsigned char)*line++);
+    write_line(line);
     _hlt(status);
 }

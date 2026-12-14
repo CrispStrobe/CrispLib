@@ -1,11 +1,16 @@
 # Native Pico GPIO, button, LED PWM and L293D
 
-Build a Pico UF2 from any of the five programs below. They use the
-same GPIO provider on the simulated RP2040. Each program checks a
-pull-up button, pulses a green LED, and commands forward, reverse,
-brake and coast on one L293D channel. The native firmware is qualified
-in simulation. Brickwright's Code examples also have a wired Uno
-profile with human-visible LED pulse timing.
+Open **Circuit → Examples**, search for **CrispLib GPIO and motor
+timing**, and choose **Pico** or **Pico 2** and a language. Start the
+simulation, then press and release the button. The LED first pulses at
+25% duty, then runs a full-duty pulse. The L293D drives forward and in
+reverse, brakes, then coasts. The serial console reports `GPIO OK`.
+
+Use the named functions in the [GPIO and button](circuit-api/gpio.md),
+[LED PWM](circuit-api/led-pwm.md), and [L293D](circuit-api/l293d.md) device
+references for application code. Each reference has examples in all five
+languages. The timing bench uses the low-level calls shown here to verify
+valid and invalid operations against the same driver.
 
 | Consumer | Source | Initialization and call |
 | --- | --- | --- |
@@ -24,7 +29,7 @@ board clock and reserves both bus pins.
 
 | Pico pin | Circuit connection |
 | --- | --- |
-| GP2 | Normally open pushbutton to ground. Mode 2 enables the Pico pull-up. |
+| GP2 | Normally open pushbutton to ground and a 10 kΩ pull-up to 3.3 V. |
 | GP13 | Green LED anode through a 1 kΩ resistor. Connect the cathode to ground. |
 | GP9 | L293D 1,2EN with a 10 kΩ pull-down to ground for reset. |
 | GP4 / GP5 | L293D 1A / 2A. |
@@ -63,19 +68,30 @@ For a motor-only program, use the [named Pico L293D API](pico-l293d.md).
 
 ## Build and replay
 
-Follow the [Pico SDK or ACK build commands](pico-i2c.md#build-with-pico-sdk).
-Set `PROGRAM=gpio-motor` before running them. For the SDK build also set
-`CIRCUIT_GPIO_ONLY=ON`. The ACK example initializes GPIO directly.
-
-From a Brickwright checkout with dependencies installed, replay each
-resulting image.
+Set up the [Pico SDK and the language compilers](pico-gpio-peripherals.md#build-and-replay).
+Build the five programs for the requested board.
 
 ```sh
-node scripts/verify-crisplib-gpio-motor-firmware.mjs /path/to/firmware.uf2
+tools/build-pico-circuit.sh gpio-motor /tmp/pico-gpio-motor pico
+tools/build-pico-circuit.sh gpio-motor /tmp/pico2-gpio-motor pico2
 ```
 
-The replay boots the UF2 twice, applies the same bouncing button waveform
-to the solved board, and compares the LED and motor measurements across
-both boots. A further replay resets the CPU while the motor is running
-and checks that the L293D enable pull-down takes effect.
-[Wired Pico fixture](https://github.com/CrispStrobe/brickwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-pico-gpio-motor-bench.json)
+Pico uses UF2 in the simulator. Pico 2 uses ARM ELF in LabWired and the
+builder also writes UF2. For CrispBASIC you can edit the example, use the
+matching board recipe in **Export CrispLib firmware project…**, and load
+the rebuilt result into the saved Circuit project.
+[Export and reimport instructions](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
+
+Replay from a Brickwright checkout with dependencies installed.
+
+```sh
+node scripts/verify-crisplib-gpio-motor-firmware.mjs /tmp/pico-gpio-motor/crispbasic.uf2
+node scripts/verify-crisplib-gpio-motor-firmware.mjs /tmp/pico2-gpio-motor/crispbasic.elf pico2
+```
+
+The verifier replays the same bouncing button waveform and checks that
+the LED draws current, that the 25% PWM pulses are 5 ms in 20 ms frames,
+and that the output ends low. It measures the motor sequence and resets
+the CPU during forward motion to verify that the enable pull-down takes
+effect. The Pico 2 replay also holds the button and checks that the
+motor remains disabled. Qualification covers the wired simulator.

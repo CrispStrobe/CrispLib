@@ -17,6 +17,7 @@ The example uses a button on D2 and an LED with a series resistor on D13. The in
 | Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal |  [Replay and setup](../w65c22-gpio-motor.md) |
 | Native simulator | STC89C52RC | All five | Named Port 1 GPIO, button debounce, Timer 0 delay and L293D. [Replay and setup](../stc89-circuit.md) |
 | Native simulator | micro:bit V2 | All five | Native nRF52833 GPIO, button debounce, LED and L293D. [Replay and setup](../microbit-v2-circuit.md) |
+| Native simulator | Raspberry Pi Pico 2 (RP2350) | All five | GP2 button debounce, GP13 digital output, and a held-button replay. [Replay and setup](../pico-gpio-motor.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

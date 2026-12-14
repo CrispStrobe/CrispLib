@@ -1434,6 +1434,150 @@
       ],
       "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
       "scope": "3.3 V I²C. Checks the complete 128×64 visible framebuffer with the panel's two-column RAM offset, address and data NACK, and held lines."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-motor.md",
+      "scope": "GP2 button debounce, GP13 digital output, and a held-button replay."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "led-pwm"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-motor.md",
+      "scope": "GP13 LED current, 25% duty in 20 ms frames, zero and full duty, and idle-low stop."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "l293d"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-l293d.md",
+      "scope": "Forward, reverse, coast, brake, and enable release on reset."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "74hc595"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-peripherals.md",
+      "scope": "Shift order and latched LED output on GP6, GP7, and GP8."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "74hc165"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-peripherals.md",
+      "scope": "Read the strapped inputs and detect a changed strap."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "seven-segment"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-peripherals.md",
+      "scope": "Measure LED currents for the displayed digit and clear the display."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "keypad-4x4"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-peripherals.md",
+      "scope": "Scan the held key, observe its release, and check that all rows are released."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "tmp36"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-peripherals.md",
+      "scope": "Read two simulated temperatures through MCP3008 and detect grounded MISO."
     }
   ]
 }

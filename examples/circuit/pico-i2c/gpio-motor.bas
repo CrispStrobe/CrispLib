@@ -25,47 +25,11 @@
 140 step% = 14
 141 IF FNclcircuit(2,13,0,0,0) <> 0 THEN GOTO 800
 150 PRINT "PRESS"
-160 step% = 16
-161 IF FNclcircuit(4,4,0,0,0) <> 0 THEN GOTO 800
-170 step% = 17
-171 button% = FNclcircuit(5,button%,FNclcircuit(3,2,0,0,0),3,0)
-172 IF button% <> 3 THEN GOTO 800
-180 step% = 18
-181 IF FNclcircuit(4,4,0,0,0) <> 0 THEN GOTO 800
-190 step% = 19
-191 button% = FNclcircuit(5,button%,FNclcircuit(3,2,0,0,0),3,0)
-192 IF button% <> 1 THEN GOTO 800
-200 step% = 20
-201 IF FNclcircuit(4,4,0,0,0) <> 0 THEN GOTO 800
-210 step% = 21
-211 button% = FNclcircuit(5,button%,FNclcircuit(3,2,0,0,0),3,0)
-212 IF button% <> 3 THEN GOTO 800
-220 step% = 22
-221 IF FNclcircuit(4,4,0,0,0) <> 0 THEN GOTO 800
-230 step% = 23
-231 button% = FNclcircuit(5,button%,FNclcircuit(3,2,0,0,0),3,0)
-232 IF button% <> 5 THEN GOTO 800
-240 step% = 24
-241 IF FNclcircuit(4,4,0,0,0) <> 0 THEN GOTO 800
-250 step% = 25
-251 button% = FNclcircuit(5,button%,FNclcircuit(3,2,0,0,0),3,0)
-252 IF button% <> 0 THEN GOTO 800
+160 GOSUB 700
+170 IF button% <> 0 THEN GOTO 160
 260 PRINT "RELEASE"
-270 step% = 27
-271 IF FNclcircuit(4,4,0,0,0) <> 0 THEN GOTO 800
-280 step% = 28
-281 button% = FNclcircuit(5,button%,FNclcircuit(3,2,0,0,0),3,0)
-282 IF button% <> 2 THEN GOTO 800
-290 step% = 29
-291 IF FNclcircuit(4,4,0,0,0) <> 0 THEN GOTO 800
-300 step% = 30
-301 button% = FNclcircuit(5,button%,FNclcircuit(3,2,0,0,0),3,0)
-302 IF button% <> 4 THEN GOTO 800
-310 step% = 31
-311 IF FNclcircuit(4,4,0,0,0) <> 0 THEN GOTO 800
-320 step% = 32
-321 button% = FNclcircuit(5,button%,FNclcircuit(3,2,0,0,0),3,0)
-322 IF button% <> 1 THEN GOTO 800
+270 GOSUB 700
+280 IF button% <> 1 THEN GOTO 270
 330 PRINT "PWM"
 340 step% = 34
 341 IF FNclcircuit(6,2,25,20,1) <> -1 THEN GOTO 800
@@ -118,5 +82,9 @@
 581 IF FNclcircuit(3,9,0,0,0) <> 0 THEN GOTO 800
 590 PRINT "GPIO OK"
 650 END
+700 IF FNclcircuit(4,4,0,0,0) <> 0 THEN GOTO 800
+710 button% = FNclcircuit(5,button%,FNclcircuit(3,2,0,0,0),3,0)
+720 IF button% < 0 THEN GOTO 800
+730 RETURN
 800 PRINT "GPIO ERROR STEP ";step%
 810 END

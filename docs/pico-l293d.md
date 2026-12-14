@@ -1,7 +1,8 @@
 # L293D motor control on Raspberry Pi Pico
 
-In Brickwright, open **Circuit → Examples** and search for **Pico L293D
-motor control**. Open the card for your language and switch to **Sim**.
+In Brickwright, open **Circuit → Examples** and search for **CrispLib
+L293D**. Choose **Pico** or **Pico 2** and one of the five languages,
+then start the simulation.
 The program coasts for 40 ms, drives forward for 250 ms, coasts for
 160 ms, reverses for 260 ms, brakes for 120 ms, and coasts again. The
 Controller serial output reports `MOTOR OK` (CrispLogo prints `MOTOR-OK`).
@@ -42,12 +43,16 @@ Circuit-enabled compact compiler variants. Make the Arm toolchain, Ninja,
 CMake, and picotool available.
 
 ```sh
-tools/build-pico-l293d.sh /tmp/pico-l293d
+tools/build-pico-circuit.sh l293d /tmp/pico-l293d pico
+tools/build-pico-circuit.sh l293d /tmp/pico2-l293d pico2
 ```
 
-From Brickwright, replay an image with
-`node scripts/verify-crisplib-l293d-firmware.mjs /tmp/pico-l293d/cowgol.uf2 pico`.
+Run either replay from Brickwright.
+
+```sh
+node scripts/verify-crisplib-l293d-firmware.mjs /tmp/pico-l293d/cowgol.uf2 pico
+node scripts/verify-crisplib-l293d-firmware.mjs /tmp/pico2-l293d/cowgol.elf pico2
+```
 The replay checks repeatable cold boots, the drive times, direction
 changes with enable low, and enable release when the CPU is reset while
-driving. The examples are qualified in the wired RP2040 simulator.
-Physical hardware qualification is pending.
+driving. The examples are qualified in the wired RP2040 and RP2350 simulators.

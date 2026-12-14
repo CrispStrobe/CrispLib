@@ -145,11 +145,12 @@ A second native Pico example adds MAX7219, MCP3008, BH1750, AS5600,
 and SSD1306. The same five firmware consumers pass the wired replay.
 [Pico SPI and sensor wiring, API, and examples](docs/pico-spi-sensors.md)
 
-Native Pico GPIO, button debounce, LED PWM, and L293D motor control run
-as UF2 firmware in the wired RP2040 simulator in all five languages.
-[Build commands, wiring, APIs, and source](docs/pico-gpio-motor.md)
-The Pico also has dedicated L293D examples with named operations.
-[Pico L293D wiring, API, and examples](docs/pico-l293d.md)
+The **GPIO and motor timing**, **L293D motor control**, and **Shift
+registers, display, and analog input** cards offer **Pico** and **Pico 2**
+in all five languages. The timing bench checks a debounced button, a
+digital LED and PWM, and the L293D drive, brake, and coast sequence.
+[GPIO and PWM](docs/pico-gpio-motor.md) · [L293D](docs/pico-l293d.md) ·
+[Shift registers, keypad, display, and TMP36](docs/pico-gpio-peripherals.md)
 
 The 1 MHz W65C02 and W65C22 replay qualifies native GPIO, push-button
 debounce, a digital LED, LED PWM, and L293D motor control in all five
