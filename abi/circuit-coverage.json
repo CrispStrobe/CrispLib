@@ -1351,10 +1351,78 @@
         "Raspberry Pi Pico 2 (RP2350)"
       ],
       "devices": [
-        "bmp280",
-        "servo",
-        "hd44780",
-        "ssd1306",
+        "bmp280"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
+      "scope": "3.3 V I²C. Checks compensated temperature and pressure, wrong chip ID, address NACK, and held lines."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "servo"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
+      "scope": "GP9 produces 1 ms and 2 ms pulses in 20 ms frames. Checks movement, idle-low output, and a disconnected signal."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
+      "scope": "5 V PCF8574 backpack and a bidirectional I²C level shifter. Checks each of the four rows, address NACK, and held lines."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "ssd1306"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
+      "scope": "3.3 V I²C. Checks all eight pages of the 128×64 framebuffer, address and data NACK, and held lines."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
         "sh1106"
       ],
       "languages": [
@@ -1365,7 +1433,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
-      "scope": "RP2350 ARM ELF through LabWired. Level-shifted 20×4 text, two full OLED frames, compensated BMP280, and 20 ms servo frames."
+      "scope": "3.3 V I²C. Checks the complete 128×64 visible framebuffer with the panel's two-column RAM offset, address and data NACK, and held lines."
     }
   ]
 }
