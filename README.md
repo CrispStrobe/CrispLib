@@ -165,6 +165,9 @@ and classic Nano cards in all five languages. [Uno and Nano sensor wiring, sourc
 
 MAX7219, MCP3008, BH1750, AS5600, and SSD1306 page mode also have standalone
 Uno R3 and classic Nano cards in all five languages. [Uno and Nano SPI and I²C device wiring, source, and replay commands](docs/avr-spi-device-cards.md)
+
+PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 have standalone
+STM32F030 and STM32G030 cards in all five languages. [STM32 device wiring, source, and replay commands](docs/stm32-i2c-device-cards.md)
 [AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)
 
 The **GPIO and motor timing**, **L293D motor control**, and **Shift

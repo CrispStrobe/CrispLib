@@ -1,0 +1,22 @@
+1 REM SPDX-License-Identifier: MIT
+10 REM HD44780 with PA0 as SCL and PA1 as SDA
+20 BUS%=1: ADDRESS%=38: GEOMETRY%=0: BACKLIGHT%=1
+30 CALL clblcdbegin(BUS%,ADDRESS%,GEOMETRY%,BACKLIGHT%,R%)
+31 IF R% <> -3 THEN 900
+40 ADDRESS%=39: CALL clblcdbegin(BUS%,ADDRESS%,GEOMETRY%,BACKLIGHT%,R%)
+41 IF R% <> 0 THEN 900
+50 CALL clblcdclear(R%)
+51 IF R% <> 0 THEN 900
+60 COLUMN%=0: ROW%=0: CALL clblcdcursor(COLUMN%,ROW%,R%)
+61 IF R% <> 0 THEN 900
+70 MESSAGE$="HI": CALL clblcdprint(MESSAGE$,R%)
+71 IF R% <> 0 THEN 900
+80 COLUMN%=2: ROW%=1: CALL clblcdcursor(COLUMN%,ROW%,R%)
+81 IF R% <> 0 THEN 900
+90 MESSAGE$="OK": CALL clblcdprint(MESSAGE$,R%)
+91 IF R% <> 0 THEN 900
+800 R%=0: CALL clbreport(R%)
+810 END
+900 R%=1: CALL clbreport(R%)
+910 END
+950 DATA 0

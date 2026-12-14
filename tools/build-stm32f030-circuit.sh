@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -70,11 +70,19 @@ case "$scenario" in
         example_define=-DCRISP_SENSOR_SNAPSHOTS_EXAMPLE
         set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
         ;;
-    lcd20|i2c-peripherals)
+    lcd20|i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02)
         example_define=-DCRISP_I2C_PERIPHERALS_EXAMPLE
-        if [ "$scenario" = lcd20 ]; then
-            example_define=-DCRISP_LCD20_EXAMPLE
-        fi
+        case "$scenario" in
+            lcd20) example_define=-DCRISP_LCD20_EXAMPLE ;;
+            hd44780)
+                example_define=-DCRISP_LCD16_EXAMPLE
+                peripheral_names='lcd16(begin|clear|cursor)'
+                ;;
+            pcf8574) peripheral_names='pcf8574(read|write)' ;;
+            ds3231) peripheral_names='rtc(setsecond|readclock|second)' ;;
+            mcp4725) peripheral_names='dac(read|write)' ;;
+            at24c02) peripheral_names='eeprom(readbyte|writebyte)' ;;
+        esac
         set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" \
             "$core/i2c_peripherals.c"
         ;;
@@ -186,7 +194,7 @@ sed "s/^\.data4 0x20001000$/.data4 $stack_top/" "$examples/ack-boot.s" > ack-boo
 ack_device=
 case "$scenario" in
     tcs34725) device_api=$core/tcs34725_circuit.c ;;
-    lcd20) device_api=$core/lcd_circuit.c ;;
+    lcd20|hd44780) device_api=$core/lcd_circuit.c ;;
     l293d) device_api=$core/l293d_circuit.c ;;
     oled-text|sh1106-text) device_api=$core/ssd1306_circuit.c ;;
     *) device_api= ;;
@@ -196,7 +204,7 @@ if [ -n "$device_api" ]; then
     "$ack" -m./stm32.descr -c -I"$lib/include" -o "$ack_device" "$device_api"
 fi
 ack_lcd=
-if [ "$scenario" = lcd20 ]; then
+if [ "$scenario" = lcd20 ] || [ "$scenario" = hd44780 ]; then
     ack_lcd=lcd-ack.o
     "$ack" -m./stm32.descr -c -I"$lib/include" -o "$ack_lcd" "$lib/bindings/ack/lcd.c"
 fi

@@ -1,0 +1,13 @@
+1 REM SPDX-License-Identifier: MIT
+10 REM HD44780 16x2 LCD
+20 IF FNCircuitLcd16Begin(0, 1, 38, 1) <> -3 THEN GOTO 900
+30 IF FNCircuitLcd16Begin(0, 1, 39, 1) <> 0 THEN GOTO 900
+40 IF FNCircuitLcd16Clear <> 0 THEN GOTO 900
+50 IF FNCircuitLcd16Cursor(0, 0) <> 0 THEN GOTO 900
+60 IF FNCircuitLcd16Text("HI") <> 0 THEN GOTO 900
+80 IF FNCircuitLcd16Cursor(2, 1) <> 0 THEN GOTO 900
+90 IF FNCircuitLcd16Text("OK") <> 0 THEN GOTO 900
+800 PRINT "I2C OK"
+810 END
+900 PRINT "I2C ERROR"
+910 END

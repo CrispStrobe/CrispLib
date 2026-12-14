@@ -11,7 +11,7 @@ static unsigned char rtc[CRISP_RTC_FIELDS];
 static int lcd_ready, rtc_ready;
 static enum crisp_hd44780_geometry lcd_geometry;
 
-#ifdef CRISP_LCD20_EXAMPLE
+#if defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE)
 #include "lcd-console.h"
 static struct crisp_lcd_console lcd_console;
 
@@ -24,7 +24,7 @@ int crisp_lcd_console_write(const char *text, int length)
 static int begin_lcd(int address, int backlight, enum crisp_hd44780_geometry geometry)
 {
     int status;
-#ifdef CRISP_LCD20_EXAMPLE
+#if defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE)
     lcd_console.active = lcd_console.error = 0;
 #endif
     lcd.bus = &bytes;
@@ -45,7 +45,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     switch (service) {
     case CL_CIRCUIT_WAIT:
         return b || c || d ? CRISP_I2C_GPIO_INVALID : bus.delay_ms(bus.context, a);
-#ifdef CRISP_LCD20_EXAMPLE
+#if defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE)
     case CL_CIRCUIT_LCD_STDOUT:
         if (b || c || d || a > 1 || (a && !lcd_ready))
             return CRISP_I2C_GPIO_INVALID;

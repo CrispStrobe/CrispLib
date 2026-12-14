@@ -42,7 +42,7 @@ void clreport(int status)
     const char *line = status ? "OLED ERROR\n" : "OLED OK\n";
 #elif defined(CRISP_LCD20_EXAMPLE)
     const char *line = status ? "LCD ERROR\n" : "LCD OK\n";
-#elif defined(CRISP_I2C_PERIPHERALS_EXAMPLE)
+#elif defined(CRISP_I2C_PERIPHERALS_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE)
     const char *line = status == 2 ? "I2C HELD\n" : status ? "I2C ERROR\n" : "I2C OK\n";
 #elif defined(CRISP_SERVO_EXAMPLE)
     const char *line = status ? "SERVO ERROR\n" : "SERVO OK\n";
@@ -156,7 +156,7 @@ void _readint(int *value)
     *value = sign * (int)number;
 }
 #else
-#if defined(CRISP_SSD1306_CANVAS_EXAMPLE) || defined(CRISP_LCD20_EXAMPLE)
+#if defined(CRISP_SSD1306_CANVAS_EXAMPLE) || defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE)
 /* Resolve ACK Pascal's packed character array assignment locally. */
 void _asnpca(char *array, int width, const char *literal, int length)
 {

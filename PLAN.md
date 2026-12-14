@@ -447,6 +447,7 @@ device combinations before advertising their native support.
 - [x] Add individual PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 cards for Uno R3 and classic Nano. Require 25 shared HEX images, 50 board and language routes, 250 wired runs, and ten edited CrispBASIC ZIPs. [Uno and Nano I²C device cards](docs/avr-i2c-device-cards.md)
 - [x] Add individual TCS34725, INA219, MPU6050, VEML7700, and SGP30 cards for Uno R3 and classic Nano. Require 25 shared HEX images, 50 board and language routes, 300 wired cases, and ten edited CrispBASIC ZIPs. [Uno and Nano I²C sensor cards](docs/avr-i2c-sensor-cards.md)
 - [x] Add individual MAX7219, MCP3008, BH1750, AS5600, and SSD1306 page-mode cards for Uno R3 and classic Nano. Require 25 shared HEX images, 50 board and language routes, 210 wired cases, and ten edited CrispBASIC ZIPs. [Uno and Nano SPI and I²C cards](docs/avr-spi-device-cards.md)
+- [x] Add individual PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 cards for STM32F030 and STM32G030. Require 50 firmware routes, 250 wired runs, and ten edited CrispBASIC ZIPs. [STM32 I²C device cards](docs/stm32-i2c-device-cards.md)
 - [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
 
 ### Firmware adapters and physical qualification

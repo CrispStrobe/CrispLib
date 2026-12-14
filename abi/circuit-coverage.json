@@ -2214,6 +2214,101 @@
       ],
       "evidence": "../avr-spi-device-cards.md",
       "scope": "Checks the page-mode glyph, the final display byte, page bounds, address NACK, and either I\u00b2C line held low."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "pcf8574"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-device-cards.md",
+      "scope": "Checks 5 V port-expander readback, LED sink current, and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-device-cards.md",
+      "scope": "Writes HI and OK at two cursor positions through a 5 V PCF8574 backpack. Checks both display rows and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "ds3231"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-device-cards.md",
+      "scope": "Rejects seconds 60, sets seconds to 12, and reads the clock snapshot with a repeated START."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "mcp4725"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-device-cards.md",
+      "scope": "Checks DAC code 2048, the 2.5 V output on the 5 V device rail, and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "at24c02"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-i2c-device-cards.md",
+      "scope": "Checks byte 91 at offset 7, the write-cycle delay, repeated START, and address NACK."
     }
   ]
 }

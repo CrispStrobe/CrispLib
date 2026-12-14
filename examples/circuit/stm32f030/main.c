@@ -9,7 +9,7 @@
 extern uint32_t _stack_top, _data_load, _data_start, _data_end, _bss_start, _heap_start, _heap_limit;
 extern int crisp_stm32f030_circuit_init(void);
 extern int crisp_stm32_program(void);
-#ifdef CRISP_LCD20_EXAMPLE
+#if defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE)
 extern int crisp_lcd_console_write(const char *text, int length);
 #elif defined(CRISP_SSD1306_CANVAS_EXAMPLE)
 extern int crisp_oled_console_write(const char *text, int length);
@@ -30,7 +30,7 @@ int _write(int fd, const char *buffer, int count)
 {
     int i;
     if (fd != 1 && fd != 2) return -1;
-#ifdef CRISP_LCD20_EXAMPLE
+#if defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE)
     if (fd == 1 && crisp_lcd_console_write(buffer, count))
         return count;
 #elif defined(CRISP_SSD1306_CANVAS_EXAMPLE)
