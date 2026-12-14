@@ -1,0 +1,15 @@
+; SPDX-License-Identifier: MIT
+; Draw a small glyph and set the last display byte
+to peripheral
+  if notequalp (cloledpagebegin 19 18 60) 0 [print "BUS-ERROR stop]
+  if notequalp (cloledpagewrite 19 18 60 0 10 126) 0 [print "BUS-ERROR stop]
+  if notequalp (cloledpagewrite 19 18 60 0 11 9) 0 [print "BUS-ERROR stop]
+  if notequalp (cloledpagewrite 19 18 60 0 12 9) 0 [print "BUS-ERROR stop]
+  if notequalp (cloledpagewrite 19 18 60 0 13 9) 0 [print "BUS-ERROR stop]
+  if notequalp (cloledpagewrite 19 18 60 0 14 126) 0 [print "BUS-ERROR stop]
+  if notequalp (cloledpagewrite 19 18 60 7 127 165) 0 [print "BUS-ERROR stop]
+  if notequalp (cloledpagewrite 19 18 60 8 0 1) -1 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral

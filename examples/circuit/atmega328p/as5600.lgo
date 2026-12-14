@@ -1,0 +1,11 @@
+; SPDX-License-Identifier: MIT
+; Read 270 degrees and magnet magnitude
+to peripheral
+  if notequalp (clangleraw 19 18) 3072 [print "BUS-ERROR stop]
+  if notequalp (clanglefiltered 19 18) 3072 [print "BUS-ERROR stop]
+  if notequalp (clanglemagnitude 19 18) 3000 [print "BUS-ERROR stop]
+  if notequalp (clangleraw 19 19) -1 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral

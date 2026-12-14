@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30 OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306 OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -63,7 +63,8 @@ case "$scenario" in
         define=-DCRISP_AVR_GPIO_PERIPHERALS
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$core/spi_peripherals.c"
         ;;
-    spi-sensors)
+    spi-sensors|max7219|mcp3008|bh1750|as5600|ssd1306)
+        runtime=spi-sensors
         names='matrix(select|begin|test|row)|adc(select|readsingle|readdifferential)|light(begin|sample|lowbyte|highbyte)|angle(raw|filtered|magnetstatus|gain|magnitude)|oledpage(begin|write)'
         count=18
         define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY

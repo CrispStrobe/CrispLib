@@ -162,6 +162,9 @@ for both boards. [Uno and Nano device wiring, source, and replay commands](docs/
 
 TCS34725, INA219, MPU6050, VEML7700, and SGP30 also have standalone Uno R3
 and classic Nano cards in all five languages. [Uno and Nano sensor wiring, source, and replay commands](docs/avr-i2c-sensor-cards.md)
+
+MAX7219, MCP3008, BH1750, AS5600, and SSD1306 page mode also have standalone
+Uno R3 and classic Nano cards in all five languages. [Uno and Nano SPI and I²C device wiring, source, and replay commands](docs/avr-spi-device-cards.md)
 [AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)
 
 The **GPIO and motor timing**, **L293D motor control**, and **Shift

@@ -2119,6 +2119,101 @@
       ],
       "evidence": "../avr-i2c-sensor-cards.md",
       "scope": "Checks the separate 1.8 V sensor rail, acquisition delay, raw hydrogen and ethanol signals, and both CRC bytes."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Classic Arduino Nano"
+      ],
+      "devices": [
+        "max7219"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-spi-device-cards.md",
+      "scope": "Checks every X pattern row, intensity, and shutdown when LOAD is disconnected on the 5 V fixture."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Classic Arduino Nano"
+      ],
+      "devices": [
+        "mcp3008"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-spi-device-cards.md",
+      "scope": "Checks single-ended and differential readings, 5 V reference, conversion time, and disconnected MISO."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Classic Arduino Nano"
+      ],
+      "devices": [
+        "bh1750"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-spi-device-cards.md",
+      "scope": "Checks the high-resolution measurement delay, both lux bytes, address NACK, and either I\u00b2C line held low."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Classic Arduino Nano"
+      ],
+      "devices": [
+        "as5600"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-spi-device-cards.md",
+      "scope": "Checks raw and filtered angle and magnet magnitude, repeated START, address NACK, and either I\u00b2C line held low."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Classic Arduino Nano"
+      ],
+      "devices": [
+        "ssd1306"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-spi-device-cards.md",
+      "scope": "Checks the page-mode glyph, the final display byte, page bounds, address NACK, and either I\u00b2C line held low."
     }
   ]
 }

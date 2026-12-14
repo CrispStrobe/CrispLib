@@ -1,0 +1,18 @@
+; SPDX-License-Identifier: MIT
+; Draw an X on the MAX7219
+to peripheral
+  if notequalp (clmatrixselect 13 11 10) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixbegin 7) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 0 129) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 1 66) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 2 36) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 3 24) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 4 24) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 5 36) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 6 66) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 7 129) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 8 255) -1 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral
