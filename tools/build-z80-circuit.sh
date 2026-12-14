@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|gpio-peripherals|keypad OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-peripherals|keypad OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
@@ -13,8 +13,8 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 else
     case "$1" in
-        gpio-peripherals|keypad|lcd20) ;;
-        *) echo "CrispBASIC source builds require the Z80 shift/ADC, keypad, or 20×4 LCD profile." >&2; exit 2 ;;
+        gpio-peripherals|keypad|lcd20|oled-text|sh1106-text) ;;
+        *) echo "CrispBASIC source builds require the Z80 shift/ADC, keypad, LCD or OLED profile." >&2; exit 2 ;;
     esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
@@ -23,7 +23,7 @@ examples=$lib/examples/circuit/z80-spi
 port=$lib/c/ports/z80-latch
 core=$lib/c/core
 scenario=$1
-case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|gpio-peripherals|keypad) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
+case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-peripherals|keypad) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
 mkdir -p "$2"
 cd "$2"
 out=$(pwd)
@@ -31,6 +31,8 @@ work=$(mktemp -d "$out/z80-circuit-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 sources=$examples
+display_binding=
+display_define=
 
 if [ "$scenario" = sensor-snapshots ]; then
     sources=$out/snapshot-source
@@ -56,15 +58,24 @@ elif [ "$scenario" = i2c-peripherals ]; then
     logo_source=$sources/$scenario.lgo
     report=$examples/peripheral-console.c
     sed '/^void clboledtext(/,$d' "$lib/bindings/ack/circuit_text_basic.c" > circuit_text_basic.c
-elif [ "$scenario" = lcd20 ]; then
+elif [ "$scenario" = lcd20 ] || [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
     sources=$lib/examples/circuit/via-i2c
-    names='(lcd20(begin|clear|cursor)|lcd16put)[(]'
-    count=4
     logo_source=$sources/$scenario.lgo
     report=$examples/peripheral-console.c
+    if [ "$scenario" = lcd20 ]; then
+        names='(lcd20(begin|clear|cursor)|lcd16put)[(]'
+        count=4
+        display_binding=$lib/bindings/ack/lcd.c
+        display_define=-DCRISP_LCD20_EXAMPLE
+    else
+        names='(ssd1306begin|sh1106begin|oled(fill|glyph|show)|lcd16put)[(]'
+        count=6
+        display_binding=$lib/bindings/ack/oled.c
+        display_define=-DCRISP_OLED_TEXT_EXAMPLE
+    fi
     if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
         sed -e '/include "brickwright.coh";/d' -e 's/bw_print_text(\(.*\));/print(\1); print_nl();/' \
-            "$sources/$scenario.cow" > lcd20.cow
+            "$sources/$scenario.cow" > display.cow
     fi
 elif [ "$scenario" = gpio-peripherals ] || [ "$scenario" = keypad ]; then
     if [ "$scenario" = gpio-peripherals ]; then
@@ -95,7 +106,7 @@ if [ "$scenario" != spi-sensors ]; then
 fi
 
 if [ "$scenario" != spi-sensors ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
-    if [ "$scenario" != lcd20 ]; then
+    if [ -z "$display_binding" ]; then
         slice_bindings "$lib/bindings/ack/circuit_basic.c"
     fi
     # Retain exactly the public Logo procedures this CP/M lesson calls.
@@ -134,6 +145,11 @@ cpm_circuit() {
                 "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c" "$core/lcd_circuit.c" \
                 "$work/circuit_api.c" "$core/circuit_text.c"
             ;;
+        oled-text|sh1106-text)
+            set -- "$display_define" -DCRISP_I2C_DISPLAY_SENSORS_ONLY "$@" \
+                "$port/oled-circuit.c" "$port/i2c-i80.s" "$core/i2c_gpio.c" "$core/circuit_devices.c" \
+                "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c" "$work/circuit_api.c" "$core/circuit_text.c"
+            ;;
         gpio-peripherals)
             set -- "$@" "$port/gpio-peripherals-circuit.c" "$port/spi-i80.s" \
                 "$core/spi_peripherals.c" "$work/circuit_api.c"
@@ -161,13 +177,13 @@ if [ "$scenario" != spi-sensors ]; then
     if [ "$scenario" = i2c-peripherals ]; then
         set -- "$work/circuit_text_basic.c" -I"$lib/bindings/ack"
     fi
-    if [ "$scenario" = lcd20 ]; then
-        cpm_circuit -.bas "$sources/$scenario-ack.bas" "$lib/bindings/ack/lcd.c" -o "$out/ack-basic.com"
+    if [ -n "$display_binding" ]; then
+        cpm_circuit -.bas "$sources/$scenario-ack.bas" "$display_binding" -o "$out/ack-basic.com"
     else
         cpm_circuit -.bas "$sources/$scenario-ack.bas" "$work/circuit_basic.c" "$@" -o "$out/ack-basic.com"
     fi
     set --
-    if [ "$scenario" = i2c-peripherals ] || [ "$scenario" = lcd20 ]; then
+    if [ "$scenario" = i2c-peripherals ] || [ -n "$display_binding" ]; then
         set -- "$examples/pascal-array.c"
     fi
     cpm_circuit -.p "$sources/$scenario.p" ${report:+"$report"} "$@" -o "$out/pascal.com"
@@ -182,7 +198,7 @@ else
 fi
 
 cowgol_program=$sources/$scenario.cow
-if [ "$scenario" = lcd20 ]; then cowgol_program=$work/lcd20.cow; fi
+if [ -n "$display_binding" ]; then cowgol_program=$work/display.cow; fi
 mkdir provider
 cd provider
 cpm_circuit -c
@@ -196,10 +212,10 @@ python3 "$COWGOL_SOURCE/scripts/build-em.py" --model em22 --target cpm --ack "$A
 cd "$work"
 for consumer in crispbasic logo; do
     set --
-    if [ "$consumer" = logo ] && { [ "$scenario" = i2c-peripherals ] || [ "$scenario" = lcd20 ]; }; then
+    if [ "$consumer" = logo ] && { [ "$scenario" = i2c-peripherals ] || [ -n "$display_binding" ]; }; then
         set -- -Dfputs=crisp_logo_fputs -Dfputc=crisp_logo_fputc
         # The console interposer itself calls ACK's original stdio functions.
-        "$ACK" -mcpm -O -ansi -c "$report" -o peripheral-console.o
+        "$ACK" -mcpm -O -ansi ${display_define:+"$display_define"} -c "$report" -o peripheral-console.o
         set -- "$@" peripheral-console.o
     fi
     "$ACK" -mcpm -O -ansi -Dmain=crisp_program_main -I"$lib" -I"$lib/include" \

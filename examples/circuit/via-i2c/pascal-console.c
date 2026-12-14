@@ -33,10 +33,14 @@ void _hlt(int code)
     exit(code);
 }
 
-#ifdef CRISP_LCD20_EXAMPLE
+#if defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_OLED_TEXT_EXAMPLE)
 void clreport(int status)
 {
+#ifdef CRISP_OLED_TEXT_EXAMPLE
+    const char *text = status ? "OLED ERROR\n" : "OLED OK\n";
+#else
     const char *text = status ? "LCD ERROR\n" : "LCD OK\n";
+#endif
     while (*text) putc_raw(*text++);
     exit(status);
 }

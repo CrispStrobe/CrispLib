@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+sub Check(status: int16) is
+    if status != 0 then
+        bw_print_text("OLED ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClSh1106Begin(14, 15, 60, 2));
+Check(ClOledFill(0));
+Check(ClOledText(0, 5, 1, "SH1106"));
+Check(ClOledText(20, 23, 1, "OLED-READY"));
+Check(ClOledText(126, 61, 1, "X"));
+Check(ClOledShow());
+bw_print_text("OLED OK");

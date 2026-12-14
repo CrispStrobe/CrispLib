@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [peripherals|sensor-snapshots|spi-sensors|lcd20]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -14,7 +14,10 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 else
-    [ "${2:-}" = lcd20 ] || { echo "CrispBASIC source builds require the 20×4 LCD profile." >&2; exit 2; }
+    case "${2:-}" in
+        lcd20|oled-text|sh1106-text) ;;
+        *) echo "CrispBASIC source builds require an LCD or OLED profile." >&2; exit 2 ;;
+    esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
 
@@ -30,12 +33,22 @@ out=$(pwd)
 work=$(mktemp -d "$out/w65c22-i2c-build.XXXXXXXX")
 cd "$work"
 trap 'rm -rf "$work"' EXIT
-lcd_define=
+display_define=
+display_binding=
+lcd_text_only=
 case "$program" in
     lcd20)
-        lcd_define=-DCRISP_LCD20_EXAMPLE
+        display_define=-DCRISP_LCD20_EXAMPLE
+        display_binding=$lib/bindings/ack/lcd.c
         set -- "$port/i2c-circuit.c" "$core/i2c_peripherals.c" "$core/pcf8574.c" "$core/hd44780.c" \
             "$core/lcd_circuit.c"
+        ;;
+    oled-text|sh1106-text)
+        display_define=-DCRISP_OLED_TEXT_EXAMPLE
+        display_binding=$lib/bindings/ack/oled.c
+        compact_devices=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
+        set -- "$port/oled-circuit.c" "$core/circuit_devices.c" "$core/i2c_gpio.c" \
+            "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c"
         ;;
     peripherals)
         set -- "$port/i2c-circuit.c" "$core/i2c_peripherals.c" "$core/pcf8574.c" "$core/hd44780.c"
@@ -60,7 +73,7 @@ esac
 set -- "$port/i2c.c" "$@"
 languages=crispbasic
 basic_api=
-if [ "$program" = lcd20 ]; then basic_api=$lib/bindings/circuit/basic-native.json; fi
+if [ -n "$display_binding" ]; then basic_api=$lib/bindings/circuit/basic-native.json; fi
 if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
     # Place initialized RAM after the larger I²C program in the ACK ROM.
@@ -69,18 +82,21 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
         ${spi_define:+"$spi_define"} "$port/i2c-transfer.S" -o i2c-transfer-ack.s
     ack_via() {
         "$ACK" -m./via65c02 -ansi -O2 -DCRISP_VIA_BASE=0x7ff0 -DCRISP_VIA_ACK_T2 -DCRISP_VIA_FAST_I2C \
-            ${spi_define:+"$spi_define"} ${compact_devices:+"$compact_devices"} ${lcd_define:+"$lcd_define"} \
-            -DCRISP_CIRCUIT_LCD_TEXT_ONLY -I"$lib/include" "$@" "$port/t2-gpascal.s" i2c-transfer-ack.s \
+            ${spi_define:+"$spi_define"} ${compact_devices:+"$compact_devices"} ${display_define:+"$display_define"} \
+            -I"$lib/include" "$@" "$port/t2-gpascal.s" i2c-transfer-ack.s \
             ${ack_spi_assembly:+"$ack_spi_assembly"}
     }
     # The named LCD calls use the device binding instead of the generic CALL.
-    if [ "$program" = lcd20 ]; then
+    if [ -n "$display_binding" ]; then
         ack_via -.bas "$examples/$program-ack.bas" "$lib/examples/circuit/via-ack-basic-console.c" \
-            "$lib/bindings/ack/lcd.c" "$@" -o "$out/ack-basic.rom"
+            "$display_binding" "$@" -o "$out/ack-basic.rom"
         ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" \
             "$lib/examples/circuit/z80-spi/pascal-array.c" "$@" -o "$out/pascal.rom"
-        awk '/^to cllcd(20|capture|restore)/ { keep=1 } keep { print } /^end$/ && keep { print ""; keep=0 }' \
-            "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
+        awk -v names='cllcd(20|capture|restore)|clssd1306begin|clsh1106begin|cloled(fill|show)' '
+            $0 ~ ("^to (" names ")") { keep=1 }
+            keep { print }
+            /^end$/ && keep { print ""; keep=0 }
+        ' "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
         cat "$examples/$program.lgo" >> logo.lgo
         logo_source=$PWD/logo.lgo
     else
@@ -100,6 +116,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
         --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o cowgol.c
 fi
 
+if [ "$program" = lcd20 ]; then lcd_text_only=-DCRISP_CIRCUIT_LCD_TEXT_ONLY; fi
 if [ -n "$basic_api" ]; then
     set -- "$@" "$core/circuit_api.c" "$core/circuit_text.c"
     "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$examples/$program.bas}" --target eater6502 \
@@ -113,7 +130,7 @@ for language in $languages; do
         -c "$language.c" -o "$language.o"
     "$MOS_EATER_CLANG" -Os -I"$lib/include" -DCRISP_VIA_FAST_I2C -DCRISP_VIA_BASE=0x6000 \
         ${spi_define:+"$spi_define"} ${mos_spi_assembly:+"$mos_spi_assembly"} \
-        ${compact_devices:+"$compact_devices"} ${lcd_define:+"$lcd_define"} -DCRISP_CIRCUIT_LCD_TEXT_ONLY \
+        ${compact_devices:+"$compact_devices"} ${display_define:+"$display_define"} ${lcd_text_only:+"$lcd_text_only"} \
         "$language.o" "$examples/main.c" "$port/i2c-transfer.S" \
         "$lib/examples/circuit/via-llvm-mos-console.c" "$@" -o "$out/$language.rom"
 done

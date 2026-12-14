@@ -23,6 +23,8 @@ ACK Pascal.
 | Raspberry Pi Pico (RP2040) | Device card | Device card | Device card | Device card | Device card |
 | STM32F030F4 | Device card | Device card | Device card | Device card | Device card |
 | STM32G030C6 | Device card | Device card | Device card | Device card | Device card |
+| Z80/CP/M | — | — | Device card | Device card | Device card |
+| 6502 Breadboard | — | — | Device card | Device card | Device card |
 
 Choose **CrispLib BMP280 pressure and temperature** or **CrispLib RC
 servo** to run a standalone sensor or servo. The
@@ -56,9 +58,47 @@ tools/build-z80-circuit.sh lcd20 /tmp/z80-lcd20
 tools/build-w65c22-i2c-examples.sh /tmp/via-lcd20 lcd20
 ```
 
-From Brickwright, pass `z80 via` to the matrix command below to check
-both retro fixtures. The 50 simulator cases check all four rows, an
+From Brickwright, pass `z80 via lcd20` to the matrix command below to
+check both LCD fixtures. The 50 simulator cases check all four rows, an
 address NACK, and release of each bus line after a held-line fault.
+
+## SSD1306 and SH1106 on Z80 and 65C02
+
+Open **CrispLib SSD1306 OLED text** or **CrispLib SH1106 OLED text** and
+select **Z80/CP/M** or **6502 Breadboard**. Both use the same firmware
+maps and SCL/SDA pin numbers as the 20×4 LCD. The OLED variants use
+3.3 V pull-ups and device power at address 0x3C. The Z80 latch and buffer
+keep their separate 5 V supply. The simulator checks the actual OLED
+supply in both fixtures.
+
+Both drivers keep a 1,024-byte framebuffer. Draw text or glyphs with
+the [SSD1306](circuit-api/ssd1306.md) or [SH1106](circuit-api/sh1106.md)
+functions, then call `OledShow` to send all eight pages. SH1106 starts
+each visible page at column 2. Cowgol can call
+`ClOledText(x, y, ink, text)` with a zero-terminated string after
+including `peripherals.coh`. ACK BASIC uses `clboledtext` with a BASIC
+string, and the ACK Pascal examples pass a packed array and its length.
+
+During the SH1106 replay, the Z80 CrispLogo program had about 3.5 KiB
+left in its 4 KiB reserved stack. On the 65C02, the gap between the end
+of BSS and the lowest sampled software stack pointer was about 13 KiB
+for Eater Cowgol and 10 KiB for G-Pascal ACK Pascal. These figures apply
+to the supplied examples. Allow several seconds for a full redraw in
+the 1 MHz G-Pascal configuration.
+
+Use the same toolchains as the LCD. The
+[example sources in all five languages](../examples/circuit/via-i2c)
+are shared by both boards.
+
+```sh
+tools/build-z80-circuit.sh oled-text /tmp/z80-oled
+tools/build-w65c22-i2c-examples.sh /tmp/via-sh1106 sh1106-text
+```
+
+Pass `z80 via oled-text sh1106-text` to the Brickwright matrix to run
+the 20 firmware choices. It checks every page byte, the SH1106 offset,
+clipping at the final column, address and data NACK, and release after
+a held clock or data line.
 
 ## Wiring and device settings
 
@@ -110,12 +150,12 @@ flash routine for the shared 32-bit compensation.
 In the Code editor, **Export CrispLib firmware project…** packages the
 board toolchain inputs for an editable CrispBASIC program. Run the
 archive's build script and select its result with **Load rebuilt CrispLib
-firmware…** on the matching circuit. All 23 board and device
+firmware…** on the matching circuit. All 27 board and device
 export profiles were rebuilt from edited source and replayed the edited
 program on the matching wired simulator.
 
 The Brickwright CLI covers all 150 board, peripheral, and language
-combinations in the table with 540 wired simulator cases. It checks display text or framebuffer
+combinations of the six boards that offer all five devices with 540 wired simulator cases. It checks display text or framebuffer
 bytes, sensor bus traffic, and measured servo pulses on two cold boots
 per route. Fault cases cover address and page-data NACK, a wrong
 BMP280 chip ID, an AVR timer stall, and a disconnected micro:bit, Pico, or STM32

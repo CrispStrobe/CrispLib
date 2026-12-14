@@ -1,0 +1,18 @@
+; SPDX-License-Identifier: MIT
+to oled.text :x :y :word
+  if notequalp (clcircuit 47 1 :x :y 1) 0 [output -1]
+  print :word
+  output (clcircuit 47 0 0 0 0)
+end
+
+to example
+  if notequalp (clssd1306begin 14 15 60) 0 [print "OLED-ERROR stop]
+  if notequalp (cloledfill 0) 0 [print "OLED-ERROR stop]
+  if notequalp (oled.text 4 5 "CRISPLIB) 0 [print "OLED-ERROR stop]
+  if notequalp (oled.text 20 23 "OLED-READY) 0 [print "OLED-ERROR stop]
+  if notequalp (oled.text 126 61 "X) 0 [print "OLED-ERROR stop]
+  if notequalp cloledshow 0 [print "OLED-ERROR stop]
+  print "OLED-OK
+end
+
+example

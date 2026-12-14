@@ -58,8 +58,12 @@ NATIVE = {
                  '../native-display-sensor-servo.md#hd44780-on-z80-and-65c02')],
     'tcs34725': [('STM32 clear-light API and firmware', '../i2c-sensor-snapshots.md#native-stm32-sensor-firmware')],
     'ssd1306': [('STM32 buffered text and five complete programs', '../stm32-ssd1306.md'),
+                ('Z80 and 65C02 wiring, sources, and memory use',
+                 '../native-display-sensor-servo.md#ssd1306-and-sh1106-on-z80-and-65c02'),
                 ('Framebuffer operations', 'sh1106.md')],
-    'sh1106': [('STM32 buffered text and five complete programs', '../stm32-sh1106.md')],
+    'sh1106': [('STM32 buffered text and five complete programs', '../stm32-sh1106.md'),
+               ('Z80 and 65C02 wiring, sources, and memory use',
+                '../native-display-sensor-servo.md#ssd1306-and-sh1106-on-z80-and-65c02')],
 }
 
 
