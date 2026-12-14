@@ -441,6 +441,7 @@ device combinations before advertising their native support.
 - [x] Build RP2350 ARM firmware for ACK EM BASIC and ACK Pascal. Verify both languages across the five Pico 2 device cards, including the wired fault cases. [Rebuild and replay](docs/native-display-sensor-servo.md#pico-2-rp2350)
 - [x] Add the Pico 2 Code Editor ZIP profile. Edit each of the five CrispBASIC examples, build its RP2350 ELF and UF2 from the ZIP, and replay the imported result against the saved Circuit wiring.
 - [x] Add the level-shifted 5 V I²C fixture, mixed SPI/I²C fixture, and five I²C sensor snapshots to the Pico 2 chooser. Verify open-drain retries, SPI signal timing, full outputs, fault responses, and edited CrispBASIC ZIPs across those devices.
+- [x] Add individual PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 cards for Pico and Pico 2. Qualify 50 firmware routes using named APIs, ten edited CrispBASIC exports, and the same wired fixtures for cold boots, held lines, and disconnected devices. [Pico device cards and replay](docs/pico-i2c-device-cards.md)
 - [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
 
 ### Firmware adapters and physical qualification

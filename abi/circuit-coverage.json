@@ -1644,6 +1644,101 @@
       ],
       "evidence": "../i2c-sensor-snapshots.md#use-the-examples",
       "scope": "Checks native sensor snapshots, repeated starts and bus timing, incorrect color sensor ID, a not-ready reply, and both SGP30 CRC bytes."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "pcf8574"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c-device-cards.md",
+      "scope": "Dedicated level-shifted fixture. Write 251 to sink P2 and light the LED. The held P0 switches the readback to 250. An unused address gives a NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c-device-cards.md",
+      "scope": "Dedicated level-shifted fixture. Write HI on row 1 and OK at column 3 on row 2 through the PCF8574 backpack. Check NACK at 0x26."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "ds3231"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c-device-cards.md",
+      "scope": "Dedicated level-shifted fixture. Reject seconds 60, set seconds to 12, and read the complete snapshot with a repeated START."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "mcp4725"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c-device-cards.md",
+      "scope": "Dedicated level-shifted fixture. Write and read back 2048. The 5 V fixture measures 2.5 V at the DAC output. Address 0x60 gives a NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "at24c02"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-i2c-device-cards.md",
+      "scope": "Dedicated level-shifted fixture. Write and read byte 91 at offset 7. Check the EEPROM write-cycle delay, repeated START, and NACK at 0x51."
     }
   ]
 }

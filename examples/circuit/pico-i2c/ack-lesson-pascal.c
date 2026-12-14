@@ -50,7 +50,7 @@ void clreport(int status)
     const char *line = status ? "LCD ERROR\n" : "LCD OK\n";
 #elif defined(CRISP_ACK_I2C_PERIPHERALS)
     const char *line = status == 2 ? "I2C HELD\n" : status ? "I2C ERROR\n" : "I2C OK\n";
-#elif defined(CRISP_ACK_SPI_SENSORS)
+#elif defined(CRISP_ACK_SPI_SENSORS) || defined(CRISP_ACK_BUS)
     const char *line = status ? "BUS ERROR\n" : "BUS OK\n";
 #elif defined(CRISP_ACK_SENSOR_SNAPSHOTS)
     const char *line = status ? "SENSOR ERROR\n" : "SENSOR OK\n";

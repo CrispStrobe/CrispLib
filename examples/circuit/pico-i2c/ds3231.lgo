@@ -1,0 +1,11 @@
+; SPDX-License-Identifier: MIT
+; DS3231 clock
+to peripheral
+  if notequalp (clrtcsetsecond 5 4 60) -1 [print "BUS-ERROR stop]
+  if notequalp (clrtcsetsecond 5 4 12) 0 [print "BUS-ERROR stop]
+  if notequalp (clrtcreadclock 5 4) 0 [print "BUS-ERROR stop]
+  if notequalp (clrtcsecond) 12 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral

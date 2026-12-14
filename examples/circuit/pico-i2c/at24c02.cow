@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClEepromWriteByte(5, 4, 80, 7, 91) != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClEepromReadByte(5, 4, 80, 7) != 91 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClEepromReadByte(5, 4, 81, 7) != -3 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+bw_print_text("BUS OK");

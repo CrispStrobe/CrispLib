@@ -1,0 +1,10 @@
+; SPDX-License-Identifier: MIT
+; PCF8574 expander
+to peripheral
+  if notequalp (clpcf8574write 5 4 32 251) 0 [print "BUS-ERROR stop]
+  if notequalp (clpcf8574read 5 4 32) 250 [print "BUS-ERROR stop]
+  if notequalp (clpcf8574read 5 4 33) -3 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral

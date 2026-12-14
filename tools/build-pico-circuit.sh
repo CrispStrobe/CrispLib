@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-peripherals|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots OUTPUT_DIRECTORY [pico|pico2]" >&2
+    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-peripherals|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02 OUTPUT_DIRECTORY [pico|pico2]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the compact CrispBASIC CLI}"
@@ -20,8 +20,8 @@ scenario=$1
 oled=OFF
 case "$scenario" in
     l293d|gpio-motor|gpio-peripherals|servo) gpio_only=ON; lcd20=OFF ;;
-    bmp280|peripherals|spi-sensors|sensor-snapshots) gpio_only=OFF; lcd20=OFF ;;
-    lcd20) gpio_only=OFF; lcd20=ON ;;
+    bmp280|peripherals|spi-sensors|sensor-snapshots|pcf8574|ds3231|mcp4725|at24c02) gpio_only=OFF; lcd20=OFF ;;
+    lcd20|hd44780) gpio_only=OFF; lcd20=ON ;;
     oled-text|sh1106-text) gpio_only=OFF; lcd20=OFF; oled=ON ;;
     *) echo "Unsupported Pico Circuit example: $scenario" >&2; exit 2 ;;
 esac
@@ -42,7 +42,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
     logo_source=$examples/$scenario.lgo
     case "$scenario" in
-        gpio-peripherals|bmp280|servo)
+        gpio-peripherals|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02)
             cat "$lib/bindings/circuit/peripherals.lgo" "$logo_source" > "$work/logo.lgo"
             logo_source=$work/logo.lgo
             ;;
@@ -92,6 +92,14 @@ case "$scenario" in
     l293d)
         set -- -DCRISP_RP2040_L293D=1 "$@" "$core/l293d_circuit.c"
         ack_binding=$lib/bindings/ack/l293d_basic.c
+        ;;
+    pcf8574|hd44780|ds3231|mcp4725|at24c02)
+        set -- -DCRISP_ACK_BUS "$@" "$core/circuit_api.c"
+        if [ "$scenario" = hd44780 ]; then
+            set -- "$@" "$core/circuit_text.c" "$lib/bindings/ack/circuit_text_basic.c"
+        fi
+        ack_binding=$lib/bindings/ack/circuit_basic.c
+        pascal_runtime=$examples/ack-lesson-pascal.c
         ;;
     peripherals|spi-sensors|sensor-snapshots)
         case "$scenario" in
