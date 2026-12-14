@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var status0 := ClTcs34725Begin(0, 1, 41);
+if status0 == -7 then bw_print_text("SENSOR ID"); ExitWithError(); end if;
+if status0 == -8 then bw_print_text("SENSOR READY"); ExitWithError(); end if;
+if status0 != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+var status1 := ClTcs34725Sample(0, 1, 41);
+if status1 == -7 then bw_print_text("SENSOR ID"); ExitWithError(); end if;
+if status1 == -8 then bw_print_text("SENSOR READY"); ExitWithError(); end if;
+if status1 != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClTcs34725ClearByte(0) != 80 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClTcs34725ClearByte(1) != 195 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClTcs34725BlueByte(1) != 255 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClTcs34725Sample(0, 1, 0) != -1 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClTcs34725ClearByte(0) != -1 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");

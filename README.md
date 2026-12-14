@@ -172,6 +172,10 @@ STM32F030 and STM32G030 cards in all five languages. [STM32 device wiring, sourc
 PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 have standalone
 micro:bit V2 cards in all five languages. [micro:bit V2 wiring, source, and replay commands](docs/microbit-v2-i2c-device-cards.md)
 
+TCS34725, INA219, MPU6050, VEML7700, and SGP30 also have standalone
+micro:bit V2 sensor cards and editable CrispBASIC projects. All five
+languages run on the wired simulator. [micro:bit V2 sensor wiring, source, and replay commands](docs/microbit-v2-i2c-sensor-cards.md)
+
 INA219, MPU6050, VEML7700, SGP30, and BH1750 also have standalone STM32F030
 and STM32G030 cards in all five languages. [STM32 sensor wiring, source, and replay commands](docs/stm32-i2c-sensor-cards.md)
 [AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)

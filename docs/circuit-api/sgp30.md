@@ -23,6 +23,7 @@ The example uses a 7-bit address of 0x58. Match the module voltage and pull-ups 
 | Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | Read raw hydrogen and ethanol signals after the measurement delay. Check both CRC bytes with independent corruptions. [Replay and setup](../pico-i2c-sensor-cards.md) |
 | Native simulator | Arduino Uno R3, Classic Arduino Nano | All five | Checks the separate 1.8 V sensor rail, acquisition delay, raw hydrogen and ethanol signals, and both CRC bytes. [Replay and setup](../avr-i2c-sensor-cards.md) |
 | Native simulator | STM32F030F4, STM32G030C6 | All five | Read raw hydrogen and ethanol signals after the measurement delay. Check both CRC bytes. [Replay and setup](../stm32-i2c-sensor-cards.md) |
+| Native simulator | micro:bit V2 | All five | Read raw hydrogen and ethanol signals after the measurement delay. Check both CRC bytes with independent corruptions. [Replay and setup](../microbit-v2-i2c-sensor-cards.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 
