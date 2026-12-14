@@ -30,6 +30,36 @@ servo** to run a standalone sensor or servo. The
 [STM32 GPIO and motor timing bench](stm32f030-gpio-motor.md) are also
 available for programs that use several peripherals.
 
+The **HD44780 20×4 text** card also offers **Z80/CP/M** and
+**6502 Breadboard** in all five languages. Both fixtures write
+`CRISPLIB`, `READY`, `ROW-THREE`, and `EDGE!` to the four rows,
+with the final character in column 20.
+
+## HD44780 on Z80 and 65C02
+
+| Chip choice | Wiring | Firmware and console |
+| --- | --- | --- |
+| Z80/CP/M | The output latch at `0x40` drives the open-drain sinks. The input buffer at `0x41` reads SCL and SDA. | CP/M `.COM` program at `0x0100`, with 64 KiB of RAM and the BDOS console |
+| 6502 Breadboard | W65C22 PB6 is SCL and PB7 is SDA. | CrispBASIC, CrispLogo and Cowgol use Eater VIA `$6000` and ACIA `$5000`. ACK EM BASIC and ACK Pascal use G-Pascal VIA `$7FF0` and its PA1 console. |
+
+Both boards use logical pins 14 and 15 and the PCF8574 backpack at
+`0x27`. The [HD44780 API page](circuit-api/hd44780.md) documents the
+named calls and their arguments. The
+[five shared source files](../examples/circuit/via-i2c) use the same
+display geometry, text, and cursor positions on both boards.
+
+Use the [Z80 toolchain](z80-i2c-peripherals.md#build-the-five-cpm-programs) or the
+[65C02 toolchain](w65c22-i2c.md#build-and-replay) to rebuild the examples.
+
+```sh
+tools/build-z80-circuit.sh lcd20 /tmp/z80-lcd20
+tools/build-w65c22-i2c-examples.sh /tmp/via-lcd20 lcd20
+```
+
+From Brickwright, pass `z80 via` to the matrix command below to check
+both retro fixtures. The 50 simulator cases check all four rows, an
+address NACK, and release of each bus line after a held-line fault.
+
 ## Wiring and device settings
 
 | Board | I²C SCL | I²C SDA | Servo signal |
@@ -92,7 +122,7 @@ BMP280 chip ID, an AVR timer stall, and a disconnected micro:bit, Pico, or STM32
 servo signal. Physical-hardware testing remains pending.
 
 ```sh
-# Replay the gallery's released images on all six board profiles.
+# Replay the gallery's released images, including the retro LCD builds.
 node scripts/verify-crisplib-display-sensor-servo-matrix.mjs
 
 # Replay a local build on one wired fixture.

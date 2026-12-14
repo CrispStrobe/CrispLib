@@ -53,7 +53,9 @@ NATIVE = {
               ('Z80 latch firmware', '../circuit-platforms.md#all-five-languages-on-z80cpm'),
               ('Uno and Nano firmware', '../circuit-platforms.md#named-l293d-on-uno-r3-and-classic-nano')],
     'hd44780': [('16×2 STM32 builds', '../stm32-i2c-peripherals.md'),
-                ('20×4 STM32 string API', '../stm32-lcd20.md'), ('20×4 Pico string API', '../pico-lcd20.md')],
+                ('20×4 STM32 string API', '../stm32-lcd20.md'), ('20×4 Pico string API', '../pico-lcd20.md'),
+                ('20×4 Z80 and 65C02 wiring, sources, and builds',
+                 '../native-display-sensor-servo.md#hd44780-on-z80-and-65c02')],
     'tcs34725': [('STM32 clear-light API and firmware', '../i2c-sensor-snapshots.md#native-stm32-sensor-firmware')],
     'ssd1306': [('STM32 buffered text and five complete programs', '../stm32-ssd1306.md'),
                 ('Framebuffer operations', 'sh1106.md')],
@@ -348,7 +350,9 @@ def render(catalog, basic_available):
                       '| ACK EM BASIC | ' + inline('MESSAGE$="READY": CALL clblcdprint(MESSAGE$, STATUS%)') + ' |',
                       '| CrispBASIC | ' + inline('result% = FNCircuitLcd20Text("READY")') + ' |',
                       '| CrispLogo | Use ' + inline('cllcdcapture') + ', ' + inline('print "READY') + ', and ' + inline('cllcdrestore') + '. |',
-                      '| Cowgol | ' + inline('status := LcdPrint("READY");') + ' with ' + inline('hd44780.coh') + '. |',
+                      '| Cowgol | ' + inline('status := ClLcd20Text("READY");') + ' with ' + inline('peripherals.coh') +
+                      ' and ' + inline('lcd-text.coh') + '. The C backend also offers ' + inline('LcdPrint("READY")') +
+                      ' in ' + inline('hd44780.coh') + '. |',
                       '| ACK Pascal | Store ' + inline("'READY               '") + ' in the 20-character packed array, then call ' + inline('crisp_lcd_write(message, 5)') + '. |', '',
                       'The native firmware guides below show the setup and complete programs for all five languages.', '']
         if key == 'sh1106':

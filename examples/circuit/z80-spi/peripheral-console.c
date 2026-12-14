@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 extern int crisp_lcd_console_write(const char *, int);
@@ -35,3 +36,11 @@ int crisp_logo_fputc(int octet, FILE *file)
         return (unsigned char)byte;
     return fputc(octet, file);
 }
+
+#ifdef CRISP_LCD20_EXAMPLE
+void clreport(int status)
+{
+    puts(status ? "LCD ERROR" : "LCD OK");
+    exit(status);
+}
+#endif

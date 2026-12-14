@@ -2,7 +2,9 @@
 #include "board.h"
 #include "i2c-transport.h"
 
+#ifndef CRISP_LCD20_EXAMPLE
 #define CRISP_LCD20_EXAMPLE
+#endif
 #define clcircuit peripheral_service
 #include "../../core/i2c-peripheral-circuit.h"
 #undef clcircuit

@@ -1170,6 +1170,55 @@
       ],
       "evidence": "../native-display-sensor-servo.md",
       "scope": "Buffered text verified against the full panel, including clipping and the SH1106 column offset."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M with port latch"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md#hd44780-on-z80-and-65c02",
+      "scope": "20×4 display on the PCF8574 bus at 0x27. The wired replay checks all rows, address NACK, and release after held SCL and SDA."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../native-display-sensor-servo.md#hd44780-on-z80-and-65c02",
+      "scope": "20×4 display on PB6/PB7, using the Eater VIA at $6000. All rows and I²C faults verified."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../native-display-sensor-servo.md#hd44780-on-z80-and-65c02",
+      "scope": "20×4 display on PB6/PB7, using the G-Pascal VIA at $7FF0. All rows and I²C faults verified."
     }
   ]
 }

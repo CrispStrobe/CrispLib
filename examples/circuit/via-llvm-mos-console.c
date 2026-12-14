@@ -5,6 +5,9 @@
 #include <unistd.h>
 
 extern void __chrout(char value);
+#ifdef CRISP_LCD20_EXAMPLE
+extern int crisp_lcd_console_write(const char *, int);
+#endif
 
 int write(int fd, const void *buf, unsigned count)
 {
@@ -14,6 +17,10 @@ int write(int fd, const void *buf, unsigned count)
         errno = EBADF;
         return -1;
     }
+#ifdef CRISP_LCD20_EXAMPLE
+    if (fd == 1 && crisp_lcd_console_write(text, (int)count))
+        return (int)count;
+#endif
     for (index = 0; index < count; ++index)
         __chrout(text[index]);
     return (int)count;

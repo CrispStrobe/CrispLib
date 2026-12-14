@@ -8,3 +8,7 @@ sub ClLcd16Text(text: [uint8]): (status: int16) is
         text := @next text;
     end loop;
 end sub;
+
+sub ClLcd20Text(text: [uint8]): (status: int16) is
+    status := ClLcd16Text(text);
+end sub;

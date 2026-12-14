@@ -32,3 +32,12 @@ void _hlt(int code)
 {
     exit(code);
 }
+
+#ifdef CRISP_LCD20_EXAMPLE
+void clreport(int status)
+{
+    const char *text = status ? "LCD ERROR\n" : "LCD OK\n";
+    while (*text) putc_raw(*text++);
+    exit(status);
+}
+#endif

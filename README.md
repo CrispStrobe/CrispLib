@@ -119,7 +119,8 @@ languages. Choose STC89 on the corresponding device card.
 The [native display, BMP280, and servo guide](docs/native-display-sensor-servo.md)
 covers the five peripherals on Uno R3, classic Nano, micro:bit V2, Pico,
 STM32F030, and STM32G030. Open the device card and choose one of those
-boards and any of the five languages.
+boards and any of the five languages. The HD44780 20×4 card also supports
+Z80/CP/M and 6502 Breadboard.
 
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
 W65C22 boards in all five languages. In Brickwright **Circuit → Examples**,
