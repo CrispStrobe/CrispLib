@@ -444,6 +444,7 @@ device combinations before advertising their native support.
 - [x] Add individual PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 cards for Pico and Pico 2. Qualify 50 firmware routes using named APIs, ten edited CrispBASIC exports, and the same wired fixtures for cold boots, held lines, and disconnected devices. [Pico device cards and replay](docs/pico-i2c-device-cards.md)
 - [x] Add individual TCS34725, INA219, MPU6050, VEML7700, and SGP30 cards for Pico and Pico 2. Require 50 firmware routes, 200 wired runs including sensor fault cases, and ten edited CrispBASIC ZIP exports. [Pico sensor cards and replay](docs/pico-i2c-sensor-cards.md)
 - [x] Add individual MAX7219, MCP3008, BH1750, AS5600, and SSD1306 page-mode cards for Pico and Pico 2. Require 50 firmware routes, 210 wired cases for output, timing, and bus faults, and ten edited CrispBASIC ZIPs. [Pico SPI and I²C device cards](docs/pico-spi-device-cards.md)
+- [x] Add individual PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 cards for Uno R3 and classic Nano. Require 25 shared HEX images, 50 board and language routes, 250 wired runs, and ten edited CrispBASIC ZIPs. [Uno and Nano I²C device cards](docs/avr-i2c-device-cards.md)
 - [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
 
 ### Firmware adapters and physical qualification

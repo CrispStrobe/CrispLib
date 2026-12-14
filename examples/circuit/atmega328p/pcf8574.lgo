@@ -1,0 +1,10 @@
+; SPDX-License-Identifier: MIT
+; PCF8574 expander
+to peripheral
+  if notequalp (clpcf8574write 19 18 32 251) 0 [print "I2C-ERROR stop]
+  if notequalp (clpcf8574read 19 18 32) 250 [print "I2C-ERROR stop]
+  if notequalp (clpcf8574read 19 18 33) -3 [print "I2C-ERROR stop]
+  print "I2C-OK
+end
+
+peripheral

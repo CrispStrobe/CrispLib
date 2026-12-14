@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02 OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -20,6 +20,7 @@ mcg=$obj/mach/avr/+mcg/mcg
 assembler=$obj/mach/avr/+as/as
 
 scenario=$1
+runtime=$scenario
 out_dir=$2
 core=$lib/c/core
 port=$lib/c/ports/atmega328p
@@ -68,7 +69,8 @@ case "$scenario" in
         define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
         set -- "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
         ;;
-    i2c-peripherals)
+    i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02)
+        runtime=i2c-peripherals
         names='pcf8574(read|write)|delayms|lcd16(begin|clear|cursor|put)|lcd(capture|restore)|rtc(setsecond|readclock|second|temperaturecode)|dac(write|read)|eeprom(writebyte|readbyte)'
         count=17
         define=-DCRISP_LCD20_EXAMPLE
@@ -109,13 +111,13 @@ for unit do
         -I"$lib/include" -I"$platform/probe-include"
     objects="$objects ${unit##*/}.o"
 done
-if [ "$scenario" = i2c-peripherals ]; then
+if [ "$runtime" = i2c-peripherals ]; then
     # ACK links a whole object, so only retain the LCD text helpers.
     sed '/^int cloledtext(/,$d' "$core/circuit_text.c" > circuit_text.c
     compile circuit_text.c -ansi -I"$lib/include"
     objects="$objects circuit_text.c.o"
 fi
-case "$scenario" in
+case "$runtime" in
     i2c-peripherals|lcd20|oled-text|sh1106-text)
         compile "$examples/ack-pascal-array.c" -ansi
         "$assembler" -u -o ack-read-char.o "$examples/ack-read-char.s"
@@ -161,7 +163,7 @@ done
 for unit in console-probe-runtime probe-begin probe-end probe-pascal-entry; do
     "$assembler" -u -o "$unit.o" "$platform/$unit.s"
 done
-case "$scenario" in
+case "$runtime" in
     spi-sensors|gpio-peripherals)
         cp "$platform/boot.s" boot.s
         sed -e 's/motorok/busok/g' -e 's/motorerror/buserror/g' -e 's/MOTOR/BUS/g' \
@@ -194,7 +196,7 @@ ASM
             "$examples/ack-snapshot-runtime.s" > fixture-runtime.s
         ;;
 esac
-case "$scenario" in
+case "$runtime" in
     i2c-peripherals|lcd20|oled-text|sh1106-text)
         sed 's/_avr_putc/_avr_uart_putc/g' boot.s > capture-boot.s
         mv capture-boot.s boot.s
@@ -224,7 +226,7 @@ link() {
         boot.o probe-begin.o "$@" fixture-runtime.o console-probe-runtime.o \
         circuit_api.c.o libem.o probe-end.o
     "$ACKDIR/bin/anm" -n "$image.out" > "$image.symbols"
-    case "$scenario" in
+    case "$runtime" in
     i2c-peripherals|lcd20|oled-text|sh1106-text)
         # The Pascal literal reader distinguishes flash from SRAM by address.
         rom_start=$(awk '$NF == "crisp_avr_rom_start" { print $1 }' "$image.symbols")

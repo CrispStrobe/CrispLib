@@ -157,6 +157,8 @@ Pico and Pico 2 cards in all five languages. [SPI and I²C device wiring, source
 
 The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
 and classic Nano in all five languages.
+Each also has a standalone card and an editable CrispBASIC firmware profile
+for both boards. [Uno and Nano device wiring, source, and replay commands](docs/avr-i2c-device-cards.md)
 [AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)
 
 The **GPIO and motor timing**, **L293D motor control**, and **Shift

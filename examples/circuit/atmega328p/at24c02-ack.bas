@@ -1,0 +1,13 @@
+1 REM SPDX-License-Identifier: MIT
+10 REM AT24C02 EEPROM
+20 A%=19: B%=18: C%=80: D%=7: E%=91: CALL clbeepromwritebyte(A%, B%, C%, D%, E%, R%)
+21 IF R% <> 0 THEN 900
+30 A%=19: B%=18: C%=80: D%=7: CALL clbeepromreadbyte(A%, B%, C%, D%, R%)
+31 IF R% <> 91 THEN 900
+40 A%=19: B%=18: C%=81: D%=7: CALL clbeepromreadbyte(A%, B%, C%, D%, R%)
+41 IF R% <> -3 THEN 900
+800 PRINT "I2C OK"
+810 END
+900 PRINT "I2C ERROR"
+910 END
+950 DATA 0

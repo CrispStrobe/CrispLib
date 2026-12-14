@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClDacWrite(19, 18, 97, 2048) != 0 then bw_print_text("I2C ERROR"); ExitWithError(); end if;
+if ClDacRead(19, 18, 97) != 2048 then bw_print_text("I2C ERROR"); ExitWithError(); end if;
+if ClDacRead(19, 18, 96) != -3 then bw_print_text("I2C ERROR"); ExitWithError(); end if;
+bw_print_text("I2C OK");

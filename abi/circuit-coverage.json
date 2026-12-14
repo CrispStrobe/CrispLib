@@ -1929,6 +1929,101 @@
       ],
       "evidence": "../pico-spi-device-cards.md",
       "scope": "Draw a glyph in page zero and set the last byte in page seven. Check that page eight is rejected."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Classic Arduino Nano"
+      ],
+      "devices": [
+        "pcf8574"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-i2c-device-cards.md",
+      "scope": "Write 251 to sink P2 and light the LED. The held P0 changes readback to 250."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Classic Arduino Nano"
+      ],
+      "devices": [
+        "hd44780"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-i2c-device-cards.md",
+      "scope": "Write HI on the first row and OK at column 3 on the second row through the PCF8574 backpack."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Classic Arduino Nano"
+      ],
+      "devices": [
+        "ds3231"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-i2c-device-cards.md",
+      "scope": "Reject seconds 60, set seconds to 12, and read the complete snapshot with a repeated START."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Classic Arduino Nano"
+      ],
+      "devices": [
+        "mcp4725"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-i2c-device-cards.md",
+      "scope": "Write and read code 2048. The wired output measures about 2.5 V."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Classic Arduino Nano"
+      ],
+      "devices": [
+        "at24c02"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-i2c-device-cards.md",
+      "scope": "Write and read byte 91 at offset 7. Check the write-cycle delay before reading."
     }
   ]
 }
