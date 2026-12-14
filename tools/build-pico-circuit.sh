@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 set -eu
 
-if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 l293d|lcd20|gpio-peripherals|bmp280|servo|oled-text|sh1106-text OUTPUT_DIRECTORY" >&2
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+    echo "Usage: $0 l293d|lcd20|gpio-peripherals|bmp280|servo|oled-text|sh1106-text OUTPUT_DIRECTORY [pico|pico2]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the compact CrispBASIC CLI}"
@@ -14,6 +14,8 @@ else
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
 : "${PICO_SDK_PATH:?Set PICO_SDK_PATH to the Raspberry Pi Pico SDK}"
+board=${3:-pico}
+case "$board" in pico|pico2) ;; *) echo "Unsupported Pico SDK board: $board" >&2; exit 2 ;; esac
 scenario=$1
 oled=OFF
 case "$scenario" in
@@ -53,13 +55,17 @@ fi
 
 for consumer in $languages; do
     cmake -S "$examples" -B "$work/$consumer" -G Ninja \
-        -DCMAKE_BUILD_TYPE=MinSizeRel -DPICO_SDK_PATH="$PICO_SDK_PATH" \
+        -DCMAKE_BUILD_TYPE=MinSizeRel -DPICO_BOARD="$board" -DPICO_SDK_PATH="$PICO_SDK_PATH" \
         -DPROGRAM_C="$work/$consumer.c" -DPICO_NO_PICOTOOL=1 -DCIRCUIT_GPIO_ONLY="$gpio_only" -DCIRCUIT_LCD20="$lcd20" -DCIRCUIT_OLED="$oled"
-    cmake --build "$work/$consumer"
+    cmake --build "$work/$consumer" --parallel "${PICO_BUILD_JOBS:-2}"
+    if [ "$board" = pico2 ]; then
+        "${PICO_OBJCOPY:-arm-none-eabi-objcopy}" --strip-debug \
+            "$work/$consumer/crisplib_pico_i2c.elf" "$out/$consumer.elf"
+    fi
     "${PICOTOOL:-picotool}" uf2 convert "$work/$consumer/crisplib_pico_i2c.elf" "$out/$consumer.uf2"
 done
 
-[ -z "${CRISPBASIC_PROGRAM:-}" ] || exit 0
+[ -z "${CRISPBASIC_PROGRAM:-}" ] && [ "$board" = pico ] || exit 0
 ack=$(command -v "${ACK:-ack}")
 cd "$work"
 set -- "$port/i2c_bare.c" "$port/spi_gpio.c" "$port/i2c_circuit.c" "$port/servo.c" \

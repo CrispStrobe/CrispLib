@@ -1344,6 +1344,26 @@
       ],
       "evidence": "../native-display-sensor-servo.md#bmp280-and-rc-servo-on-stc89c52rc",
       "scope": "Timer 0 drives P1.0 with 1 ms and 2 ms pulses in 20 ms frames. Verifies shaft movement, idle-low output, and disconnected signal behavior."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "bmp280",
+        "servo",
+        "hd44780",
+        "ssd1306",
+        "sh1106"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
+      "scope": "RP2350 ARM ELF through LabWired. Level-shifted 20×4 text, two full OLED frames, compensated BMP280, and 20 ms servo frames."
     }
   ]
 }

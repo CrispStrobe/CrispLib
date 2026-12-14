@@ -2,6 +2,22 @@
 #ifndef CRISP_RP2040_GPIO_MMIO_H
 #define CRISP_RP2040_GPIO_MMIO_H
 
+#ifdef CRISP_RP2350_SDK
+#include <hardware/gpio.h>
+#include <hardware/structs/iobank0.h>
+#include <hardware/structs/padsbank0.h>
+#include <hardware/structs/sio.h>
+#include <hardware/timer.h>
+
+#define GPIO_IN (sio_hw->gpio_in)
+#define GPIO_OUT_SET (sio_hw->gpio_set)
+#define GPIO_OUT_CLR (sio_hw->gpio_clr)
+#define GPIO_OE (sio_hw->gpio_oe)
+#define GPIO_CTRL(pin) (iobank0_hw->io[(pin)].ctrl)
+#define PADS_GPIO(pin) (pads_bank0_hw->io[(pin)])
+#define TIMER_LOW time_us_32()
+#define PADS_PULL_UP PADS_BANK0_GPIO0_PUE_BITS
+#else
 #define MMIO(address) (*(volatile unsigned long *)(address))
 #define GPIO_IN MMIO(0xd0000004UL)
 #define GPIO_OUT_SET MMIO(0xd0000014UL)
@@ -17,6 +33,7 @@
 #define PADS_PULL_UP (1UL << 3)
 #define PADS_PULLS (PADS_PULL_UP | (1UL << 2))
 #define GPIO_FUNC_SIO 5
+#endif
 
 static int rp2040_gpio_usable(int pin)
 {
@@ -25,6 +42,12 @@ static int rp2040_gpio_usable(int pin)
 
 static void rp2040_gpio_init(int pin, int output, int high)
 {
+#ifdef CRISP_RP2350_SDK
+    gpio_init((unsigned)pin);
+    gpio_disable_pulls((unsigned)pin);
+    gpio_put((unsigned)pin, high != 0);
+    gpio_set_dir((unsigned)pin, output != 0);
+#else
     unsigned long mask = 1UL << pin;
     GPIO_OE_CLR = mask;
     if (high)
@@ -35,6 +58,7 @@ static void rp2040_gpio_init(int pin, int output, int high)
     GPIO_CTRL(pin) = GPIO_FUNC_SIO;
     if (output)
         GPIO_OE_SET = mask;
+#endif
 }
 
 #endif

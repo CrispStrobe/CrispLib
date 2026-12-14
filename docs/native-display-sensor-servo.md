@@ -21,6 +21,7 @@ ACK Pascal.
 | Classic Arduino Nano | Device card | Device card | Device card | Device card | Device card |
 | micro:bit V2 | Device card | Device card | Device card | Device card | Device card |
 | Raspberry Pi Pico (RP2040) | Device card | Device card | Device card | Device card | Device card |
+| Raspberry Pi Pico 2 (RP2350) | Device card | Device card | Device card | Device card | Device card |
 | STM32F030F4 | Device card | Device card | Device card | Device card | Device card |
 | STM32G030C6 | Device card | Device card | Device card | Device card | Device card |
 | Z80/CP/M | — | — | Device card | Device card | Device card |
@@ -181,6 +182,39 @@ from a Brickwright checkout with
 
 ```sh
 node scripts/verify-crisplib-display-sensor-servo-matrix.mjs stc89 bmp280 servo
+```
+
+
+## Pico 2 (RP2350)
+
+Choose **Pico 2** in **Circuit → Examples** on the BMP280, RC servo,
+HD44780 20×4, SSD1306 text, or SH1106 text card. The chip picker offers
+CrispBASIC, CrispLogo, and Cowgol for this board. ACK EM BASIC and ACK Pascal
+await an RP2350 ACK startup, runtime, and linker profile.
+
+Both Pico boards use GP5 for SCL and GP4 for SDA on these examples.
+The servo uses GP9. The 20×4 backpack runs from 5 V through a level
+shifter. The BMP280 and OLED circuits use 3.3 V. Pico 2 firmware uses the
+RP2350 SIO, pads, and microsecond timer from the Raspberry Pi SDK.
+[Official Pico 2 board pinout](https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008299-DS-2-pico-2-datasheet.pdf)
+
+The source programs live in [examples/circuit/pico-i2c](../examples/circuit/pico-i2c).
+Use Raspberry Pi Pico SDK 2.2.0 with the ARM toolchain, CMake, Ninja, and
+picotool. Set `CRISPBASIC`, `LOGOC`, `COWGOL_SOURCE`, and
+`PICO_SDK_PATH` as for Pico. For a single CrispBASIC source, set
+`CRISPBASIC_PROGRAM` to the program path.
+
+```sh
+tools/build-pico-circuit.sh bmp280 /tmp/pico2-bmp280 pico2
+```
+
+The builder produces a separate ARM ELF and UF2 per language.
+Brickwright's wired LabWired runner uses the ELF. The Code Editor's
+Pico firmware ZIP chooser currently targets RP2040. From Brickwright,
+replay the Pico 2 cards with
+
+```sh
+node scripts/verify-crisplib-display-sensor-servo-matrix.mjs pico2
 ```
 
 ## Wiring and device settings

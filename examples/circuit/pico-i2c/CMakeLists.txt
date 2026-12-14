@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 cmake_minimum_required(VERSION 3.13)
 include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
-set(PICO_BOARD pico CACHE STRING "RP2040 board")
+set(PICO_BOARD pico CACHE STRING "Pico SDK board")
 project(crisplib_pico_i2c C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -30,6 +30,9 @@ add_executable(crisplib_pico_i2c main.c "${PROGRAM_C}"
     "${CRISPLIB}/c/ports/rp2040/i2c_circuit.c")
 set_source_files_properties("${PROGRAM_C}" PROPERTIES COMPILE_DEFINITIONS "main=crisp_i2c_program")
 target_compile_definitions(crisplib_pico_i2c PRIVATE CRISP_BMP280_FIXED32=1 CRISP_RP2040_L293D=1)
+if(PICO_PLATFORM MATCHES "^rp2350")
+    target_compile_definitions(crisplib_pico_i2c PRIVATE CRISP_RP2350_SDK=1)
+endif()
 if(CIRCUIT_GPIO_ONLY)
     target_compile_definitions(crisplib_pico_i2c PRIVATE CRISP_CIRCUIT_GPIO_ONLY=1)
 endif()

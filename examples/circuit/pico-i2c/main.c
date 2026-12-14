@@ -6,7 +6,7 @@
 
 extern int crisp_i2c_program(void);
 
-int main(void)
+static int run_program(void)
 {
     stdio_init_all();
 #if CRISP_CIRCUIT_GPIO_ONLY
@@ -19,4 +19,17 @@ int main(void)
         return 1;
     }
     return crisp_i2c_program();
+}
+
+int main(void)
+{
+    int result = run_program();
+#ifdef CRISP_RP2350_SDK
+    /* Keep the native debugger attached after the program reports its result. */
+    (void)result;
+    for (;;)
+        tight_loop_contents();
+#else
+    return result;
+#endif
 }
