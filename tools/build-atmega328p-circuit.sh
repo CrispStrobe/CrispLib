@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [spi-sensors|i2c-peripherals|sensor-snapshots|l293d|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [spi-sensors|i2c-peripherals|sensor-snapshots|l293d|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -45,7 +45,7 @@ case "$scenario" in
         set -- -DCRISP_LCD20_EXAMPLE "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" \
             "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
         ;;
-    sensor-snapshots)
+    sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30)
         set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
         ;;
     gpio-peripherals)
@@ -74,7 +74,7 @@ languages=crispbasic
 if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
     case "$scenario" in
-        i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02|sensor-snapshots|gpio-peripherals|bmp280|servo)
+        i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02|sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30|gpio-peripherals|bmp280|servo)
             cat "$lib/bindings/circuit/peripherals.lgo" "$examples/$scenario.lgo" > logo.lgo
             "$LOGOC" --target c89 logo.lgo -o logo.c
             ;;

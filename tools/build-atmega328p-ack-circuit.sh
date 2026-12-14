@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02 OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30 OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -76,9 +76,14 @@ case "$scenario" in
         define=-DCRISP_LCD20_EXAMPLE
         set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
         ;;
-    sensor-snapshots)
+    sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30)
+        runtime=sensor-snapshots
         names='tcs34725(begin|sample|clearbyte|bluebyte)|ina219(begin|sample|shuntbyte|busbyte)|mpu6050(begin|sample|accelybyte|gyroxbyte)|veml7700(begin|sample|ambientbyte|whitebyte)|sgp30(sample|hydrogenbyte|ethanolbyte)'
         count=19
+        if [ "$scenario" = mpu6050 ]; then
+            names='mpu6050(begin|sample|accelxbyte|accelybyte|gyroybyte)'
+            count=5
+        fi
         # The ACK-generated register callbacks supply the standard-mode spacing.
         define=-DCRISP_I2C_GPIO_CPU_PACES_PINS
         set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"

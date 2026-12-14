@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var status0 := ClMpu6050Begin(19, 18, 104);
+if status0 == -7 then bw_print_text("SENSOR ID"); ExitWithError(); end if;
+if status0 != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+var status1 := ClMpu6050Sample(19, 18, 104);
+if status1 == -7 then bw_print_text("SENSOR ID"); ExitWithError(); end if;
+if status1 != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMpu6050AccelXByte(1) != 16 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMpu6050AccelYByte(1) != 224 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMpu6050GyroYByte(1) != 25 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMpu6050Sample(19, 18, 0) != -1 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMpu6050AccelXByte(0) != -1 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");

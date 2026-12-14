@@ -159,6 +159,9 @@ The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
 and classic Nano in all five languages.
 Each also has a standalone card and an editable CrispBASIC firmware profile
 for both boards. [Uno and Nano device wiring, source, and replay commands](docs/avr-i2c-device-cards.md)
+
+TCS34725, INA219, MPU6050, VEML7700, and SGP30 also have standalone Uno R3
+and classic Nano cards in all five languages. [Uno and Nano sensor wiring, source, and replay commands](docs/avr-i2c-sensor-cards.md)
 [AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)
 
 The **GPIO and motor timing**, **L293D motor control**, and **Shift
