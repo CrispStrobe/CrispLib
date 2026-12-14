@@ -1,6 +1,8 @@
 # Individual I²C devices on Pico and Pico 2
 
-In Brickwright, open **Circuit → Examples** and search for the part number.
+Use a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c)
+for these cards while the hosted release is being qualified. In that build,
+open **Circuit → Examples** and search for the part number.
 Choose **Pico** or **Pico 2** and one of the five languages. The card opens a
 dedicated schematic and the firmware for that board. Start the simulator and
 open the serial console. A successful run reports `BUS OK`.

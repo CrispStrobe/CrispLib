@@ -144,8 +144,9 @@ SGP30 on one I²C bus.
 [I²C sensor snapshots](docs/i2c-sensor-snapshots.md#use-the-examples)
 
 PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 also have
-individual cards for Pico and Pico 2. Each card uses its named library API in all five
-languages and has a matching CrispBASIC firmware ZIP recipe.
+individual cards for Pico and Pico 2 in the Brickwright qualification branch.
+Each card uses its named library API in all five languages and has a matching
+CrispBASIC firmware ZIP recipe. [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c)
 [Pico device cards, source, and replay commands](docs/pico-i2c-device-cards.md)
 
 The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
