@@ -454,6 +454,7 @@ device combinations before advertising their native support.
 - [x] Add individual TCS34725, INA219, MPU6050, VEML7700, and SGP30 cards for micro:bit V2. Require 25 firmware routes, 150 wired runs, and five edited CrispBASIC ZIPs. [micro:bit V2 I²C sensor cards](docs/microbit-v2-i2c-sensor-cards.md)
 - [x] Add individual MAX7219, MCP3008, BH1750, AS5600, and SSD1306 page-mode cards for micro:bit V2. Require 25 firmware routes, 105 wired runs, and five edited CrispBASIC ZIPs. [micro:bit V2 SPI and I²C device cards](docs/microbit-v2-spi-device-cards.md)
 - [x] Add standalone PCF8574, HD44780 16×2, DS3231, MCP4725, and AT24C02 cards for Z80/CP/M. Require 25 firmware routes, 125 runs against the wired port decoder and latch, and five edited CrispBASIC ZIPs. [Z80 I²C device cards](docs/z80-i2c-device-cards.md)
+- [x] Add standalone TCS34725, INA219, MPU6050, VEML7700, and SGP30 cards for Z80/CP/M. Require 25 firmware routes, 150 wired runs, and five edited CrispBASIC ZIPs, including separate SGP30 CRC faults on the 1.8 V bus. [Z80 I²C sensor cards](docs/z80-i2c-sensor-cards.md)
 - [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
 
 ### Firmware adapters and physical qualification

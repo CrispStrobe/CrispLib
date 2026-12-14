@@ -23,6 +23,9 @@ examples in all five languages. The compact CP/M CrispLogo program checks
 one representative result byte per sensor. The electrical replay checks
 the full wire responses for every program.
 
+The [standalone Z80 sensor cards](z80-i2c-sensor-cards.md) each use a
+separate circuit and show the named library calls in all five languages.
+
 ## Build the five CP/M programs
 
 Set `ACK`, `CRISPBASIC`, `LOGOC`, and `COWGOL_SOURCE` as described in the

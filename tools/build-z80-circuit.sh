@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02 OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30 OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
@@ -13,7 +13,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 else
     case "$1" in
-        gpio-peripherals|keypad|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02) ;;
+        gpio-peripherals|keypad|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30) ;;
         *) echo "CrispBASIC source builds require a standalone Z80 firmware profile." >&2; exit 2 ;;
     esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
@@ -23,7 +23,7 @@ examples=$lib/examples/circuit/z80-spi
 port=$lib/c/ports/z80-latch
 core=$lib/c/core
 scenario=$1
-case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
+case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
 mkdir -p "$2"
 cd "$2"
 out=$(pwd)
@@ -49,6 +49,17 @@ if [ "$scenario" = sensor-snapshots ]; then
     names='tcs34725|ina219|mpu6050|veml7700|sgp30'
     count=26
     logo_source=$examples/$scenario.lgo
+    report=$examples/sensor-report.c
+elif [ "$scenario" = tcs34725 ] || [ "$scenario" = ina219 ] ||
+     [ "$scenario" = mpu6050 ] || [ "$scenario" = veml7700 ] || [ "$scenario" = sgp30 ]; then
+    names=$scenario
+    case "$scenario" in
+        tcs34725) count=6 ;;
+        ina219|veml7700) count=4 ;;
+        mpu6050) count=9 ;;
+        sgp30) count=3 ;;
+    esac
+    logo_source=$sources/$scenario.lgo
     report=$examples/sensor-report.c
 elif [ "$scenario" = i2c-peripherals ]; then
     sources=$out/peripheral-source
@@ -174,7 +185,7 @@ cpm_circuit() {
         keypad)
             set -- -DCRISP_Z80_KEYPAD "$@" "$port/gpio-peripherals-circuit.c" "$work/circuit_api.c"
             ;;
-        sensor-snapshots)
+        sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30)
             set -- "$@" "$port/i2c-snapshot-circuit.c" "$port/i2c-i80.s" "$core/i2c_sensors.c" "$work/circuit_api.c"
             ;;
     esac

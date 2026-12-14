@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var status0 := ClSgp30Sample(14, 15, 88);
+if status0 == -9 then print("SENSOR CRC"); print_nl(); ExitWithError(); end if;
+if status0 != 0 then print("SENSOR ERROR"); print_nl(); ExitWithError(); end if;
+if ClSgp30HydrogenByte(0) != 0 then print("SENSOR ERROR"); print_nl(); ExitWithError(); end if;
+if ClSgp30HydrogenByte(1) != 38 then print("SENSOR ERROR"); print_nl(); ExitWithError(); end if;
+if ClSgp30EthanolByte(1) != 26 then print("SENSOR ERROR"); print_nl(); ExitWithError(); end if;
+if ClSgp30Sample(14, 15, 0) != -1 then print("SENSOR ERROR"); print_nl(); ExitWithError(); end if;
+if ClSgp30HydrogenByte(0) != -1 then print("SENSOR ERROR"); print_nl(); ExitWithError(); end if;
+print("SENSOR OK"); print_nl();

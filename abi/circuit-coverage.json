@@ -2840,6 +2840,96 @@
       ],
       "evidence": "../z80-i2c-device-cards.md",
       "scope": "Checks byte 91 at offset 7, the write-cycle delay, repeated START, and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "tcs34725"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-i2c-sensor-cards.md",
+      "scope": "Read the four color channels after integration. Check the chip ID and a not-ready reply."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "ina219"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-i2c-sensor-cards.md",
+      "scope": "Read the signed shunt code and the 4 mV-step bus-voltage register."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "mpu6050"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-i2c-sensor-cards.md",
+      "scope": "Read acceleration, temperature and gyro in one burst. Check the chip ID."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "veml7700"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-i2c-sensor-cards.md",
+      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 µs."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "sgp30"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-i2c-sensor-cards.md",
+      "scope": "Read raw hydrogen and ethanol signals after the measurement delay. Check both CRC bytes with independent corruptions."
     }
   ]
 }
