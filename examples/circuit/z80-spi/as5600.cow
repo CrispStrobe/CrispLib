@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Read 270 degrees and magnet magnitude
+include "cowgol.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClAngleRaw(14, 15) != 3072 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClAngleFiltered(14, 15) != 3072 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClAngleMagnitude(14, 15) != 3000 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClAngleRaw(14, 14) != -1 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+print("BUS OK"); print_nl();

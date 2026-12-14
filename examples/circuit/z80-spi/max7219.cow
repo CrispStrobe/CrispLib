@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Draw an X on the MAX7219
+include "cowgol.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClMatrixSelect(8, 9, 10) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClMatrixBegin(7) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClMatrixRow(0, 129) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClMatrixRow(1, 66) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClMatrixRow(2, 36) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClMatrixRow(3, 24) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClMatrixRow(4, 24) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClMatrixRow(5, 36) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClMatrixRow(6, 66) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClMatrixRow(7, 129) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClMatrixRow(8, 255) != -1 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+print("BUS OK"); print_nl();

@@ -31,6 +31,9 @@ specifications for physical input thresholds and startup state.
 [74HC374](https://www.ti.com/product/SN74HC374) ·
 [2N7002](https://assets.nexperia.com/documents/data-sheet/2N7002.pdf)
 
+The [standalone Z80 device cards](z80-spi-device-cards.md) each use a
+separate circuit and show the named library calls in all five languages.
+
 Applications use the existing Circuit service numbers and the fixture's
 logical IDs. Use `8,9,10,127` for the MAX7219 and `8,9,11,12` for the ADC
 (clock, MOSI, CS, MISO respectively), and `14,15` for I²C SCL/SDA. The

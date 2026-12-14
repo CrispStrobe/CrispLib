@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Draw a small glyph and set the last display byte
+include "cowgol.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClOledPageBegin(14, 15, 60) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClOledPageWrite(14, 15, 60, 0, 10, 126) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClOledPageWrite(14, 15, 60, 0, 11, 9) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClOledPageWrite(14, 15, 60, 0, 12, 9) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClOledPageWrite(14, 15, 60, 0, 13, 9) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClOledPageWrite(14, 15, 60, 0, 14, 126) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClOledPageWrite(14, 15, 60, 7, 127, 165) != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+if ClOledPageWrite(14, 15, 60, 8, 0, 1) != -1 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+print("BUS OK"); print_nl();

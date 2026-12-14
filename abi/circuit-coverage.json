@@ -2930,6 +2930,96 @@
       ],
       "evidence": "../z80-i2c-sensor-cards.md",
       "scope": "Read raw hydrogen and ethanol signals after the measurement delay. Check both CRC bytes with independent corruptions."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "max7219"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-spi-device-cards.md",
+      "scope": "Write all eight rows of an X and check the intensity setting. Disconnect LOAD to check that the display stays in shutdown."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "mcp3008"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-spi-device-cards.md",
+      "scope": "Read CH0 and CH3 in single-ended mode and CH0 minus CH1 in differential mode. Check returned codes, conversion time, and disconnected MISO."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "bh1750"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-spi-device-cards.md",
+      "scope": "Wait for the high-resolution measurement and read both bytes of 40,000 lux."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "as5600"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-spi-device-cards.md",
+      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture’s 270° angle is 3072 counts."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M latch board"
+      ],
+      "devices": [
+        "ssd1306"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-spi-device-cards.md",
+      "scope": "Draw a glyph in page zero and set the last byte in page seven. Check that page eight is rejected."
     }
   ]
 }
