@@ -1,10 +1,17 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
+#ifdef CRISP_Z80_GPIO_MOTOR
+#include <crisp/l293d_circuit.h>
+#endif
 #include "board.h"
 
 #define BUTTON_PIN 13
+#ifdef CRISP_Z80_GPIO_MOTOR
+#define LED_PIN 11
+#else
 #define LED_PIN 8
+#endif
 #define BUTTON_MASK 8u
 
 extern void crisp_latch_write(int levels);
@@ -16,11 +23,24 @@ extern void crisp_z80_servo_frame(int width);
 static int output_ready;
 static int led_level;
 
+#ifdef CRISP_Z80_GPIO_MOTOR
+static int motor_levels;
+
+void crisp_z80_shared_motor_write(int levels)
+{
+    motor_levels = levels;
+    crisp_latch_write(motor_levels | led_level << 3);
+}
+#endif
+
 static void drive_led(int level)
 {
-    /* This fixture owns the latch. Only Q0 is wired as an output. */
-    crisp_latch_write(level);
     led_level = level;
+#ifdef CRISP_Z80_GPIO_MOTOR
+    crisp_z80_shared_motor_write(motor_levels);
+#else
+    crisp_latch_write(level);
+#endif
 }
 
 static int pulse_train(int duty, int period, int cycles)
@@ -66,6 +86,12 @@ int clcircuit(int service, int a, int b, int c, int d)
         return b || c || d ? -1 : wait_ms(0, a);
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
+#ifdef CRISP_Z80_GPIO_MOTOR
+    case CL_CIRCUIT_L293D_BEGIN:
+        return d ? -1 : crisp_l293d_begin(a, b, c);
+    case CL_CIRCUIT_L293D_COMMAND:
+        return c || d ? -1 : crisp_l293d_command(a, b);
+#endif
     case CL_CIRCUIT_PWM:
         return a == LED_PIN ? pulse_train(b, c, d) : -1;
 #ifdef CRISP_Z80_SERVO

@@ -61,7 +61,9 @@ int crisp_l293d_command(int motor, int command)
     return clcircuit(CL_CIRCUIT_MOTOR, enable, input1, input2, command);
 }
 
+#ifndef CRISP_L293D_COMMAND_ONLY
 int crisp_l293d_forward(int motor) { return crisp_l293d_command(motor, CRISP_MOTOR_FORWARD); }
 int crisp_l293d_reverse(int motor) { return crisp_l293d_command(motor, CRISP_MOTOR_REVERSE); }
 int crisp_l293d_coast(int motor) { return crisp_l293d_command(motor, CRISP_MOTOR_COAST); }
 int crisp_l293d_brake(int motor) { return crisp_l293d_command(motor, CRISP_MOTOR_BRAKE); }
+#endif

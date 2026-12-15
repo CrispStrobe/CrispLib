@@ -4504,6 +4504,27 @@
       ],
       "evidence": "../gpio-motor-workbench.md",
       "scope": "Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2 breakout",
+        "STC89C52RC",
+        "Z80/CP/M"
+      ],
+      "devices": [
+        "gpio",
+        "l293d"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../gpio-motor-workbench.md",
+      "scope": "Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, enable at reset and a held button."
     }
   ]
 }

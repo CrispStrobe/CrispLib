@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|bmp280|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306 OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|bmp280|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306 OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
@@ -13,7 +13,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 else
     case "$1" in
-        gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
+        gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
         *) echo "CrispBASIC source builds require a standalone Z80 firmware profile." >&2; exit 2 ;;
     esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
@@ -25,7 +25,7 @@ core=$lib/c/core
 scenario=$1
 gpio_fixture=no
 case "$scenario" in gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36) gpio_fixture=yes ;; esac
-case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|bmp280|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
+case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|bmp280|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
 mkdir -p "$2"
 cd "$2"
 out=$(pwd)
@@ -134,6 +134,10 @@ elif [ "$scenario" = servo ]; then
         sed -e '/include "brickwright.coh";/d' -e 's/bw_print_text(\(.*\));/print(\1); print_nl();/' \
             "$sources/$scenario.cow" > servo.cow
     fi
+elif [ "$scenario" = gpio-motor ]; then
+    names='(gpio(input|output|read|write)|buttondebounce|ledpulse|delayms|motor(begin|forward|reverse|coast|brake))[(]'
+    count=12
+    logo_source=$sources/$scenario.lgo
 elif [ "$scenario" = gpio-input ] || [ "$scenario" = gpio-output ] ||
      [ "$scenario" = gpio ] || [ "$scenario" = pwm ] || [ "$scenario" = pwm-stop ] ||
      [ "$scenario" = button-led ]; then
@@ -233,6 +237,9 @@ cpm_circuit() {
             ;;
         servo)
             set -- -DCRISP_Z80_SERVO "$@" "$port/basic-gpio-circuit.c" "$core/gpio.c" "$work/circuit_api.c" "$port/servo-i80.s"
+            ;;
+        gpio-motor)
+            set -- -DCRISP_Z80_GPIO_MOTOR "$@" "$port/basic-gpio-circuit.c" "$port/l293d.c" "$core/gpio.c" "$work/circuit_api.c"
             ;;
         gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led)
             set -- "$@" "$port/basic-gpio-circuit.c" "$core/gpio.c" "$work/circuit_api.c"

@@ -1,0 +1,35 @@
+10 REM SPDX-License-Identifier: MIT
+20 REM Button P1.0, LED P1.7, motor P1.6/P1.4/P1.5
+30 STATE%=1: MOTOR%=-1
+50 IF FNCircuitGpioInputPullup(0) <> 0 THEN GOTO 900
+60 IF FNCircuitGpioOutput(7) <> 0 THEN GOTO 900
+80 MOTOR%=FNCircuitMotorBegin(6, 4, 5)
+81 IF MOTOR% < 0 THEN GOTO 900
+119 REM Press and release the button to start the PWM and motor sequence.
+120 PRINT "PRESS"
+140 GOSUB 700
+150 IF STATE% <> 0 THEN GOTO 140
+160 PRINT "RELEASE"
+180 GOSUB 700
+190 IF STATE% <> 1 THEN GOTO 180
+320 IF FNCircuitLedPulse(7, 25, 40, 3) <> 0 THEN GOTO 900
+350 IF FNCircuitMotorForward(MOTOR%) <> 0 THEN GOTO 900
+360 IF FNCircuitDelayMs(100) <> 0 THEN GOTO 900
+370 IF FNCircuitMotorCoast(MOTOR%) <> 0 THEN GOTO 900
+380 IF FNCircuitDelayMs(20) <> 0 THEN GOTO 900
+390 IF FNCircuitMotorReverse(MOTOR%) <> 0 THEN GOTO 900
+400 IF FNCircuitDelayMs(110) <> 0 THEN GOTO 900
+410 IF FNCircuitMotorBrake(MOTOR%) <> 0 THEN GOTO 900
+420 IF FNCircuitDelayMs(40) <> 0 THEN GOTO 900
+430 IF FNCircuitMotorCoast(MOTOR%) <> 0 THEN GOTO 900
+690 GOTO 800
+700 IF FNCircuitDelayMs(20) <> 0 THEN GOTO 900
+710 LEVEL%=FNCircuitGpioRead(0)
+720 STATE%=FNCircuitButtonDebounce(STATE%, LEVEL%, 3)
+730 IF STATE% < 0 THEN GOTO 900
+740 RETURN
+800 PRINT "GPIO OK"
+810 END
+900 IF MOTOR% >= 0 THEN RESULT%=FNCircuitMotorCoast(MOTOR%)
+910 PRINT "GPIO ERROR"
+920 END

@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|gpio-motor-workbench|gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -36,6 +36,14 @@ case "$scenario" in
         names='gpio(inputpullup|output|read|write)|buttondebounce|delayms|motor(begin|forward|reverse|coast|brake)'
         count=11
         define=-DCRISP_L293D_PIN_LAST=7
+        set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
+        ;;
+    gpio-motor-workbench)
+        programs=$scenario
+        names='gpio(inputpullup|output|read)|buttondebounce|delayms|ledpulse|motor(begin|forward|reverse|coast|brake)'
+        count=11
+        define=-DCRISP_STC89_GPIO_MOTOR
+        i2c_device="-DCRISP_L293D_PIN_LAST=7 -DCRISP_L293D_COMMAND_ONLY"
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
         ;;
     gpio-input|gpio-output|gpio|pwm|pwm-stop)
@@ -236,7 +244,7 @@ slice_bindings() {
 }
 slice_bindings "$core/circuit_api.c"
 if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
-    if [ -n "$i2c_define" ] || [ "$define" = -DCRISP_STC89_SPI ]; then
+    if [ -n "$i2c_define" ] || [ "$define" = -DCRISP_STC89_SPI ] || [ "$define" = -DCRISP_STC89_GPIO_MOTOR ]; then
         python3 "$lib/tools/generate-circuit-api.py" --ack-basic-direct "$names" "$count" > circuit_basic.c
     else
         slice_bindings "$lib/bindings/ack/circuit_basic.c"
@@ -278,7 +286,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
     if [ "$scenario" = bmp280 ]; then ack_bindings=; fi
     "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device ${ack_font:+"$ack_font"} \
         -c "$@" $ack_bindings
-    if [ -n "$console_define" ] || [ "$scenario" = bmp280 ]; then
+    if [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = gpio-motor-workbench ]; then
         # These polled programs can use the interrupt stack reserve.
         # Keep at least 64 bytes above static XRAM for the heap guard and EM stack.
         python3 - "$ACKDIR/share/ack/stc89/boot.o" "$console_define" <<'BOOT'
@@ -311,7 +319,7 @@ BOOT
     fi
     mkdir -p "$out/ack-basic"
     basic_api=circuit_api.o
-    if [ -n "$i2c_define" ] || [ "$define" = -DCRISP_STC89_SPI ]; then
+    if [ -n "$i2c_define" ] || [ "$define" = -DCRISP_STC89_SPI ] || [ "$define" = -DCRISP_STC89_GPIO_MOTOR ]; then
         basic_api=
     fi
     for program in $programs; do
@@ -337,8 +345,14 @@ BOOT
         else
             "$ack" -mstc89 -O -o "$out/$program.ihx" example.p \
                 $native_objs circuit_api.o
-            "$ack" -mstc89 -O -o "$out/ack-basic/$program.ihx" example-ack.bas \
-                $native_objs $basic_api circuit_basic.o
+            basic_target=stc89
+            basic_stack=
+            if [ "$scenario" = gpio-motor-workbench ]; then
+                basic_target=./stc89-image
+                basic_stack=application-stack.o
+            fi
+            "$ack" -m"$basic_target" -O -o "$out/ack-basic/$program.ihx" example-ack.bas \
+                $native_objs $basic_api circuit_basic.o $basic_stack
         fi
     done
 fi
@@ -434,11 +448,11 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
             -e 's/)(intptr_t)(ws+/)(ws+/g' \
             -e 's@i8\* __himem = .*;@i8* __himem = \&ram[COWGOL_RAM_SIZE / 8];@' \
             cowgol.c > program.c
-        if [ "$scenario" = bmp280 ] || [ "$scenario" = gpio-peripherals ]; then
+        if [ "$scenario" = bmp280 ] || [ "$scenario" = gpio-peripherals ] || [ "$scenario" = gpio-motor-workbench ]; then
             python3 "$lib/tools/prepare-stc89-cowgol-c.py" program.c compact.c
             mv compact.c program.c
         fi
-        if [ "$define" = -DCRISP_STC89_LED_PWM ] || [ "$define" = -DCRISP_STC89_GPIO_PERIPHERALS ]; then
+        if [ "$define" = -DCRISP_STC89_LED_PWM ] || [ "$define" = -DCRISP_STC89_GPIO_PERIPHERALS ] || [ "$define" = -DCRISP_STC89_GPIO_MOTOR ]; then
             hold_after_main
         fi
         "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
@@ -459,7 +473,7 @@ if [ -n "${LOGOC:-}" ]; then
         # SDCC cannot discard the rest of the generated binding at link time.
         awk -v names="$names" -v expected="$count" -v scenario="$scenario" '
             $0 ~ ("^to cl(" names ")( |$)") { keep=1; count++ }
-            keep && (scenario == "gpio-motor" || scenario == "max7219" || scenario == "ssd1306" || $1 != "if" || $2 == ":digit") { print }
+            keep && (scenario == "gpio-motor" || scenario == "gpio-motor-workbench" || scenario == "max7219" || scenario == "ssd1306" || $1 != "if" || $2 == ":digit") { print }
             /^end$/ { keep=0 }
             END { if (count != expected || keep) exit 1 }
         ' "$lib/bindings/circuit/peripherals.lgo" > program.lgo
@@ -487,7 +501,7 @@ if [ -n "${LOGOC:-}" ]; then
         cat "$example/$program.lgo" >> program.lgo
         "$LOGOC" --target mcs51 program.lgo -o program.c
         if [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = servo ] ||
-           [ "$define" = -DCRISP_STC89_LED_PWM ] || [ "$define" = -DCRISP_STC89_GPIO_PERIPHERALS ]; then
+           [ "$define" = -DCRISP_STC89_LED_PWM ] || [ "$define" = -DCRISP_STC89_GPIO_PERIPHERALS ] || [ "$define" = -DCRISP_STC89_GPIO_MOTOR ]; then
             hold_after_main
         fi
         "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \

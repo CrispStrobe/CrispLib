@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var motor: int16 := -1;
+var state: int16 := 1;
+
+sub Failed() is
+    if motor >= 0 then var released := ClMotorCoast(motor); end if;
+    bw_print_text("GPIO ERROR");
+    ExitWithError();
+end sub;
+
+sub WaitForButton(wanted: int16) is
+    while state != wanted loop
+        if ClDelayMs(20) != 0 then Failed(); end if;
+        state := ClButtonDebounce(state, ClGpioRead(0), 3);
+        if state < 0 then Failed(); end if;
+    end loop;
+end sub;
+
+if ClGpioInputPullup(0) != 0 then Failed(); end if;
+if ClGpioOutput(7) != 0 then Failed(); end if;
+motor := ClMotorBegin(6, 4, 5);
+if motor < 0 then Failed(); end if;
+bw_print_text("PRESS");
+WaitForButton(0);
+bw_print_text("RELEASE");
+WaitForButton(1);
+if ClLedPulse(7, 25, 40, 3) != 0 then Failed(); end if;
+if ClMotorForward(motor) != 0 then Failed(); end if;
+if ClDelayMs(100) != 0 then Failed(); end if;
+if ClMotorCoast(motor) != 0 then Failed(); end if;
+if ClDelayMs(20) != 0 then Failed(); end if;
+if ClMotorReverse(motor) != 0 then Failed(); end if;
+if ClDelayMs(110) != 0 then Failed(); end if;
+if ClMotorBrake(motor) != 0 then Failed(); end if;
+if ClDelayMs(40) != 0 then Failed(); end if;
+if ClMotorCoast(motor) != 0 then Failed(); end if;
+bw_print_text("GPIO OK");

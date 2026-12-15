@@ -1,0 +1,41 @@
+; SPDX-License-Identifier: MIT
+to failed :motor
+  if :motor < 0 [print "GPIO-ERROR stop]
+  localmake "released (clmotorcoast :motor)
+  print "GPIO-ERROR
+end
+
+to waitbutton :wanted :state
+  forever [
+    if notequalp (cldelayms 20) 0 [output -1]
+    make "state (clbuttondebounce :state (clgpioread 0) 3)
+    if :state < 0 [output -1]
+    if equalp :state :wanted [output 0]
+  ]
+end
+
+to demo
+  localmake "motor -1
+  if notequalp (clgpioinputpullup 0) 0 [failed :motor stop]
+  if notequalp (clgpiooutput 7) 0 [failed :motor stop]
+  make "motor (clmotorbegin 6 4 5)
+  if :motor < 0 [failed :motor stop]
+
+  print "PRESS
+  if notequalp (waitbutton 0 1) 0 [failed :motor stop]
+  print "RELEASE
+  if notequalp (waitbutton 1 0) 0 [failed :motor stop]
+  if notequalp (clledpulse 7 25 40 3) 0 [failed :motor stop]
+  if notequalp (clmotorforward :motor) 0 [failed :motor stop]
+  if notequalp (cldelayms 100) 0 [failed :motor stop]
+  if notequalp (clmotorcoast :motor) 0 [failed :motor stop]
+  if notequalp (cldelayms 20) 0 [failed :motor stop]
+  if notequalp (clmotorreverse :motor) 0 [failed :motor stop]
+  if notequalp (cldelayms 110) 0 [failed :motor stop]
+  if notequalp (clmotorbrake :motor) 0 [failed :motor stop]
+  if notequalp (cldelayms 40) 0 [failed :motor stop]
+  if notequalp (clmotorcoast :motor) 0 [failed :motor stop]
+  print "GPIO-OK
+end
+
+demo

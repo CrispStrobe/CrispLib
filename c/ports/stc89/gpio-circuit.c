@@ -72,13 +72,23 @@ static unsigned char pin_mask(int pin)
     return pin >= 0 && pin < 8 ? (unsigned char)(1 << pin) : 0;
 }
 
+#ifdef CRISP_STC89_GPIO_MOTOR
+/* P1.6 resets high. The schematic inverts it so the bridge starts disabled. */
+static void drive_output(unsigned char mask, int high)
+{
+    drive(mask, mask == 0x40 ? !high : high);
+}
+#else
+#define drive_output(mask, high) drive(mask, high)
+#endif
+
 static int gadget_mode(int pin, int mode)
 {
     unsigned char mask = pin_mask(pin);
     if (!mask || mode < 0 || mode > 2)
         return -1;
     if (mode == 1) {
-        drive(mask, 0);
+        drive_output(mask, 0);
         outputs |= mask;
     } else {
         outputs &= (unsigned char)~mask;
@@ -92,20 +102,26 @@ static int gadget_write(int pin, int level)
     unsigned char mask = pin_mask(pin);
     if (!(outputs & mask) || level < 0 || level > 1)
         return -1;
-    drive(mask, level);
+    drive_output(mask, level);
     return 0;
 }
 
 static int gadget_read(int pin)
 {
     unsigned char mask = pin_mask(pin);
-    return !mask ? -1 : (P1 & mask) != 0;
+    if (!mask)
+        return -1;
+#ifdef CRISP_STC89_GPIO_MOTOR
+    if (mask == 0x40 && (outputs & mask))
+        return (P1 & mask) == 0;
+#endif
+    return (P1 & mask) != 0;
 }
 
 #endif
 
 #if !defined(CRISP_STC89_SHIFT) && !defined(CRISP_STC89_ADC) && !defined(CRISP_STC89_KEYPAD) && !defined(CRISP_STC89_I2C) && !defined(CRISP_STC89_SPI)
-#ifdef CRISP_STC89_LED_PWM
+#if defined(CRISP_STC89_LED_PWM) || defined(CRISP_STC89_GPIO_MOTOR)
 static int led_pulses(int pin, int duty, int period, int cycles)
 {
     unsigned char mask = pin_mask(pin);
@@ -128,7 +144,8 @@ static int led_pulses(int pin, int duty, int period, int cycles)
     drive(mask, 0);
     return status;
 }
-#else
+#endif
+#if !defined(CRISP_STC89_LED_PWM)
 static int motor(int enable, int first, int second, int command)
 {
     unsigned char en = pin_mask(enable);
@@ -140,11 +157,11 @@ static int motor(int enable, int first, int second, int command)
         (outputs & pins) != pins || levels < 0)
         return -1;
 
-    drive(en, 0);
-    drive(a, levels & 2);
-    drive(b, levels & 1);
+    drive_output(en, 0);
+    drive_output(a, levels & 2);
+    drive_output(b, levels & 1);
     if (levels & 4)
-        drive(en, 1);
+        drive_output(en, 1);
     return 0;
 }
 #endif
@@ -244,10 +261,11 @@ int clcircuit(int service, int a, int b, int c, int d)
         return b || c || d ? -1 : gadget_read(a);
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
-#ifdef CRISP_STC89_LED_PWM
+#if defined(CRISP_STC89_LED_PWM) || defined(CRISP_STC89_GPIO_MOTOR)
     case CL_CIRCUIT_PWM:
         return led_pulses(a, b, c, d);
-#else
+#endif
+#ifndef CRISP_STC89_LED_PWM
     case CL_CIRCUIT_MOTOR:
         return motor(a, b, c, d);
     case CL_CIRCUIT_L293D_BEGIN:
