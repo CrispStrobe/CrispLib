@@ -22,7 +22,7 @@ mkdir -p "$out"
     -include crisp/uno_kit_controls.h -include crisp/uno_kit_sensing.h -include crisp/uno_kit_nrf24.h \
     -include crisp/uno_kit_analog.h -include crisp/uno_kit_signals.h -include crisp/uno_kit_eeprom.h \
     -include crisp/uno_kit_rgb.h -include crisp/uno_kit_pir.h -include crisp/uno_kit_servo.h \
-    -include crisp/uno_kit_sound.h \
+    -include crisp/uno_kit_sound.h -include crisp/uno_kit_max7219.h \
     -c "$out/$name.c" -o "$out/$name.o"
 "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections -Wl,--gc-sections \
     -I"$root/include" "$out/$name.o" "$root/examples/circuit/atmega328p/main.c" \
@@ -39,5 +39,6 @@ mkdir -p "$out"
     "$root/c/ports/atmega328p/uno-kit-pir.c" "$root/c/core/pir.c" \
     "$root/c/ports/atmega328p/uno-kit-servo.c" \
     "$root/c/ports/atmega328p/uno-kit-sound.c" "$root/c/core/sound.c" \
+    "$root/c/ports/atmega328p/uno-kit-max7219.c" "$root/c/core/spi_peripherals.c" \
     -o "$out/$name.elf"
 "$objcopy" -O ihex -R .eeprom "$out/$name.elf" "$out/$name.hex"

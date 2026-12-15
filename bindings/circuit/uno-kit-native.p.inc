@@ -42,6 +42,18 @@ function ClParallelLcdCursor(column, row: integer): integer; extern;
 function ClParallelLcdPut(octet: integer): integer; extern;
 { See uno-kit-lcd.p for the typed ClParallelLcdText declaration. }
 function ClParallelLcdCommand(octet: integer): integer; extern;
+function ClParallelLcdHome: integer; extern;
+function ClParallelLcdLeftToRight: integer; extern;
+function ClParallelLcdRightToLeft: integer; extern;
+function ClParallelLcdAutoscroll(enabled: integer): integer; extern;
+function ClMax7219Begin(devices, intensity: integer): integer; extern;
+function ClMax7219Devices: integer; extern;
+function ClMax7219Brightness(device, intensity: integer): integer; extern;
+function ClMax7219Sleep(device, enabled: integer): integer; extern;
+function ClMax7219Clear(device: integer): integer; extern;
+function ClMax7219Row(device, row, pattern: integer): integer; extern;
+function ClMax7219Column(device, column, pattern: integer): integer; extern;
+function ClMax7219Pixel(device, row, column, enabled: integer): integer; extern;
 function ClStepperBegin(rate: integer): integer; extern;
 function ClStepperSpeed(rate: integer): integer; extern;
 function ClStepperMoveTo(position: integer): integer; extern;

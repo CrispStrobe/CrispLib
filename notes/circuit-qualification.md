@@ -2,6 +2,28 @@
 
 [Open circuit tasks](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) · [Device APIs](../docs/circuit-api/README.md) · [Board profiles and build commands](../docs/circuit-platforms.md) · [Transport ABI](../docs/circuit-peripherals.md)
 
+## December 2026 Uno kit display controls
+
+The integrated AVR8js `0.21.1-bw.1` runs used the ACK AVR backend at
+`133377403cb63bae6b4adc21b988fb3e95ce3311` and EM22 frontend at
+`891e676b8a97a133aae49a0d0fa030cb2c0bb7a4`. CrispBASIC
+`8f63a58a884a20860b04a03007f701b7a1966034` and compact CrispLogo
+`dec2508e6e8c3096f70c847ed3d27351fb697e4a` emitted C for avr-gcc 9.5.0.
+[Build profiles](../docs/uno-kit-native.md)
+
+| Program | What the replay checked | ACK C / Pascal image bytes | CrispBASIC / CrispLogo flash bytes |
+| --- | --- | --- | --- |
+| LCD1602 entry modes | Command nibbles, DDRAM address changes in both directions, autoscroll, Clear and Home | 24,818 / 25,562 | 3,516 / 14,690 |
+| MAX7219 chain | 38 two-chip frames, farthest-first order, independent updates, NO-OP padding, invalid requests and LOAD release after an injected SPI timeout | 17,144 / 17,336 | 5,420 / 17,104 |
+
+The shared SPI helper also passed the existing RFID UID and nRF24L01+
+send/receive replays. The packaged Arduino examples used AVR core 1.8.6
+and replayed 36 LCD command/data frames and 20 two-device matrix frames.
+The Pico driver tests checked GPIO nibbles, entry-mode
+state, targeted SPI frames and behavior after a failed transfer. Timing and
+power on the physical Pico, Uno and Nano circuits remain unmeasured.
+[LCD GPIO replay](../tools/test-uno-kit-gpio-avr.mjs) · [MAX7219 replay](../tests/replay-uno-kit-max7219-chain.mjs)
+
 ## December 2026 Uno kit EEPROM blocks and timed outputs
 
 - **EEPROM.** AVR8js `0.21.1-bw.1` replayed the native C, ACK Pascal and

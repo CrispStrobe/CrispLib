@@ -390,5 +390,81 @@ class CircuitPythonDht11Tests(unittest.TestCase):
         self.assertTrue(sensor.exited)
 
 
+class ParallelDisplayTests(unittest.TestCase):
+    def test_lcd_entry_commands_and_clear(self):
+        lcd_type = runpy.run_path(str(PYTHON / "lcd1602.py"))["LCD1602"]
+        nibbles, delays = [], []
+        lcd = lcd_type(lambda rs, value: nibbles.append((rs, value)), delays.append)
+        with self.assertRaises(RuntimeError):
+            lcd.write("Start")
+        lcd.begin()
+        self.assertEqual(nibbles[:4], [(0, 3), (0, 3), (0, 3), (0, 2)])
+        self.assertEqual(delays[:5], [45000, 5000, 150, 150, 150])
+        nibbles.clear()
+        lcd.set_cursor(2, 0)
+        lcd.right_to_left()
+        lcd.write("CBA")
+        lcd.autoscroll()
+        lcd.clear()
+        lcd.autoscroll(False)
+        lcd.home()
+        lcd.create_char(2, [0, 4, 14, 31, 14, 4, 0, 0])
+        lcd.set_cursor(0, 1)
+        lcd.write(2)
+        self.assertTrue(all(high[0] == low[0] for high, low in zip(nibbles[::2], nibbles[1::2])))
+        transactions = [(high[0], high[1] * 16 + low[1])
+                        for high, low in zip(nibbles[::2], nibbles[1::2])]
+        self.assertEqual(transactions[:9],
+                         [(0, 0x82), (0, 4), (1, 67), (1, 66), (1, 65),
+                          (0, 5), (0, 1), (0, 6), (0, 2)])
+        self.assertEqual(transactions[9:],
+                         [(0, 0x50)] + [(1, row) for row in (0, 4, 14, 31, 14, 4, 0, 0)] +
+                         [(0, 0xC0), (1, 2)])
+        pulse_count = len(nibbles)
+        with self.assertRaises(ValueError):
+            lcd.write("Aé")
+        self.assertEqual(len(nibbles), pulse_count)
+
+    def test_matrix_order_noop_and_fault(self):
+        matrix_type = runpy.run_path(str(PYTHON / "max7219.py"))["Max7219Matrix"]
+        transactions = []
+        failing = [False]
+
+        def write(frame):
+            self.assertIs(transactions[-1], False)
+            if failing[0]:
+                raise OSError("SPI fault")
+            transactions.append(bytes(frame))
+
+        matrix = matrix_type(write, transactions.append, devices=2)
+        matrix.begin()
+        self.assertEqual(transactions[:4], [True, False, bytes((12, 0, 12, 0)), True])
+        transactions.clear()
+        matrix.row(0, 0x80)
+        matrix.row(0, 8, device=1)
+        matrix.pixel(0, 1, device=1)
+        matrix.pixel(0, 0, False)
+        matrix.column(7, 0x80, device=1)
+        matrix.sleep(True, 1)
+        self.assertEqual(transactions[1:12:3],
+                         [bytes.fromhex(word) for word in ("00000180", "01080000", "01480000", "00000100")])
+        self.assertEqual(transactions[13], bytes.fromhex("01490000"))
+        self.assertEqual(transactions[-2], bytes.fromhex("0c000000"))
+        count = len(transactions)
+        with self.assertRaises(ValueError):
+            matrix.row(0, 8, device=2)
+        self.assertEqual(len(transactions), count)
+        failing[0] = True
+        with self.assertRaises(OSError):
+            matrix.pixel(0, 1)
+        self.assertIs(transactions[-1], True)
+        with self.assertRaises(RuntimeError):
+            matrix.pixel(0, 1)
+        failing[0] = False
+        matrix.begin()
+        matrix.pixel(0, 1)
+        self.assertEqual(transactions[-2], bytes.fromhex("00000140"))
+
+
 if __name__ == "__main__":
     unittest.main()

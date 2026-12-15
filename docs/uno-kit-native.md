@@ -1,9 +1,9 @@
-# ELEGOO Uno kit in Pascal and CrispBASIC
+# Native ELEGOO Uno kit programs
 
 These programs target an **Arduino Uno R3 or classic 16 MHz Nano**. Use the
 [kit wiring guide](../examples/circuit/elegoo-uno-kit/README.md) for the DS1307,
-QMI8658C, 5461AS, LCD, motion and input parts. Both languages link the same
-integer AVR providers. The software I²C bus uses A4/A5. Timer 1 runs at 2 MHz.
+QMI8658C, 5461AS, LCD, motion and input parts. The native examples for a
+device share the same AVR provider. Software I²C uses A4/A5. Timer 1 runs at 2 MHz.
 Use the pin map for your example, since the devices reuse pins.
 
 | Part | CrispBASIC | ACK Pascal | Pascal profile |
@@ -12,8 +12,10 @@ Use the pin map for your example, since the devices reuse pins.
 | **QMI8658C** | [Print accelerometer X bytes](../examples/circuit/atmega328p/uno-kit-imu.bas) | [Print accelerometer X bytes](../examples/circuit/atmega328p/uno-kit-imu.p) | `core` |
 | **DS1307** | [Print the clock](../examples/circuit/atmega328p/uno-kit-clock.bas) | [Print the clock](../examples/circuit/atmega328p/uno-kit-clock.p) | `core` |
 | **LCD1602** | [Print two lines](../examples/circuit/atmega328p/uno-kit-lcd.bas) | [Print two lines](../examples/circuit/atmega328p/uno-kit-lcd.p) | `controls` |
+| **LCD1602 entry modes** | [Direction and autoscroll](../examples/circuit/atmega328p/uno-kit-lcd-entry.bas) | [Direction and autoscroll](../examples/circuit/atmega328p/uno-kit-lcd-entry.p) | `controls` |
+| **MAX7219 matrix chain** | [Select and update two panels](../examples/circuit/atmega328p/uno-kit-max7219-chain.bas) | [Select and update two panels](../examples/circuit/atmega328p/uno-kit-max7219-chain.p) | `max7219` |
 | **28BYJ-48 + ULN2003** | [Move forward and reverse](../examples/circuit/atmega328p/uno-kit-stepper.bas) | [Move forward and reverse](../examples/circuit/atmega328p/uno-kit-stepper.p) | `controls` |
-| **4×4 keypad and rotary encoder** | [Read keys, turns and switch](../examples/circuit/atmega328p/uno-kit-inputs.bas) | [Read keys, turns and switch](../examples/circuit/atmega328p/uno-kit-inputs.p) | `controls` |
+| **4×4 keypad and rotary encoder** | [Read keys, hold events, turns and switch](../examples/circuit/atmega328p/uno-kit-inputs.bas) | [Read keys, hold events, turns and switch](../examples/circuit/atmega328p/uno-kit-inputs.p) | `controls` |
 | **DHT11 and HC-SR04** | [Read temperature, humidity and range](../examples/circuit/atmega328p/uno-kit-sensing.bas) | [Read temperature, humidity and range](../examples/circuit/atmega328p/uno-kit-sensing.p) | `sensing` |
 | **Analog kit** | [Read joystick, thermistor and switch](../examples/circuit/atmega328p/uno-kit-analog.bas) | [Read joystick, thermistor and switch](../examples/circuit/atmega328p/uno-kit-analog.p) | `analog` |
 | **Photoresistor and water probe** | [Read raw and calibrated values](../examples/circuit/atmega328p/uno-kit-calibration.bas) | [Read raw and calibrated values](../examples/circuit/atmega328p/uno-kit-calibration.p) | `analog` |
@@ -65,9 +67,26 @@ Upload the HEX using the Uno or classic Nano board profile. The sensor, input,
 IR and radio programs report over USB serial at **9600 baud**. The LCD and
 stepper examples are standalone.
 
+### ACK C and CrispLogo
+
+Use `tools/build-uno-kit-ack.sh PROGRAM.c OUTPUT_DIRECTORY PROFILE` with the
+same ACK staging as Pascal. This compiles C through EM22 and lowers it to
+native AVR code. For CrispLogo use
+`LOGOC=/path/to/logoc tools/build-uno-kit-logo.sh PROGRAM.lgo OUTPUT_DIRECTORY PROFILE`
+with the Circuit-enabled compact C89 compiler and avr-gcc.
+
+| Part | ACK C | CrispLogo | Profile |
+| --- | --- | --- | --- |
+| LCD1602 entry modes | [C source](../examples/circuit/atmega328p/uno-kit-lcd-entry.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-lcd-entry.lgo) | `controls` |
+| MAX7219 chain | [C source](../examples/circuit/atmega328p/uno-kit-max7219-chain.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-max7219-chain.lgo) | `max7219` |
+| Keypad hold events | [C source](../examples/circuit/atmega328p/uno-kit-inputs-hold.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-inputs-hold.lgo) | `controls` |
+
+## Wire the circuit
+
 | Wiring or timing detail | What to use |
 | --- | --- |
 | Parallel LCD1602 | RS D12, E D11. LCD D4/D5/D6/D7 go to Uno D5/D4/D3/D2. Ground LCD R/W. |
+| MAX7219 chain | DIN D11, CLK D13, LOAD D10. DOUT of the first matrix connects to DIN of the next. Share 5 V and ground. |
 | 28BYJ-48 stepper | ULN2003 IN1 through IN4 go to D4–D7 in order. Power the motor through ULN2003 with a shared ground. |
 | Keypad and encoder | Rows D2–D5, columns D6–D9. Encoder CLK D10, DT D11 and active-low switch D12. The serial output gives the key's ASCII value, signed detent position, and switch `1` pressed or `0` released. |
 | DHT11 and HC-SR04 | DHT11 data D7 with a pull-up to its supply. HC-SR04 TRIG D2 and ECHO D3. Leave at least two seconds between DHT11 reads and 60 ms between pings. |
@@ -105,9 +124,10 @@ and [ACK Pascal declarations](../bindings/circuit/uno-kit-native.p.inc).
 | **Internal EEPROM** | `UnoEepromLength` returns 1024. `UnoEepromRead(address)` reads a byte. `UnoEepromUpdate(address, byte)` skips unchanged values, verifies changes and returns `0` when unchanged or `1` when programmed. [Block record API](../examples/circuit/elegoo-uno-kit/eeprom-block.md) |
 | **NEC infrared** | `IrNecBegin(pin)` enables foreground capture on D2–D13. `IrNecPoll` returns `1` for a frame, `2` for a resolved repeat, `0` while waiting, or a negative status. Read `IrNecAddressByte(0 or 1)`, `IrNecCommand` and `IrNecExtended` after a positive result. `IrNecEnd` stops capture. Use D11 for the kit example. |
 | **MFRC522** | `Mfrc522Begin` initializes the reader and `Mfrc522Version` reads its revision. `Mfrc522Poll` returns `1` for a new tag, `0` for a quiet field or a negative error. After a tag, use `Mfrc522UidLength`, `Mfrc522UidByte(index)`, `Mfrc522AtqaByte(index)`, `Mfrc522Sak` and `Mfrc522Type`. This API reads Type A tag identifiers. |
-| **LCD1602** | `ParallelLcdBegin` initializes the 16×2 display. `ParallelLcdCursor(column, row)` uses zero-based coordinates, `ParallelLcdText` writes counted text, `ParallelLcdPut` writes one character, and `ParallelLcdClear` clears. The Pascal example declares `ParallelLcdText` with a packed array reference and length. |
+| **LCD1602** | `ParallelLcdCursor(column, row)` uses zero-based coordinates. `ParallelLcdText` writes counted text and `ParallelLcdPut` writes one character. Select entry direction with `ParallelLcdLeftToRight` or `ParallelLcdRightToLeft`, and pass 0 or 1 to `ParallelLcdAutoscroll`. Use `ParallelLcdHome` to restore the viewport while keeping text. |
+| **MAX7219 matrix chain** | `Max7219Begin(devices, intensity)` selects 1–8 modules. Device 0 is nearest. Use `Max7219Row(device, row, pattern)`, `Max7219Column`, `Max7219Pixel`, `Max7219Brightness`, `Max7219Sleep`, and `Max7219Clear`. [Chain API and wiring](../examples/circuit/elegoo-uno-kit/max7219-chain-native.md) |
 | **Stepper** | `StepperBegin(rate)` starts at logical position zero. Use `StepperMoveTo(position)` and call `StepperRun` frequently while `StepperMoving` is true. Rate is 1–1000 half-steps per second. Run returns `1` for an advance or `0` while waiting. `StepperStop` holds the coils, `StepperRelease` turns them off, and `StepperPosition` reads the logical position. |
-| **Keypad and encoder** | `KeypadBegin(ms)` sets debounce; `KeypadScan` returns `1` on a change. `KeypadState(index)` returns `0` up, `1` down, `2` just pressed or `3` just released, indexed row first. `KeypadChar(index)` returns the kit layout character as ASCII. `EncoderBegin(edges)` accepts 1, 2 or 4 edges per detent. `EncoderPoll` returns `-1`, `0` or `1` for direction and `-2` if not set up. Read `EncoderPosition` and `EncoderButton` after polling. |
+| **Keypad and encoder** | `KeypadBegin(ms)` sets debounce and `KeypadHold(ms)` enables one hold event per press. `KeypadScan` returns `1` on a change. `KeypadState(index)` returns `0` up, `1` down, `2` pressed, `3` released or `4` held. `KeypadChar(index)` returns the kit layout character as ASCII. `EncoderBegin(edges)` accepts 1, 2 or 4 edges per detent. `EncoderPoll` returns `-1`, `0` or `1` for direction and `-2` if not set up. Read `EncoderPosition` and `EncoderButton` after polling. |
 | **DHT11 and HC-SR04** | After `Dht11Begin(pin)`, `Dht11Read` returns `0` or an error. Read `Dht11Temperature` in signed tenths of °C and `Dht11Humidity` in tenths of % RH only after success. `Hcsr04Begin(trigger, echo)` selects pins. `Hcsr04Millimeters` returns 20–4000 mm or an error. `-1` means configuration, `-2` timeout, `-3` out of range, `-4` bad DHT11 checksum. |
 | **nRF24L01+** | `Nrf24Begin(channel)` sets up one byte with the default address. For other packets, stage five address bytes with `Nrf24AddressByte(index, byte)`, then call `Nrf24Configure(channel, size)` for 1–32 bytes. `Nrf24Listen(1)` enables RX. Send one byte with `Nrf24Send`; for longer packets call `Nrf24Write(index, byte)` then `Nrf24Transmit`. `Nrf24Poll` returns `1` for a packet, `0` when the FIFO is empty or a negative error. `Nrf24Byte(index)` reads the packet until the next poll. Transmission uses fixed-size packets at 1 Mbps without automatic acknowledgement. |
 
@@ -136,6 +156,9 @@ loops to keep the display steady.
 | **Internal EEPROM** | Both builds preserve data across reboot, skip repeat programming and return distinct timeout and readback errors. |
 | **Internal EEPROM block** | Both builds check the address range before writing, skip unchanged bytes, verify changed bytes and report the completed prefix on failure. Pass `block` to the EEPROM replay. |
 | **LCD, stepper, keypad and encoder** | Both builds show the two expected LCD lines, produce eight half-steps in each direction and release the coils. Input replay checks contact bounce, keypad ghost rejection, both directions and the switch. |
+| **LCD entry modes** | All four native routes agree on right-to-left addressing, autoscroll shifts in both directions, clearing, and restoring the viewport with Home. Pass `lcd-entry` to the GPIO replay. |
+| **MAX7219 chain** | The SPI replay checks the order of two chips on one LOAD pulse, NO-OP words, separate row state, pixel and column updates, and per-device brightness and shutdown. [Chain replay](../tests/replay-uno-kit-max7219-chain.mjs) |
+| **Keypad hold** | Pascal, ACK C, CrispBASIC and CrispLogo replay one hold per press across bounce, timer wrap and ambiguous key patterns. Pass `inputs-hold` to the GPIO replay. |
 | **DHT11 and HC-SR04** | Both builds read scripted sensor pulses and report timeout, checksum and range failures. |
 | **nRF24L01+** | Both sender and receiver builds configure a scripted SPI radio. Separate replays check transmission and reception of fixture data. The replay checks address, length, CE and interrupt clearing. |
 

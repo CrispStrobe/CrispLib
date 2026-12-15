@@ -34,7 +34,9 @@ For `KitServo`, install **Servo** by Arduino (1.2.2 or newer) from **Library Man
 | DHT11 | `KitMotion` | `Crisp::DHT11 weather(A0);`, `weather.begin()`, `weather.read(celsius, percent)` |
 | 74HC595 | `KitMotion` | `Crisp::ShiftRegister595 leds(8, 9, 10);`, `leds.begin()`, `leds.writePin(0, true)` |
 | LCD1602A | `KitLCD` | `Crisp::LCD1602 lcd(12, 11, 5, 4, 3, 2);`, `lcd.begin()`, `lcd.print("Hello")` |
+| LCD1602A entry modes | `KitLCDEntry` | Set `lcd.rightToLeft()`, `lcd.leftToRight()` or `lcd.autoscroll(on)` before writing characters. |
 | MAX7219 matrix | `KitMotion` | `Crisp::Max7219Matrix matrix(11, 13, 12);`, `matrix.begin()`, `matrix.pixel(0, 0)` |
+| MAX7219 chain | `KitMatrixChain` | Provide eight row bytes per extra panel and pass its zero-based index to `row`, `pixel`, `brightness` or `sleep`. |
 | Membrane keypad | `KitInputs` | `Crisp::Keypad4x4 keypad(rows, columns);`, `keypad.begin()`, `keypad.update()`, `keypad.firstPressed()` |
 | Rotary encoder | `KitInputs` | `Crisp::RotaryEncoder encoder(10, 11);`, `encoder.begin()`, `encoder.update()`, `encoder.position()` |
 | 28BYJ-48 with ULN2003 | `KitMotion` | `Crisp::Stepper28BYJ48 motor(4, 5, 6, 7);`, `motor.begin()`, `motor.moveTo(512)`, call `motor.run()` repeatedly |

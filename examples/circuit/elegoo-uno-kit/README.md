@@ -177,6 +177,31 @@ raises `OSError` on bus errors or `ValueError` on invalid fields. The MicroPytho
 sonar returns `None` when no distance is available. The included DHT11 sketch
 uses MicroPython's standard `dht` module.
 
+### LCD1602 and MAX7219 on Pico
+
+| Display | Pico output wiring | Run on either Python runtime |
+| --- | --- | --- |
+| Parallel LCD1602 | RS GP12, E GP11, LCD D4–D7 on GP5/GP4/GP3/GP2. Ground LCD R/W. | [Entry-mode demo](python_lcd_entry.py) with [lcd1602.py](../../../bindings/micropython/lcd1602.py) |
+| Two MAX7219 matrices | SPI0 MOSI GP19, SCK GP18, LOAD GP17. First panel DOUT to second DIN. | [Chain demo](python_matrix_chain.py) with [max7219.py](../../../bindings/micropython/max7219.py) |
+
+Use the kit's 5 V display power and a ground shared with the Pico. Drive
+the 5 V module inputs through a buffer that accepts 3.3 V logic, such as a
+74AHCT125. Wire the LCD contrast potentiometer and backlight as in the
+Uno example. Leave the Pico's SPI input unconnected with the matrix.
+[MAX7219 electrical and cascade specifications](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf) · [HD44780U initialization reference](https://cdn-shop.adafruit.com/datasheets/HD44780.pdf#page=46)
+
+Put each driver alongside its example on MicroPython, or in `CIRCUITPY/lib`
+with its example saved as `code.py` on CircuitPython. The LCD shows `ABC`
+using right-to-left entry, shifts the display on a write, then shows
+`Ready` and a custom glyph. Use `right_to_left()`, `left_to_right()`,
+`autoscroll()`, and `set_cursor(column, row)` to change the behavior.
+
+The matrix example writes a different pattern to each panel, dims the far
+panel, then briefly blanks it. Device `0` is closest to DIN. Use `row`,
+`column`, `pixel`, `brightness` and `sleep` with the optional `device`
+argument. The first column is the high bit of a row byte. Restart either
+display with `begin()` after a transport error.
+
 ### Membrane keypad on Pico
 
 Connect the four keypad rows to GP2–GP5 and the four columns to GP6–GP9.
@@ -210,8 +235,9 @@ exits. [CircuitPython DHT reference](https://docs.circuitpython.org/projects/dht
 The automated Python checks use a passive matrix model and a simulated DHT11
 library. The Pico programs still need a replay with the wired kit modules.
 
-## Pascal and CrispBASIC
+## Native Uno and classic Nano
 
 The [native Uno kit guide](../../../docs/uno-kit-native.md) has the build
-commands, pin maps and calls for each part. Its example table links a
-complete Pascal and CrispBASIC program for each supported workflow.
+commands, pin maps and calls for each part. Find Pascal and CrispBASIC
+programs in the main table, and ACK C and CrispLogo for the display and
+keypad examples in the next table.

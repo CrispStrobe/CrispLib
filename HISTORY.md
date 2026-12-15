@@ -1,5 +1,15 @@
 # CrispLib history
 
+## 15 December 2026 — display controls and keypad hold
+
+The Uno kit added MAX7219 chaining and parallel LCD1602 direction and
+autoscroll to native ACK C, ACK Pascal, CrispBASIC and CrispLogo. The
+MAX7219 replay checks chip order and independent state. The LCD replay
+checks entry commands, DDRAM position and viewport shifts. The Pico
+examples expose the same operations through MicroPython and CircuitPython.
+The native keypad hold examples were also replayed in the four language
+routes. [Native Uno programs](docs/uno-kit-native.md) · [Pico display programs](examples/circuit/elegoo-uno-kit/README.md#lcd1602-and-max7219-on-pico)
+
 ## 15 December 2026 — EEPROM records and cooperative outputs
 
 The Uno kit added bounds-checked EEPROM blocks with update-on-change,

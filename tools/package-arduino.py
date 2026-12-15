@@ -28,6 +28,11 @@ def main():
                 "(circuitpython_dht11.py)": "(python/circuitpython_dht11.py)",
                 "(python_keypad.py)": "(python/python_keypad.py)",
                 "../../../bindings/micropython/keypad4x4.py": "python/keypad4x4.py",
+                "(python_lcd_entry.py)": "(python/python_lcd_entry.py)",
+                "(python_matrix_chain.py)": "(python/python_matrix_chain.py)",
+                "../../../bindings/micropython/lcd1602.py": "python/lcd1602.py",
+                "../../../bindings/micropython/max7219.py": "python/max7219.py",
+                "(max7219-chain-native.md)": "(MAX7219-native.md)",
                 "(python_imu.py)": "(python/python_imu.py)",
                 "(micropython_seven_segment.py)": "(python/micropython_seven_segment.py)",
                 "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
@@ -46,16 +51,19 @@ def main():
                 "../examples/circuit/elegoo-uno-kit/mfrc522.md": "MFRC522.md",
                 "../examples/circuit/elegoo-uno-kit/servo-sg90-native.md": "SG90-native.md",
                 "../examples/circuit/elegoo-uno-kit/eeprom-block.md": "EEPROM-block.md",
+                "../examples/circuit/elegoo-uno-kit/max7219-chain-native.md": "MAX7219-native.md",
                 "../examples/circuit/nrf24/README.md": "nRF24L01.md",
                 "(circuit-api/ir-nec.md)": "(IR-NEC.md)",
                 "../examples/circuit/atmega328p/": "native/",
                 "../bindings/circuit/": "native/",
                 "../tools/test-uno-kit-rgb-avr.mjs": "replay/test-uno-kit-rgb-avr.mjs",
                 "../tools/test-uno-kit-analog-avr.mjs": "replay/test-uno-kit-analog-avr.mjs",
+                "../tools/test-uno-kit-gpio-avr.mjs": "replay/test-uno-kit-gpio-avr.mjs",
                 "../tests/uno-kit-pir-native.c": "replay/uno-kit-pir-native.c",
                 "../tests/uno-kit-sound-native.c": "replay/uno-kit-sound-native.c",
                 "../tests/uno-kit-signals-native.c": "replay/uno-kit-signals-native.c",
                 "../tests/replay-uno-kit-eeprom.mjs": "replay/replay-uno-kit-eeprom.mjs",
+                "../tests/replay-uno-kit-max7219-chain.mjs": "replay/replay-uno-kit-max7219-chain.mjs",
                 "../tests/replay-uno-kit-servo.mjs": "replay/replay-uno-kit-servo.mjs",
                 "../tools/": "https://github.com/CrispStrobe/CrispLib/tree/main/tools/",
                 "../tests/": "https://github.com/CrispStrobe/CrispLib/tree/main/tests/",
@@ -89,6 +97,12 @@ def main():
                 "../../../docs/circuit-api/uno-kit-io.md": "Uno-kit-io.md",
                 "../../../bindings/arduino/examples/": "../examples/",
                 "../../../tests/replay-uno-kit-eeprom.mjs": "replay/replay-uno-kit-eeprom.mjs",
+                "../atmega328p/": "native/",
+            }),
+            "../../examples/circuit/elegoo-uno-kit/max7219-chain-native.md": ("docs/MAX7219-native.md", {
+                "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
+                "../../../bindings/arduino/examples/": "../examples/",
+                "../../../tests/replay-uno-kit-max7219-chain.mjs": "replay/replay-uno-kit-max7219-chain.mjs",
                 "../atmega328p/": "native/",
             }),
             "../../docs/circuit-api/rgb-led.md": ("docs/RGB-LED.md", {
@@ -139,7 +153,7 @@ def main():
             "../../examples/circuit/elegoo-uno-kit/mfrc522.md": ("docs/MFRC522.md", {}),
             "../../docs/elegoo-uno-starter-kit.md": ("docs/UNO-kit-coverage.md", {
                 "../bindings/arduino/README.md": "../README.md",
-                "(uno-kit-native.md)": "(UNO-kit-native.md)",
+                "uno-kit-native.md": "UNO-kit-native.md",
                 "(circuit-api/analog-kit.md)": "(Analog-kit.md)",
                 "circuit-api/uno-kit-io.md": "Uno-kit-io.md",
                 "circuit-api/rgb-led.md": "RGB-LED.md",
@@ -147,6 +161,7 @@ def main():
                 "circuit-api/sound.md": "Sound.md",
                 "../examples/circuit/elegoo-uno-kit/servo-sg90.md": "SG90.md",
                 "../examples/circuit/elegoo-uno-kit/eeprom-block.md": "EEPROM-block.md",
+                "../examples/circuit/elegoo-uno-kit/max7219-chain-native.md": "MAX7219-native.md",
                 "../examples/circuit/elegoo-uno-kit/README.md": "UNO-kit.md",
             }),
             "../../examples/circuit/nrf24/README.md": ("docs/nRF24L01.md", {
@@ -164,8 +179,12 @@ def main():
         archive.writestr("CrispLib/README.md", readme)
         for relative in ("bindings/micropython/uno_kit.py",
                          "bindings/micropython/keypad4x4.py",
+                         "bindings/micropython/lcd1602.py",
+                         "bindings/micropython/max7219.py",
                          "examples/circuit/elegoo-uno-kit/circuitpython_dht11.py",
                          "examples/circuit/elegoo-uno-kit/python_keypad.py",
+                         "examples/circuit/elegoo-uno-kit/python_lcd_entry.py",
+                         "examples/circuit/elegoo-uno-kit/python_matrix_chain.py",
                          "examples/circuit/elegoo-uno-kit/micropython_pico.py",
                          "examples/circuit/elegoo-uno-kit/circuitpython_clock.py",
                          "examples/circuit/elegoo-uno-kit/python_imu.py",
@@ -189,8 +208,10 @@ def main():
         for relative in ("uno-kit-native.json", "uno-kit-native.p.inc"):
             archive.write(root / "bindings" / "circuit" / relative, f"CrispLib/docs/native/{relative}")
         for relative in ("tools/test-uno-kit-rgb-avr.mjs", "tools/test-uno-kit-analog-avr.mjs",
+                         "tools/test-uno-kit-gpio-avr.mjs",
                          "tests/uno-kit-pir-native.c", "tests/uno-kit-sound-native.c",
                          "tests/uno-kit-signals-native.c", "tests/replay-uno-kit-eeprom.mjs",
+                         "tests/replay-uno-kit-max7219-chain.mjs",
                          "tests/replay-arduino-uno-servo.mjs", "tests/replay-uno-kit-servo.mjs",
                          "tests/fixtures/arduino/uno-sg90-smoke/uno-sg90-smoke.ino"):
             path = root / relative
@@ -200,12 +221,16 @@ def main():
                      "uno-kit-nrf24-send", "uno-kit-nrf24-receive", "uno-kit-analog",
                      "uno-kit-signals", "uno-kit-eeprom", "uno-kit-rgb", "uno-kit-pir", "uno-kit-servo",
                      "uno-kit-calibration", "uno-kit-sound",
-                     "uno-kit-cooperative-signals", "uno-kit-eeprom-block"):
+                     "uno-kit-cooperative-signals", "uno-kit-eeprom-block",
+                     "uno-kit-lcd-entry", "uno-kit-max7219-chain"):
             for ext in ("bas", "p"):
                 filename = f"{name}.{ext}"
                 archive.write(root / "examples" / "circuit" / "atmega328p" / filename,
                               f"CrispLib/docs/native/{filename}")
-        for filename in ("uno-kit-servo.c", "uno-kit-eeprom-block.c"):
+        for filename in ("uno-kit-servo.c", "uno-kit-eeprom-block.c",
+                         "uno-kit-inputs-hold.c", "uno-kit-inputs-hold.lgo",
+                         "uno-kit-lcd-entry.c", "uno-kit-lcd-entry.lgo",
+                         "uno-kit-max7219-chain.c", "uno-kit-max7219-chain.lgo"):
             archive.write(root / "examples/circuit/atmega328p" / filename,
                           f"CrispLib/docs/native/{filename}")
 
