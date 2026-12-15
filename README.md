@@ -181,6 +181,8 @@ The five basic GPIO cards also offer STM32F030, STM32G030, Uno R3, and classic N
 [STM32 basic GPIO wiring, source, and replay commands](docs/stm32-basic-gpio-cards.md)
 The same cards offer micro:bit V2 in all five languages.
 [Micro:bit V2 button, LED, and PWM wiring, source, and replay commands](docs/microbit-basic-gpio-cards.md)
+The same cards offer 65C02 with W65C22 in all five languages.
+[65C02 button, LED, and PWM wiring, source, and replay commands](docs/w65c22-basic-gpio-cards.md)
 
 The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
 and classic Nano in all five languages.

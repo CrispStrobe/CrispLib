@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
     exit 2
 fi
 : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
@@ -15,6 +15,7 @@ port=$lib/c/ports/w65c22
 core=$lib/c/core
 scenario=$2
 case "$scenario" in
+    gpio-input|gpio-output|gpio|pwm|pwm-stop) names='gpio(input|output|read|write)|buttondebounce|ledpulse|delayms'; count=7 ;;
     gpio-peripherals|74hc595|74hc165|seven-segment|tmp36) names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'; count=7 ;;
     keypad) names='keypad4scan|delayms'; count=2 ;;
     *) echo "Unknown W65C22 peripheral fixture: $scenario" >&2; exit 2 ;;
@@ -43,7 +44,12 @@ slice_bindings() {
     ' "$1" > "${1##*/}"
 }
 slice_bindings "$core/circuit_api.c"
-set -- -I"$lib/include" -DCRISP_W65C22_GADGETS "$port/circuit.c" "$core/gpio.c" "$core/spi_peripherals.c"
+set -- -I"$lib/include" "$port/circuit.c" "$core/gpio.c"
+case "$scenario" in
+    gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad)
+        set -- "$@" -DCRISP_W65C22_GADGETS "$core/spi_peripherals.c"
+        ;;
+esac
 ack_via() {
     "$ACK" -m./via65c02 -ansi -O2 -DCRISP_VIA_BASE=0x7ff0 -DCRISP_VIA_T1_POLLS=32 "$@"
 }
@@ -55,7 +61,10 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     # Keep ACK's ROM copy of initialized RAM clear of the BASIC runtime.
     sed 's/-b7:0xF000/-b7:0xFC00/' "$ACK_EATER_DESCR" > via65c02
     slice_bindings "$lib/bindings/ack/circuit_basic.c"
-    ack_via "$@" -.bas "$source/$scenario-ack.bas" "$port/ack-basic.c" \
+    # Older ACK BASIC lexers end a REM statement at a colon.
+    sed 's/^10 REM SPDX-License-Identifier: MIT$/10 REM SPDX-License-Identifier MIT/' \
+        "$source/$scenario-ack.bas" > fixture.bas
+    ack_via "$@" -.bas fixture.bas "$port/ack-basic.c" \
         "$examples/via-ack-basic-console.c" circuit_api.c circuit_basic.c -o "$out/ack-basic.rom"
     ack_via "$@" -.p "$source/$scenario.p" circuit_api.c -o "$out/pascal.rom"
     cat "$lib/bindings/circuit/peripherals.lgo" "$source/$scenario.lgo" > source.lgo

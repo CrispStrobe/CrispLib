@@ -1,0 +1,28 @@
+; SPDX-License-Identifier: MIT
+; Use the debounced button on PB5 to control the LED on PB3.
+to wait.level :wanted
+  repeat 32767 [
+    make "state (clbuttondebounce :state (clgpioread 13) 3)
+    if equalp :state -1 [output -1]
+    if equalp :state :wanted [output 0]
+    if notequalp (cldelayms 4) 0 [output -1]
+  ]
+  output -1
+end
+
+to example
+  make "state 1
+  if notequalp (clgpioinput 13) 0 [print "GPIO-ERROR stop]
+  if notequalp (clgpiooutput 11) 0 [print "GPIO-ERROR stop]
+  print "PRESS
+  if notequalp (wait.level 0) 0 [print "GPIO-ERROR stop]
+  if notequalp (clgpiowrite 11 1) 0 [print "GPIO-ERROR stop]
+  print "PRESSED
+  print "RELEASE
+  if notequalp (wait.level 1) 0 [print "GPIO-ERROR stop]
+  if notequalp (clgpiowrite 11 0) 0 [print "GPIO-ERROR stop]
+  print "RELEASED
+  print "GPIO-OK
+end
+
+example
