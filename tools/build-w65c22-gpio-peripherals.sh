@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY gpio-peripherals|keypad" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
     exit 2
 fi
 : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
@@ -15,7 +15,7 @@ port=$lib/c/ports/w65c22
 core=$lib/c/core
 scenario=$2
 case "$scenario" in
-    gpio-peripherals) names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'; count=7 ;;
+    gpio-peripherals|74hc595|74hc165|seven-segment|tmp36) names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'; count=7 ;;
     keypad) names='keypad4scan|delayms'; count=2 ;;
     *) echo "Unknown W65C22 peripheral fixture: $scenario" >&2; exit 2 ;;
 esac

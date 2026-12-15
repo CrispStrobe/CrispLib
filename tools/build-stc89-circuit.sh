@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -38,10 +38,15 @@ case "$scenario" in
         define=-DCRISP_L293D_PIN_LAST=7
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
         ;;
-    shift-registers)
+    shift-registers|74hc595|74hc165|seven-segment)
         programs=$scenario
         names='shift595write|shift165read|segment595(digit|clear)|delayms'
         count=5
+        case "$scenario" in
+            74hc595) names='shift595write'; count=1 ;;
+            74hc165) names='shift165read'; count=1 ;;
+            seven-segment) names='segment595(digit|clear)|delayms'; count=3 ;;
+        esac
         define=-DCRISP_STC89_SHIFT
         set -- "$port/gpio-circuit.c"
         ;;

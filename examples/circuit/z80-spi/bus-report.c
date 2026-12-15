@@ -10,3 +10,8 @@ void buserror(void)
 {
     puts("BUS ERROR");
 }
+
+void buslive(void)
+{
+    puts("LIVE OK");
+}

@@ -1,5 +1,7 @@
 # Native shift registers, seven-segment digit, TMP36, and keypad on STC89
 
+For examples with one device per circuit, see the [retro GPIO device cards](retro-gpio-device-cards.md).
+
 In Brickwright, open **Circuit → Examples**. Choose **Shift registers and
 seven-segment digit**, **TMP36 temperature**, or **4×4 keypad**, then select
 **STC89C52RC** and a language. The three fixtures keep

@@ -1,0 +1,19 @@
+; SPDX-License-Identifier: MIT
+; Read TMP36 millivolts through an MCP3008.
+to example
+  localmake "status 0
+  make "status (cladcselect 8 9 11 12)
+  if notequalp :status 0 [print "BUS-ERROR stop]
+  make "status (cltmp36millivolts 0 0)
+  if notequalp :status -1 [print "BUS-ERROR stop]
+  make "status (cltmp36millivolts 0 5000)
+  if notequalp :status 747 [print "BUS-ERROR stop]
+  make "status (cldelayms 100)
+  if notequalp :status 0 [print "BUS-ERROR stop]
+  make "status (cltmp36millivolts 0 5000)
+  if notequalp :status 400 [if notequalp :status 747 [print "BUS-ERROR stop]]
+  if equalp :status 400 [print "LIVE-OK]
+  print "BUS-OK
+end
+
+example

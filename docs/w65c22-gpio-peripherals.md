@@ -1,5 +1,7 @@
 # Shift registers, seven-segment digit, TMP36, and keypad on 65C02
 
+For examples with one device per circuit, see the [retro GPIO device cards](retro-gpio-device-cards.md).
+
 In **Circuit → Examples**, choose **CrispLib Shift registers, display, and
 analog input** or **CrispLib 4×4 keypad**. Select **6502 Breadboard** and a language. Switch to **Sim mode** and open the serial
 console. A successful gallery run ends with `BUS OK`.

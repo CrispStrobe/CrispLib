@@ -1,0 +1,10 @@
+; SPDX-License-Identifier: MIT
+; Read eight strapped parallel inputs.
+to example
+  localmake "status 0
+  make "status (clshift165read 15 8 14)
+  if notequalp :status 165 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+example

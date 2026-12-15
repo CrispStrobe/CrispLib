@@ -169,6 +169,9 @@ The 74HC595, 74HC165, seven-segment digit, and TMP36 cards also offer STM32F030,
 STM32G030, and micro:bit V2 in all five languages.
 [STM32 and micro:bit GPIO wiring, source, and replay commands](docs/stm32-microbit-gpio-device-cards.md)
 
+The four cards also offer STC89C52RC, Z80/CP/M, and 65C02/W65C22 in all five
+languages. [Retro GPIO wiring, source, and replay commands](docs/retro-gpio-device-cards.md)
+
 The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
 and classic Nano in all five languages.
 Each also has a standalone card and an editable CrispBASIC firmware profile

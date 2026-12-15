@@ -22,6 +22,9 @@ Wire the shift register as in the 74HC595 example. Connect QA through QG to segm
 | Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | A common-cathode digit shows hexadecimal A for 100 ms, clears, then restores A so it remains visible. [Replay and setup](../pico-gpio-device-cards.md) |
 | Native simulator | Arduino Uno R3, Arduino Nano (classic) | All five | A common-cathode digit shows hexadecimal A for 100 ms, clears, then restores A so it remains visible. [Replay and setup](../avr-gpio-device-cards.md) |
 | Native simulator | STM32F030F4, STM32G030C6, micro:bit V2 breakout | All five | The common-cathode digit shows hexadecimal A for 100 ms, clears, then restores A. [Replay and setup](../stm32-microbit-gpio-device-cards.md) |
+| Native simulator | STC89C52RC, Z80/CP/M with port latch | All five | The common-cathode digit shows hexadecimal A, clears, then restores A. [Replay and setup](../retro-gpio-device-cards.md) |
+| Native simulator | Eater 65C02 with W65C22 | CrispBASIC, CrispLogo, Cowgol | The common-cathode digit shows hexadecimal A, clears, then restores A. [Replay and setup](../retro-gpio-device-cards.md) |
+| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | The common-cathode digit shows hexadecimal A, clears, then restores A. [Replay and setup](../retro-gpio-device-cards.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

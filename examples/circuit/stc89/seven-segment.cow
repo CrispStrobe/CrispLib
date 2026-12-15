@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+sub Failed() is
+    bw_print_text("BUS ERROR");
+    ExitWithError();
+end sub;
+
+# Display A, clear the digit, and restore A so it remains visible.
+if ClSegment595Digit(0, 2, 1, 10) != 0 then Failed(); end if;
+if ClSegment595Digit(0, 2, 1, 16) != -1 then Failed(); end if;
+if ClDelayMs(100) != 0 then Failed(); end if;
+if ClSegment595Clear(0, 2, 1) != 0 then Failed(); end if;
+if ClSegment595Digit(0, 2, 1, 10) != 0 then Failed(); end if;
+bw_print_text("BUS OK");

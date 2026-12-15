@@ -3755,6 +3755,206 @@
       ],
       "evidence": "../stm32-microbit-gpio-device-cards.md",
       "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 3.3 V reference."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STC89C52RC",
+        "Z80/CP/M with port latch"
+      ],
+      "devices": [
+        "74hc595"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "Eight LEDs show 0xA5. An invalid byte leaves the outputs alone."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 65C02 with W65C22"
+      ],
+      "devices": [
+        "74hc595"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "Eight LEDs show 0xA5. An invalid byte leaves the outputs alone."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "74hc595"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "Eight LEDs show 0xA5. An invalid byte leaves the outputs alone."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STC89C52RC",
+        "Z80/CP/M with port latch"
+      ],
+      "devices": [
+        "74hc165"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "The strapped inputs read as 0xA5, most-significant bit first. Grounding H changes the byte."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 65C02 with W65C22"
+      ],
+      "devices": [
+        "74hc165"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "The strapped inputs read as 0xA5, most-significant bit first. Grounding H changes the byte."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "74hc165"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "The strapped inputs read as 0xA5, most-significant bit first. Grounding H changes the byte."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STC89C52RC",
+        "Z80/CP/M with port latch"
+      ],
+      "devices": [
+        "seven-segment"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "The common-cathode digit shows hexadecimal A, clears, then restores A."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 65C02 with W65C22"
+      ],
+      "devices": [
+        "seven-segment"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "The common-cathode digit shows hexadecimal A, clears, then restores A."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "seven-segment"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "The common-cathode digit shows hexadecimal A, clears, then restores A."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STC89C52RC",
+        "Z80/CP/M with port latch"
+      ],
+      "devices": [
+        "tmp36"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 65C02 with W65C22"
+      ],
+      "devices": [
+        "tmp36"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../retro-gpio-device-cards.md",
+      "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference."
     }
   ]
 }

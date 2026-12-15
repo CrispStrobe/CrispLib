@@ -22,6 +22,9 @@ Connect TMP36 OUT to CH0 and share ground with the ADC. Connect the ADC as in th
 | Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C. Both the ADC and its reference use 3.3 V. [Replay and setup](../pico-gpio-device-cards.md) |
 | Native simulator | Arduino Uno R3, Arduino Nano (classic) | All five | The MCP3008 returns codes 153 at 25 °C and 82 at −10 °C. With the 5 V reference the library reports 747 mV and 400 mV. [Replay and setup](../avr-gpio-device-cards.md) |
 | Native simulator | STM32F030F4, STM32G030C6, micro:bit V2 breakout | All five | MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 3.3 V reference. [Replay and setup](../stm32-microbit-gpio-device-cards.md) |
+| Native simulator | STC89C52RC, Z80/CP/M with port latch | All five | MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference. [Replay and setup](../retro-gpio-device-cards.md) |
+| Native simulator | Eater 65C02 with W65C22 | CrispBASIC, CrispLogo, Cowgol | MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference. [Replay and setup](../retro-gpio-device-cards.md) |
+| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference. [Replay and setup](../retro-gpio-device-cards.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

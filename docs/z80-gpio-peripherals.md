@@ -1,5 +1,7 @@
 # Native shift registers, seven-segment digit, TMP36, and keypad on Z80/CP/M
 
+For examples with one device per circuit, see the [retro GPIO device cards](retro-gpio-device-cards.md).
+
 In Brickwright, open **Circuit → Examples** and choose **CrispLib Shift registers,
 display, and analog input** or **CrispLib 4×4 keypad**. Select **Z80** and a
 language to load a native CP/M COM program. The wired fixture

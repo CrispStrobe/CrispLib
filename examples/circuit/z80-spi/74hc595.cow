@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Send a bit pattern to eight LEDs.
+include "cowgol.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var status: int16;
+status := ClShift595Write(9, 8, 16, 165);
+if status != 0 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+status := ClShift595Write(9, 8, 16, 256);
+if status != -1 then print("BUS ERROR"); print_nl(); ExitWithError(); end if;
+print("BUS OK"); print_nl();

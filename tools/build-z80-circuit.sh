@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306 OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306 OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
@@ -13,7 +13,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 else
     case "$1" in
-        gpio-peripherals|keypad|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
+        gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
         *) echo "CrispBASIC source builds require a standalone Z80 firmware profile." >&2; exit 2 ;;
     esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
@@ -23,7 +23,9 @@ examples=$lib/examples/circuit/z80-spi
 port=$lib/c/ports/z80-latch
 core=$lib/c/core
 scenario=$1
-case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
+gpio_fixture=no
+case "$scenario" in gpio-peripherals|74hc595|74hc165|seven-segment|tmp36) gpio_fixture=yes ;; esac
+case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
 mkdir -p "$2"
 cd "$2"
 out=$(pwd)
@@ -113,8 +115,8 @@ elif [ "$scenario" = lcd20 ] || [ "$scenario" = oled-text ] || [ "$scenario" = s
         sed -e '/include "brickwright.coh";/d' -e 's/bw_print_text(\(.*\));/print(\1); print_nl();/' \
             "$sources/$scenario.cow" > display.cow
     fi
-elif [ "$scenario" = gpio-peripherals ] || [ "$scenario" = keypad ]; then
-    if [ "$scenario" = gpio-peripherals ]; then
+elif [ "$gpio_fixture" = yes ] || [ "$scenario" = keypad ]; then
+    if [ "$gpio_fixture" = yes ]; then
         names='(shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms)[(]'
         count=7
     else
@@ -123,6 +125,7 @@ elif [ "$scenario" = gpio-peripherals ] || [ "$scenario" = keypad ]; then
     fi
     logo_source=$sources/$scenario.lgo
     report=
+    case "$scenario" in 74hc595|74hc165|seven-segment|tmp36) report=$examples/bus-report.c ;; esac
 fi
 
 if [ "$scenario" != spi-sensors ]; then
@@ -194,7 +197,7 @@ cpm_circuit() {
                 "$port/oled-circuit.c" "$port/i2c-i80.s" "$core/i2c_gpio.c" "$core/circuit_devices.c" \
                 "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c" "$work/circuit_api.c" "$core/circuit_text.c"
             ;;
-        gpio-peripherals)
+        gpio-peripherals|74hc595|74hc165|seven-segment|tmp36)
             set -- "$@" "$port/gpio-peripherals-circuit.c" "$port/spi-i80.s" \
                 "$core/spi_peripherals.c" "$work/circuit_api.c"
             ;;
