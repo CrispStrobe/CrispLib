@@ -1,5 +1,12 @@
 # CrispLib history
 
+## 15 December 2026 — wired Uno kit replays in bw-board
+
+The ACK EM BASIC and Cowgol LCD1602, MAX7219, keypad and encoder examples
+passed all eight wired headless replays with the MAX7219 cascade fix.
+CrispLib gained a command to rebuild and replay both sets.
+[Build commands](docs/uno-kit-native.md#verify-on-a-development-machine) · [Test results](notes/circuit-qualification.md#december-2026-wired-bw-board-checks-for-the-uno-kit)
+
 ## 15 December 2026 — ACK EM BASIC and Cowgol kit examples
 
 The Uno kit added native ACK EM BASIC and Cowgol examples for LCD1602

@@ -108,6 +108,7 @@ if (fixture.startsWith('lcd')) {
         return {digits, intensity, shutdown};
     });
     console.log(JSON.stringify({fixture, matrices, serial: lines()}));
+    assert.equal(lines().at(-1), '2', 'firmware must finish its two-panel demo');
     assert.deepEqual(matrices, [
         {digits: [0, 0, 0, 0, 0, 0, 0, 2], intensity: 4, shutdown: false},
         {digits: [65, 0, 0, 0, 0, 0, 0, 1], intensity: 2, shutdown: false},

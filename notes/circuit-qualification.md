@@ -4,6 +4,31 @@
 
 ## December 2026 wired bw-board checks for the Uno kit
 
+### MAX7219 cascade fix and eight-image replay
+
+Both languages ran through the ATmega328P debug adapter and wired models
+at bw-board `7281181186e8412d809d017cfb1579b34a277997`. Byte-identical
+builds reproduced the far-matrix failure in the installed engine. The fix
+shifts DIN in on rising CLK, updates DOUT on falling CLK and settles the
+wire to the next chip before it samples. LOAD latches each chip's word.
+The engine tests passed 13 cases across RTC, MAX7219 and AVR SPI, including
+the DOUT phase and both model orders in a two-chip chain.
+
+| Fixture | ACK EM BASIC | Cowgol | Expected wired result |
+| --- | --- | --- | --- |
+| LCD1602 entry modes | Pass | Pass | `ABCDE` and `123 !` in four-bit mode with viewport offset zero |
+| MAX7219 chain | Pass | Pass | Both matrices awake with independent row data and intensities 4 and 2 |
+| Keypad hold | Pass | Pass | Key 5 and one hold reported on each of two presses |
+| Encoder capture | Pass | Pass | Positions 2 and 1 followed by switch press and release |
+
+The engine test covers headless fixtures. The keypad model handles one key
+at a time, and the encoder replay advances in 100 µs slices during turns.
+The installed Brickwright package and editor gallery still need the model
+fix and a replay at that revision.
+[Build and replay command](../docs/uno-kit-native.md#verify-on-a-development-machine)
+
+### Installed-package baseline
+
 The [Uno replay tool](../tools/test-uno-kit-bw-board.mjs) loads native
 ATmega328P HEX into the installed bw-board package's AVR adapter and
 connects the MCU pins to its own device models. This run used installed
@@ -21,6 +46,7 @@ require separate verification.
 | ACK EM BASIC keypad hold | The keypad model reports K 53 then H 53 twice, with a release between presses. This model takes one key at a time; the direct AVR8js test covers ghosting. |
 | ACK EM BASIC encoder capture | The KY-040 model reports positions 2 then 1 and switch press and release. The board test uses 100 µs adapter slices during 200 µs quarter-steps. With one 30 ms slice per turn, the tested adapter reported switch events while missing movement. |
 | ACK EM BASIC MAX7219 chain | The near matrix matches the expected last-row pixel and intensity. The far matrix remains in shutdown and has incorrect row data. A direct two-model pin test also reproduces the far-device failure without firmware. The standalone AVR8js firmware replay verifies 38 correct two-chip SPI frames. |
+| Cowgol LCD, MAX7219, keypad and encoder | Same four outcomes as ACK EM BASIC on this engine revision. |
 
 The rebuilt ACK EM BASIC HEX images used the existing pinned AVR staging.
 Their SHA-256 values were:
@@ -30,9 +56,8 @@ Their SHA-256 values were:
 - Encoder capture: f82830ad270d582aa1919a2940c76b0b3b3090b78f003fe1478b0d61fb41a411
 - MAX7219 chain: 2d6f63ec9e6ac0c89d4003e72bc05d86e7b7e871f3fcb51918f37775f57c059c
 
-The other kit images retain their previously documented replay coverage.
-Cowgol still needs a bw-board replay. The installed registry also lacks
-the kit's exact DS1307, QMI8658C, MFRC522 and exposed-trace water probe models.
+The installed registry lacks the kit's exact DS1307, QMI8658C, MFRC522 and
+exposed-trace water probe models.
 
 ## December 2026 Uno kit language routes
 

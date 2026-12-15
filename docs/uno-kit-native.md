@@ -221,6 +221,19 @@ and physical boards remain open.
 | Keypad hold | 27,060 / 292 B | 5,742 / 783 B |
 | Encoder capture | 27,720 / 274 B | 4,248 / 665 B |
 
+To rebuild and run all eight images on the wired bw-board models, set
+`ACK_AVR_OBJ`, `ACK_AVR_SOURCE` and `COWGOL_SOURCE` as above. Point
+`BW_BOARD_PACKAGE_DIR` to a bw-board checkout or installed package with its
+Node dependencies available. Use a revision with the MAX7219 cascade fix
+for the two-matrix fixture. The command keeps the HEX images and the
+Cowgol bootstrap under the output directory.
+
+```sh
+tools/replay-uno-kit-bw-board.sh "$BW_BOARD_PACKAGE_DIR" out/uno-kit-board
+```
+
+[Board revisions and wired test results](../notes/circuit-qualification.md#december-2026-wired-bw-board-checks-for-the-uno-kit)
+
 The repository has replay tools for [display output](../tools/test-uno-kit-display-avr.mjs),
 [I²C traffic](../tools/test-uno-kit-i2c-avr.mjs), [IR receive](../tests/uno-kit-infrared-native.c),
 [RFID SPI traffic](../tests/replay-uno-kit-rfid.mjs), [LCD and controls GPIO](../tools/test-uno-kit-gpio-avr.mjs),

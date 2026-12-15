@@ -5,6 +5,7 @@
 ## ELEGOO Uno R3 kit
 
 - [ ] Run the [native kit examples](docs/uno-kit-native.md) on a physical Uno R3 and classic Nano. Start with supply and pin checks, then record UART output, oscilloscope traces for timed devices, and flash/stack margins with exact module and board variants.
+- [ ] Update Brickwright to a bw-board revision with the MAX7219 cascade fix and replay the installed Uno kit circuits. Add exact DS1307, QMI8658C, MFRC522 and exposed-trace water-probe models for the remaining wired replays. [Current results](notes/circuit-qualification.md#december-2026-wired-bw-board-checks-for-the-uno-kit)
 - [ ] Extend ACK C and CrispLogo to the remaining Uno kit devices. Replay the [Python kit examples](examples/circuit/elegoo-uno-kit/README.md#python-boards) on a wired Pico and link each qualified route from its device page.
 - [ ] Extend nRF24L01+ support with auto-ACK, retries and dynamic payloads and test with paired radios. Add a measured NEC transmit route with explicit carrier and timing. [Technology and language coverage](docs/elegoo-uno-starter-kit.md)
 
