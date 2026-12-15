@@ -80,9 +80,10 @@ loops to keep the display steady.
 | **5461AS** | Both firmware builds show `1.23`, with blanking between digit selects and about 70% on-time. |
 | **DS1307** | Both builds read time over A4/A5 and print `12:34:56` from the I²C fixture. |
 | **QMI8658C** | Both builds configure the sensor, lock the sample, read all 14 data bytes and print `52 / 18` for acceleration X. The replay also tests the second address after a NACK at `0x6A`. |
+| **NEC infrared** | Both builds decode a standard button, its hold repeat, and an extended frame, and reject a corrupt frame and stale repeat in simavr. |
 | **MFRC522** | Both builds send the expected SPI commands and print a fixture UID and SAK. |
 
 The repository has replay tools for [display output](../tools/test-uno-kit-display-avr.mjs),
-[I²C traffic](../tools/test-uno-kit-i2c-avr.mjs) and [RFID SPI traffic](../tests/replay-uno-kit-rfid.mjs).
-Run each tool without arguments to see its required HEX file and simulator
-paths. These are GPIO and bus fixtures. Physical kit verification remains open.
+[I²C traffic](../tools/test-uno-kit-i2c-avr.mjs), [IR receive](../tests/uno-kit-infrared-native.c) and [RFID SPI traffic](../tests/replay-uno-kit-rfid.mjs).
+The JavaScript tools print their invocation with no arguments. The IR test
+uses `simavr` and `libelf`, and takes the path to one HEX file. These are GPIO and bus fixtures. Physical kit verification remains open.

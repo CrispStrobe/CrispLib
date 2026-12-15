@@ -55,7 +55,7 @@ chip requirements have their own entries.
 | Kit workflow | What you can run today |
 | --- | --- |
 | **Arduino Uno R3** | [Installable package with examples](../bindings/arduino/README.md). Includes clock, IMU, keypad, rotary encoder, LCD, LED matrix, four-digit display, shift register, ultrasonic, DHT11, stepper, IR, RFID and nRF24L01+. Sketch builds and host tests do not establish physical-device behavior. |
-| **Pascal and CrispBASIC on Uno R3 / classic Nano** | [Native kit bindings](uno-kit-native.md) for DS1307, QMI8658C, 74HC595, seven-segment, NEC and MFRC522. The seven-segment example has a waveform replay for both languages. Device-specific direct LCD, DHT11, ultrasonic, keypad, encoder, stepper and nRF24L01+ bindings still need native examples. |
+| **Pascal and CrispBASIC on Uno R3 / classic Nano** | [Native kit bindings](uno-kit-native.md) for DS1307, QMI8658C, 74HC595, seven-segment, NEC and MFRC522. Both languages have firmware replays for the display, I²C devices, IR and RFID. Device-specific direct LCD, DHT11, ultrasonic, keypad, encoder, stepper and nRF24L01+ bindings still need native examples. |
 | **MicroPython on Pico** | [Python examples](../examples/circuit/elegoo-uno-kit/README.md#python-boards) for DS1307, QMI8658C, HC-SR04, 74HC595, 28BYJ-48 and seven-segment. The climate example uses MicroPython's DHT11 module. |
 | **CircuitPython** | [Python examples](../examples/circuit/elegoo-uno-kit/README.md#python-boards) for DS1307 and QMI8658C over `busio.I2C`. |
 
