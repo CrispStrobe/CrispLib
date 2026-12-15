@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Native Uno kit UART0 (9600 baud) and Timer1 helpers.
+# C functions use signed 16-bit integers on the ATmega328P.
+
+sub KitPut(octet: int16): (status: int16) is
+    @asm "extern int clkitput(int);";
+    @asm status, " = clkitput((int)", octet, ");";
+end sub;
+
+sub KitPrint(value: int16): (status: int16) is
+    @asm "extern int clkitprint(int);";
+    @asm status, " = clkitprint((int)", value, ");";
+end sub;
+
+sub KitWait(milliseconds: int16): (status: int16) is
+    @asm "extern int clkitwait(int);";
+    @asm status, " = clkitwait((int)", milliseconds, ");";
+end sub;

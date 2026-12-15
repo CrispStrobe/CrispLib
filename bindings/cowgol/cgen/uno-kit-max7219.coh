@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+# Native Uno MAX7219 matrices on D11 (DIN), D13 (CLK) and D10 (LOAD).
+# C functions use signed 16-bit integers on the ATmega328P.
+
+sub Max7219Begin(devices: int16, intensity: int16): (status: int16) is
+    @asm "extern int clmax7219begin(int, int);";
+    @asm status, " = clmax7219begin((int)", devices, ", (int)", intensity, ");";
+end sub;
+
+sub Max7219Devices(): (status: int16) is
+    @asm "extern int clmax7219devices(void);";
+    @asm status, " = clmax7219devices();";
+end sub;
+
+sub Max7219Brightness(device: int16, intensity: int16): (status: int16) is
+    @asm "extern int clmax7219brightness(int, int);";
+    @asm status, " = clmax7219brightness((int)", device, ", (int)", intensity, ");";
+end sub;
+
+sub Max7219Sleep(device: int16, enabled: int16): (status: int16) is
+    @asm "extern int clmax7219sleep(int, int);";
+    @asm status, " = clmax7219sleep((int)", device, ", (int)", enabled, ");";
+end sub;
+
+sub Max7219Clear(device: int16): (status: int16) is
+    @asm "extern int clmax7219clear(int);";
+    @asm status, " = clmax7219clear((int)", device, ");";
+end sub;
+
+sub Max7219Row(device: int16, index: int16, pattern: int16): (status: int16) is
+    @asm "extern int clmax7219row(int, int, int);";
+    @asm status, " = clmax7219row((int)", device, ", (int)", index, ", (int)", pattern, ");";
+end sub;
+
+sub Max7219Column(device: int16, index: int16, pattern: int16): (status: int16) is
+    @asm "extern int clmax7219column(int, int, int);";
+    @asm status, " = clmax7219column((int)", device, ", (int)", index, ", (int)", pattern, ");";
+end sub;
+
+sub Max7219Pixel(device: int16, y: int16, x: int16, on: int16): (status: int16) is
+    @asm "extern int clmax7219pixel(int, int, int, int);";
+    @asm status, " = clmax7219pixel((int)", device, ", (int)", y, ", (int)", x, ", (int)", on, ");";
+end sub;

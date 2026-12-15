@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT
+# Encoder CLK D10, DT D11, switch D12, shared ground. Serial at 9600.
+include "cowgol.coh";
+include "uno-kit-console.coh";
+include "uno-kit-controls.coh";
+
+sub Report(kind: int16, value: int16) is
+    var ignored := KitPut(kind);
+    ignored := KitPut(' ');
+    ignored := KitPrint(value);
+    ignored := KitPut(10);
+end sub;
+
+var status := EncoderBegin(4);
+if status == 0 then status := EncoderCapture(1); end if;
+Report('R', status);
+if status != 0 then ExitWithError(); end if;
+
+var previousButton := EncoderButton();
+loop
+    # PCINT0 continues to capture the quadrature edges during this work.
+    var ignored := KitWait(10);
+    var movement := EncoderPoll();
+    if movement != 0 then Report('E', EncoderPosition()); end if;
+    var button := EncoderButton();
+    if button != previousButton then
+        Report('S', button);
+        previousButton := button;
+    end if;
+end loop;

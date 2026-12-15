@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT
+# Keypad rows D2..D5, columns D6..D9. Encoder CLK D10, DT D11, switch D12.
+include "cowgol.coh";
+include "uno-kit-console.coh";
+include "uno-kit-controls.coh";
+
+sub Report(kind: int16, value: int16) is
+    var ignored := KitPut(kind);
+    ignored := KitPut(' ');
+    ignored := KitPrint(value);
+    ignored := KitPut(10);
+end sub;
+
+if KeypadBegin(20) != 0 then ExitWithError(); end if;
+if KeypadHold(80) != 0 then ExitWithError(); end if;
+if EncoderBegin(4) != 0 then ExitWithError(); end if;
+
+var previousButton := EncoderButton();
+loop
+    if KeypadScan() == 1 then
+        var key: int16 := 0;
+        while key < 16 loop
+            var state := KeypadState(key);
+            if state == 2 then Report('K', KeypadChar(key)); end if;
+            if state == 4 then Report('H', KeypadChar(key)); end if;
+            key := key + 1;
+        end loop;
+    end if;
+
+    var movement := EncoderPoll();
+    if movement == 1 or movement == -1 then Report('E', EncoderPosition()); end if;
+    var button := EncoderButton();
+    if button >= 0 and button != previousButton then
+        Report('S', button);
+        previousButton := button;
+    end if;
+end loop;

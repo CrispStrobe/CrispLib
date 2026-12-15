@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: MIT
+# Two matrices: D11 to DIN, D13 to CLK, D10 to LOAD. Serial at 9600.
+include "cowgol.coh";
+include "uno-kit-console.coh";
+include "uno-kit-max7219.coh";
+
+sub Report(value: int16) is
+    var ignored := KitPrint(value);
+    ignored := KitPut(10);
+end sub;
+
+Report(Max7219Devices());
+Report(Max7219Row(0, 0, 1));
+Report(Max7219Begin(9, 4));
+var status := Max7219Begin(2, 4);
+Report(status);
+if status != 0 then ExitWithError(); end if;
+
+Report(Max7219Devices());
+Report(Max7219Begin(2, 16));
+Report(Max7219Devices());
+Report(Max7219Row(2, 0, 128));
+Report(Max7219Column(1, 8, 2));
+Report(Max7219Pixel(0, 7, 0, 2));
+Report(Max7219Brightness(-1, 4));
+Report(Max7219Sleep(0, 2));
+Report(Max7219Clear(2));
+
+Report(Max7219Row(0, 0, 128));
+Report(Max7219Row(1, 0, 8));
+Report(Max7219Pixel(1, 0, 1, 1));
+Report(Max7219Pixel(1, 0, 4, 0));
+Report(Max7219Column(1, 7, 129));
+Report(Max7219Brightness(1, 2));
+Report(Max7219Sleep(1, 1));
+Report(Max7219Sleep(1, 0));
+Report(Max7219Clear(0));
+Report(Max7219Row(0, 7, 2));
+Report(Max7219Devices());

@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: MIT
+# Native Uno parallel LCD1602, 4x4 keypad and rotary encoder.
+# C functions use signed 16-bit integers on the ATmega328P.
+
+sub ParallelLcdBegin(): (status: int16) is
+    @asm "extern int clparallellcdbegin(void);";
+    @asm status, " = clparallellcdbegin();";
+end sub;
+
+sub ParallelLcdClear(): (status: int16) is
+    @asm "extern int clparallellcdclear(void);";
+    @asm status, " = clparallellcdclear();";
+end sub;
+
+sub ParallelLcdHome(): (status: int16) is
+    @asm "extern int clparallellcdhome(void);";
+    @asm status, " = clparallellcdhome();";
+end sub;
+
+sub ParallelLcdLeftToRight(): (status: int16) is
+    @asm "extern int clparallellcdlefttoright(void);";
+    @asm status, " = clparallellcdlefttoright();";
+end sub;
+
+sub ParallelLcdRightToLeft(): (status: int16) is
+    @asm "extern int clparallellcdrighttoleft(void);";
+    @asm status, " = clparallellcdrighttoleft();";
+end sub;
+
+sub ParallelLcdAutoscroll(enabled: int16): (status: int16) is
+    @asm "extern int clparallellcdautoscroll(int);";
+    @asm status, " = clparallellcdautoscroll((int)", enabled, ");";
+end sub;
+
+sub ParallelLcdCursor(column: int16, row: int16): (status: int16) is
+    @asm "extern int clparallellcdcursor(int, int);";
+    @asm status, " = clparallellcdcursor((int)", column, ", (int)", row, ");";
+end sub;
+
+sub ParallelLcdPut(octet: int16): (status: int16) is
+    @asm "extern int clparallellcdput(int);";
+    @asm status, " = clparallellcdput((int)", octet, ");";
+end sub;
+
+sub ParallelLcdText(text: [uint8], length: int16): (status: int16) is
+    @asm "extern int clparallellcdtext(const char *, int);";
+    @asm status, " = clparallellcdtext((const char *)(uintptr_t)", text, ", (int)", length, ");";
+end sub;
+
+sub ParallelLcdCommand(octet: int16): (status: int16) is
+    @asm "extern int clparallellcdcommand(int);";
+    @asm status, " = clparallellcdcommand((int)", octet, ");";
+end sub;
+
+sub KeypadBegin(debounce_ms: int16): (status: int16) is
+    @asm "extern int clkeypadbegin(int);";
+    @asm status, " = clkeypadbegin((int)", debounce_ms, ");";
+end sub;
+
+sub KeypadHold(hold_ms: int16): (status: int16) is
+    @asm "extern int clkeypadhold(int);";
+    @asm status, " = clkeypadhold((int)", hold_ms, ");";
+end sub;
+
+sub KeypadScan(): (status: int16) is
+    @asm "extern int clkeypadscan(void);";
+    @asm status, " = clkeypadscan();";
+end sub;
+
+sub KeypadState(index: int16): (status: int16) is
+    @asm "extern int clkeypadstate(int);";
+    @asm status, " = clkeypadstate((int)", index, ");";
+end sub;
+
+sub KeypadChar(index: int16): (status: int16) is
+    @asm "extern int clkeypadchar(int);";
+    @asm status, " = clkeypadchar((int)", index, ");";
+end sub;
+
+sub EncoderBegin(edges_per_detent: int16): (status: int16) is
+    @asm "extern int clencoderbegin(int);";
+    @asm status, " = clencoderbegin((int)", edges_per_detent, ");";
+end sub;
+
+sub EncoderCapture(enabled: int16): (status: int16) is
+    @asm "extern int clencodercapture(int);";
+    @asm status, " = clencodercapture((int)", enabled, ");";
+end sub;
+
+sub EncoderPoll(): (status: int16) is
+    @asm "extern int clencoderpoll(void);";
+    @asm status, " = clencoderpoll();";
+end sub;
+
+sub EncoderPosition(): (status: int16) is
+    @asm "extern int clencoderposition(void);";
+    @asm status, " = clencoderposition();";
+end sub;
+
+sub EncoderReset(position: int16): (status: int16) is
+    @asm "extern int clencoderreset(int);";
+    @asm status, " = clencoderreset((int)", position, ");";
+end sub;
+
+sub EncoderButton(): (status: int16) is
+    @asm "extern int clencoderbutton(void);";
+    @asm status, " = clencoderbutton();";
+end sub;

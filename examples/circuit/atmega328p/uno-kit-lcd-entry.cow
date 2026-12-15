@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT
+# LCD RS D12, E D11, DB4..DB7 D5..D2, RW grounded.
+include "cowgol.coh";
+include "uno-kit-controls.coh";
+
+sub Check(status: int16, expected: int16) is
+    if status != expected then ExitWithError(); end if;
+end sub;
+
+Check(ParallelLcdAutoscroll(1), -1);
+Check(ParallelLcdBegin(), 0);
+Check(ParallelLcdAutoscroll(2), -1);
+Check(ParallelLcdText("AB", 2), 0);
+
+# From row two, column two, write 321 right to left to get 123.
+Check(ParallelLcdRightToLeft(), 0);
+Check(ParallelLcdCursor(2, 1), 0);
+Check(ParallelLcdText("321", 3), 0);
+Check(ParallelLcdAutoscroll(1), 0);
+Check(ParallelLcdCursor(4, 1), 0);
+Check(ParallelLcdPut('!'), 0);
+
+# Updating direction keeps autoscroll on.
+Check(ParallelLcdLeftToRight(), 0);
+Check(ParallelLcdCursor(2, 0), 0);
+Check(ParallelLcdText("CD", 2), 0);
+Check(ParallelLcdAutoscroll(0), 0);
+Check(ParallelLcdPut('E'), 0);
+# Home reveals ABCDE and 123 ! on the two rows.
+Check(ParallelLcdHome(), 0);
