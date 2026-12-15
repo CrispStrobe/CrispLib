@@ -77,9 +77,15 @@ small record on the Uno and reports how many bytes needed programming.
   clears to `Ready` and a custom glyph.
 - **MAX7219.** `pixel(row, column, on)`, `row(index, byte)`,
   `column(index, byte)`, `clear()`, `brightness(0..15)` and `sleep(enabled)`
-  control one matrix. Row and column indices are zero-based, with the most
-  significant bit at index 0. If the image is rotated, check how the panel's
-  8×8 LED package is oriented.
+  control the nearest matrix by default. Rows and columns start at zero,
+  with the most significant bit at column 0.
+  **KitMatrixChain** connects the first panel's DOUT to the second panel's
+  DIN and shares CLK, LOAD, power and ground. Pass an extra
+  `uint8_t rows[1][8]` buffer to the constructor for the second panel.
+  Keep the buffer alive for the life of the driver. `begin()` initializes
+  the whole chain. Pass an optional trailing device index to target a
+  panel, for example `matrix.pixel(0, 1, true, 1)`.
+  [MAX7219 chain wiring and timing](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf#page=10)
 - **Keypad.** Call `update()` each loop. `firstPressed()` gives the first
   new key from the default layout, or pass your own row-major 16-character
   layout. `pressed`, `released` and `down` return bit masks. The kit membrane

@@ -125,17 +125,30 @@ class Max7219Matrix {
 public:
     Max7219Matrix(uint8_t data, uint8_t clock, uint8_t select)
         : data_(data), clock_(clock), select_(select) {}
+    // Provide eight writable row bytes for every device after the first.
+    template <size_t ExtraDevices>
+    Max7219Matrix(uint8_t data, uint8_t clock, uint8_t select,
+                  uint8_t (&extraRows)[ExtraDevices][8])
+        : data_(data), clock_(clock), select_(select), deviceCount_(ExtraDevices + 1),
+          extraRows_(extraRows) {
+        static_assert(ExtraDevices < 255, "Too many chained MAX7219 devices");
+    }
     bool begin(uint8_t intensity = 4);
-    bool brightness(uint8_t intensity);
-    void sleep(bool enabled);
-    void clear();
-    bool row(uint8_t index, uint8_t pattern);
-    bool column(uint8_t index, uint8_t pattern);
-    bool pixel(uint8_t row, uint8_t column, bool on = true);
+    bool brightness(uint8_t intensity, uint8_t device = 0);
+    void sleep(bool enabled, uint8_t device = 0);
+    void clear(uint8_t device = 0);
+    bool row(uint8_t index, uint8_t pattern, uint8_t device = 0);
+    bool column(uint8_t index, uint8_t pattern, uint8_t device = 0);
+    bool pixel(uint8_t row, uint8_t column, bool on = true, uint8_t device = 0);
 private:
-    uint8_t data_, clock_, select_, rows_[8] = {};
-    crisp_spi_bus bus() { return {this, transfer}; }
-    void command(int reg, int value);
+    struct Selection {
+        Max7219Matrix &matrix;
+        uint8_t device;
+    };
+    uint8_t data_, clock_, select_, deviceCount_ = 1, rows_[8] = {};
+    uint8_t (*extraRows_)[8] = nullptr;
+    uint8_t *rows(uint8_t device) { return device == 0 ? rows_ : extraRows_[device - 1]; }
+    void command(int reg, int value, uint8_t device);
     static int transfer(void *, const unsigned char *, unsigned char *, int);
 };
 

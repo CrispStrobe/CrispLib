@@ -283,15 +283,22 @@ void LCD1602::rightToLeft() { entryFlag(2, false); }
 void LCD1602::autoscroll(bool on) { entryFlag(1, on); }
 
 int Max7219Matrix::transfer(void *context, const unsigned char *bytes, unsigned char *, int size) {
-    auto &matrix = *static_cast<Max7219Matrix *>(context);
+    auto &selection = *static_cast<Selection *>(context);
+    auto &matrix = selection.matrix;
     digitalWrite(matrix.select_, LOW);
-    for (int i = 0; i < size; ++i) shiftOut(matrix.data_, matrix.clock_, MSBFIRST, bytes[i]);
+    for (uint8_t remaining = matrix.deviceCount_; remaining != 0; --remaining) {
+        const bool selected = selection.device == matrix.deviceCount_ ||
+                              selection.device == remaining - 1;
+        for (int i = 0; i < size; ++i)
+            shiftOut(matrix.data_, matrix.clock_, MSBFIRST, selected ? bytes[i] : 0);
+    }
     digitalWrite(matrix.select_, HIGH);
     return 0;
 }
 
-void Max7219Matrix::command(int reg, int value) {
-    auto transport = bus();
+void Max7219Matrix::command(int reg, int value, uint8_t device) {
+    Selection selected = {*this, device};
+    crisp_spi_bus transport = {&selected, transfer};
     crisp_max7219_write(&transport, reg, value);
 }
 
@@ -302,41 +309,47 @@ bool Max7219Matrix::begin(uint8_t intensity) {
     pinMode(select_, OUTPUT);
     pinMode(data_, OUTPUT);
     pinMode(clock_, OUTPUT);
-    auto transport = bus();
+    Selection all = {*this, deviceCount_};
+    crisp_spi_bus transport = {&all, transfer};
     if (crisp_max7219_init(&transport, intensity)) return false;
-    clear();
+    for (uint8_t device = 0; device < deviceCount_; ++device)
+        memset(rows(device), 0, 8);
     return true;
 }
 
-bool Max7219Matrix::brightness(uint8_t intensity) {
-    if (intensity > 15) return false;
-    command(10, intensity);
+bool Max7219Matrix::brightness(uint8_t intensity, uint8_t device) {
+    if (intensity > 15 || device >= deviceCount_) return false;
+    command(10, intensity, device);
     return true;
 }
 
-void Max7219Matrix::sleep(bool enabled) { command(12, !enabled); }
-
-void Max7219Matrix::clear() {
-    for (uint8_t index = 0; index < 8; ++index) row(index, 0);
+void Max7219Matrix::sleep(bool enabled, uint8_t device) {
+    if (device < deviceCount_) command(12, !enabled, device);
 }
 
-bool Max7219Matrix::row(uint8_t index, uint8_t pattern) {
-    if (index >= 8) return false;
-    rows_[index] = pattern;
-    command(index + 1, pattern);
+void Max7219Matrix::clear(uint8_t device) {
+    if (device >= deviceCount_) return;
+    for (uint8_t index = 0; index < 8; ++index) row(index, 0, device);
+}
+
+bool Max7219Matrix::row(uint8_t index, uint8_t pattern, uint8_t device) {
+    if (index >= 8 || device >= deviceCount_) return false;
+    rows(device)[index] = pattern;
+    command(index + 1, pattern, device);
     return true;
 }
 
-bool Max7219Matrix::column(uint8_t index, uint8_t pattern) {
-    if (index >= 8) return false;
-    for (uint8_t i = 0; i < 8; ++i) pixel(i, index, pattern & (128 >> i));
+bool Max7219Matrix::column(uint8_t index, uint8_t pattern, uint8_t device) {
+    if (index >= 8 || device >= deviceCount_) return false;
+    for (uint8_t i = 0; i < 8; ++i) pixel(i, index, pattern & (128 >> i), device);
     return true;
 }
 
-bool Max7219Matrix::pixel(uint8_t y, uint8_t x, bool on) {
-    if (y >= 8 || x >= 8) return false;
+bool Max7219Matrix::pixel(uint8_t y, uint8_t x, bool on, uint8_t device) {
+    if (y >= 8 || x >= 8 || device >= deviceCount_) return false;
     const uint8_t mask = 128 >> x;
-    return row(y, on ? (rows_[y] | mask) : (rows_[y] & ~mask));
+    const uint8_t previous = rows(device)[y];
+    return row(y, on ? (previous | mask) : (previous & ~mask), device);
 }
 
 void ShiftRegister595::begin() {

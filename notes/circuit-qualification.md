@@ -119,7 +119,8 @@ On 6 December 2026, Brickwright `910290648` pinned bw-circuit-ui `72173f3` and b
 ## ELEGOO LCD1602A entry-mode replay
 
 The packaged `KitLCDEntry` sketch compiled for Arduino AVR Boards 1.8.6
-on Uno R3. It used 4,454 bytes of flash and 341 bytes of static RAM.
+on Uno R3 and the ATmega328P classic Nano profile. Each image used 4,454
+bytes of flash and 341 bytes of static RAM.
 AVR8js 0.21.0 traced 36 command/data frames on RS D12, E D11 and D4–D7
 on Uno D5–D2. The trace covered decrement and increment, autoscroll on
 and off, forward CGRAM writes while the selected display direction was
@@ -130,4 +131,21 @@ remains open. [Kit wiring](../examples/circuit/elegoo-uno-kit/README.md) ·
 
 ```sh
 node tests/replay-arduino-uno-lcd-entry.mjs /path/to/avr8js /path/to/KitLCDEntry.ino.hex
+```
+
+## ELEGOO MAX7219 two-panel replay
+
+`KitMatrixChain` compiled from the installable ZIP for Arduino AVR Boards
+1.8.6 on Uno R3 and the ATmega328P classic Nano profile. Each image used
+4,032 bytes of flash and 355 bytes of static RAM. AVR8js 0.21.0 traced
+20 LOAD pulses, each with 32 rising clock edges. Initialization wrote
+the same register to both panels. Individual row, pixel, brightness and
+sleep operations shifted the farthest word first and a no-op to the
+untargeted panel. The near and far row patterns were distinct. The sketch
+reported completion on UART. A physical chain remains to be measured.
+[Kit wiring](../examples/circuit/elegoo-uno-kit/README.md) ·
+[MAX7219 serial and no-op behavior](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf#page=10)
+
+```sh
+node tests/replay-arduino-uno-max7219-chain.mjs /path/to/avr8js /path/to/KitMatrixChain.ino.hex
 ```
