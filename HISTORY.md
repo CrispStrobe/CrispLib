@@ -1,6 +1,14 @@
 # CrispLib history
 
 
+## 16 December 2026 — I²C recovery lesson
+
+The PCF8574 recovery lesson adds independent SCL and SDA switches to
+the ten native board fixtures. The Circuit Editor uses the existing
+PCF8574 firmware in all five languages. The editable Code lesson
+prints the transfer status from the named PCF8574 binding.
+[Wiring, instructions, and simulator replay](docs/i2c-bus-recovery.md)
+
 ## 15 December 2026 — combined I²C and SPI workbenches on STC89
 
 The three shared workbenches gained a selectable STC89C52RC circuit and

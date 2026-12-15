@@ -66,6 +66,7 @@ a program you can try in the simulator.
 - Run the combined workbenches on Pico or Pico 2. [5 V I²C peripherals](docs/pico-i2c.md) · [SPI and I²C peripherals](docs/pico-spi-sensors.md) · [I²C sensor snapshots](docs/i2c-sensor-snapshots.md#use-the-examples)
 - [Run the combined I²C and SPI workbenches on the 65C02](docs/w65c22-i2c-workbenches.md)
 - [Run the combined I²C and SPI workbenches on STC89](docs/stc89-i2c-workbenches.md)
+- [Practice I²C bus recovery with PCF8574 on ten boards](docs/i2c-bus-recovery.md)
 - [Try the combined shift-register, display, and TMP36 example on STC89](docs/stc89-gpio-peripherals.md#combined-digital-and-analog-workbench)
 - [Export, rebuild, and reload CrispBASIC firmware](docs/circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
