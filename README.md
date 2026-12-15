@@ -1,9 +1,19 @@
 # CrispLib
 
-CrispLib is a collection of small libraries for checksums, integer math, data
-formats, and hardware peripherals. Use the C89 modules in desktop programs
-or firmware, or use the language bindings in Pascal, Cowgol, BASIC, Logo, and
-Brickwright. Most software modules also have standalone Pascal implementations.
+CrispLib provides checksums, integer math, data formats, and peripheral
+drivers. Use the C89 modules from desktop programs or firmware, or follow
+the examples for Pascal, Cowgol, BASIC, Logo, and Brickwright.
+
+## Circuit peripheral libraries
+
+| I want to… | Boards and examples | Start here |
+| --- | --- | --- |
+| **Run a wired simulation** | Try an SSD1306 OLED, an L293D motor driver, or an I²C sensor | Open **Circuit → Examples** in Brickwright, choose a device, board, and language, then run it. [Device and wiring index](docs/circuit-api/README.md#device-reference) |
+| **Use the ELEGOO kit in Arduino IDE** | Uno R3 sketches for LCD1602, chained MAX7219 displays, keypad, DHT11, and more | [Install the Arduino library](bindings/arduino/README.md) · [Wire a kit sketch](examples/circuit/elegoo-uno-kit/README.md) |
+| **Build the kit examples in Pascal or CrispBASIC** | Uno R3 and classic Nano examples for sensors, servo, infrared, RFID, and EEPROM | [Native Uno/Nano builds](docs/uno-kit-native.md) |
+| **Run the kit from MicroPython or CircuitPython** | Raspberry Pi Pico examples for keypad, RGB LED, PIR, light, water, and sound | [Pico wiring and scripts](examples/circuit/elegoo-uno-kit/README.md#python-boards) |
+| **Build firmware for another board** | Pico, micro:bit V2, STM32, 8051, 65C02, and Z80/CP/M | [Board, peripheral, and language coverage](docs/circuit-platforms.md) · [Export CrispBASIC firmware](docs/circuit-api/README.md#export-a-crispbasic-firmware-project-from-brickwright) |
+| **Control a Technic kit** | ESP32 controller bridge, handset contacts, and Mould King 4.0 examples | [Controller routes and wiring](examples/circuit/technic/README.md) |
 
 ## Try a checksum in C
 
@@ -51,23 +61,6 @@ For compiler setup and a complete program, start with the guide for your languag
 - [Cowgol](docs/cowgol.md)
 - [CrispBASIC and CrispLogo](docs/basic-logo.md)
 - [JavaScript and Python in Brickwright](docs/brickwright.md)
-
-## Circuit peripheral libraries
-
-In [Brickwright](https://github.com/CrispStrobe/brickwright), open **Circuit →
-Examples**, search for a device such as **SSD1306** or **L293D**, choose a board
-and language, then run the example. The example opens with a wired circuit and
-a program you can try in the simulator.
-
-- [Find a peripheral, its wiring, and its API](docs/circuit-api/README.md#device-reference)
-- [Choose a board and find build instructions](docs/circuit-platforms.md)
-- [Export an editable CrispBASIC firmware project](docs/circuit-api/README.md#export-a-crispbasic-firmware-project-from-brickwright)
-
-### ELEGOO Uno R3 kit
-
-- [Install CrispLib in Arduino IDE](bindings/arduino/README.md)
-- [Find a part and wire its example](examples/circuit/elegoo-uno-kit/README.md)
-- [Build the native Uno and Nano programs](docs/uno-kit-native.md)
 
 ## Contributing
 
