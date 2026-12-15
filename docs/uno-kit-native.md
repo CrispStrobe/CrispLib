@@ -27,6 +27,7 @@ CRISPBASIC=/path/to/crispbasic tools/build-uno-kit-basic.sh \
 
 For Pascal, use the AVR backend and EM22 frontend from the same ACK revision
 used by the [native AVR sensor firmware](atmega328p-sensor-snapshots.md).
+The verified AVR backend was ACK revision `133377403cb63bae6b4adc21b988fb3e95ce3311`.
 `ACK_AVR_OBJ` points to the ACK build tree with its staging directory and
 `ACK_AVR_SOURCE` points to the matching checkout.
 
