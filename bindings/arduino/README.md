@@ -45,7 +45,7 @@ For `KitServo`, install **Servo** by Arduino (1.2.2 or newer) from **Library Man
 | 5461AS and 74HC595 | `KitSevenSegment` | `Crisp::SevenSegment4 display(segments, digitPins);`, `display.begin()`, `display.setNumber(123, 2)`, `display.refresh()` in each loop |
 | AX-1838HS infrared receiver | `KitInfrared` | `Crisp::NecReceiver receiver(2);`, `receiver.begin()`, `receiver.read(frame)` |
 | MFRC522 RFID | `KitRfid` | `Crisp::MFRC522 reader(10, 9);`, `reader.begin()`, `reader.poll(tag)` |
-| nRF24L01+ | `RadioLink` | `Crisp::RF24 radio(9, 10);`, `radio.begin(76, address)`, `radio.send(uint8_t(14))` or `radio.listen()` and `radio.readByte()` |
+| nRF24L01+ | `RadioLink` | `Crisp::RF24 radio(9, 10);`, `radio.begin(76, address)`, `radio.setAutoAck()`, then `radio.send(uint8_t(14))` or `radio.listen()` and `radio.readByte()` |
 
 See the [device wiring and API notes](../../examples/circuit/elegoo-uno-kit/README.md)
 and the [kit coverage comparison](../../docs/elegoo-uno-starter-kit.md).
@@ -58,5 +58,7 @@ For the radio, `begin()` checks register readback. A `false` result calls
 for checking power, SPI and CE/CSN wiring. Use a regulated 3.3 V radio
 supply. `readByte()` returns `-1` when no byte is available or a read fails.
 Use `receive(buffer, length)` for distinct packet (`1`), empty (`0`) and
-negative error results. A successful `send` confirms local transmission.
-The other node must match channel, address, fixed payload length and mode.
+negative error results. With `setAutoAck()` on both nodes, a successful
+`send` confirms the peer radio acknowledged the packet. Leaving ACK disabled
+reports local transmission. Match channel, address and fixed payload length
+on both nodes.

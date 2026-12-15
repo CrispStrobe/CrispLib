@@ -4,6 +4,34 @@
 
 ## December 2026 wired bw-board checks for the Uno kit
 
+### nRF24L01+ paired Uno link
+
+The [paired replay](../tools/test-uno-kit-nrf24-paired.mjs) used bw-board
+`a3de34bbff40a9eed4465d99d8c13f77811e0714`, AVR8js `0.21.1-bw.1`, two
+16 MHz ATmega328P instances and two nRF24L01+ models on channel 76. Each
+radio had a 3.3 V rail and CE/CSN/SPI on D9/D10/D11–D13. The sender
+reported MAX_RT before the receiver started, flushed its failed payload,
+then sent byte 14 with no retry once the receiver was listening. The
+receiver read one byte 14.
+
+| Firmware pair | Retries when the receiver was absent |
+| --- | --- |
+| ACK Pascal sender, CrispBASIC receiver | Five at 4 ms |
+| CrispBASIC sender, ACK Pascal receiver | Five at 4 ms |
+| ACK C sender lowered to AVR, CrispLogo receiver | Five at 4 ms |
+| Arduino RadioLink sender and receiver | Three at 750 µs |
+
+The native builds reused the verified ACK AVR staging
+`133377403cb63bae6b4adc21b988fb3e95ce3311`, CrispBASIC
+`572d0992947e64df237e06d0179c4506b76ea345`, CrispLogo
+`dec2508e6e8c3096f70c847ed3d27351fb697e4a`, and AVR-GCC 9.5.0. The Arduino
+AVR Boards 1.8.6 package compiled the extracted ZIP sketch for Uno and
+classic Nano. The Uno sender used 4,768 bytes of flash and the receiver
+used 4,818 bytes. SPI tests also checked FIFO retention on MAX_RT, retry
+counters, and suppression of a duplicate delivery. This is ideal-air
+simulation evidence. Physical retry timing and interference remain open.
+[Nordic product specification](https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/nRF24L01P_5F00_PS_5F00_v1.0.pdf)
+
 ### MAX7219 cascade fix and eight-image replay
 
 Both languages ran through the ATmega328P debug adapter and wired models

@@ -8,7 +8,7 @@ bool ready = false;
 
 void setup() {
     Serial.begin(9600);
-    ready = radio.begin(76, address) && (!receiver || radio.listen());
+    ready = radio.begin(76, address) && radio.setAutoAck() && (!receiver || radio.listen());
 }
 
 void loop() {
@@ -17,7 +17,8 @@ void loop() {
         int received = radio.readByte();
         if (received >= 0) Serial.println(received);
     } else {
-        radio.send(uint8_t(14));
+        if (radio.send(uint8_t(14))) Serial.println("Acknowledged 14");
+        else Serial.println("Send failed");
         delay(100);
     }
 }

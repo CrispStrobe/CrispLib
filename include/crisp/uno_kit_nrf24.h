@@ -14,6 +14,8 @@ int clnrf24addressbyte(int index, int value);
 /* Apply the staged address, channel (0..125), and fixed payload size (1..32).
  * After success the radio is in standby/TX and the TX buffer is zero-filled. */
 int clnrf24configure(int channel, int size);
+/* Configure optional pipe-0 ACK before entering RX. */
+int clnrf24autoack(int enabled, int retries, int delay_us);
 /* Set RX (1) or return to standby/TX (0). */
 int clnrf24listen(int enabled);
 /* One-byte convenience sends directly, independent of the staging buffer. */
@@ -29,7 +31,7 @@ int clnrf24byte(int index);
 
 /* Operations other than poll/byte return 0 on success. Negative results:
  * -1 for invalid arguments or mode, -2 for transport/readback failure,
- * -3 for TX timeout, -4 for MAX_RT. TX success confirms local radio
- * transmission. This core uses fixed-payload 1 Mbps without automatic ACK. */
+ * -3 for TX timeout, -4 for MAX_RT. TX success reports local transmission
+ * with ACK off, or a peer's radio acknowledgement with ACK on. */
 
 #endif

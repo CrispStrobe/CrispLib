@@ -240,6 +240,7 @@ public:
     RF24(const RF24 &) = delete;
     RF24 &operator=(const RF24 &) = delete;
     bool begin(uint8_t channel, const uint8_t (&address)[5], uint8_t payloadSize = 1);
+    bool setAutoAck(bool enabled = true, uint8_t retries = 3, uint16_t retryDelayUs = 750);
     bool listen(bool enabled = true);
     bool send(const uint8_t *bytes, uint8_t size);
     bool send(uint8_t byte) { return send(&byte, 1); }

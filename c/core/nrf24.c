@@ -3,6 +3,7 @@
 
 enum {
     CONFIG = 0x00, EN_AA = 0x01, EN_RXADDR = 0x02, SETUP_AW = 0x03,
+    SETUP_RETR = 0x04,
     RF_CH = 0x05, RF_SETUP = 0x06, STATUS = 0x07, RX_ADDR_P0 = 0x0a,
     TX_ADDR = 0x10, RX_PW_P0 = 0x11, FIFO_STATUS = 0x17,
     DYNPD = 0x1c, FEATURE = 0x1d,
@@ -80,6 +81,7 @@ int crisp_nrf24_init(struct crisp_nrf24 *radio, int channel,
     wait_us(radio, 40000u);
     if (write_reg(radio, CONFIG, CRC16) ||
             write_reg(radio, EN_AA, 0) ||
+            write_reg(radio, SETUP_RETR, 0) ||
             write_reg(radio, EN_RXADDR, 1) ||
             write_reg(radio, SETUP_AW, 3) ||
             write_reg(radio, RF_CH, (unsigned char)channel) ||
@@ -99,6 +101,23 @@ int crisp_nrf24_init(struct crisp_nrf24 *radio, int channel,
     return 0;
 }
 
+int crisp_nrf24_set_auto_ack(struct crisp_nrf24 *radio, int enabled, int retries, int delay_us)
+{
+    unsigned char actual;
+    unsigned char setup;
+    if (!ready(radio) || radio->listening || enabled < 0 || enabled > 1 ||
+            retries < 0 || retries > 15 || delay_us < 250 || delay_us > 4000 || delay_us % 250)
+        return -1;
+    setup = enabled ? (unsigned char)(((delay_us / 250 - 1) << 4) | retries) : 0;
+    if (write_reg(radio, SETUP_RETR, setup) || write_reg(radio, EN_AA, (unsigned char)enabled) ||
+            read_reg(radio, SETUP_RETR, &actual) || actual != setup ||
+            read_reg(radio, EN_AA, &actual) || actual != enabled) {
+        radio->payload_size = 0;
+        return -2;
+    }
+    return 0;
+}
+
 int crisp_nrf24_listen(struct crisp_nrf24 *radio, int enabled)
 {
     if (!ready(radio)) return -1;
@@ -115,16 +134,20 @@ int crisp_nrf24_listen(struct crisp_nrf24 *radio, int enabled)
 
 int crisp_nrf24_send(struct crisp_nrf24 *radio, const unsigned char *payload, int size)
 {
-    unsigned char nop = NOP, flags;
-    int i;
+    unsigned char nop = NOP, flags, retry_setup;
+    int i, polls;
     if (!ready(radio) || radio->listening || !payload || size != radio->payload_size)
         return -1;
-    if (command(radio, FLUSH_TX) || write_reg(radio, STATUS, TX_DS | MAX_RT) ||
+    if (read_reg(radio, SETUP_RETR, &retry_setup) ||
+            command(radio, FLUSH_TX) || write_reg(radio, STATUS, TX_DS | MAX_RT) ||
             write_bytes(radio, W_TX_PAYLOAD, payload, size) || select_ce(radio, 1))
         return -2;
     wait_us(radio, 15);
     if (select_ce(radio, 0)) return -2;
-    for (i = 0; i < 20; ++i) {
+    /* Each retry adds ARD and room for the packet and ACK turnaround.
+     * Count 250 us polls to avoid overflowing a 16-bit microsecond total. */
+    polls = 20 + (retry_setup & 15) * ((retry_setup >> 4) + 3);
+    for (i = 0; i < polls; ++i) {
         wait_us(radio, 250);
         if (xfer(radio, &nop, &flags, 1)) return -2;
         if (flags & MAX_RT) return command(radio, FLUSH_TX) ? -2 : -4;

@@ -82,6 +82,7 @@
     "FNCircuitNrf24Begin": "i",
     "FNCircuitNrf24AddressByte": "ii",
     "FNCircuitNrf24Configure": "ii",
+    "FNCircuitNrf24AutoAck": "iii",
     "FNCircuitNrf24Listen": "i",
     "FNCircuitNrf24Send": "i",
     "FNCircuitNrf24Write": "ii",

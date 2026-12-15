@@ -51,6 +51,11 @@ int clnrf24begin(int channel)
     return clnrf24configure(channel, 1);
 }
 
+int clnrf24autoack(int enabled, int retries, int delay_us)
+{
+    return crisp_nrf24_set_auto_ack(&radio, enabled, retries, delay_us);
+}
+
 int clnrf24listen(int enabled)
 {
     if (enabled != 0 && enabled != 1) return -1;

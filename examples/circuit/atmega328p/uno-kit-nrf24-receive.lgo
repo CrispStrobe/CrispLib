@@ -1,0 +1,24 @@
+; SPDX-License-Identifier: MIT
+; Set up channel 76 and enable ACK before going into receive mode.
+to kit.radio.receive
+  localmake "status (clcircuit 135 76 0 0 0)
+  if equalp :status 0 [make "status (clcircuit 136 1 5 4000 0)]
+  if equalp :status 0 [make "status (clcircuit 137 1 0 0 0)]
+  if :status < 0 [
+    localmake "ignored (clcircuit 141 :status 0 0 0)
+    stop
+  ]
+  localmake "ignored 0
+  repeat 32767 [
+    make "status (clcircuit 138 0 0 0 0)
+    if equalp :status 1 [
+      make "ignored (clcircuit 141 (clcircuit 139 0 0 0 0) 0 0 0)
+    ]
+    if :status < 0 [
+      make "ignored (clcircuit 141 :status 0 0 0)
+      stop
+    ]
+    make "ignored (clcircuit 140 10 0 0 0)
+  ]
+end
+kit.radio.receive

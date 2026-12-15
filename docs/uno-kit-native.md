@@ -87,6 +87,7 @@ with the Circuit-enabled compact C89 compiler and avr-gcc.
 | Keypad hold events | [C source](../examples/circuit/atmega328p/uno-kit-inputs-hold.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-inputs-hold.lgo) | `controls` |
 | Rotary encoder edge capture | [C source](../examples/circuit/atmega328p/uno-kit-encoder-capture.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-encoder-capture.lgo) | `encoder` |
 | Light and water calibration | [C source](../examples/circuit/atmega328p/uno-kit-calibration.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-calibration.lgo) | `analog` |
+| nRF24L01+ acknowledged link | [C sender](../examples/circuit/atmega328p/uno-kit-nrf24-send.c) | [Logo receiver](../examples/circuit/atmega328p/uno-kit-nrf24-receive.lgo) | `nrf24` |
 | Sound module | [C source](../examples/circuit/atmega328p/uno-kit-sound.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-sound.lgo) | ACK C `sound`, CrispLogo `analog` |
 
 The Logo `analog` profile uses `clcircuit` services 120–134. For calibration,
@@ -175,7 +176,7 @@ and [ACK Pascal declarations](../bindings/circuit/uno-kit-native.p.inc).
 | **Stepper** | `StepperBegin(rate)` starts at logical position zero. Use `StepperMoveTo(position)` and call `StepperRun` frequently while `StepperMoving` is true. Rate is 1–1000 half-steps per second. Run returns `1` for an advance or `0` while waiting. `StepperStop` holds the coils, `StepperRelease` turns them off, and `StepperPosition` reads the logical position. |
 | **Keypad and encoder** | `KeypadBegin(ms)` sets debounce and `KeypadHold(ms)` enables one hold event per press. `KeypadScan` returns `1` on a change. `KeypadState(index)` returns `0` up, `1` down, `2` pressed, `3` released or `4` held. `KeypadChar(index)` returns the kit layout character as ASCII. `EncoderBegin(edges)` accepts 1, 2 or 4 edges per detent. `EncoderPoll` returns `-1`, `0` or `1` for direction and `-2` if not set up. Read `EncoderPosition` and `EncoderButton` after polling. |
 | **DHT11 and HC-SR04** | After `Dht11Begin(pin)`, `Dht11Read` returns `0` or an error. Read `Dht11Temperature` in signed tenths of °C and `Dht11Humidity` in tenths of % RH only after success. `Hcsr04Begin(trigger, echo)` selects pins. `Hcsr04Millimeters` returns 20–4000 mm or an error. `-1` means configuration, `-2` timeout, `-3` out of range, `-4` bad DHT11 checksum. |
-| **nRF24L01+** | `Nrf24Begin(channel)` sets up one byte with the default address. For other packets, stage five address bytes with `Nrf24AddressByte(index, byte)`, then call `Nrf24Configure(channel, size)` for 1–32 bytes. `Nrf24Listen(1)` enables RX. Send one byte with `Nrf24Send`; for longer packets call `Nrf24Write(index, byte)` then `Nrf24Transmit`. `Nrf24Poll` returns `1` for a packet, `0` when the FIFO is empty or a negative error. `Nrf24Byte(index)` reads the packet until the next poll. Transmission uses fixed-size packets at 1 Mbps without automatic acknowledgement. |
+| **nRF24L01+** | `Nrf24Begin(channel)` sets up one byte with the default address. For a different address or a packet up to 32 bytes, use `Nrf24AddressByte(index, byte)` and `Nrf24Configure(channel, size)`. Set `Nrf24AutoAck(1, retries, delayUs)` on both peers before `Nrf24Listen(1)` on the receiver. Use `Nrf24Send` for one byte or stage a packet with `Nrf24Write` and `Nrf24Transmit`. `Nrf24Poll` returns 1 for a packet, 0 for an empty FIFO or a negative error. Read a received byte with `Nrf24Byte(index)` before polling again. |
 
 A successful write or setup returns `0`. A read of a field or RAM byte
 returns its value or a negative error. `KitWait(ms)` is convenient in a
@@ -207,7 +208,7 @@ loops to keep the display steady.
 | **Keypad hold** | All six native routes replay one hold per press across bounce, timer wrap and ambiguous key patterns. Pass `inputs-hold` to the GPIO replay. |
 | **Rotary encoder edge capture** | The [IRQ replay](../tests/replay-uno-kit-encoder-irq.mjs) checks edges during foreground work, switch bounce, a reset with a pending edge, and an atomic position read across a byte boundary. Pass `demo` for the six example images. |
 | **DHT11 and HC-SR04** | Both builds read scripted sensor pulses and report timeout, checksum and range failures. |
-| **nRF24L01+** | Both sender and receiver builds configure a scripted SPI radio. Separate replays check transmission and reception of fixture data. The replay checks address, length, CE and interrupt clearing. |
+| **nRF24L01+** | Paired Uno firmware gets MAX_RT after five retries with no listener, then sends byte 14 successfully after the receiver starts. [Paired replay](../tools/test-uno-kit-nrf24-paired.mjs) |
 
 ACK EM BASIC and Cowgol produced the same expected LCD viewport, matrix SPI
 frames, keypad events and encoder edges in the AVR8js replays. Static SRAM

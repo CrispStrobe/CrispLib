@@ -15,12 +15,18 @@ struct fake {
     int silence;
     int disconnected;
     unsigned long elapsed;
+    unsigned long tx_done;
+    unsigned char tx_result;
 };
 
 static int spi(void *context, const unsigned char *tx, unsigned char *rx, int n)
 {
     struct fake *f = context;
     unsigned char op = tx[0], reg = op & 31;
+    if (f->tx_done && f->elapsed >= f->tx_done) {
+        f->flags |= f->tx_result;
+        f->tx_done = 0;
+    }
     if (rx) rx[0] = f->flags;
     if (op == 0xe1) f->tx_size = 0;
     else if (op == 0xe2) f->rx_size = 0;
@@ -80,11 +86,25 @@ int main(void)
     assert(f.ce == 0 && f.tx[0] == 14 && !(f.flags & 0x20));
     f.silence = 1;
     assert(crisp_nrf24_send(&radio, &value, 1) == -3 && f.tx_size == 0);
+    assert(crisp_nrf24_set_auto_ack(&radio, 1, 16, 4000) == -1);
+    assert(crisp_nrf24_set_auto_ack(&radio, 1, 5, 751) == -1);
+    assert(f.reg[1] == 0 && f.reg[4] == 0);
+    assert(crisp_nrf24_set_auto_ack(&radio, 1, 15, 4000) == 0);
+    assert(f.reg[1] == 1 && f.reg[4] == 0xff);
+    f.tx_done = f.elapsed + 62000UL;
+    f.tx_result = 0x10;
+    assert(crisp_nrf24_send(&radio, &value, 1) == -4 && f.tx_size == 0);
+    f.tx_done = f.elapsed + 59000UL;
+    f.tx_result = 0x20;
+    assert(crisp_nrf24_send(&radio, &value, 1) == 0);
     assert(crisp_nrf24_listen(&radio, 1) == 0 && f.ce && (f.reg[0] & 1));
+    assert(crisp_nrf24_set_auto_ack(&radio, 0, 0, 250) == -1);
     assert(crisp_nrf24_receive(&radio, &value, 1) == 0);
     f.rx[0] = 7; f.rx_size = 1; f.flags |= 0x40;
     assert(crisp_nrf24_receive(&radio, &value, 1) == 1 && value == 7 && !(f.flags & 0x40));
     assert(crisp_nrf24_receive(&radio, &value, 1) == 0);
     assert(crisp_nrf24_listen(&radio, 0) == 0 && !f.ce);
+    assert(crisp_nrf24_set_auto_ack(&radio, 0, 0, 250) == 0);
+    assert(f.reg[1] == 0 && f.reg[4] == 0);
     return 0;
 }

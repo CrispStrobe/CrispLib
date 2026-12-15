@@ -59,12 +59,17 @@ def main():
                 "../examples/circuit/elegoo-uno-kit/cowgol-native.md": "Cowgol-native.md",
                 "../examples/circuit/elegoo-uno-kit/rotary-encoder.md": "Rotary-encoder.md",
                 "../examples/circuit/nrf24/README.md": "nRF24L01.md",
+                "../examples/circuit/elegoo-uno-kit/calibration-uno.json": "circuits/calibration-uno.json",
+                "../examples/circuit/elegoo-uno-kit/ds1307-uno.json": "circuits/ds1307-uno.json",
+                "../examples/circuit/elegoo-uno-kit/mfrc522-uno.json": "circuits/mfrc522-uno.json",
+                "../examples/circuit/elegoo-uno-kit/qmi8658c-uno.json": "circuits/qmi8658c-uno.json",
                 "(circuit-api/ir-nec.md)": "(IR-NEC.md)",
                 "../examples/circuit/atmega328p/": "native/",
                 "../bindings/circuit/": "native/",
                 "../tools/test-uno-kit-rgb-avr.mjs": "replay/test-uno-kit-rgb-avr.mjs",
                 "../tools/test-uno-kit-analog-avr.mjs": "replay/test-uno-kit-analog-avr.mjs",
                 "../tools/test-uno-kit-gpio-avr.mjs": "replay/test-uno-kit-gpio-avr.mjs",
+                "../tools/test-uno-kit-nrf24-paired.mjs": "replay/test-uno-kit-nrf24-paired.mjs",
                 "../tests/uno-kit-pir-native.c": "replay/uno-kit-pir-native.c",
                 "../tests/uno-kit-sound-native.c": "replay/uno-kit-sound-native.c",
                 "../tests/uno-kit-signals-native.c": "replay/uno-kit-signals-native.c",
@@ -72,6 +77,7 @@ def main():
                 "../tests/replay-uno-kit-max7219-chain.mjs": "replay/replay-uno-kit-max7219-chain.mjs",
                 "../tests/replay-uno-kit-encoder-irq.mjs": "replay/replay-uno-kit-encoder-irq.mjs",
                 "../tests/replay-uno-kit-servo.mjs": "replay/replay-uno-kit-servo.mjs",
+                "../tests/replay-uno-kit-nrf24.mjs": "replay/replay-uno-kit-nrf24.mjs",
                 "../tools/": "https://github.com/CrispStrobe/CrispLib/tree/main/tools/",
                 "../tests/": "https://github.com/CrispStrobe/CrispLib/tree/main/tests/",
                 "circuit-api/analog-kit.md": "Analog-kit.md",
@@ -86,6 +92,7 @@ def main():
                 "(../uno-kit-native.md)": "(UNO-kit-native.md)",
                 "../../examples/circuit/elegoo-uno-kit/python_analog.py": "python/python_analog.py",
                 "../../examples/circuit/elegoo-uno-kit/python_calibration.py": "python/python_calibration.py",
+                "../../examples/circuit/elegoo-uno-kit/calibration-uno.json": "circuits/calibration-uno.json",
                 "../../examples/circuit/atmega328p/": "native/",
                 "../../bindings/micropython/analog_kit.py": "python/analog_kit.py",
                 "(sound.md)": "(Sound.md)",
@@ -186,6 +193,9 @@ def main():
             }),
             "../../examples/circuit/nrf24/README.md": ("docs/nRF24L01.md", {
                 "../../../include/crisp/nrf24.h": "../src/crisp/nrf24.h",
+                "../../../bindings/arduino/examples/RadioLink/RadioLink.ino": "../examples/RadioLink/RadioLink.ino",
+                "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
+                "node tools/test-uno-kit-nrf24-paired.mjs": "node docs/replay/test-uno-kit-nrf24-paired.mjs",
                 "-I../../../include": "-I../src",
                 "../../../c/core/nrf24.c": "../src/nrf24.c",
             }),
@@ -236,10 +246,12 @@ def main():
             path = root / relative
             archive.write(path, f"CrispLib/docs/native/{path.name}")
         for relative in ("tools/test-uno-kit-rgb-avr.mjs", "tools/test-uno-kit-analog-avr.mjs",
+                         "tools/test-uno-kit-nrf24-paired.mjs",
                          "tools/test-uno-kit-gpio-avr.mjs",
                          "tests/uno-kit-pir-native.c", "tests/uno-kit-sound-native.c",
                          "tests/uno-kit-signals-native.c", "tests/replay-uno-kit-eeprom.mjs",
                          "tests/replay-uno-kit-max7219-chain.mjs",
+                         "tests/replay-uno-kit-nrf24.mjs",
                          "tests/replay-uno-kit-encoder-irq.mjs", "tests/uno-kit-encoder-irq.c",
                          "tests/replay-arduino-uno-encoder.mjs",
                          "tests/replay-arduino-uno-servo.mjs", "tests/replay-uno-kit-servo.mjs",
@@ -264,6 +276,7 @@ def main():
                          "uno-kit-encoder-capture.c", "uno-kit-encoder-capture.lgo",
                          "uno-kit-calibration.c", "uno-kit-calibration.lgo",
                          "uno-kit-sound.c", "uno-kit-sound.lgo",
+                         "uno-kit-nrf24-send.c", "uno-kit-nrf24-receive.lgo",
                          "ack-uno-kit-encoder-irq.s"):
             archive.write(root / "examples/circuit/atmega328p" / filename,
                           f"CrispLib/docs/native/{filename}")
@@ -274,6 +287,10 @@ def main():
                               f"CrispLib/docs/native/{filename}")
         archive.write(root / "examples/circuit/atmega328p/ack-uno-kit-basic-runtime.s",
                       "CrispLib/docs/native/ack-uno-kit-basic-runtime.s")
+        for name in ("calibration", "ds1307", "mfrc522", "qmi8658c"):
+            filename = f"{name}-uno.json"
+            archive.write(root / "examples/circuit/elegoo-uno-kit" / filename,
+                          f"CrispLib/docs/circuits/{filename}")
 
         for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24",
                      "pir", "qmi8658c", "rgb_led", "seven_segment", "sound", "spi_peripherals", "uno_kit"):

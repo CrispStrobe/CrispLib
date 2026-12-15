@@ -1,5 +1,13 @@
 # CrispLib history
 
+## 15 December 2026 — nRF24L01+ acknowledgements and retries
+
+C, Arduino, ACK Pascal and CrispBASIC can enable automatic acknowledgement
+and set the retry count and delay. The paired bw-board replay exercised an
+absent receiver, then received byte 14 after the second Uno came online.
+The native replays include an ACK C sender and a CrispLogo receiver.
+[Radio guide](examples/circuit/nrf24/README.md)
+
 ## 15 December 2026 — wired light and water calibration
 
 The Uno calibration bench uses a wired photoresistor divider and an

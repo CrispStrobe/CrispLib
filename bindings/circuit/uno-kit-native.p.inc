@@ -82,6 +82,7 @@ function ClHcsr04Millimeters: integer; extern;
 function ClNrf24Begin(channel: integer): integer; extern;
 function ClNrf24AddressByte(index, octet: integer): integer; extern;
 function ClNrf24Configure(channel, size: integer): integer; extern;
+function ClNrf24AutoAck(enabled, retries, delayus: integer): integer; extern;
 function ClNrf24Listen(enabled: integer): integer; extern;
 function ClNrf24Send(octet: integer): integer; extern;
 function ClNrf24Write(index, octet: integer): integer; extern;

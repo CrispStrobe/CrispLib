@@ -42,7 +42,8 @@ let frame = [], payload = [], fifo = [], radioCount = 0, output = '';
 
 function checkRadioConfig(receive) {
     assert.equal(registers[0], receive ? 0x0f : 0x0e, 'powered-up CRC16 and RX/TX mode');
-    assert.equal(registers[1], 0, 'auto ACK disabled');
+    assert.equal(registers[1], 1, 'auto ACK enabled on pipe 0');
+    assert.equal(registers[4], 0xf5, 'five retries spaced by 4 ms');
     assert.equal(registers[2], 1, 'pipe 0 enabled');
     assert.equal(registers[3], 3, 'five-byte address width');
     assert.equal(registers[5], 76, 'radio channel');

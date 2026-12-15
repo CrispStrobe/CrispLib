@@ -19,10 +19,15 @@ struct crisp_nrf24 {
  * Returns 0 on success, -1 for invalid arguments or -2 for bus/GPIO failure or failed radio readback. */
 int crisp_nrf24_init(struct crisp_nrf24 *, int channel,
                      const unsigned char address[5], int payload_size);
+/* Configure pipe 0 before listening or sending. Both peers must enable ACK.
+ * Retries are 0..15 and delay_us is 250..4000 in steps of 250. A failed
+ * write or readback requires reinitializing the radio. */
+int crisp_nrf24_set_auto_ack(struct crisp_nrf24 *, int enabled, int retries, int delay_us);
 int crisp_nrf24_listen(struct crisp_nrf24 *, int enabled);
 
 /* Returns 0 once TX_DS is set, -3 on timeout, or -4 on MAX_RT.
- * TX_DS with auto-ACK disabled confirms transmission only. */
+ * With auto-ACK enabled, success confirms the peer radio acknowledged the
+ * packet. With auto-ACK disabled, success confirms local transmission. */
 int crisp_nrf24_send(struct crisp_nrf24 *, const unsigned char *payload, int size);
 
 /* Returns 1 when a payload was read, 0 for an empty RX FIFO, or an error. */

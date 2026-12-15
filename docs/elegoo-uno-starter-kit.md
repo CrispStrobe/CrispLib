@@ -70,8 +70,10 @@ installed groups represent distinct follow-up hardware or services:
   touch, plus SSD1306Ascii, U8g2 and U8glib. SSD1306 and SH1106 already have
   CrispLib drivers with more limited drawing APIs.
 - Temperature and radio: DallasTemperature/OneWire (DS18B20), RF24
-  (nRF24L01+), and TEA5767 FM. nRF24L01+ has a CrispLib driver and Arduino, Pascal and CrispBASIC bindings. Its fixed-width single-pipe mode is smaller than the installed
-  RF24 API's auto-ACK, retries, dynamic payloads, and multiple receive pipes.
+  (nRF24L01+), and TEA5767 FM. The CrispLib nRF24L01+ driver supports fixed-width
+  packets on pipe 0, optional auto-ACK and configurable retries. Arduino,
+  ACK Pascal and CrispBASIC expose those settings. Dynamic payloads and
+  multiple application receive pipes remain open.
 - Audio and location: DFPlayer Mini, TinyGPSPlus, arduino-audio-tools,
   arduino-espeak-ng. The POSIX filesystem library is a software interface.
 - Adafruit IO contributes network transport, feed save/read, subscriptions,

@@ -581,6 +581,11 @@ bool RF24::begin(uint8_t channel, const uint8_t (&address)[5], uint8_t payloadSi
     return crisp_nrf24_init(&radio_, channel, address, payloadSize) == 0;
 }
 
+bool RF24::setAutoAck(bool enabled, uint8_t retries, uint16_t retryDelayUs) {
+    if (retryDelayUs > 4000) return false;
+    return crisp_nrf24_set_auto_ack(&radio_, enabled, retries, retryDelayUs) == 0;
+}
+
 bool RF24::listen(bool enabled) { return crisp_nrf24_listen(&radio_, enabled) == 0; }
 
 bool RF24::send(const uint8_t *bytes, uint8_t size) { return crisp_nrf24_send(&radio_, bytes, size) == 0; }
