@@ -2,13 +2,36 @@
 #ifdef CRISP_MICROBIT_NATIVE_LESSON
 #include "sensor-console.h"
 
-void clreport(int status)
+static void lesson_line(const char *line)
 {
-    const char *line = status ? "BUS ERROR\n" : "BUS OK\n";
     while (*line) sensor_console_byte((unsigned char)*line++);
 }
 
+void clreport(int status)
+{
+#ifdef CRISP_MICROBIT_BASIC_GPIO
+    lesson_line(status ? "GPIO ERROR\n" : "GPIO OK\n");
+#else
+    lesson_line(status ? "BUS ERROR\n" : "BUS OK\n");
+#endif
+}
+
 void clbreport(const int *status) { clreport(*status); }
+
+#ifdef CRISP_MICROBIT_BASIC_GPIO
+void clstep(int phase)
+{
+    switch (phase) {
+    case 1: lesson_line("PRESS\n"); break;
+    case 2: lesson_line("RELEASE\n"); break;
+    case 6: lesson_line("PRESSED\n"); break;
+    case 7: lesson_line("RELEASED\n"); break;
+    default: clreport(1);
+    }
+}
+
+void clbstep(const int *phase) { clstep(*phase); }
+#endif
 
 void _asnpca(char *array, int width, const char *literal, int length)
 {
@@ -20,13 +43,13 @@ void _asnpca(char *array, int width, const char *literal, int length)
 void microbit_startup(void)
 {
     int status;
-#ifdef CRISP_MICROBIT_SERVO
+#if defined(CRISP_MICROBIT_SERVO) || defined(CRISP_MICROBIT_BASIC_GPIO)
     extern int crisp_microbit_gpio_init(void);
 #else
     extern int crisp_microbit_i2c_init(void);
 #endif
     sensor_console_init();
-#ifdef CRISP_MICROBIT_SERVO
+#if defined(CRISP_MICROBIT_SERVO) || defined(CRISP_MICROBIT_BASIC_GPIO)
     status = crisp_microbit_gpio_init();
 #else
     status = crisp_microbit_i2c_init();

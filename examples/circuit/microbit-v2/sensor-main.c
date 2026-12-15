@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "sensor-console.h"
 
-#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS) || defined(CRISP_MICROBIT_SERVO)
+#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS) || defined(CRISP_MICROBIT_SERVO) || defined(CRISP_MICROBIT_BASIC_GPIO)
 extern int crisp_microbit_gpio_init(void);
 #else
 extern int crisp_microbit_i2c_init(void);
@@ -35,11 +35,11 @@ int main(void)
 {
     int status;
     sensor_console_init();
-#if defined(CRISP_MICROBIT_I2C_PERIPHERALS) || defined(CRISP_MICROBIT_OLED)
-    /* Capture and restore must bracket writes, including Logo's PRINT. */
+#if defined(CRISP_MICROBIT_I2C_PERIPHERALS) || defined(CRISP_MICROBIT_OLED) || defined(CRISP_MICROBIT_BASIC_GPIO)
+    /* Forward text and button prompts before the next circuit operation. */
     setvbuf(stdout, NULL, _IONBF, 0);
 #endif
-#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS) || defined(CRISP_MICROBIT_SERVO)
+#if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS) || defined(CRISP_MICROBIT_SERVO) || defined(CRISP_MICROBIT_BASIC_GPIO)
     if (crisp_microbit_gpio_init())
 #else
     if (crisp_microbit_i2c_init())

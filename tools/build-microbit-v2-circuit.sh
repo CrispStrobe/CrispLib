@@ -11,6 +11,10 @@ sources=$example
 runtime_define=
 case "$scenario" in
     gpio-motor) ;;
+    gpio-input|gpio-output|gpio|pwm|pwm-stop)
+        programs=$scenario
+        runtime_define="-DCRISP_MICROBIT_NATIVE_LESSON -DCRISP_MICROBIT_BASIC_GPIO"
+        ;;
     gpio-peripherals|74hc595|74hc165|seven-segment|tmp36)
         programs=$scenario
         runtime_define=-DCRISP_MICROBIT_GPIO_PERIPHERALS
@@ -78,7 +82,7 @@ case "$scenario" in
         esac
         ;;
     *)
-        echo "Usage: $0 OUTPUT [gpio-motor|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|keypad|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36]" >&2
+        echo "Usage: $0 OUTPUT [gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|keypad|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36]" >&2
         exit 2
         ;;
 esac
@@ -101,7 +105,7 @@ link_image() {
             set -- "$port/spi-sensor-circuit.c" "$core/spi_peripherals.c" "$core/circuit_devices.c" "$@"
         elif [ "$scenario" = bmp280 ]; then
             set -- "$port/bmp280-circuit.c" "$core/circuit_devices.c" $runtime_define "$@"
-        elif [ "$scenario" = servo ]; then
+        elif [ "$scenario" = servo ] || [ "$runtime_define" = "-DCRISP_MICROBIT_NATIVE_LESSON -DCRISP_MICROBIT_BASIC_GPIO" ]; then
             set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" $runtime_define "$@"
         elif [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
             set -- "$port/oled-circuit.c" "$core/circuit_devices.c" "$core/ssd1306_canvas.c" \
@@ -138,7 +142,7 @@ fi
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC compiler}"
     case "$scenario" in
-        keypad|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
+        gpio-input|gpio-output|gpio|pwm|pwm-stop|keypad|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
         *) echo "CrispBASIC export is unavailable for $scenario" >&2; exit 2 ;;
     esac
     "$CRISPBASIC" compile "$CRISPBASIC_PROGRAM" --target native --numeric-profile portable-integer \
@@ -189,6 +193,7 @@ if [ -n "${ACK:-}" ]; then
     ack_root=${ACKDIR:-$ack_bin/..}
     export ACKDIR="$ack_root"
     work=$(mktemp -d "$out/ack-build.XXXXXXXX")
+    trap 'rm -rf "$work"' EXIT
     cd "$work"
 
     sed -e '/^#/d' -e '/^name cv/,$d' -e 's/0x10000100/0/g' \
@@ -202,7 +207,7 @@ if [ -n "${ACK:-}" ]; then
     if [ "$scenario" != gpio-motor ]; then
         stm=$lib/examples/circuit/stm32f030
         init=crisp_microbit_i2c_init
-        case "$scenario" in keypad|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|servo) init=crisp_microbit_gpio_init ;; esac
+        case "$scenario" in gpio-input|gpio-output|gpio|pwm|pwm-stop|keypad|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|servo) init=crisp_microbit_gpio_init ;; esac
         sed -e 's/0x0800200/0x0000800/g' \
             -e "s/crisp_stm32f030_circuit_init/$init/g" "$stm/ack-service.s" > ack-provider.s
         sed "s/crisp_stm32f030_circuit_init/$init/g" "$stm/service.c" > sensor-service.c
@@ -217,7 +222,7 @@ if [ -n "${ACK:-}" ]; then
             set -- "$port/spi-sensor-circuit.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
         elif [ "$scenario" = bmp280 ]; then
             set -- "$port/bmp280-circuit.c" "$core/circuit_devices.c" $runtime_define
-        elif [ "$scenario" = servo ]; then
+        elif [ "$scenario" = servo ] || [ "$runtime_define" = "-DCRISP_MICROBIT_NATIVE_LESSON -DCRISP_MICROBIT_BASIC_GPIO" ]; then
             set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" $runtime_define
         elif [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
             set -- "$port/oled-circuit.c" "$core/circuit_devices.c" "$core/ssd1306_canvas.c" -DCRISP_ACK_SERVICE

@@ -7,7 +7,7 @@
 #include <crisp/circuit_gadgets.h>
 #include "timer1.h"
 #endif
-#ifdef CRISP_MICROBIT_SERVO
+#if defined(CRISP_MICROBIT_SERVO) || defined(CRISP_MICROBIT_BASIC_GPIO)
 #include "timer1.h"
 #endif
 #ifdef CRISP_MICROBIT_GPIO_PERIPHERALS
@@ -183,14 +183,14 @@ int crisp_microbit_gpio_init(void)
 }
 #endif
 
-#ifdef CRISP_MICROBIT_SERVO
+#if defined(CRISP_MICROBIT_SERVO) || defined(CRISP_MICROBIT_BASIC_GPIO)
 int crisp_microbit_gpio_init(void)
 {
     microbit_timer_start();
     return 0;
 }
 
-static int servo_wait(uint32_t start, uint32_t duration)
+static int wait_from(uint32_t start, uint32_t duration)
 {
     unsigned polls = 8192u;
     uint32_t previous = start;
@@ -206,6 +206,7 @@ static int servo_wait(uint32_t start, uint32_t duration)
     }
 }
 
+#ifdef CRISP_MICROBIT_SERVO
 static int servo_pulses(int number, int width, int frames)
 {
     struct pin pin = edge_pin(number);
@@ -218,15 +219,47 @@ static int servo_pulses(int number, int width, int frames)
     start = microbit_micros(0);
     while (frames--) {
         write_pin(pin, 1);
-        status = servo_wait(start, (uint32_t)width * 1000u);
+        status = wait_from(start, (uint32_t)width * 1000u);
         write_pin(pin, 0);
         if (status) return status;
-        status = servo_wait(start, 20000u);
+        status = wait_from(start, 20000u);
         if (status) return status;
         start += 20000u;
     }
     return 0;
 }
+#endif
+
+#ifdef CRISP_MICROBIT_BASIC_GPIO
+static int led_pulses(int number, int duty, int period, int cycles)
+{
+    struct pin pin = edge_pin(number);
+    int high = crisp_gpio_pwm_on_ms(period, duty);
+    uint32_t start, frame;
+    int status;
+    if (high < 0 || cycles < 1 || cycles > 32767 / period || !is_output(pin))
+        return -1;
+
+    start = microbit_micros(0);
+    frame = (uint32_t)period * 1000u;
+    if (high == 0 || high == period) {
+        write_pin(pin, high != 0);
+        status = wait_from(start, frame * (uint32_t)cycles);
+        write_pin(pin, 0);
+        return status;
+    }
+    while (cycles-- > 0) {
+        write_pin(pin, 1);
+        status = wait_from(start, (uint32_t)high * 1000u);
+        write_pin(pin, 0);
+        if (status) return status;
+        status = wait_from(start, frame);
+        if (status) return status;
+        start += frame;
+    }
+    return 0;
+}
+#endif
 #endif
 
 int clcircuit(int service, int a, int b, int c, int d)
@@ -282,6 +315,10 @@ int clcircuit(int service, int a, int b, int c, int d)
 #ifdef CRISP_MICROBIT_SERVO
     case CL_CIRCUIT_SERVO:
         return d ? -1 : servo_pulses(a, b, c);
+#endif
+#ifdef CRISP_MICROBIT_BASIC_GPIO
+    case CL_CIRCUIT_PWM:
+        return led_pulses(a, b, c, d);
 #endif
     case CL_CIRCUIT_MOTOR:
         return motor(a, b, c, d);

@@ -476,6 +476,8 @@ device combinations before advertising their native support.
 - [x] Add individual 74HC595, 74HC165, seven-segment digit, and TMP36 cards for STC89, Z80/CP/M, and W65C22. Verify 55 new firmware images, rerun the five existing STC89 TMP36 images, check all 60 routes with 210 wired cases, and rebuild 12 edited CrispBASIC ZIPs. [Retro GPIO devices](docs/retro-gpio-device-cards.md)
 - [x] Add standalone button input, digital LED, debounce, LED PWM, and PWM stop cards for Pico and Pico 2. Verify 50 firmware routes, 150 wired simulator cases, and ten edited CrispBASIC ZIPs. Check actual LED current, PWM period and duty, and the low output after the final pulse. [Pico basic GPIO cards](docs/pico-basic-gpio-cards.md)
 - [x] Add standalone button input, digital LED, debounce, LED PWM, and PWM stop cards for STM32F030 and STM32G030. Verify 50 firmware routes, 150 wired simulator cases, and ten edited CrispBASIC ZIPs, including current drawn by the LED, PWM timing, and a low output after the final pulse. [STM32 basic GPIO cards](docs/stm32-basic-gpio-cards.md)
+- [x] Add standalone button, LED, debounce, LED PWM, and PWM stop cards for Uno R3 and classic Nano. Verified 50 picker routes, 150 wired runs, and ten edited CrispBASIC projects. [Uno and Nano basic GPIO cards](docs/avr-basic-gpio-cards.md)
+- [x] Add the same five cards for micro:bit V2 with the nRF52833 provider. Qualify 25 firmware routes, 75 wired simulator cases, and five edited CrispBASIC projects. Preserve the existing continuous button and LED lesson as its own card. [Micro:bit V2 basic GPIO cards](docs/microbit-basic-gpio-cards.md)
 - [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
 
 ### Firmware adapters and physical qualification

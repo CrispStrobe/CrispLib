@@ -16,6 +16,8 @@ foreground delays from the 32.768 kHz clock.
 
 [Micro:bit V2 schematic and pin allocation](https://tech.microbit.org/hardware/schematic/) · [Nordic GPIO registers](https://docs.nordicsemi.com/r/bundle/ps_nrf52833/page/gpio.html?section=topic) · [Nordic RTC registers](https://docs.nordicsemi.com/r/bundle/ps_nrf52833/page/rtc.html?section=topic)
 
+[Standalone button, LED, and PWM cards](microbit-basic-gpio-cards.md)
+
 ## Wired fixtures
 
 - **Button and LED** — Connect the button between P0 and ground. The
@@ -68,7 +70,7 @@ node examples/circuit/microbit-v2/replay.mjs \
   /path/to/bw-board /path/to/labwired_wasm.js /tmp/microbit-circuit/crispbasic
 ```
 
-In **Circuit → Examples**, choose **CrispLib button and GPIO** or
+In **Circuit → Examples**, choose **CrispLib Continuous button and LED** or
 **CrispLib L293D motor**. Select **micro:bit** and a language, then
 switch to **Sim mode**. All ten cards opened their schematics and passed
 the button, LED, or motor checks in local Chromium with LabWired `2edfa4d6`,

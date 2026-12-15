@@ -1,0 +1,9 @@
+10 REM SPDX-License-Identifier: MIT
+20 REM Compare 25% and 75% duty on the P16 LED.
+30 IF FNCircuitGpioOutput(16) <> 0 THEN GOTO 900
+40 IF FNCircuitLedPulse(16, 25, 80, 2) <> 0 THEN GOTO 900
+50 IF FNCircuitLedPulse(16, 75, 80, 2) <> 0 THEN GOTO 900
+60 PRINT "GPIO OK"
+70 END
+900 PRINT "GPIO ERROR"
+910 END

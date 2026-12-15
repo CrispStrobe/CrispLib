@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Compare 25% and 75% duty on the P16 LED.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+sub Check(actual: int16, expected: int16) is
+    if actual != expected then
+        bw_print_text("GPIO ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClGpioOutput(16), 0);
+Check(ClLedPulse(16, 25, 80, 2), 0);
+Check(ClLedPulse(16, 75, 80, 2), 0);
+bw_print_text("GPIO OK");
