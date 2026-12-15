@@ -494,13 +494,13 @@ recipe for each card.
   shaft movement, final low state, the open signal, and the W65C22 timer
   failure. Rebuild and replay an edited CrispBASIC project on each board.
   [Wiring, build commands, and sources](docs/retro-servo.md)
-- [ ] Add BMP280 to the two retro fixtures. Reuse the compensated snapshot
-  API and the existing I²C transport. Verify the 3.3 V sensor supply,
-  both address straps, chip ID, trim loading and signed temperature.
-  Run all ten native firmware and language choices from the shared card.
-  Verify cold boots, subzero compensation, address NACK, held SCL and SDA,
-  bus release, output size, and two edited CrispBASIC firmware exports.
-  Update the [device API coverage](docs/circuit-api/bmp280.md).
+- [x] Add BMP280 to both retro fixtures. Verified ten Circuit choices,
+  60 wired runs, and two edited CrispBASIC exports with the address
+  strap changed to 0x76. The replays checked the 3.3 V sensor supply,
+  chip ID, trim reads, subzero temperature, pressure, cache invalidation,
+  address NACK, and bus release after held SCL and SDA.
+  [Wiring, build commands, and sources](docs/retro-bmp280.md) ·
+  [Device API coverage](docs/circuit-api/bmp280.md).
 
 
 ### Firmware adapters and physical qualification

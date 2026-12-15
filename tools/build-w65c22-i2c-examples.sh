@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -15,7 +15,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 else
     case "${2:-}" in
-        lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
+        lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
         *) echo "CrispBASIC source builds require a standalone W65C22 profile." >&2; exit 2 ;;
     esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
@@ -34,6 +34,8 @@ work=$(mktemp -d "$out/w65c22-i2c-build.XXXXXXXX")
 cd "$work"
 trap 'rm -rf "$work"' EXIT
 display_define=
+compact_devices=
+lesson_source=$examples
 display_binding=
 lcd_text_only=
 standalone_names=
@@ -50,6 +52,11 @@ case "$program" in
         compact_devices=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
         set -- "$port/oled-circuit.c" "$core/circuit_devices.c" "$core/i2c_gpio.c" \
             "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c"
+        ;;
+    bmp280)
+        lesson_source=$lib/examples/circuit/retro-bmp280
+        standalone_names='bmp280(begin|sample|temperaturecode|pressure)'
+        set -- -DCRISP_BMP280_ONLY -DCRISP_BMP280_FIXED32 "$port/bmp280-circuit.c" "$core/circuit_devices.c"
         ;;
     pcf8574|hd44780|ds3231|mcp4725|at24c02)
         set -- "$port/i2c-circuit.c" "$core/i2c_peripherals.c" "$core/pcf8574.c" "$core/hd44780.c"
@@ -136,17 +143,21 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
             tcs34725|ina219|mpu6050|veml7700|sgp30) pascal_report=$examples/sensor-console.c ;;
             max7219|mcp3008|bh1750|as5600|ssd1306) pascal_report=$examples/bus-console.c ;;
         esac
-        ack_via -.bas -DCRISP_W65C22_I2C -I"$lib/bindings/ack" "$examples/$program-ack.bas" \
+        if [ "$program" = bmp280 ]; then
+            sed 's/^void via_sensor_report(/void sensorreport(/' "$examples/sensor-console.c" > sensor-report.c
+            pascal_report=$PWD/sensor-report.c
+        fi
+        ack_via -.bas -DCRISP_W65C22_I2C -I"$lib/bindings/ack" "$lesson_source/$program-ack.bas" \
             "$lib/examples/circuit/via-ack-basic-console.c" "$port/ack-basic.c" circuit_api.c circuit_basic.c \
             ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${ack_text:+"$ack_text"} "$@" -o "$out/ack-basic.rom"
-        ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" circuit_api.c \
+        ack_via -.p "$lesson_source/$program.p" "$examples/pascal-console.c" circuit_api.c \
             ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${pascal_array:+"$pascal_array"} ${pascal_report:+"$pascal_report"} "$@" -o "$out/pascal.rom"
         awk -v names="$standalone_names" '
             $0 ~ ("^to cl(" names ")( |$)") { keep=1 }
             keep { print }
             /^end$/ && keep { print ""; keep=0 }
         ' "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
-        cat "$examples/$program.lgo" >> logo.lgo
+        cat "$lesson_source/$program.lgo" >> logo.lgo
         logo_source=$PWD/logo.lgo
     elif [ -n "$display_binding" ]; then
         ack_via -.bas "$examples/$program-ack.bas" "$lib/examples/circuit/via-ack-basic-console.c" \
@@ -158,7 +169,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
             keep { print }
             /^end$/ && keep { print ""; keep=0 }
         ' "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
-        cat "$examples/$program.lgo" >> logo.lgo
+        cat "$lesson_source/$program.lgo" >> logo.lgo
         logo_source=$PWD/logo.lgo
     else
         ack_via -.bas -DCRISP_W65C22_I2C "$examples/$program-ack.bas" \
@@ -172,7 +183,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
         logo_source=$examples/$program.lgo
     fi
     "$LOGOC" --target c89 "$logo_source" -o logo.c
-    python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$program.cow" \
+    python3 "$COWGOL_SOURCE/scripts/compile.py" "$lesson_source/$program.cow" \
         --bootstrap-cc "$cowgol_host_cc" --cc "$cowgol_host_cc" --profile embedded-console \
         --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o cowgol.c
 fi
@@ -180,7 +191,7 @@ fi
 if [ "$program" = lcd20 ]; then lcd_text_only=-DCRISP_CIRCUIT_LCD_TEXT_ONLY; fi
 if [ -n "$basic_api" ]; then
     set -- "$@" "$core/circuit_api.c" "$core/circuit_text.c"
-    "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$examples/$program.bas}" --target eater6502 \
+    "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$program.bas}" --target eater6502 \
         --allow-crisplib-circuit --crisplib-circuit-api "$basic_api" --emit-c -o crispbasic.c
 else
     "$CRISPBASIC" compile "$examples/$program.bas" --target eater6502 \

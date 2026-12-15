@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-input|gpio-output|gpio|pwm|pwm-stop|servo|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306 OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|bmp280|gpio-input|gpio-output|gpio|pwm|pwm-stop|servo|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306 OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
@@ -13,7 +13,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 else
     case "$1" in
-        gpio-input|gpio-output|gpio|pwm|pwm-stop|servo|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
+        gpio-input|gpio-output|gpio|pwm|pwm-stop|servo|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
         *) echo "CrispBASIC source builds require a standalone Z80 firmware profile." >&2; exit 2 ;;
     esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
@@ -25,7 +25,7 @@ core=$lib/c/core
 scenario=$1
 gpio_fixture=no
 case "$scenario" in gpio-peripherals|74hc595|74hc165|seven-segment|tmp36) gpio_fixture=yes ;; esac
-case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|gpio-input|gpio-output|gpio|pwm|pwm-stop|servo|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
+case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|bmp280|gpio-input|gpio-output|gpio|pwm|pwm-stop|servo|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
 mkdir -p "$2"
 cd "$2"
 out=$(pwd)
@@ -114,6 +114,16 @@ elif [ "$scenario" = lcd20 ] || [ "$scenario" = oled-text ] || [ "$scenario" = s
     if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
         sed -e '/include "brickwright.coh";/d' -e 's/bw_print_text(\(.*\));/print(\1); print_nl();/' \
             "$sources/$scenario.cow" > display.cow
+    fi
+elif [ "$scenario" = bmp280 ]; then
+    sources=$lib/examples/circuit/retro-bmp280
+    names='bmp280(begin|sample|temperaturecode|pressure)[(]'
+    count=4
+    logo_source=$sources/$scenario.lgo
+    report=$examples/sensor-report.c
+    if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+        sed -e '/include "brickwright.coh";/d' -e 's/bw_print_text(\(.*\));/print(\1); print_nl();/' \
+            "$sources/$scenario.cow" > bmp280.cow
     fi
 elif [ "$scenario" = servo ]; then
     sources=$lib/examples/circuit/retro-servo
@@ -212,6 +222,10 @@ cpm_circuit() {
                 "$port/oled-circuit.c" "$port/i2c-i80.s" "$core/i2c_gpio.c" "$core/circuit_devices.c" \
                 "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c" "$work/circuit_api.c" "$core/circuit_text.c"
             ;;
+        bmp280)
+            set -- -DCRISP_BMP280_ONLY -DCRISP_BMP280_FIXED32 "$@" "$port/bmp280-circuit.c" \
+                "$port/i2c-i80.s" "$core/circuit_devices.c" "$work/circuit_api.c"
+            ;;
         servo)
             set -- -DCRISP_Z80_SERVO "$@" "$port/basic-gpio-circuit.c" "$core/gpio.c" "$work/circuit_api.c" "$port/servo-i80.s"
             ;;
@@ -271,7 +285,7 @@ fi
 
 cowgol_program=$sources/$scenario.cow
 if [ -n "$display_binding" ]; then cowgol_program=$work/display.cow; fi
-if [ "$scenario" = servo ]; then cowgol_program=$work/servo.cow; fi
+if [ "$scenario" = servo ] || [ "$scenario" = bmp280 ]; then cowgol_program=$work/$scenario.cow; fi
 mkdir provider
 cd provider
 cpm_circuit -c

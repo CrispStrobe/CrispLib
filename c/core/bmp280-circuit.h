@@ -3,8 +3,10 @@
 #include <crisp/circuit.h>
 #include <crisp/circuit_devices.h>
 
+#ifndef CRISP_BMP280_EXTERNAL_BUS
 static struct crisp_i2c_bus bus;
 static struct crisp_i2c_byte_bus bytes;
+#endif
 static struct crisp_bmp280_sample sample;
 static int sample_valid;
 

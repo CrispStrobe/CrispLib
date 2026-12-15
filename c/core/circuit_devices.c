@@ -36,7 +36,7 @@ static int write_bytes(const struct crisp_i2c_bus *bus, int address,
 
 #endif
 
-#if !defined(CRISP_I2C_AS5600_ONLY) && !defined(CRISP_I2C_OLED_PAGE_ONLY)
+#if !defined(CRISP_BMP280_ONLY) && !defined(CRISP_I2C_AS5600_ONLY) && !defined(CRISP_I2C_OLED_PAGE_ONLY)
 int crisp_bh1750_start(const struct crisp_i2c_bus *bus, int address)
 {
     static const unsigned char mode = 0x10;
@@ -66,7 +66,7 @@ int crisp_bh1750_lux(const struct crisp_i2c_bus *bus, int address, unsigned *lux
 
 #endif
 
-#if !defined(CRISP_I2C_BH1750_ONLY) && !defined(CRISP_I2C_OLED_PAGE_ONLY)
+#if !defined(CRISP_BMP280_ONLY) && !defined(CRISP_I2C_BH1750_ONLY) && !defined(CRISP_I2C_OLED_PAGE_ONLY)
 int crisp_as5600_read(const struct crisp_i2c_bus *bus, int selector)
 {
     static const unsigned char regs[] = {0x0c, 0x0e, 0x0b, 0x1a, 0x1b};
@@ -83,7 +83,7 @@ int crisp_as5600_read(const struct crisp_i2c_bus *bus, int selector)
 
 #endif
 
-#if !defined(CRISP_I2C_BH1750_ONLY) && !defined(CRISP_I2C_AS5600_ONLY)
+#if !defined(CRISP_BMP280_ONLY) && !defined(CRISP_I2C_BH1750_ONLY) && !defined(CRISP_I2C_AS5600_ONLY)
 #include "oled-init.h"
 static int oled_command(const struct crisp_i2c_bus *bus, int address, int command)
 {

@@ -4262,6 +4262,55 @@
       ],
       "evidence": "../w65c22-basic-gpio-cards.md",
       "scope": "Standalone LED PWM and PWM stop. Timer 1 supplies the millisecond delays."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "bmp280"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../retro-bmp280.md",
+      "scope": "A level shifter connects the W65C22 to the 3.3 V sensor. Checks subzero temperature, pressure, chip ID, address NACK, cache invalidation, and held clock and data."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "bmp280"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../retro-bmp280.md",
+      "scope": "A level shifter connects the W65C22 to the 3.3 V sensor. Checks subzero temperature, pressure, chip ID, address NACK, cache invalidation, and held clock and data."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M"
+      ],
+      "devices": [
+        "bmp280"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../retro-bmp280.md",
+      "scope": "The latch sinks the 3.3 V bus and the input buffer reads it. Checks subzero temperature, pressure, chip ID, address NACK, cache invalidation, and held clock and data."
     }
   ]
 }
