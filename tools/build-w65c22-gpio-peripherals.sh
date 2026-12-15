@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
     exit 2
 fi
 : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
@@ -16,7 +16,7 @@ core=$lib/c/core
 scenario=$2
 case "$scenario" in
     gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led) names='gpio(input|output|read|write)|buttondebounce|ledpulse|delayms'; count=7 ;;
-    gpio-peripherals|74hc595|74hc165|seven-segment|tmp36) names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'; count=7 ;;
+    gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36) names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'; count=7 ;;
     servo) source=$examples/retro-servo; names=servopulse; count=1 ;;
     keypad) names='keypad4scan|delayms'; count=2 ;;
     *) echo "Unknown W65C22 peripheral fixture: $scenario" >&2; exit 2 ;;
@@ -55,7 +55,7 @@ case "$scenario" in
     servo)
         set -- "$@" -DCRISP_W65C22_SERVO
         ;;
-    gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad)
+    gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad)
         set -- "$@" -DCRISP_W65C22_GADGETS "$core/spi_peripherals.c"
         ;;
 esac

@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY [pico|pico2]" >&2
+    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY [pico|pico2]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the compact CrispBASIC CLI}"
@@ -19,7 +19,7 @@ case "$board" in pico|pico2) ;; *) echo "Unsupported Pico SDK board: $board" >&2
 scenario=$1
 oled=OFF
 case "$scenario" in
-    l293d|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|servo|max7219|mcp3008) gpio_only=ON; lcd20=OFF ;;
+    l293d|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|servo|max7219|mcp3008) gpio_only=ON; lcd20=OFF ;;
     bmp280|peripherals|spi-sensors|sensor-snapshots|pcf8574|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|bh1750|as5600|ssd1306) gpio_only=OFF; lcd20=OFF ;;
     lcd20|hd44780) gpio_only=OFF; lcd20=ON ;;
     oled-text|sh1106-text) gpio_only=OFF; lcd20=OFF; oled=ON ;;
@@ -47,7 +47,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
     logo_source=$lesson_source/$scenario.lgo
     case "$scenario" in
-        gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306)
+        gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306)
             cat "$lib/bindings/circuit/peripherals.lgo" "$logo_source" > "$work/logo.lgo"
             logo_source=$work/logo.lgo
             ;;
@@ -123,7 +123,7 @@ case "$scenario" in
         set -- -DCRISP_ACK_GPIO_MOTOR "$@"
         pascal_runtime=$examples/ack-lesson-pascal.c
         ;;
-    gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad)
+    gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad)
         set -- "$@" "$core/circuit_api.c"
         ack_binding=$lib/bindings/ack/circuit_basic.c
         ;;

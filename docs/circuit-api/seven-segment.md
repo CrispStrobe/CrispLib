@@ -26,6 +26,9 @@ Wire the shift register as in the 74HC595 example. Connect QA through QG to segm
 | Native simulator | Eater 65C02 with W65C22 | CrispBASIC, CrispLogo, Cowgol | The common-cathode digit shows hexadecimal A, clears, then restores A. [Replay and setup](../retro-gpio-device-cards.md) |
 | Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | The common-cathode digit shows hexadecimal A, clears, then restores A. [Replay and setup](../retro-gpio-device-cards.md) |
 | Native simulator | STC89C52RC | All five | Shared shift and ADC clock. Checks display latch, shift input, live TMP36 output, wrong input strap and grounded ADC DOUT. [Replay and setup](../stc89-gpio-peripherals.md#combined-digital-and-analog-workbench) |
+| Native simulator | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350), micro:bit V2 breakout, STM32F030F4, STM32G030C6, STC89C52RC, Z80/CP/M | All five | Shared clock for the two shift registers. Checks the received bits, latched output and LED current, digit clear, and a wrong input strap. [Replay and setup](../shift-registers-workbench.md) |
+| Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol | Shared clock for the two shift registers. Checks the received bits, latched output and LED current, digit clear, and a wrong input strap. [Replay and setup](../shift-registers-workbench.md) |
+| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | Shared clock for the two shift registers. Checks the received bits, latched output and LED current, digit clear, and a wrong input strap. [Replay and setup](../shift-registers-workbench.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

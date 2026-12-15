@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|shift-registers|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -92,7 +92,7 @@ case "$scenario" in
         set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" \
             "$core/i2c_peripherals.c"
         ;;
-    gpio-peripherals|74hc595|74hc165|seven-segment|tmp36)
+    gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36)
         example_define=-DCRISP_GPIO_PERIPHERALS
         peripheral_names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'
         set -- "$port/gpio-circuit.c" "$core/spi_peripherals.c"

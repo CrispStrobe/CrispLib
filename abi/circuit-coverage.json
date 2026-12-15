@@ -4388,6 +4388,69 @@
       ],
       "evidence": "../stc89-gpio-peripherals.md#combined-digital-and-analog-workbench",
       "scope": "Shared shift and ADC clock. Checks display latch, shift input, live TMP36 output, wrong input strap and grounded ADC DOUT."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)",
+        "micro:bit V2 breakout",
+        "STM32F030F4",
+        "STM32G030C6",
+        "STC89C52RC",
+        "Z80/CP/M"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../shift-registers-workbench.md",
+      "scope": "Shared clock for the two shift registers. Checks the received bits, latched output and LED current, digit clear, and a wrong input strap."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../shift-registers-workbench.md",
+      "scope": "Shared clock for the two shift registers. Checks the received bits, latched output and LED current, digit clear, and a wrong input strap."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../shift-registers-workbench.md",
+      "scope": "Shared clock for the two shift registers. Checks the received bits, latched output and LED current, digit clear, and a wrong input strap."
     }
   ]
 }

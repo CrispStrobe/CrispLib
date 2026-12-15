@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+sub Failed() is
+    bw_print_text("BUS ERROR");
+    ExitWithError();
+end sub;
+
+if ClShift595Write(0, 13, 1, 165) != 0 then Failed(); end if;
+if ClDelayMs(100) != 0 then Failed(); end if;
+if ClShift165Read(2, 13, 8) != 165 then Failed(); end if;
+if ClSegment595Digit(0, 13, 1, 10) != 0 then Failed(); end if;
+if ClDelayMs(100) != 0 then Failed(); end if;
+if ClSegment595Clear(0, 13, 1) != 0 then Failed(); end if;
+bw_print_text("BUS OK");
