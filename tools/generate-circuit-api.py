@@ -117,17 +117,17 @@ def logo(fn):
 
 
 def validate():
-    readme = (ROOT / "README.md").read_text()
-    _, heading, entries = readme.partition("\n## Circuit peripheral libraries\n")
+    reference = (ROOT / "docs/circuit-api/README.md").read_text()
+    _, heading, entries = reference.partition("\n## Device reference\n")
     if not heading:
-        raise ValueError("Missing Circuit peripheral libraries section in README.md")
+        raise ValueError("Missing Device reference section in docs/circuit-api/README.md")
     section = entries.split("\n## ", 1)[0]
-    linked = re.findall(r"^\| \[[^]]+\]\(docs/circuit-api/([a-z0-9-]+)\.md\) \|", section, re.M)
+    linked = re.findall(r"\[[^]]+\]\(([a-z0-9-]+)\.md\)", section)
     if sorted(linked) != sorted(CATALOG):
         missing = sorted(CATALOG.keys() - set(linked))
         extra = sorted(set(linked) - CATALOG.keys())
         duplicates = sorted(name for name in set(linked) if linked.count(name) > 1)
-        raise ValueError(f"README Circuit API links: missing {missing}, extra {extra}, duplicates {duplicates}")
+        raise ValueError(f"Circuit device reference: missing {missing}, extra {extra}, duplicates {duplicates}")
     all_functions = [fn for device in CATALOG.values() for fn in device["functions"]]
     if len(all_functions) != len(FUNCTIONS):
         raise ValueError("Duplicate named Circuit function")

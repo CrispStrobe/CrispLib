@@ -23,7 +23,7 @@ C code can use constants such as `CL_CIRCUIT_MODE` from the
 [public Circuit header](../include/crisp/circuit.h).
 
 For application code, start with the named operations on the
-[device API pages](../README.md#circuit-peripheral-libraries). For example,
+[device API pages](circuit-api/README.md#device-reference). For example,
 Cowgol's [`ClMotorForward(motor)`](circuit-api/l293d.md#motorforwardmotor)
 takes a motor handle and calls the board provider through the shared
 library. Use the table here to read or implement a compact binding.

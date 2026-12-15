@@ -59,7 +59,7 @@ checks. [Firmware round trip, app intake, and publication](https://github.com/Cr
 
 #### Put board and language coverage on each device page
 
-**Scope.** Cover every entry under [Circuit peripheral libraries](README.md#circuit-peripheral-libraries).
+**Scope.** Cover every entry in the [Circuit device reference](docs/circuit-api/README.md#device-reference).
 Use a shared, versioned set of qualification records to populate a compact
 coverage table on each device page. Keep platform guides for wiring,
 toolchains and replay commands. Keep the public API, language examples,

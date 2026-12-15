@@ -60,3 +60,19 @@ python3 tools/test-ack.py --ack "$ACKDIR" \
 The native tests used the [ACK Linux SDK artifact](https://github.com/CrispStrobe/ack/actions/runs/47364995067/artifacts/15860094022) at commit `734ac2999c30323dda7d699130ee4fa4abbd3ff5`. Its tar archive SHA-256 is `1f3e0901753d0369ea7d49a612a2481bbcf364022eb8ea7c944433eebb9cac1a`. The CP/M emulator was built from that same revision. A second local run rebuilt ACK and its platform runtimes from that pin using Clang and reproduced all 35 results, all listed image sizes, and both link refusals. The [CI workflow](../.github/workflows/ack.yml) builds the SDK from pinned source. It selects the platform C, Pascal, Modula-2 and ACK BASIC runtime at link time.
 
 The Node replays used Brickwright commit `f0db9860741b5e24f65a94802cdb37a703de16b0` and bw-board commit `b63701e58f47b949503a0779eb8453bab3262c91`. Brickwright's EM runner manifest identifies ACK commit `d4a11b4828d5b6a0f500d9d63bfef38641b0eb4f`. Its `stage-em-int.wasm` SHA-256 is `1a8b424d065090cb4aa0d45a74516a6dcaeef0da5f069092d081601856793e6a`. These fixtures exercise the existing compiler, language startup and runner interfaces. [Pinned runner setup](../.github/actions/setup-crc-runners/action.yml).
+
+## Editable Pascal checksum on ACK EM44
+
+Build a ZIP with an editable `checksum.p` from the repository root.
+Choose the standalone Pascal provider or the linked C89 provider.
+
+```sh
+python3 tools/build-pascal-crc.py standalone.zip
+python3 tools/build-pascal-crc.py --provider c89 linked.zip
+```
+
+The example prints `10673` for `123456789`, or `14736` after changing
+the last digit to `8`. The package guides include the files and commands
+for running the native and WebAssembly versions.
+[Standalone Pascal package](../reports/2026-12-05/pascal-em44-package.md) ·
+[C89 provider package](../reports/2026-12-05/pascal-em44-c89-package.md)
