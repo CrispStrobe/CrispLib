@@ -20,6 +20,7 @@ For `KitServo`, install **Servo** by Arduino (1.2.2 or newer) from **Library Man
 | Device | Sketch | Setup and first read/write |
 | --- | --- | --- |
 | Joystick and NTC thermistor | `KitAnalog` | `Crisp::joystickAxis(analogRead(A0), 0, 512, 1023, 20)` and `Crisp::ntcTemperature(analogRead(A2))`. [Analog wiring](../../docs/circuit-api/analog-kit.md) |
+| Photoresistor and water probe | `KitCalibration` | Use `Crisp::Photoresistor light(A0)` and `Crisp::WaterLevel water(A1)`. Calibrate three reference points, then call `light.lux()` or `water.millimeters()`. [Calibration guide](../../docs/circuit-api/analog-kit.md#estimate-light-in-lux-or-water-depth-in-millimeters) |
 | RGB LED | `KitRgbLed` | `Crisp::RgbLed led;`, `led.begin()`, `led.write(64, 128, 255)`, `led.setBrightness(128)`. [RGB wiring](../../docs/circuit-api/rgb-led.md) |
 | HC-SR501 PIR | `KitPir` | Use `CrispPir.h` to poll motion start and end after warm-up. [PIR wiring and calls](../../docs/circuit-api/pir.md) |
 | SG90 servo | `KitServo` | Use `CrispServo.h` to attach the servo, write an angle or pulse width, and detach. [Servo wiring and calls](../../examples/circuit/elegoo-uno-kit/servo-sg90.md) |

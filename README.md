@@ -27,6 +27,7 @@ python3 tools/package-arduino.py CrispLib-uno.zip
 | --- | --- |
 | **KitClock** · **KitImu** | DS1307 clock over I²C. Read QMI8658C accelerometer, gyro and die temperature. |
 | **KitAnalog** | Read and calibrate a joystick and the kit thermistor. [Analog guide](docs/circuit-api/analog-kit.md) |
+| **KitCalibration** | Estimate lux from a photoresistor and millimeters from the water probe using measured reference points. [Calibration example](docs/circuit-api/analog-kit.md#estimate-light-in-lux-or-water-depth-in-millimeters) |
 | **KitRgbLed** | Mix three PWM channels and set brightness on common-cathode or common-anode LEDs. [RGB wiring](docs/circuit-api/rgb-led.md) |
 | **KitPir** · **KitServo** | Read motion events after PIR warm-up, or move an SG90 by angle or pulse width. [PIR wiring](docs/circuit-api/pir.md) · [SG90 wiring](examples/circuit/elegoo-uno-kit/servo-sg90.md) |
 | **KitOutputs** · **KitEeprom** | Sound a buzzer, pulse a relay driver or save an EEPROM byte. [Outputs and EEPROM guide](docs/circuit-api/uno-kit-io.md) |

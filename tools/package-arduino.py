@@ -45,6 +45,7 @@ def main():
                 "../examples/circuit/atmega328p/": "native/",
                 "../bindings/circuit/": "native/",
                 "../tools/test-uno-kit-rgb-avr.mjs": "replay/test-uno-kit-rgb-avr.mjs",
+                "../tools/test-uno-kit-analog-avr.mjs": "replay/test-uno-kit-analog-avr.mjs",
                 "../tests/uno-kit-pir-native.c": "replay/uno-kit-pir-native.c",
                 "../tests/replay-uno-kit-servo.mjs": "replay/replay-uno-kit-servo.mjs",
                 "../tools/": "https://github.com/CrispStrobe/CrispLib/tree/main/tools/",
@@ -59,6 +60,9 @@ def main():
                 "../../bindings/arduino/examples/": "../examples/",
                 "(../uno-kit-native.md)": "(UNO-kit-native.md)",
                 "../../examples/circuit/elegoo-uno-kit/python_analog.py": "python/python_analog.py",
+                "../../examples/circuit/elegoo-uno-kit/python_calibration.py": "python/python_calibration.py",
+                "../../examples/circuit/atmega328p/": "native/",
+                "../../bindings/micropython/analog_kit.py": "python/analog_kit.py",
             }),
             "../../docs/circuit-api/uno-kit-io.md": ("docs/Uno-kit-io.md", {
                 "../../bindings/arduino/examples/": "../examples/",
@@ -130,6 +134,7 @@ def main():
                          "examples/circuit/elegoo-uno-kit/python_imu.py",
                          "examples/circuit/elegoo-uno-kit/micropython_seven_segment.py",
                          "examples/circuit/elegoo-uno-kit/python_analog.py",
+                         "examples/circuit/elegoo-uno-kit/python_calibration.py",
                          "examples/circuit/elegoo-uno-kit/python_rgb.py",
                          "examples/circuit/elegoo-uno-kit/python_pir.py",
                          "examples/circuit/elegoo-uno-kit/python_servo.py",
@@ -142,7 +147,8 @@ def main():
 
         for relative in ("uno-kit-native.json", "uno-kit-native.p.inc"):
             archive.write(root / "bindings" / "circuit" / relative, f"CrispLib/docs/native/{relative}")
-        for relative in ("tools/test-uno-kit-rgb-avr.mjs", "tests/uno-kit-pir-native.c",
+        for relative in ("tools/test-uno-kit-rgb-avr.mjs", "tools/test-uno-kit-analog-avr.mjs",
+                         "tests/uno-kit-pir-native.c",
                          "tests/replay-arduino-uno-servo.mjs", "tests/replay-uno-kit-servo.mjs",
                          "tests/fixtures/arduino/uno-sg90-smoke/uno-sg90-smoke.ino"):
             path = root / relative
@@ -150,7 +156,8 @@ def main():
         for name in ("uno-kit", "uno-kit-clock", "uno-kit-imu", "uno-kit-infrared", "uno-kit-rfid",
                      "uno-kit-lcd", "uno-kit-stepper", "uno-kit-inputs", "uno-kit-sensing",
                      "uno-kit-nrf24-send", "uno-kit-nrf24-receive", "uno-kit-analog",
-                     "uno-kit-signals", "uno-kit-eeprom", "uno-kit-rgb", "uno-kit-pir", "uno-kit-servo"):
+                     "uno-kit-signals", "uno-kit-eeprom", "uno-kit-rgb", "uno-kit-pir", "uno-kit-servo",
+                     "uno-kit-calibration"):
             for ext in ("bas", "p"):
                 filename = f"{name}.{ext}"
                 archive.write(root / "examples" / "circuit" / "atmega328p" / filename,

@@ -56,3 +56,56 @@ int crisp_ntc3950_temperature(int raw, int high_side)
     offset = raw - (int)code[i - 1];
     return -200 + (i - 1) * 50 + (offset * 50 + span / 2) / span;
 }
+
+int crisp_analog_curve_set(struct crisp_analog_curve *curve,
+                           int adc0, int value0, int adc1, int value1,
+                           int adc2, int value2)
+{
+    if (!curve || !valid_code(adc0) || !valid_code(adc1) || !valid_code(adc2) ||
+        !((adc0 < adc1 && adc1 < adc2) || (adc0 > adc1 && adc1 > adc2)) ||
+        value0 < 0 || value2 > 32767 || value0 >= value1 || value1 >= value2)
+        return CRISP_ANALOG_INVALID;
+    curve->adc[0] = adc0;
+    curve->adc[1] = adc1;
+    curve->adc[2] = adc2;
+    curve->value[0] = value0;
+    curve->value[1] = value1;
+    curve->value[2] = value2;
+    return 0;
+}
+
+static int interpolate(unsigned int offset, unsigned int width, unsigned int rise)
+{
+    unsigned int bit, remainder = 0, quotient = 0;
+    /* Divide offset * rise without building the wide product. The quotient
+     * never exceeds rise, and the remainder before dividing is < 3 * width. */
+    for (bit = 16384u; bit; bit >>= 1) {
+        remainder = 2u * remainder + ((rise & bit) ? offset : 0u);
+        quotient = 2u * quotient + remainder / width;
+        remainder %= width;
+    }
+    return (int)(quotient + (2u * remainder >= width));
+}
+
+int crisp_analog_curve_read(const struct crisp_analog_curve *curve, int raw)
+{
+    int first, middle, last, segment, base, span;
+    if (!curve || !valid_code(raw) || curve->adc[0] == curve->adc[2])
+        return CRISP_ANALOG_INVALID;
+    first = curve->adc[0];
+    middle = curve->adc[1];
+    last = curve->adc[2];
+    if (first > last) {
+        first = 1023 - first;
+        middle = 1023 - middle;
+        last = 1023 - last;
+        raw = 1023 - raw;
+    }
+    if (raw <= first) return curve->value[0];
+    if (raw >= last) return curve->value[2];
+    segment = raw > middle;
+    base = segment ? middle : first;
+    span = (segment ? last : middle) - base;
+    return curve->value[segment] +
+        interpolate(raw - base, span, curve->value[segment + 1] - curve->value[segment]);
+}

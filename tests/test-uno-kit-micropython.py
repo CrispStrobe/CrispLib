@@ -147,6 +147,23 @@ class AnalogTests(unittest.TestCase):
         self.assertEqual(analog["ntc_temperature"](935, False), -200)
         self.assertIsNone(analog["ntc_temperature"](1023))
 
+    def test_device_calibration(self):
+        analog = runpy.run_path(str(DRIVER.with_name("analog_kit.py")))
+        light = analog["Photoresistor"](lambda: 400)
+        water = analog["WaterLevel"](lambda: 753)
+        self.assertEqual(light.raw(), 400)
+        with self.assertRaises(RuntimeError):
+            light.lux()
+        light.calibrate((100, 0), (300, 100), (700, 1100))
+        water.calibrate((943, 0), (813, 20), (583, 40))
+        self.assertEqual(light.lux(), 350)
+        self.assertEqual(water.millimeters(), 25)
+        self.assertEqual(water.millimeters(1023), 0)
+        self.assertEqual(water.millimeters(0), 40)
+        with self.assertRaises(ValueError):
+            light.calibrate((100, 0), (100, 100), (700, 1100))
+        self.assertEqual(light.lux(), 350)
+
 
 class RgbLedTests(unittest.TestCase):
     def test_scaling_polarity_and_invalid_write(self):

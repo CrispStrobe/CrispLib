@@ -20,6 +20,7 @@
 static unsigned char adc_ready, last_channel;
 static volatile const unsigned char *switch_port;
 static unsigned char switch_mask;
+static struct crisp_analog_curve light_curve, water_curve;
 
 int clanalogbegin(void)
 {
@@ -73,6 +74,20 @@ int clanalogaxis(int raw, int low, int center, int high, int dead_zone)
 }
 
 int clanalogtemperature(int raw, int high_side) { return crisp_ntc3950_temperature(raw, high_side); }
+
+int cllightcalibrate(int adc0, int lux0, int adc1, int lux1, int adc2, int lux2)
+{
+    return crisp_analog_curve_set(&light_curve, adc0, lux0, adc1, lux1, adc2, lux2);
+}
+
+int cllightlux(int raw) { return crisp_analog_curve_read(&light_curve, raw); }
+
+int clwatercalibrate(int adc0, int mm0, int adc1, int mm1, int adc2, int mm2)
+{
+    return crisp_analog_curve_set(&water_curve, adc0, mm0, adc1, mm1, adc2, mm2);
+}
+
+int clwaterdepth(int raw) { return crisp_analog_curve_read(&water_curve, raw); }
 
 int clanalogswitchbegin(int pin, int pullup)
 {

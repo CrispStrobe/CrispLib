@@ -24,8 +24,9 @@ modules. Each row lists one device's wires so you can also try it alone.
 ## Analog inputs
 
 [KitAnalog](../../../docs/circuit-api/analog-kit.md) reads the joystick and
-thermistor. The guide also gives wiring and calibration examples for the
-potentiometer, water-level probe, photoresistor and sound module.
+thermistor. [KitCalibration](../../../docs/circuit-api/analog-kit.md#estimate-light-in-lux-or-water-depth-in-millimeters)
+uses a photocell and the exposed-trace water probe with three reference points
+per sensor.
 
 ## Read and control
 

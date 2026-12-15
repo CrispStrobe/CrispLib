@@ -40,3 +40,58 @@ def ntc_temperature(raw, high_side=True):
             lower = _NTC_CODES[index - 1]
             span = upper - lower
             return -200 + (index - 1) * 50 + ((raw - lower) * 50 + span // 2) // span
+
+
+class _CalibratedInput:
+    def __init__(self, read_adc10):
+        self._read_adc10 = read_adc10
+        self._points = None
+
+    def raw(self):
+        code = self._read_adc10()
+        if not isinstance(code, int) or not 0 <= code <= 1023:
+            raise ValueError("the ADC callback must return an integer from 0 to 1023")
+        return code
+
+    def calibrate(self, low, middle, high):
+        """Store three (ADC count, reference unit) pairs in reference order."""
+        points = tuple(tuple(point) for point in (low, middle, high))
+        for adc, value in points:
+            if not (isinstance(adc, int) and 0 <= adc <= 1023 and
+                    isinstance(value, int) and 0 <= value <= 32767):
+                raise ValueError("calibration pairs must be ADC 0..1023 and value 0..32767")
+        (a, lo), (b, mid), (c, hi) = points
+        if not ((a < b < c or a > b > c) and lo < mid < hi):
+            raise ValueError("ADC codes must be monotonic and reference values must increase")
+        self._points = points if a < c else tuple((1023 - adc, value) for adc, value in points)
+        self._inverted = a > c
+
+    def _value(self, raw):
+        if self._points is None:
+            raise RuntimeError("calibrate the sensor before reading physical units")
+        if raw is None:
+            raw = self.raw()
+        elif not isinstance(raw, int) or not 0 <= raw <= 1023:
+            raise ValueError("the ADC code must be an integer from 0 to 1023")
+        if self._inverted:
+            raw = 1023 - raw
+        first, middle, last = self._points
+        if raw <= first[0]:
+            return first[1]
+        if raw >= last[0]:
+            return last[1]
+        (low_adc, low), (high_adc, high) = (first, middle) if raw <= middle[0] else (middle, last)
+        span = high_adc - low_adc
+        return low + ((raw - low_adc) * (high - low) + span // 2) // span
+
+
+class Photoresistor(_CalibratedInput):
+    def lux(self, raw=None):
+        """Return estimated whole lux using this photoresistor's measured curve."""
+        return self._value(raw)
+
+
+class WaterLevel(_CalibratedInput):
+    def millimeters(self, raw=None):
+        """Return estimated wet depth in millimeters using the measured probe curve."""
+        return self._value(raw)

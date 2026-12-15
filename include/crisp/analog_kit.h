@@ -17,5 +17,22 @@ int crisp_joystick_axis(int raw, int low, int center, int high, int dead_zone);
  * thermistor goes to the supply, use high_side=1; if to ground, use 0. */
 int crisp_ntc3950_temperature(int raw, int high_side);
 
-/* All three return CRISP_ANALOG_INVALID on invalid inputs or range errors. */
+/* Three measured ADC points for a photoresistor (lux) or exposed-trace
+ * water probe (millimeters). Start with a zero-initialized curve. Values
+ * must increase strictly in 0..32767. ADC codes may increase or decrease
+ * strictly in 0..1023, and are listed in the same order as the values. */
+struct crisp_analog_curve {
+    int adc[3];
+    int value[3];
+};
+
+/* Return zero on success. A rejected calibration leaves the old one intact. */
+int crisp_analog_curve_set(struct crisp_analog_curve *curve,
+                           int adc0, int value0, int adc1, int value1,
+                           int adc2, int value2);
+
+/* Interpolate to the nearest whole unit, clipping outside measured endpoints. */
+int crisp_analog_curve_read(const struct crisp_analog_curve *curve, int raw);
+
+/* Functions return CRISP_ANALOG_INVALID on invalid inputs or range errors. */
 #endif
