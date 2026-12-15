@@ -90,6 +90,23 @@
     "FNCircuitRelayPulse": "i",
     "FNCircuitUnoEepromLength": "",
     "FNCircuitUnoEepromRead": "i",
-    "FNCircuitUnoEepromUpdate": "ii"
+    "FNCircuitUnoEepromUpdate": "ii",
+    "FNCircuitRgbBegin": "i",
+    "FNCircuitRgbWrite": "iii",
+    "FNCircuitRgbBrightness": "i",
+    "FNCircuitRgbClear": "",
+    "FNCircuitPirBegin": "ii",
+    "FNCircuitPirPoll": "",
+    "FNCircuitPirReady": "",
+    "FNCircuitPirLevel": "",
+    "FNCircuitSg90Begin": "i",
+    "FNCircuitSg90Attach": "iii",
+    "FNCircuitSg90Endpoints": "ii",
+    "FNCircuitSg90Angle": "i",
+    "FNCircuitSg90Pulse": "i",
+    "FNCircuitSg90Read": "",
+    "FNCircuitSg90Attached": "",
+    "FNCircuitSg90Detach": "",
+    "FNCircuitSg90Wait": "i"
   }
 }

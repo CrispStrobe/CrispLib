@@ -31,19 +31,28 @@ def main():
                 "../../../docs/circuit-api/ir-nec.md": "IR-NEC.md",
                 "../../../docs/circuit-api/analog-kit.md": "Analog-kit.md",
                 "../../../docs/circuit-api/uno-kit-io.md": "Uno-kit-io.md",
+                "../../../docs/circuit-api/rgb-led.md": "RGB-LED.md",
+                "../../../docs/circuit-api/pir.md": "PIR.md",
+                "servo-sg90.md": "SG90.md",
                 "(mfrc522.md)": "(MFRC522.md)",
             }),
             "../../docs/uno-kit-native.md": ("docs/UNO-kit-native.md", {
                 "../examples/circuit/elegoo-uno-kit/README.md": "UNO-kit.md",
                 "../examples/circuit/elegoo-uno-kit/mfrc522.md": "MFRC522.md",
+                "../examples/circuit/elegoo-uno-kit/servo-sg90-native.md": "SG90-native.md",
                 "../examples/circuit/nrf24/README.md": "nRF24L01.md",
                 "(circuit-api/ir-nec.md)": "(IR-NEC.md)",
                 "../examples/circuit/atmega328p/": "native/",
                 "../bindings/circuit/": "native/",
+                "../tools/test-uno-kit-rgb-avr.mjs": "replay/test-uno-kit-rgb-avr.mjs",
+                "../tests/uno-kit-pir-native.c": "replay/uno-kit-pir-native.c",
+                "../tests/replay-uno-kit-servo.mjs": "replay/replay-uno-kit-servo.mjs",
                 "../tools/": "https://github.com/CrispStrobe/CrispLib/tree/main/tools/",
                 "../tests/": "https://github.com/CrispStrobe/CrispLib/tree/main/tests/",
                 "(circuit-api/analog-kit.md)": "(Analog-kit.md)",
                 "circuit-api/uno-kit-io.md": "Uno-kit-io.md",
+                "circuit-api/rgb-led.md": "RGB-LED.md",
+                "circuit-api/pir.md": "PIR.md",
                 "(atmega328p-sensor-snapshots.md)": "(https://github.com/CrispStrobe/CrispLib/blob/main/docs/atmega328p-sensor-snapshots.md)",
             }),
             "../../docs/circuit-api/analog-kit.md": ("docs/Analog-kit.md", {
@@ -54,6 +63,36 @@ def main():
             "../../docs/circuit-api/uno-kit-io.md": ("docs/Uno-kit-io.md", {
                 "../../bindings/arduino/examples/": "../examples/",
                 "(../uno-kit-native.md)": "(UNO-kit-native.md)",
+            }),
+            "../../docs/circuit-api/rgb-led.md": ("docs/RGB-LED.md", {
+                "../../bindings/arduino/examples/": "../examples/",
+                "../../examples/circuit/atmega328p/": "native/",
+                "../uno-kit-native.md": "UNO-kit-native.md",
+                "../../examples/circuit/elegoo-uno-kit/python_rgb.py": "python/python_rgb.py",
+                "../../bindings/micropython/rgb_led.py": "python/rgb_led.py",
+            }),
+            "../../docs/circuit-api/pir.md": ("docs/PIR.md", {
+                "../../bindings/arduino/README.md": "../README.md",
+                "../../bindings/arduino/examples/": "../examples/",
+                "../../examples/circuit/atmega328p/": "native/",
+                "../uno-kit-native.md": "UNO-kit-native.md",
+                "../../examples/circuit/elegoo-uno-kit/python_pir.py": "python/python_pir.py",
+                "../../bindings/micropython/pir.py": "python/pir.py",
+            }),
+            "../../examples/circuit/elegoo-uno-kit/servo-sg90.md": ("docs/SG90.md", {
+                "../../../bindings/arduino/examples/": "../examples/",
+                "../../../docs/circuit-api/servo.md": "https://github.com/CrispStrobe/CrispLib/blob/main/docs/circuit-api/servo.md",
+                "../../../bindings/micropython/servo_sg90.py": "python/servo_sg90.py",
+                "(python_servo.py)": "(python/python_servo.py)",
+                "(servo-sg90-native.md)": "(SG90-native.md)",
+                "../../../tests/replay-arduino-uno-servo.mjs": "replay/replay-arduino-uno-servo.mjs",
+                "../../../tests/fixtures/arduino/uno-sg90-smoke/uno-sg90-smoke.ino": "replay/uno-sg90-smoke.ino",
+            }),
+            "../../examples/circuit/elegoo-uno-kit/servo-sg90-native.md": ("docs/SG90-native.md", {
+                "(servo-sg90.md)": "(SG90.md)",
+                "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
+                "../atmega328p/": "native/",
+                "../../../tests/replay-uno-kit-servo.mjs": "replay/replay-uno-kit-servo.mjs",
             }),
             "../../docs/circuit-api/ir-nec.md": ("docs/IR-NEC.md", {
                 "../../bindings/arduino/README.md": "../README.md",
@@ -67,6 +106,9 @@ def main():
                 "(uno-kit-native.md)": "(UNO-kit-native.md)",
                 "(circuit-api/analog-kit.md)": "(Analog-kit.md)",
                 "circuit-api/uno-kit-io.md": "Uno-kit-io.md",
+                "circuit-api/rgb-led.md": "RGB-LED.md",
+                "circuit-api/pir.md": "PIR.md",
+                "../examples/circuit/elegoo-uno-kit/servo-sg90.md": "SG90.md",
                 "../examples/circuit/elegoo-uno-kit/README.md": "UNO-kit.md",
             }),
             "../../examples/circuit/nrf24/README.md": ("docs/nRF24L01.md", {
@@ -88,23 +130,40 @@ def main():
                          "examples/circuit/elegoo-uno-kit/python_imu.py",
                          "examples/circuit/elegoo-uno-kit/micropython_seven_segment.py",
                          "examples/circuit/elegoo-uno-kit/python_analog.py",
+                         "examples/circuit/elegoo-uno-kit/python_rgb.py",
+                         "examples/circuit/elegoo-uno-kit/python_pir.py",
+                         "examples/circuit/elegoo-uno-kit/python_servo.py",
+                         "bindings/micropython/pir.py",
+                         "bindings/micropython/rgb_led.py",
+                         "bindings/micropython/servo_sg90.py",
                          "bindings/micropython/analog_kit.py"):
             path = root / relative
             archive.write(path, f"CrispLib/docs/python/{path.name}")
 
         for relative in ("uno-kit-native.json", "uno-kit-native.p.inc"):
             archive.write(root / "bindings" / "circuit" / relative, f"CrispLib/docs/native/{relative}")
+        for relative in ("tools/test-uno-kit-rgb-avr.mjs", "tests/uno-kit-pir-native.c",
+                         "tests/replay-arduino-uno-servo.mjs", "tests/replay-uno-kit-servo.mjs",
+                         "tests/fixtures/arduino/uno-sg90-smoke/uno-sg90-smoke.ino"):
+            path = root / relative
+            archive.write(path, f"CrispLib/docs/replay/{path.name}")
         for name in ("uno-kit", "uno-kit-clock", "uno-kit-imu", "uno-kit-infrared", "uno-kit-rfid",
                      "uno-kit-lcd", "uno-kit-stepper", "uno-kit-inputs", "uno-kit-sensing",
-                     "uno-kit-nrf24-send", "uno-kit-nrf24-receive", "uno-kit-analog", "uno-kit-signals", "uno-kit-eeprom"):
+                     "uno-kit-nrf24-send", "uno-kit-nrf24-receive", "uno-kit-analog",
+                     "uno-kit-signals", "uno-kit-eeprom", "uno-kit-rgb", "uno-kit-pir", "uno-kit-servo"):
             for ext in ("bas", "p"):
                 filename = f"{name}.{ext}"
                 archive.write(root / "examples" / "circuit" / "atmega328p" / filename,
                               f"CrispLib/docs/native/{filename}")
+        archive.write(root / "examples/circuit/atmega328p/uno-kit-servo.c",
+                      "CrispLib/docs/native/uno-kit-servo.c")
 
-        for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24", "qmi8658c", "seven_segment", "spi_peripherals", "uno_kit"):
+        for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24",
+                     "pir", "qmi8658c", "rgb_led", "seven_segment", "spi_peripherals", "uno_kit"):
             archive.write(root / "c" / "core" / f"{name}.c", f"CrispLib/src/{name}.c")
-        for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24", "qmi8658c", "seven_segment", "spi_peripherals", "i2c_peripherals", "uno_kit"):
+        for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24",
+                     "pir", "qmi8658c", "rgb_led", "seven_segment", "spi_peripherals",
+                     "i2c_peripherals", "uno_kit"):
             archive.write(root / "include" / "crisp" / f"{name}.h", f"CrispLib/src/crisp/{name}.h")
         archive.write(root / "examples/circuit/nrf24/uno.c", "CrispLib/docs/uno.c")
         archive.write(root / "LICENSE", "CrispLib/LICENSE")

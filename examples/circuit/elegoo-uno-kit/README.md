@@ -9,6 +9,9 @@ modules. Each row lists one device's wires so you can also try it alone.
 | DS1307 | SDA A4, SCL A5 | 5 V and GND. Use the module's specified backup cell. If an initial read fails or time is invalid, check wiring and set a valid timestamp with `adjust`. |
 | HC-SR04 | TRIG D2, ECHO D3 | 5 V and GND. Leave at least 60 ms between measurements. |
 | DHT11 | DATA A0 | Use 5 V and GND for the Uno and a pull-up to the module supply if it has none. Give the sensor two seconds before the first read. |
+| RGB LED | Red D6, green D5, blue D3 | One 220 Ω resistor per color. Common cathode to ground. [RGB wiring and polarity](../../../docs/circuit-api/rgb-led.md) |
+| HC-SR501 PIR | OUT D7 | Wire VCC and GND by the board labels. [PIR wiring and warm-up](../../../docs/circuit-api/pir.md) |
+| SG90 servo | Signal D9 | Use a servo supply with ground shared with the Uno. [Wiring and calibration](servo-sg90.md) |
 | 74HC595 | SER D8, SHCP D9, STCP D10 | 5 V and GND. Tie OE low and SRCLR high. Run each LED through its own resistor. |
 | LCD1602A | RS D12, E D11, LCD D4/D5/D6/D7 to Uno D5/D4/D3/D2. Ground LCD R/W. | 5 V and GND. Connect V0 to the contrast potentiometer wiper and power the backlight per the module markings. Use this sketch separately from `KitMotion`. |
 | MAX7219 | DIN D11, CLK D13, CS/LOAD D12 | 5 V and GND. Use a regulated supply suitable for the lit LEDs. |
@@ -134,6 +137,11 @@ for the QMI8658C on GP0/GP1. Run
 [`micropython_seven_segment.py`](micropython_seven_segment.py) on MicroPython
 for the 5461AS with the same numbered GPIOs as the Uno sketch. With a 3.3 V
 board, power a 74HC595 on 3.3 V if the LED wiring permits, or use level shifting.
+Use the [RGB LED example](../../../docs/circuit-api/rgb-led.md) for three
+PWM channels on either Python runtime. The [PIR example](../../../docs/circuit-api/pir.md)
+shows warm-up and motion events over a single GPIO.
+The [SG90 example](servo-sg90.md#micropython-and-circuitpython-on-a-pico)
+uses calibrated pulses on GP9.
 
 With a 3.3 V board, level-shift the 5 V HC-SR04 echo and use bidirectional I²C
 level shifting for DS1307 modules with 5 V pull-ups. A 74HC595 powered at 5 V
@@ -147,6 +155,6 @@ uses MicroPython's standard `dht` module.
 
 ## Pascal and CrispBASIC
 
-The [native Uno kit guide](../../../docs/uno-kit-native.md) has build commands,
-function names, and complete clock, IMU and display programs. It also labels
-which routes need a connected kit device.
+The [native Uno kit guide](../../../docs/uno-kit-native.md) has the build
+commands, pin maps and calls for each part. Its example table links a
+complete Pascal and CrispBASIC program for each supported workflow.

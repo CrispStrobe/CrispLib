@@ -1,5 +1,15 @@
 # CrispLib history
 
+## 15 December 2026 — RGB LED, PIR and SG90
+
+The Uno kit package added three Arduino sketches, native Pascal and
+CrispBASIC programs, and Pico examples for MicroPython and CircuitPython.
+RGB PWM replay covered both polarities and brightness levels. The PIR
+replay covered warm-up and motion edges. The SG90 replay measured 20 ms
+frames, calibrated pulse widths, and a quiet output after detach. All 15
+Arduino sketches linked against Arduino AVR core 1.8.6.
+[Kit examples](examples/circuit/elegoo-uno-kit/README.md) · [Native programs](docs/uno-kit-native.md) · [Replay details](notes/circuit-qualification.md#december-2026-uno-kit-rgb-pir-and-sg90)
+
 ## 15 December 2026 — ELEGOO Uno kit libraries and language bindings
 
 CrispLib gained an installable Arduino package, an inventory of the March 2025 ELEGOO kit and its reference APIs, and examples for MicroPython and CircuitPython. The kit guide identifies the wired part variants and the capabilities of each binding. [Arduino install and examples](bindings/arduino/README.md) · [Kit inventory](docs/elegoo-uno-starter-kit.md) · [Python examples](examples/circuit/elegoo-uno-kit/README.md#python-boards)

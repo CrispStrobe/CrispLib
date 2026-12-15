@@ -1,4 +1,6 @@
-# Move the SG90 servo from Arduino
+# Move the SG90 servo
+
+## Arduino Uno
 
 Install **Servo** by Arduino in Library Manager if it was not installed with
 CrispLib. Open **File → Examples → CrispLib → KitServo** on an Uno R3. Start
@@ -45,3 +47,25 @@ and uses explicit microsecond limits even for narrow calibrations. The
 standard Arduino `Servo::write` recognizes both angle and pulse arguments,
 and its AVR `attach(pin, min, max)` stores endpoint offsets in 4 µs units.
 [Arduino Servo API](https://github.com/arduino-libraries/Servo/blob/master/docs/api.md) · [AVR Servo source](https://github.com/arduino-libraries/Servo/blob/1.2.2/src/avr/Servo.cpp)
+
+The [Arduino waveform replay](../../../tests/replay-arduino-uno-servo.mjs)
+uses the [servo smoke sketch](../../../tests/fixtures/arduino/uno-sg90-smoke/uno-sg90-smoke.ino).
+
+## Native Uno R3 and classic Nano
+
+The [native SG90 guide](servo-sg90-native.md) has the C, CrispBASIC and
+ACK Pascal examples for 20 ms hardware PWM on D9 or D10.
+
+## MicroPython and CircuitPython on a Pico
+
+Copy [servo_sg90.py](../../../bindings/micropython/servo_sg90.py) and run
+[python_servo.py](python_servo.py). Connect signal to GP9 and use the external
+servo supply with a common ground. The example uses 50 Hz PWM, moves to the
+calibrated midpoint, commands 45° and 1700 µs, then detaches. Check that the
+part accepts 3.3 V control before connecting a replacement servo.
+
+`ServoSG90(write_duty, min_us=1000, max_us=2000)` accepts a callback that writes
+the 16-bit electrical duty of a PWM output. Call `attach()`,
+`write_angle(degrees)` or `write_microseconds(pulse_us)`, and `detach()`.
+`set_endpoints(min_us, max_us)` accepts ordered endpoints in 544–2400 µs.
+`pulse_us` gives the commanded width or `None` while detached.

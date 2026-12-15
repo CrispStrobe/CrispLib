@@ -16,6 +16,9 @@ Use the pin map for your example, since the devices reuse pins.
 | **4×4 keypad and rotary encoder** | [Read keys, turns and switch](../examples/circuit/atmega328p/uno-kit-inputs.bas) | [Read keys, turns and switch](../examples/circuit/atmega328p/uno-kit-inputs.p) | `controls` |
 | **DHT11 and HC-SR04** | [Read temperature, humidity and range](../examples/circuit/atmega328p/uno-kit-sensing.bas) | [Read temperature, humidity and range](../examples/circuit/atmega328p/uno-kit-sensing.p) | `sensing` |
 | **Analog kit** | [Read joystick, thermistor and switch](../examples/circuit/atmega328p/uno-kit-analog.bas) | [Read joystick, thermistor and switch](../examples/circuit/atmega328p/uno-kit-analog.p) | `analog` |
+| **RGB LED** | [Mix colors and change brightness](../examples/circuit/atmega328p/uno-kit-rgb.bas) | [Mix colors and change brightness](../examples/circuit/atmega328p/uno-kit-rgb.p) | `rgb` |
+| **HC-SR501 PIR** | [Report motion events](../examples/circuit/atmega328p/uno-kit-pir.bas) | [Report motion events](../examples/circuit/atmega328p/uno-kit-pir.p) | `pir` |
+| **SG90 servo** | [Move and detach](../examples/circuit/atmega328p/uno-kit-servo.bas) | [Move and detach](../examples/circuit/atmega328p/uno-kit-servo.p) | `servo` |
 | **Active/passive buzzer and relay** | [Pulse and tone demo](../examples/circuit/atmega328p/uno-kit-signals.bas) | [Pulse and tone demo](../examples/circuit/atmega328p/uno-kit-signals.p) | `signals` |
 | **Internal EEPROM** | [Update and read a byte](../examples/circuit/atmega328p/uno-kit-eeprom.bas) | [Update and read a byte](../examples/circuit/atmega328p/uno-kit-eeprom.p) | `eeprom` |
 | **NEC infrared receiver** | [Decode the kit handset](../examples/circuit/atmega328p/uno-kit-infrared.bas) | [Decode the kit handset](../examples/circuit/atmega328p/uno-kit-infrared.p) | `infrared` |
@@ -33,11 +36,13 @@ CRISPBASIC=/path/to/crispbasic tools/build-uno-kit-basic.sh \
   examples/circuit/atmega328p/uno-kit.bas /tmp/crisp-display-basic
 ```
 
-For Pascal, use the AVR backend and EM22 frontend from the same ACK revision
-used by the [native AVR sensor firmware](atmega328p-sensor-snapshots.md).
-The verified AVR backend was ACK revision `133377403cb63bae6b4adc21b988fb3e95ce3311`.
-`ACK_AVR_OBJ` points to the ACK build tree with its staging directory and
-`ACK_AVR_SOURCE` points to the matching checkout.
+For Pascal, use the AVR backend and a compatible EM22 frontend. The AVR
+backend was ACK revision `133377403cb63bae6b4adc21b988fb3e95ce3311`, also used
+by the [native AVR sensor firmware](atmega328p-sensor-snapshots.md).
+`ACK_AVR_OBJ` points to the staged tools and `ACK_AVR_SOURCE` to the matching
+AVR backend checkout. The RGB and PIR replays used the EM22 frontend tools
+from revision `891e676b8a97a133aae49a0d0fa030cb2c0bb7a4`. The SG90 replay
+used the same tool pair.
 
 ```sh
 ACK_AVR_OBJ=/path/to/ack-build ACK_AVR_SOURCE=/path/to/ack \
@@ -63,6 +68,9 @@ stepper examples are standalone.
 | Keypad and encoder | Rows D2–D5, columns D6–D9. Encoder CLK D10, DT D11 and active-low switch D12. The serial output gives the key's ASCII value, signed detent position, and switch `1` pressed or `0` released. |
 | DHT11 and HC-SR04 | DHT11 data D7 with a pull-up to its supply. HC-SR04 TRIG D2 and ECHO D3. Leave at least two seconds between DHT11 reads and 60 ms between pings. |
 | Joystick and thermistor | VRx A0, VRy A1, switch D2. The thermistor goes from 5 V to A2, with a 10k resistor from A2 to ground. See the [analog guide](circuit-api/analog-kit.md). |
+| RGB LED | Red D6, green D5, blue D3, with one resistor per channel. Native PWM uses Timer0 and Timer2 at about 490 Hz. See the [RGB guide](circuit-api/rgb-led.md). |
+| HC-SR501 | OUT D7 on the kit example. See the [PIR guide](circuit-api/pir.md) for supply and module jumper settings. |
+| SG90 servo | Signal D9 or D10, rated external servo supply, and shared ground. The provider owns Timer1 while attached. [Native SG90 guide](../examples/circuit/elegoo-uno-kit/servo-sg90-native.md) |
 | Buzzers, relay and EEPROM | Active buzzer D6, passive D5, relay driver D8. EEPROM is internal. See the [outputs and EEPROM guide](circuit-api/uno-kit-io.md). |
 | NEC infrared | Use the kit lesson D11 wire and poll continuously. See the [IR guide](circuit-api/ir-nec.md). |
 | MFRC522 | D10 select, D9 reset and D11–D13 SPI with level translation. See the [RFID guide](../examples/circuit/elegoo-uno-kit/mfrc522.md). |
@@ -81,6 +89,9 @@ and [ACK Pascal declarations](../bindings/circuit/uno-kit-native.p.inc).
 | **74HC595** | `Shift595Begin` configures output pins. `Shift595Write(byte)` writes one byte. Use this pair on a standalone shift register. |
 | **5461AS** | `SevenSegmentBegin(0, 1)` selects active-high common-cathode switches. `SevenSegmentNumber(123, 2, 0)` gives `1.23`. `SevenSegmentPattern(digit, byte)` accepts a raw pattern for a digit at index `0..3`. `SevenSegmentBrightness(0..100)` changes duty. Call `SevenSegmentRefresh` continuously. `SevenSegmentClear` blanks it. |
 | **Analog kit** | `AnalogBegin` selects AVcc. `AnalogRead(channel)` returns raw 0–1023 for ADC0–ADC5 (A0–A5), `-1` for invalid setup/channel or `-2` for a stalled conversion. `AnalogScale(raw, zero, full)` gives 0–1000, and `AnalogAxis(raw, low, center, high, dead_zone)` gives −1000 to +1000. `AnalogTemperature(raw, high_side)` gives tenths of °C for the nominal kit thermistor. All three return `-32768` for invalid input. `AnalogSwitchBegin(pin, pullup)` configures one D2–D13 input; `AnalogSwitchLevel` reads 0 or 1. |
+| **RGB LED** | `RgbBegin(0)` selects common cathode, and `RgbBegin(1)` selects common anode. `RgbWrite(red, green, blue)` and `RgbBrightness(level)` take values from 0 to 255. `RgbClear` turns off all three channels. |
+| **HC-SR501 PIR** | `PirBegin(pin, warmup_seconds)` starts with GPIO D2–D13. Call `PirPoll` frequently to advance warm-up and detect edges. Read `PirReady` and `PirLevel` after polling. See the [PIR guide](circuit-api/pir.md) for the return values. |
+| **SG90 servo** | `Sg90Begin(pin)` starts calibrated position control on D9 or D10. Use `Sg90Angle(degrees)` or `Sg90Pulse(microseconds)`. `Sg90Wait(ms)` waits while hardware PWM continues. `Sg90Detach` stops the pulse train and restores the kit timer. |
 | **Buzzer and relay** | `BuzzerBegin(pin, active_high)`, `BuzzerSet(0 or 1)`, `BuzzerTone(frequency, milliseconds)` and `BuzzerSilence`. `RelayBegin(pin, active_high)`, `RelaySet(0 or 1)` and `RelayPulse(milliseconds)`. Timed calls block and return the pin to its inactive level. |
 | **Internal EEPROM** | `UnoEepromLength` returns 1024. `UnoEepromRead(address)` reads a byte. `UnoEepromUpdate(address, byte)` skips unchanged values, verifies changes and returns `0` when unchanged or `1` when programmed. |
 | **NEC infrared** | `IrNecBegin(pin)` enables foreground capture on D2–D13. `IrNecPoll` returns `1` for a frame, `2` for a resolved repeat, `0` while waiting, or a negative status. Read `IrNecAddressByte(0 or 1)`, `IrNecCommand` and `IrNecExtended` after a positive result. `IrNecEnd` stops capture. Use D11 for the kit example. |
@@ -106,6 +117,9 @@ loops to keep the display steady.
 | **NEC infrared** | Both builds decode a standard button, its hold repeat, and an extended frame, and reject a corrupt frame and stale repeat in simavr. |
 | **MFRC522** | Both builds send the expected SPI commands and print a fixture UID and SAK. |
 | **Analog kit** | Both builds select A0/A1/A2, report the raw readings, apply the joystick dead zone, convert the thermistor to 25.0 °C and read the active-low D2 switch. |
+| **RGB LED** | Both builds drive D6/D5/D3 at about 490 Hz. Replays check 25%, 50%, and 100% logical duty, half brightness and off for both LED polarities. |
+| **HC-SR501 PIR** | Both builds ignore startup pulses, adopt an initial high level without a start event, and report end, start, end on later D7 transitions. The short fixture uses a one-second warm-up. |
+| **SG90 servo** | Both builds produce 1500, 1300 and 1700 µs pulses in 20 ms frames, then drive the signal low and restore the kit timer. The replay covers D9 and D10. |
 | **Buzzers and relay** | Both builds produce the timed beep, passive tone and relay pulse, then return the outputs to inactive. |
 | **Internal EEPROM** | Both builds preserve data across reboot, skip repeat programming and return distinct timeout and readback errors. |
 | **LCD, stepper, keypad and encoder** | Both builds show the two expected LCD lines, produce eight half-steps in each direction and release the coils. Input replay checks contact bounce, keypad ghost rejection, both directions and the switch. |
@@ -117,7 +131,11 @@ The repository has replay tools for [display output](../tools/test-uno-kit-displ
 [RFID SPI traffic](../tests/replay-uno-kit-rfid.mjs), [LCD and controls GPIO](../tools/test-uno-kit-gpio-avr.mjs),
 [DHT11 and HC-SR04 pulses](../tests/uno-kit-sensing-native.c),
 [analog ADC](../tools/test-uno-kit-analog-avr.mjs), [buzzers and relay](../tests/uno-kit-signals-native.c),
+[RGB PWM](../tools/test-uno-kit-rgb-avr.mjs), [PIR motion](../tests/uno-kit-pir-native.c),
+[SG90 pulses](../tests/replay-uno-kit-servo.mjs),
 [EEPROM](../tests/replay-uno-kit-eeprom.mjs),
 and [nRF24L01+ SPI and CE](../tests/replay-uno-kit-nrf24.mjs).
 The JavaScript tools print their invocation with no arguments. The IR, sensor and buzzer tests
-use `simavr` and `libelf`, and takes the path to one HEX file. These are GPIO and bus fixtures. Physical kit verification remains open.
+use `simavr` and `libelf` and take the path to one HEX file. For the PIR
+replay, build a copy of the example with a one-second warm-up. These are
+GPIO and bus fixtures. Physical kit verification remains open.

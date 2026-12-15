@@ -28,7 +28,9 @@ avr-gcc -mmcu=atmega328p -DF_CPU=16000000UL -DCRISP_UNO_KIT_CONSOLE_ONLY \
 avr-objcopy -O ihex -R .eeprom servo.elf servo.hex
 ```
 
-The example starts at its calibrated midpoint, moves to 45°, commands a
+The [C source](../atmega328p/uno-kit-servo.c), [CrispBASIC source](../atmega328p/uno-kit-servo.bas)
+and [Pascal source](../atmega328p/uno-kit-servo.p) follow the same sequence.
+Each starts at its calibrated midpoint, moves to 45°, commands a
 1700 µs pulse, and stops the signal. Open a serial monitor at 9600 baud.
 For ACK Pascal the final lines are `1700` and `0`. The other examples label
 the pulse and report that the servo stopped.
@@ -56,4 +58,6 @@ a stalled timer during a wait (`-3`).
 Timer1 drives the 20 ms frames without an ISR. Its period changes while a
 servo is attached. Use `Sg90Wait` during that time. Keep other Timer1 users,
 including the general kit waits, buzzer timing, native I²C and SPI timing,
-inactive until detach. Timer2 is available for other peripherals.
+inactive until detach. Timer0 and Timer2 remain available for the kit RGB LED.
+
+[Build setup](../../../docs/uno-kit-native.md) · [Waveform replay](../../../tests/replay-uno-kit-servo.mjs)

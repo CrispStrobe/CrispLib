@@ -5,7 +5,7 @@
 ## ELEGOO Uno R3 kit
 
 - [ ] Run the [native kit examples](docs/uno-kit-native.md) on a physical Uno R3 and classic Nano. Start with supply and pin checks, then record UART output, oscilloscope traces for timed devices, and flash/stack margins with exact module and board variants.
-- [ ] Finish the kit API gaps in [the inventory](docs/elegoo-uno-starter-kit.md#device-coverage-and-api-targets). Start with device-specific physical calibration for light and water modules, sound thresholds and sampling, HC-SR501 warm-up and motion events, RGB polarity and duty controls, and an Arduino SG90 facade with attach, calibrated angle and detach. Add a first wired program and simulator or hardware evidence for each route.
+- [ ] Add device-specific light and water calibration, plus sound thresholds and sampling. Add a wired program and verify each against the [kit inventory](docs/elegoo-uno-starter-kit.md#device-coverage-and-api-targets).
 - [ ] Add bounds-checked block reads and update-on-change writes to the native EEPROM binding. Add cooperative timing for buzzer notes and relay pulses, with an explicit cancel-to-inactive operation.
 - [ ] Extend display and input APIs with MAX7219 chaining, LCD entry direction and autoscroll, keypad hold events, and encoder edge capture. Match the reference behaviors listed in the [kit inventory](docs/elegoo-uno-starter-kit.md#device-coverage-and-api-targets).
 - [ ] Extend the kit examples to the other language routes with the required transport. Start with CircuitPython DHT11 and Python keypad examples, then add ACK EM BASIC, CrispLogo and Cowgol for the native Uno examples. Link each qualified combination from its device page.

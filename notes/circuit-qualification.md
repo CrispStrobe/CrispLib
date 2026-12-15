@@ -2,6 +2,33 @@
 
 [Open circuit tasks](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) · [Device APIs](../docs/circuit-api/README.md) · [Board profiles and build commands](../docs/circuit-platforms.md) · [Transport ABI](../docs/circuit-peripherals.md)
 
+## December 2026 Uno kit RGB, PIR and SG90
+
+The [Uno kit guide](../docs/uno-kit-native.md) has the example sources and
+build commands. The native RGB and PIR runs used CrispBASIC
+`572d0992947e64df237e06d0179c4506b76ea345` with avr-gcc 9.5.0, or the ACK
+EM22 frontend from the Darwin x86-64 SDK at
+`891e676b8a97a133aae49a0d0fa030cb2c0bb7a4` and the AVR backend, EM22 target
+descriptor and linker/HEX tools at `133377403cb63bae6b4adc21b988fb3e95ce3311`.
+
+- **RGB LED.** AVR8js `0.21.1-bw.1` replayed both native languages and both
+  polarities at about 490 Hz. At full brightness, D6/D5/D3 showed 24.7–25.6%,
+  49.5–50.9%, and 100% logical duty. All three channels went inactive after
+  the half-brightness step. The Arduino cathode sketch also passed, with
+  D6/D5 at about 977 Hz and D3 at 490 Hz.
+- **PIR.** The `simavr` 1.7 fixture drove D7 through transitions during a
+  one-second warm-up, held the first trusted level high and checked
+  end/start/end via UART after warm-up. Portable C tests cover the
+  60-second default boundary and elapsed-clock wrap.
+- **Arduino SG90.** Arduino AVR core 1.8.6 and Servo 1.2.2 produced the
+  20 ms frames checked by the [replay](../tests/replay-arduino-uno-servo.mjs).
+  The fixture checked 1000/1253/1477/1500/1669 µs commands, invalid input,
+  detach during a high pulse and reattach on D8 after D9 went inactive.
+- **Native SG90.** The AVR8js replay ran C, Pascal and CrispBASIC on D9 and
+  D10. Each produced 20.000 ms frames with 1500, 1300 and 1700 µs pulses, then
+  stopped low and restored the Timer1 counter mode and prescale. Timer2
+  remained available. [Native servo replay](../tests/replay-uno-kit-servo.mjs)
+
 ## Hosted Uno matrix
 
 On 6 December 2026, the wired Uno host route passed three five-device batches in ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol and ACK Pascal. The compiled consumers used the ACK EM44 Circuit host with scoped access to `/dev/bw-circuit`. CrispBASIC used the restricted BBC BASIC Wasm interpreter. The first 25 device/language checks and 16 additional Chromium checks ran at bw-board `b63701e5`, bw-circuit-ui `72173f3` and CrispBASIC simulation ABI 3. The next 25 combinations ran at simulation ABI 4 with the MCP3008 timing fix in bw-board `a334bedb`. The two-batch Chromium run passed 76 checks. The final replay exercised 75 device/language combinations, 45 Stop cases, five missing-pull-up cases and one ACK instruction limit. [Runnable examples and ABI requirements](../docs/circuit-api-examples.md)

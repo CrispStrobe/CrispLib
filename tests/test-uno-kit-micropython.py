@@ -148,5 +148,54 @@ class AnalogTests(unittest.TestCase):
         self.assertIsNone(analog["ntc_temperature"](1023))
 
 
+class RgbLedTests(unittest.TestCase):
+    def test_scaling_polarity_and_invalid_write(self):
+        rgb_led = runpy.run_path(str(DRIVER.with_name("rgb_led.py")))["RgbLed"]
+        for anode in (False, True):
+            channels = ([], [], [])
+            led = rgb_led(*(channel.append for channel in channels), common_anode=anode)
+
+            def expect(*levels):
+                duties = tuple((255 - level if anode else level) * 257 for level in levels)
+                self.assertEqual(tuple(channel[-1] for channel in channels), duties)
+
+            expect(0, 0, 0)
+            led.write(64, 128, 255)
+            expect(64, 128, 255)
+            led.set_brightness(128)
+            expect(32, 64, 128)
+            count = len(channels[0])
+            with self.assertRaises(ValueError):
+                led.write(255, -1, 0)
+            self.assertEqual(tuple(map(len, channels)), (count, count, count))
+            led.set_brightness(255)
+            expect(64, 128, 255)
+            led.clear()
+            expect(0, 0, 0)
+
+
+class ServoTests(unittest.TestCase):
+    def test_calibrated_pulses_and_detach(self):
+        servo_class = runpy.run_path(str(DRIVER.with_name("servo_sg90.py")))["ServoSG90"]
+        duties = []
+        servo = servo_class(duties.append, 1050, 2050)
+        self.assertEqual(duties, [0])
+        with self.assertRaises(RuntimeError):
+            servo.write_microseconds(1500)
+        servo.attach()
+        self.assertEqual(servo.pulse_us, 1550)
+        servo.write_angle(45)
+        self.assertEqual(servo.pulse_us, 1300)
+        self.assertAlmostEqual(duties[-1] * 20000 / 65535, 1300, delta=0.16)
+        with self.assertRaises(ValueError):
+            servo.write_microseconds(1000)
+        self.assertEqual(servo.pulse_us, 1300)
+        servo.set_endpoints(1400, 1800)
+        self.assertEqual(servo.pulse_us, 1400)
+        servo.detach()
+        self.assertIsNone(servo.pulse_us)
+        self.assertEqual(duties[-1], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -13,11 +13,16 @@ AVR `Wire` and `SPI` libraries supply the board buses. The ZIP includes the
 portable C sources, and the sketches need neither a separate CrispLib checkout
 nor bus callbacks. [Arduino library installation](https://support.arduino.cc/hc/en-us/articles/5145457742236-Add-libraries-to-Arduino-IDE)
 
+For `KitServo`, install **Servo** by Arduino (1.2.2 or newer) from **Library Manager**.
+
 ## Pick a device
 
 | Device | Sketch | Setup and first read/write |
 | --- | --- | --- |
 | Joystick and NTC thermistor | `KitAnalog` | `Crisp::joystickAxis(analogRead(A0), 0, 512, 1023, 20)` and `Crisp::ntcTemperature(analogRead(A2))`. [Analog wiring](../../docs/circuit-api/analog-kit.md) |
+| RGB LED | `KitRgbLed` | `Crisp::RgbLed led;`, `led.begin()`, `led.write(64, 128, 255)`, `led.setBrightness(128)`. [RGB wiring](../../docs/circuit-api/rgb-led.md) |
+| HC-SR501 PIR | `KitPir` | Use `CrispPir.h` to poll motion start and end after warm-up. [PIR wiring and calls](../../docs/circuit-api/pir.md) |
+| SG90 servo | `KitServo` | Use `CrispServo.h` to attach the servo, write an angle or pulse width, and detach. [Servo wiring and calls](../../examples/circuit/elegoo-uno-kit/servo-sg90.md) |
 | Buzzers and relay | `KitOutputs` | Active buzzer `digitalWrite`, passive buzzer `tone`, and a timed relay-driver pulse. [Output wiring](../../docs/circuit-api/uno-kit-io.md) |
 | Internal EEPROM | `KitEeprom` | Use `EEPROM.read(address)` and `EEPROM.update(address, value)` on the Uno. [EEPROM example](../../docs/circuit-api/uno-kit-io.md#internal-eeprom) |
 | DS1307 | `KitClock` | `Crisp::DS1307 rtc;`, `rtc.begin()`, `rtc.now(value)` |

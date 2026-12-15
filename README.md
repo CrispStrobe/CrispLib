@@ -27,6 +27,8 @@ python3 tools/package-arduino.py CrispLib-uno.zip
 | --- | --- |
 | **KitClock** · **KitImu** | DS1307 clock over I²C. Read QMI8658C accelerometer, gyro and die temperature. |
 | **KitAnalog** | Read and calibrate a joystick and the kit thermistor. [Analog guide](docs/circuit-api/analog-kit.md) |
+| **KitRgbLed** | Mix three PWM channels and set brightness on common-cathode or common-anode LEDs. [RGB wiring](docs/circuit-api/rgb-led.md) |
+| **KitPir** · **KitServo** | Read motion events after PIR warm-up, or move an SG90 by angle or pulse width. [PIR wiring](docs/circuit-api/pir.md) · [SG90 wiring](examples/circuit/elegoo-uno-kit/servo-sg90.md) |
 | **KitOutputs** · **KitEeprom** | Sound a buzzer, pulse a relay driver or save an EEPROM byte. [Outputs and EEPROM guide](docs/circuit-api/uno-kit-io.md) |
 | **KitInputs** · **KitInfrared** | Read a membrane keypad, count rotary-encoder detents, or decode the supplied NEC remote. |
 | **KitLCD** · **KitSevenSegment** | Print on a parallel LCD1602 or refresh a four-digit display through a 74HC595. |
@@ -53,11 +55,11 @@ The native circuit examples use **ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol an
 
 | Device group | Named Circuit APIs |
 | --- | --- |
-| **Pins, LEDs and motors** | [GPIO and button debounce](docs/circuit-api/gpio.md), [LED PWM](docs/circuit-api/led-pwm.md), [L293D](docs/circuit-api/l293d.md), [servo](docs/circuit-api/servo.md) |
+| **Pins, LEDs and motors** | [GPIO and button debounce](docs/circuit-api/gpio.md), [LED PWM](docs/circuit-api/led-pwm.md), [RGB LED](docs/circuit-api/rgb-led.md), [L293D](docs/circuit-api/l293d.md), [servo](docs/circuit-api/servo.md) |
 | **I²C controls** | [PCF8574 expander](docs/circuit-api/pcf8574.md), [HD44780 LCD via backpack](docs/circuit-api/hd44780.md), [DS3231 clock](docs/circuit-api/ds3231.md), [MCP4725 DAC](docs/circuit-api/mcp4725.md), [AT24C02 EEPROM](docs/circuit-api/at24c02.md) |
 | **SPI and I²C sensors** | [MAX7219 matrix](docs/circuit-api/max7219.md), [MCP3008 ADC](docs/circuit-api/mcp3008.md), [BH1750 light](docs/circuit-api/bh1750.md), [AS5600 angle](docs/circuit-api/as5600.md), [SSD1306 OLED](docs/circuit-api/ssd1306.md) |
 | **Sensor snapshots** | [TCS34725 color](docs/circuit-api/tcs34725.md), [INA219 shunt and voltage](docs/circuit-api/ina219.md), [MPU6050 motion](docs/circuit-api/mpu6050.md), [VEML7700 light](docs/circuit-api/veml7700.md), [SGP30 raw gas signals](docs/circuit-api/sgp30.md) |
-| **Other displays and sensors** | [SH1106 OLED](docs/circuit-api/sh1106.md), [BMP280 temperature and pressure](docs/circuit-api/bmp280.md) |
+| **Other displays and sensors** | [SH1106 OLED](docs/circuit-api/sh1106.md), [BMP280 temperature and pressure](docs/circuit-api/bmp280.md), [HC-SR501 PIR](docs/circuit-api/pir.md) |
 | **Technic controllers** | [ESP32 UART bridge, isolated handset contacts and direct MicroPython control of Mould King 4.0](examples/circuit/technic/README.md) |
 
 [Copyable Circuit calls by language](docs/circuit-api-examples.md) · [Board adapters and verification](docs/circuit-platforms.md) · [Device qualification matrix](abi/circuit-coverage.json)

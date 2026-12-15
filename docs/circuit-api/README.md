@@ -5,6 +5,9 @@ Each device page gives its wiring, function arguments, return values, and
 examples for the five languages. The examples use Circuit pin numbers
 for the selected board. I²C addresses are 7-bit and unshifted.
 
+For discrete parts in the ELEGOO Uno kit, see the [Arduino sketches and wiring](../../examples/circuit/elegoo-uno-kit/README.md)
+and [native Uno bindings for Pascal and CrispBASIC](../uno-kit-native.md).
+
 ## Run an example in Brickwright
 
 Open **Circuit → Examples**, search by part name, and choose a board and
