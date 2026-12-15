@@ -1,65 +1,76 @@
-1 REM SPDX-License-Identifier: MIT
-20 OP%=38:A%=0:B%=0:C%=0:D%=0:E%=-1:GOSUB 700
-30 OP%=36:A%=1807:B%=41:C%=1:E%=0:GOSUB 700
-40 OP%=37:GOSUB 700
-50 OP%=38:A%=0:B%=0:C%=0:E%=80:GOSUB 700
-60 B%=1:E%=195:GOSUB 700
-70 A%=1:B%=0:E%=0:GOSUB 700
-80 B%=1:E%=1:GOSUB 700
-90 A%=2:B%=0:E%=11:GOSUB 700
-100 B%=1:E%=118:GOSUB 700
-110 A%=3:B%=0:E%=255:GOSUB 700
-120 B%=1:GOSUB 700
-130 A%=4:B%=0:E%=-1:GOSUB 700
-140 OP%=36:A%=1807:B%=64:C%=2:E%=0:GOSUB 700
-150 OP%=37:GOSUB 700
-160 OP%=38:A%=0:B%=0:C%=0:E%=30:GOSUB 700
-170 B%=1:E%=251:GOSUB 700
-180 A%=1:B%=0:E%=130:GOSUB 700
-190 B%=1:E%=37:GOSUB 700
-200 A%=2:B%=0:E%=-1:GOSUB 700
-210 OP%=36:A%=1807:B%=104:C%=3:E%=0:GOSUB 700
-220 OP%=37:GOSUB 700
-230 OP%=38:A%=0:B%=0:C%=0:GOSUB 700
-240 B%=1:E%=16:GOSUB 700
-250 A%=1:B%=0:E%=0:GOSUB 700
-260 B%=1:E%=224:GOSUB 700
-270 A%=2:B%=0:E%=0:GOSUB 700
-280 B%=1:E%=64:GOSUB 700
-290 A%=3:B%=0:E%=176:GOSUB 700
-300 B%=1:E%=79:GOSUB 700
-310 A%=4:B%=0:E%=196:GOSUB 700
-320 B%=1:E%=245:GOSUB 700
-330 A%=5:B%=0:E%=150:GOSUB 700
-340 B%=1:E%=25:GOSUB 700
-350 A%=6:B%=0:E%=0:GOSUB 700
-360 B%=1:GOSUB 700
-370 A%=7:B%=0:E%=-1:GOSUB 700
-380 OP%=36:A%=1807:B%=16:C%=4:E%=0:GOSUB 700
-390 OP%=37:GOSUB 700
-400 OP%=38:A%=0:B%=0:C%=0:E%=64:GOSUB 700
-410 B%=1:E%=156:GOSUB 700
-420 A%=1:B%=0:E%=0:GOSUB 700
-430 B%=1:E%=100:GOSUB 700
-440 A%=2:B%=0:E%=-1:GOSUB 700
-450 OP%=37:A%=1807:B%=88:C%=5:E%=0:GOSUB 700
-460 OP%=38:A%=0:B%=0:C%=0:GOSUB 700
-470 B%=1:E%=38:GOSUB 700
-480 A%=1:B%=0:E%=0:GOSUB 700
-490 B%=1:E%=26:GOSUB 700
-500 A%=2:B%=0:E%=-1:GOSUB 700
-510 OP%=37:A%=1807:B%=105:C%=3:E%=-3:GOSUB 700
-520 OP%=38:A%=0:B%=0:C%=0:E%=-1:GOSUB 700
-530 OP%=37:A%=1807:B%=41:C%=3:GOSUB 700
-540 A%=1808:C%=1:GOSUB 700
-550 OP%=38:A%=0:B%=2:C%=0:GOSUB 700
-650 PRINT "SENSOR OK"
-660 END
-700 R%=FNclcircuit(OP%,A%,B%,C%,D%)
-710 IF R% <> E% THEN GOTO 800
-720 RETURN
-800 IF R% >= 0 THEN GOTO 840
-810 CACHED%=FNclcircuit(38,0,0,0,0)
-820 IF CACHED% <> -1 THEN GOTO 840
-830 PRINT "SENSOR FAULT":PRINT R%:END
-840 PRINT "SENSOR ERROR":END
+10 REM SPDX-License-Identifier: MIT
+15 scl% = 14: sda% = 15
+20 REM Initial cache
+25 result% = FNCircuitTcs34725ClearByte(0)
+30 IF result% <> -1 THEN GOTO 900
+35 REM TCS34725 color
+40 result% = FNCircuitTcs34725Begin(scl%, sda%, 41)
+45 IF result% <> 0 THEN GOTO 900
+50 result% = FNCircuitTcs34725Sample(scl%, sda%, 41)
+55 IF result% <> 0 THEN GOTO 900
+60 result% = FNCircuitTcs34725ClearByte(0)
+65 IF result% <> 80 THEN GOTO 900
+70 result% = FNCircuitTcs34725ClearByte(1)
+75 IF result% <> 195 THEN GOTO 900
+80 result% = FNCircuitTcs34725BlueByte(1)
+85 IF result% <> 255 THEN GOTO 900
+90 REM INA219 shunt and bus readings
+95 result% = FNCircuitIna219Begin(scl%, sda%, 64)
+100 IF result% <> 0 THEN GOTO 900
+105 result% = FNCircuitIna219Sample(scl%, sda%, 64)
+110 IF result% <> 0 THEN GOTO 900
+115 result% = FNCircuitIna219ShuntByte(0)
+120 IF result% <> 30 THEN GOTO 900
+125 result% = FNCircuitIna219ShuntByte(1)
+130 IF result% <> 251 THEN GOTO 900
+135 result% = FNCircuitIna219BusByte(0)
+140 IF result% <> 130 THEN GOTO 900
+145 result% = FNCircuitIna219BusByte(1)
+150 IF result% <> 37 THEN GOTO 900
+155 REM MPU6050 acceleration and rotation
+160 result% = FNCircuitMpu6050Begin(scl%, sda%, 104)
+165 IF result% <> 0 THEN GOTO 900
+170 result% = FNCircuitMpu6050Sample(scl%, sda%, 104)
+175 IF result% <> 0 THEN GOTO 900
+180 result% = FNCircuitMpu6050AccelYByte(0)
+185 IF result% <> 0 THEN GOTO 900
+190 result% = FNCircuitMpu6050AccelYByte(1)
+195 IF result% <> 224 THEN GOTO 900
+200 result% = FNCircuitMpu6050GyroXByte(0)
+205 IF result% <> 196 THEN GOTO 900
+210 result% = FNCircuitMpu6050GyroXByte(1)
+215 IF result% <> 245 THEN GOTO 900
+220 REM VEML7700 ambient and white light
+225 result% = FNCircuitVeml7700Begin(scl%, sda%, 16)
+230 IF result% <> 0 THEN GOTO 900
+235 result% = FNCircuitVeml7700Sample(scl%, sda%, 16)
+240 IF result% <> 0 THEN GOTO 900
+245 result% = FNCircuitVeml7700AmbientByte(0)
+250 IF result% <> 64 THEN GOTO 900
+255 result% = FNCircuitVeml7700AmbientByte(1)
+260 IF result% <> 156 THEN GOTO 900
+265 result% = FNCircuitVeml7700WhiteByte(1)
+270 IF result% <> 100 THEN GOTO 900
+275 REM SGP30 raw gas readings
+280 result% = FNCircuitSgp30Sample(scl%, sda%, 88)
+285 IF result% <> 0 THEN GOTO 900
+290 result% = FNCircuitSgp30HydrogenByte(0)
+295 IF result% <> 0 THEN GOTO 900
+300 result% = FNCircuitSgp30HydrogenByte(1)
+305 IF result% <> 38 THEN GOTO 900
+310 result% = FNCircuitSgp30EthanolByte(1)
+315 IF result% <> 26 THEN GOTO 900
+320 REM An unoccupied address must return NACK and clear the cache
+325 result% = FNCircuitMpu6050Sample(scl%, sda%, 105)
+330 IF result% <> -3 THEN GOTO 900
+335 result% = FNCircuitMpu6050AccelYByte(0)
+340 IF result% <> -1 THEN GOTO 900
+345 PRINT "SENSOR OK"
+350 END
+900 IF result% < -9 OR result% > -7 THEN GOTO 940
+905 IF FNCircuitTcs34725ClearByte(0) <> -1 THEN GOTO 940
+910 PRINT "SENSOR FAULT"
+915 PRINT result%
+920 END
+940 PRINT "SENSOR ERROR"
+945 END

@@ -1,5 +1,8 @@
 # Individual I²C sensors on the 65C02 / W65C22
 
+To read all five sensors on one schematic, choose **CrispLib I²C sensor
+snapshots**. [Combined workbench and source](w65c22-i2c-workbenches.md).
+
 Open **Circuit → Examples** in a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c).
 Search for the part number, choose **6502 Breadboard**, and select a language.
 Start the simulator and open the serial console.

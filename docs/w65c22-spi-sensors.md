@@ -1,5 +1,8 @@
 # MAX7219, MCP3008, BH1750, AS5600, and SSD1306 on the 65C02
 
+See the [combined workbenches guide](w65c22-i2c-workbenches.md) for the
+editable CrispBASIC recipe and the Circuit Editor chip picker.
+
 The five examples share a 1 MHz W65C22. The MAX7219 LED matrix and
 MCP3008 ADC use SPI mode 0. The BH1750 light sensor, AS5600 magnetic
 angle sensor, and SSD1306 display use I²C. The examples build to ROM

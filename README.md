@@ -63,6 +63,7 @@ a program you can try in the simulator.
 - [Choose a board and find build instructions](docs/circuit-platforms.md)
 - [Wire and run the shift-register and display workbench](docs/shift-registers-workbench.md)
 - [Wire and run the GPIO and motor workbench on ten boards](docs/gpio-motor-workbench.md)
+- [Run the combined I²C and SPI workbenches on the 65C02](docs/w65c22-i2c-workbenches.md)
 - [Try the combined shift-register, display, and TMP36 example on STC89](docs/stc89-gpio-peripherals.md#combined-digital-and-analog-workbench)
 - [Export, rebuild, and reload CrispBASIC firmware](docs/circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 

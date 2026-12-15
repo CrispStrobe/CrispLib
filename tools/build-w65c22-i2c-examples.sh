@@ -15,8 +15,8 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 else
     case "${2:-}" in
-        lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
-        *) echo "CrispBASIC source builds require a standalone W65C22 profile." >&2; exit 2 ;;
+        peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
+        *) echo "CrispBASIC source builds require a W65C22 firmware profile with editable source support." >&2; exit 2 ;;
     esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
@@ -80,6 +80,7 @@ case "$program" in
         set -- "$port/i2c-sensor-circuit.c" "$core/i2c_sensors.c"
         ;;
     sensor-snapshots)
+        standalone_names='(tcs34725|ina219|mpu6050|veml7700|sgp30)[a-z]+'
         set -- "$port/i2c-sensor-circuit.c" "$core/i2c_sensors.c"
         ;;
     spi-sensors|max7219|mcp3008|bh1750|as5600|ssd1306)
@@ -140,7 +141,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
             sed '/^void clboledtext(/,$d' "$lib/bindings/ack/circuit_text_basic.c" > "$ack_text"
         fi
         case "$program" in
-            tcs34725|ina219|mpu6050|veml7700|sgp30) pascal_report=$examples/sensor-console.c ;;
+            sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30) pascal_report=$examples/sensor-console.c ;;
             max7219|mcp3008|bh1750|as5600|ssd1306) pascal_report=$examples/bus-console.c ;;
         esac
         if [ "$program" = bmp280 ]; then
@@ -152,11 +153,19 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
             ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${ack_text:+"$ack_text"} "$@" -o "$out/ack-basic.rom"
         ack_via -.p "$lesson_source/$program.p" "$examples/pascal-console.c" circuit_api.c \
             ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${pascal_array:+"$pascal_array"} ${pascal_report:+"$pascal_report"} "$@" -o "$out/pascal.rom"
-        awk -v names="$standalone_names" '
-            $0 ~ ("^to cl(" names ")( |$)") { keep=1 }
+        awk -v names="$standalone_names" -v program="$program" '
+            NR == FNR {
+                for (i = 1; i <= NF; ++i) {
+                    word = $i
+                    gsub(/[^a-zA-Z0-9]/, "", word)
+                    used[tolower(word)] = 1
+                }
+                next
+            }
+            $0 ~ ("^to cl(" names ")( |$)") { keep = program != "sensor-snapshots" || used[$2] }
             keep { print }
             /^end$/ && keep { print ""; keep=0 }
-        ' "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
+        ' "$lesson_source/$program.lgo" "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
         cat "$lesson_source/$program.lgo" >> logo.lgo
         logo_source=$PWD/logo.lgo
     elif [ -n "$display_binding" ]; then
@@ -174,12 +183,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     else
         ack_via -.bas -DCRISP_W65C22_I2C "$examples/$program-ack.bas" \
             "$lib/examples/circuit/via-ack-basic-console.c" "$port/ack-basic.c" "$@" -o "$out/ack-basic.rom"
-        if [ "$program" = sensor-snapshots ]; then
-            ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" \
-                "$examples/sensor-console.c" "$@" -o "$out/pascal.rom"
-        else
-            ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" "$@" -o "$out/pascal.rom"
-        fi
+        ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" "$@" -o "$out/pascal.rom"
         logo_source=$examples/$program.lgo
     fi
     "$LOGOC" --target c89 "$logo_source" -o logo.c
@@ -194,13 +198,16 @@ if [ -n "$basic_api" ]; then
     "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$program.bas}" --target eater6502 \
         --allow-crisplib-circuit --crisplib-circuit-api "$basic_api" --emit-c -o crispbasic.c
 else
-    "$CRISPBASIC" compile "$examples/$program.bas" --target eater6502 \
+    "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$examples/$program.bas}" --target eater6502 \
         --allow-crisplib-circuit --emit-c -o crispbasic.c
 fi
 for language in $languages; do
-    "$MOS_EATER_CLANG" -Os -I"$lib" -I"$lib/include" -Dmain=crisp_i2c_program \
+    optimization=-Os
+    # Keep the named Logo sensor example within the Eater ROM.
+    if [ "$program:$language" = sensor-snapshots:logo ]; then optimization=-Oz; fi
+    "$MOS_EATER_CLANG" "$optimization" -I"$lib" -I"$lib/include" -Dmain=crisp_i2c_program \
         -c "$language.c" -o "$language.o"
-    "$MOS_EATER_CLANG" -Os -I"$lib/include" -DCRISP_VIA_FAST_I2C -DCRISP_VIA_BASE=0x6000 \
+    "$MOS_EATER_CLANG" "$optimization" -I"$lib/include" -DCRISP_VIA_FAST_I2C -DCRISP_VIA_BASE=0x6000 \
         ${spi_define:+"$spi_define"} ${mos_spi_assembly:+"$mos_spi_assembly"} \
         ${compact_devices:+"$compact_devices"} ${display_define:+"$display_define"} ${lcd_text_only:+"$lcd_text_only"} \
         "$language.o" "$examples/main.c" "$port/i2c-transfer.S" \

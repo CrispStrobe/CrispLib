@@ -1,6 +1,14 @@
 # CrispLib history
 
 
+## 15 December 2026 — combined I²C workbenches on 65C02
+
+The two shared I²C cards gained W65C22 firmware in all five languages.
+The snapshot lesson uses named sensor calls. The peripheral, snapshot,
+and mixed SPI/I²C lessons support editable CrispBASIC project exports.
+[Wiring, language sources, and API links](docs/w65c22-i2c-workbenches.md) ·
+[Qualification report](reports/w65c22-i2c-workbench-qualification.md)
+
 ## 15 December 2026 — GPIO and motor workbench
 
 The combined button, LED PWM and L293D lesson gained Uno, classic Nano
