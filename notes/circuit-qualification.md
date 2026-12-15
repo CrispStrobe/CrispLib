@@ -34,8 +34,22 @@ fix to Brickwright's `d822f190` dependency pin. All four gallery choices
 selected the matching circuit and firmware. A focused Chromium run of
 the Circuit canvas checked the exact lit pixels on both panels. The ten
 existing single-panel replays also passed on the same dependencies.
-Publishing the supplier revision, updating the app pin and running the
-packaged editor gallery are still open.
+
+### Brickwright integration pin and five-language gallery
+
+The December integration moved its baseline to bw-board `0c208c6e`
+with the transducer DC seed fix. The MAX7219 change was reapplied on that
+baseline and published as bw-board `67fe8f37`. Brickwright candidate
+`571b247001` pins that revision and adds ACK Pascal, CrispBASIC and
+CrispLogo to the two-panel card. All ten combinations passed the wired
+gallery replay. It checks all 24 UART reports and both matrices' row
+data, brightness and shutdown state. The fresh root install also passed
+the pinned package byte checks and the single-engine resolution check.
+The packaged editor built at `571b247` passed all ten Chromium gallery
+replays, including selection, firmware attachment to the chosen board
+and the exact lit pixels on both panels. The Brickwright release gate
+still needs a successful upstream CI run for `67fe8f37`.
+[Upstream release qualification](https://github.com/CrispStrobe/bw-board/actions/runs/49634412937)
 
 ### Installed-package baseline
 
