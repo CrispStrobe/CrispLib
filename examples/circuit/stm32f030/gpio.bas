@@ -1,5 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
-20 REM Use the debounced button on GP2 to control the LED on GP13.
+20 REM Use the debounced button on PA2 to control the LED on PA7.
 30 STATE%=1
 40 IF FNCircuitGpioInputPullup(2) <> 0 THEN GOTO 900
 50 IF FNCircuitGpioOutput(7) <> 0 THEN GOTO 900

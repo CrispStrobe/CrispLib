@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: MIT
-; Read an active-low button on GP2.
+; Read an active-low button on PA2.
 to wait.level :wanted
   repeat 32767 [
     if equalp (clgpioread 2) :wanted [output 0]

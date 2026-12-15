@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Read an active-low button on GP2.
+# Read an active-low button on PA2.
 include "cowgol.coh";
 include "brickwright.coh";
 include "circuit.coh";

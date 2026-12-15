@@ -1,5 +1,5 @@
 { SPDX-License-Identifier: MIT }
-{ Use the debounced button on GP2 to control the LED on GP13. }
+{ Use the debounced button on PA2 to control the LED on PA7. }
 program GPIOExample(output);
 label 900, 999;
 var state: integer;

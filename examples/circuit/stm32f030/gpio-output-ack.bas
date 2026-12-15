@@ -1,5 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
-20 REM Switch the LED on GP13 off and on.
+20 REM Switch the LED on PA7 off and on.
 50 A%=7: CALL clbgpiooutput(A%, R%)
 60 IF R% <> 0 THEN 900
 70 A%=7: B%=1: CALL clbgpiowrite(A%, B%, R%)

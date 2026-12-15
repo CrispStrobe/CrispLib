@@ -1,5 +1,5 @@
 { SPDX-License-Identifier: MIT }
-{ Compare 25% and 75% duty on the GP13 LED. }
+{ Compare 25% and 75% duty on the PA7 LED. }
 program GPIOExample(output);
 label 900, 999;
 procedure ClReport(status: integer); extern;

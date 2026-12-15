@@ -1,5 +1,5 @@
 { SPDX-License-Identifier: MIT }
-{ Read an active-low button on GP2. }
+{ Read an active-low button on PA2. }
 program GPIOExample(output);
 label 900, 999;
 procedure ClReport(status: integer); extern;

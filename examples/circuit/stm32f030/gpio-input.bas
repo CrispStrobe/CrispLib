@@ -1,5 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
-20 REM Read an active-low button on GP2.
+20 REM Read an active-low button on PA2.
 30 IF FNCircuitGpioInputPullup(2) <> 0 THEN GOTO 900
 40 PRINT "PRESS"
 50 LEVEL%=FNCircuitGpioRead(2)

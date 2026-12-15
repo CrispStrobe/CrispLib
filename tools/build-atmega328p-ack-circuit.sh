@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -56,6 +56,13 @@ case "$scenario" in
         lesson=oled
         set -- "$port/oled-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c" \
             "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c"
+        ;;
+    gpio-input|gpio-output|gpio|pwm|pwm-stop)
+        runtime=basic-gpio
+        names='gpio(inputpullup|output|read|write)|buttondebounce|ledpulse|delayms'
+        count=7
+        define=
+        set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
         ;;
     gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad)
         runtime=gpio-peripherals
@@ -192,6 +199,14 @@ ASM
     i2c-peripherals)
         cp "$platform/boot.s" boot.s
         cp "$examples/ack-i2c-runtime.s" fixture-runtime.s
+        ;;
+    basic-gpio)
+        cp "$platform/boot.s" boot.s
+        sed -e 's/sensorreport/clreport/g' -e 's/SENSOR/GPIO/g' \
+            "$examples/ack-snapshot-runtime.s" > fixture-runtime.s
+        cat "$examples/ack-gpio-phase.s" >> fixture-runtime.s
+        compile "$examples/ack-gpio-phase.c" -ansi
+        objects="$objects ack-gpio-phase.c.o"
         ;;
     sensor-snapshots)
         cp "$platform/boot.s" boot.s

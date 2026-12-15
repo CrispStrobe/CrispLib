@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: MIT
-; Switch the LED on GP13 off and on.
+; Switch the LED on PA7 off and on.
 to example
   if notequalp (clgpiooutput 7) 0 [print "GPIO-ERROR stop]
   if notequalp (clgpiowrite 7 1) 0 [print "GPIO-ERROR stop]

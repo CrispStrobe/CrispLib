@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Compare 25% and 75% duty on the GP13 LED.
+# Compare 25% and 75% duty on the PA7 LED.
 include "cowgol.coh";
 include "brickwright.coh";
 include "circuit.coh";

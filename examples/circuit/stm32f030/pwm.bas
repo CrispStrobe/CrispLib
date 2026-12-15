@@ -1,5 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
-20 REM Compare 25% and 75% duty on the GP13 LED.
+20 REM Compare 25% and 75% duty on the PA7 LED.
 30 IF FNCircuitGpioOutput(7) <> 0 THEN GOTO 900
 40 IF FNCircuitLedPulse(7, 25, 80, 2) <> 0 THEN GOTO 900
 50 IF FNCircuitLedPulse(7, 75, 80, 2) <> 0 THEN GOTO 900

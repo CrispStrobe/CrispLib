@@ -12,6 +12,7 @@ The example uses a button on D2 and an LED with a series resistor on D13. The in
 | --- | --- | --- | --- |
 | Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030F4, STC89C52RC | All five | Named portable APIs. See below for native-only methods. [Replay and setup](../circuit-platforms.md#circuit-editor-chip-choices) |
 | Native simulator | Raspberry Pi Pico (RP2040) | All five |  [Replay and setup](../pico-gpio-motor.md) |
+| Native simulator | Uno R3, classic Nano | All five | Standalone button input, digital LED, and debounced button lessons. Checks active-low states and LED current. [Replay and setup](../avr-basic-gpio-cards.md) |
 | Native simulator | STM32F030F4, STM32G030C6 | All five |  [Replay and setup](../stm32f030-gpio-motor.md) |
 | Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol |  [Replay and setup](../w65c22-gpio-motor.md) |
 | Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal |  [Replay and setup](../w65c22-gpio-motor.md) |

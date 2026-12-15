@@ -1,5 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
-20 REM Use the debounced button on GP2 to control the LED on GP13.
+20 REM Use the debounced button on PA2 to control the LED on PA7.
 50 STATE%=1
 60 A%=2: CALL clbgpioinputpullup(A%, R%)
 70 IF R% <> 0 THEN 900

@@ -1,5 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
-20 REM Read an active-low button on GP2.
+20 REM Read an active-low button on PA2.
 50 A%=2: CALL clbgpioinputpullup(A%, R%)
 60 IF R% <> 0 THEN 900
 70 PHASE%=1: CALL clbstep(PHASE%)

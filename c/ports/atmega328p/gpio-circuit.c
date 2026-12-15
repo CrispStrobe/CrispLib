@@ -91,6 +91,32 @@ static int wait_ms(int milliseconds)
     return 0;
 }
 
+static int led_pulses(int pin, int duty, int period, int cycles)
+{
+    struct gpio_pin gpio;
+    int high = crisp_gpio_pwm_on_ms(period, duty);
+    int status;
+    if (high < 0 || cycles < 1 || cycles > 32767 / period ||
+        !gpio_pin(pin, &gpio) || !is_output(&gpio))
+        return -1;
+
+    if (high == 0 || high == period) {
+        drive(&gpio, high != 0);
+        status = wait_ms(period * cycles);
+        drive(&gpio, 0);
+        return status;
+    }
+    while (cycles-- > 0) {
+        drive(&gpio, 1);
+        status = wait_ms(high);
+        drive(&gpio, 0);
+        if (status) return status;
+        status = wait_ms(period - high);
+        if (status) return status;
+    }
+    return 0;
+}
+
 static int motor(int enable, int first, int second, int command)
 {
     struct gpio_pin en, in1, in2;
@@ -188,6 +214,10 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_SERVO:
         return d ? -1 : servo_pulses(a, b, c);
 #endif
+    case CL_CIRCUIT_DEBOUNCE:
+        return d ? -1 : crisp_gpio_debounce(a, b, c);
+    case CL_CIRCUIT_PWM:
+        return led_pulses(a, b, c, d);
     case CL_CIRCUIT_MOTOR:
         return motor(a, b, c, d);
     case CL_CIRCUIT_L293D_BEGIN:

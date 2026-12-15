@@ -1,0 +1,13 @@
+; SPDX-License-Identifier: MIT
+; Switch the LED on D7 off and on.
+to example
+  if notequalp (clgpiooutput 7) 0 [print "GPIO-ERROR stop]
+  if notequalp (clgpiowrite 7 1) 0 [print "GPIO-ERROR stop]
+  if notequalp (cldelayms 80) 0 [print "GPIO-ERROR stop]
+  if notequalp (clgpiowrite 7 0) 0 [print "GPIO-ERROR stop]
+  if notequalp (cldelayms 80) 0 [print "GPIO-ERROR stop]
+  if notequalp (clgpiowrite 7 1) 0 [print "GPIO-ERROR stop]
+  print "GPIO-OK
+end
+
+example

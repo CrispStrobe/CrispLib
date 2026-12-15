@@ -1,5 +1,5 @@
 { SPDX-License-Identifier: MIT }
-{ Switch the LED on GP13 off and on. }
+{ Switch the LED on PA7 off and on. }
 program GPIOExample(output);
 label 900, 999;
 procedure ClReport(status: integer); extern;

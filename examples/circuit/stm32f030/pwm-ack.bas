@@ -1,5 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
-20 REM Compare 25% and 75% duty on the GP13 LED.
+20 REM Compare 25% and 75% duty on the PA7 LED.
 50 A%=7: CALL clbgpiooutput(A%, R%)
 60 IF R% <> 0 THEN 900
 70 A%=7: B%=25: C%=80: D%=2: CALL clbledpulse(A%, B%, C%, D%, R%)
