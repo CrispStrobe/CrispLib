@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "circuit.coh";
+
+var forwardMode := ClCircuit(1, 4, 1, 0, 0);
+var reverseMode := ClCircuit(1, 5, 1, 0, 0);
+if forwardMode != 0 or reverseMode != 0 then
+    ExitWithError();
+end if;
+var reverse := ClCircuit(2, 5, 0, 0, 0);
+if reverse != 0 then
+    ExitWithError();
+end if;
+var forward := ClCircuit(2, 4, 1, 0, 0);
+var elapsed := ClCircuit(4, 300, 0, 0, 0);
+var stopped := ClCircuit(2, 4, 0, 0, 0);
+if forward != 0 or elapsed != 0 or stopped != 0 then
+    ExitWithError();
+end if;

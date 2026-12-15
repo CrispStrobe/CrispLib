@@ -1,0 +1,12 @@
+1 REM SPDX-License-Identifier: MIT
+10 CALL clbrpinit(R%)
+20 IF R%<>0 THEN END
+30 O%=1:A%=4:B%=1:GOSUB 200
+40 A%=5:GOSUB 200
+50 O%=2:B%=0:GOSUB 200
+60 A%=4:B%=1:GOSUB 200
+70 O%=4:A%=300:B%=0:GOSUB 200
+80 O%=2:A%=4:B%=0:GOSUB 200
+90 END
+200 CALL clbcircuit(O%,A%,B%,C%,D%,R%)
+210 RETURN

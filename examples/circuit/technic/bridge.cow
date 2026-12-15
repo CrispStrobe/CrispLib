@@ -1,0 +1,9 @@
+include "cowgol.coh";
+var axes: uint8[] := {11, 8, 8, 8};
+var i: uint8 := 0;
+print("TD");
+while i < 4 loop
+    print_char((64 + axes[i]) as uint8);
+    i := i + 1;
+end loop;
+print_char(10);

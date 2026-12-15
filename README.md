@@ -47,6 +47,13 @@ The C providers compile as C89. Every module except JSON and INI has an independ
 
 The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. The JSON and INI records fingerprint the upstream source, notice, portability edit, vectors and frontend adapters. The [INI qualification report](reports/2026-12-05/ini.md) records execution routes, downstream revisions, linked image costs and measured application stack. The [Q8.8 qualification report](reports/2026-12-05/q8.md) includes the exhaustive C oracle, the independent Pascal checks and the eight-module consumer replays. The [Base64 qualification report](reports/2026-12-05/base64.md) covers all nine consumers, canonical padding and the measured cost on retro targets. The [encoder report](reports/2026-12-05/base64_encode.md) gives the ten-module results, host oracle, 16-bit overflow check and archive measurements. The [CRC-8 report](reports/2026-12-05/crc8.md) records exhaustive C and Pascal results, all nine consumer replays and retro target costs. The [calendar report](reports/2026-12-05/calendar.md) records the civil-year contract, nine consumer replays and measured link costs. The [GCD report](reports/2026-12-05/gcd.md) records the consumer revisions and linked size measurements. The [development plan](PLAN.md) tracks the next increment.
 
+## Technic controllers
+
+[Technic controller examples](examples/circuit/technic/README.md) cover
+the ESP32 UART bridge and direct isolated handset contacts. The portable
+C provider and the nine-language frame examples share the bridge's wire
+format. The MicroPython driver can advertise directly to an MK 4.0 box.
+
 ## Circuit peripheral libraries
 
 Choose **Circuit → Examples** in Brickwright, search for your part, and

@@ -1,0 +1,6 @@
+make "r clcircuit 1 4 1 0 0
+make "r clcircuit 1 5 1 0 0
+make "r clcircuit 2 5 0 0 0
+make "r clcircuit 2 4 1 0 0
+make "r clcircuit 4 300 0 0 0
+make "r clcircuit 2 4 0 0 0

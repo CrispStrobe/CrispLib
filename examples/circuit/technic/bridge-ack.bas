@@ -1,0 +1,7 @@
+10 DIM A%(3)
+20 A%(0)=3:A%(1)=0:A%(2)=0:A%(3)=0
+30 PRINT "TD";
+40 FOR I%=0 TO 3
+50 PRINT CHR$(72+A%(I%));
+60 NEXT I%
+70 PRINT

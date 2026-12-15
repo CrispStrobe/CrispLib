@@ -1,0 +1,5 @@
+to frame :axes :result
+  if emptyp :axes [output :result]
+  output frame (butfirst :axes) (word :result (char (72 + first :axes)))
+end
+print frame [3 0 0 0] "TD
