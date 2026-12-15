@@ -24,3 +24,30 @@ Include `crisp/ir_nec.h` and link `c/core/ir_nec.c`. Capture durations from the 
 | `crisp_ir_elegoo_button(&frame)` | Get a lesson button label or a null pointer for an unrecognized command. |
 
 The command is the decoded eight-bit value. For example, the older ELEGOO sketch prints `FFA25D` for POWER, and this API returns address `0x00` and command `0x45`. A valid inverse-address byte selects standard NEC. Other address byte pairs give a little-endian extended address. Both formats require the command complement. The decoder covers NEC and extended NEC. The short repeat decoder does not infer a hold from repeated full frames.
+
+## Native Uno firmware in Pascal and CrispBASIC
+
+The native adapter uses the kit's original **DATA → D11** wiring. It also accepts D2–D13 if the chosen pin is free. It polls the pin in the foreground using the native kit's 2 MHz Timer 1 clock. Call the poll function in a tight loop about every 100 µs. Delay calls or long serial output can lose a frame or a repeat. The example prints only the address bytes, command, and event type to minimize the gap.
+
+[Native Pascal example](../../examples/circuit/atmega328p/uno-kit-infrared.p) · [Native CrispBASIC example](../../examples/circuit/atmega328p/uno-kit-infrared.bas)
+
+| Pascal | CrispBASIC | Result |
+| --- | --- | --- |
+| `ClIrNecBegin(11)` | `FNCircuitIrNecBegin(11)` | `0` on startup, `-1` for an invalid pin or unsuitable timer. |
+| `ClIrNecPoll` | `FNCircuitIrNecPoll` | `0` no new event, `1` command, `2` repeat, `-1` rejected capture, `-2` receiver inactive. |
+| `ClIrNecAddressByte(0)` | `FNCircuitIrNecAddressByte(0)` | Low address byte. Pass `1` for the high byte. |
+| `ClIrNecCommand` | `FNCircuitIrNecCommand` | Command byte, `0`–`255`. |
+| `ClIrNecExtended` | `FNCircuitIrNecExtended` | `1` for extended NEC, `0` for standard NEC. |
+| `ClIrNecEnd` | `FNCircuitIrNecEnd` | Stop polling and clear the cached event. |
+
+Cache accessors return `-1` until a valid event has arrived. POWER appears as `0/0 69 1` for a new press and `0/0 69 2` for a repeat. These are native firmware operations for the Uno R3.
+
+Use the [native kit build commands](../uno-kit-native.md#build-and-run) with
+`uno-kit-infrared.bas` or `uno-kit-infrared.p` as the program. The optional
+simavr replay sends digital NEC pulses into D11 and checks the UART results.
+
+```sh
+cc tests/uno-kit-infrared-native.c $(pkg-config --cflags --libs simavr libelf) \
+  -o /tmp/crisp-nec-replay
+/tmp/crisp-nec-replay /tmp/crisp-ir-basic/uno-kit-infrared.hex
+```
