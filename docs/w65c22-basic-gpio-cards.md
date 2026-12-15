@@ -15,8 +15,8 @@ to ground when pressed. Connect a 10 kΩ pull-up from PB5 to 5 V and use
 `GpioInput(13)` to configure the VIA pin. The W65C22 uses the external
 resistor for the released state.
 
-The debounced lesson samples every 4 ms and sets the simulated button's bounce time to
-12 ms. Preserve the state returned by `ButtonDebounce` between samples.
+The debounce loop requests a 4 ms delay between reads. The Circuit
+fixture configures 12 ms of simulated contact bounce. Preserve the state returned by `ButtonDebounce` between samples.
 The low bit holds the current stable level.
 
 On native firmware, `LedPulse` takes a cycle count and returns with the
