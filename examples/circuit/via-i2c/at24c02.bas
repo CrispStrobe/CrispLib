@@ -1,0 +1,9 @@
+1 REM SPDX-License-Identifier: MIT
+10 REM AT24C02 EEPROM
+20 IF FNCircuitEepromWriteByte(14, 15, 80, 7, 91) <> 0 THEN GOTO 900
+30 IF FNCircuitEepromReadByte(14, 15, 80, 7) <> 91 THEN GOTO 900
+40 IF FNCircuitEepromReadByte(14, 15, 81, 7) <> -3 THEN GOTO 900
+800 PRINT "I2C OK"
+810 END
+900 PRINT "I2C ERROR"
+910 END

@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -15,8 +15,8 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 else
     case "${2:-}" in
-        lcd20|oled-text|sh1106-text) ;;
-        *) echo "CrispBASIC source builds require an LCD or OLED profile." >&2; exit 2 ;;
+        lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02) ;;
+        *) echo "CrispBASIC source builds require a standalone W65C22 profile." >&2; exit 2 ;;
     esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
@@ -36,6 +36,7 @@ trap 'rm -rf "$work"' EXIT
 display_define=
 display_binding=
 lcd_text_only=
+standalone_names=
 case "$program" in
     lcd20)
         display_define=-DCRISP_LCD20_EXAMPLE
@@ -49,6 +50,20 @@ case "$program" in
         compact_devices=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
         set -- "$port/oled-circuit.c" "$core/circuit_devices.c" "$core/i2c_gpio.c" \
             "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c"
+        ;;
+    pcf8574|hd44780|ds3231|mcp4725|at24c02)
+        set -- "$port/i2c-circuit.c" "$core/i2c_peripherals.c" "$core/pcf8574.c" "$core/hd44780.c"
+        case "$program" in
+            pcf8574) standalone_names='pcf8574(read|write)' ;;
+            hd44780)
+                standalone_names='lcd16(begin|clear|cursor|put)|lcd(capture|restore)'
+                display_define=-DCRISP_LCD16_EXAMPLE
+                lcd_text_only=-DCRISP_CIRCUIT_LCD_TEXT_ONLY
+                ;;
+            ds3231) standalone_names='rtc(setsecond|readclock|second)' ;;
+            mcp4725) standalone_names='dac(read|write)' ;;
+            at24c02) standalone_names='eeprom(readbyte|writebyte)' ;;
+        esac
         ;;
     peripherals)
         set -- "$port/i2c-circuit.c" "$core/i2c_peripherals.c" "$core/pcf8574.c" "$core/hd44780.c"
@@ -73,7 +88,7 @@ esac
 set -- "$port/i2c.c" "$@"
 languages=crispbasic
 basic_api=
-if [ -n "$display_binding" ]; then basic_api=$lib/bindings/circuit/basic-native.json; fi
+if [ -n "$display_binding$standalone_names" ]; then basic_api=$lib/bindings/circuit/basic-native.json; fi
 if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
     # Place initialized RAM after the larger I²C program in the ACK ROM.
@@ -87,7 +102,37 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
             ${ack_spi_assembly:+"$ack_spi_assembly"}
     }
     # The named LCD calls use the device binding instead of the generic CALL.
-    if [ -n "$display_binding" ]; then
+    if [ -n "$standalone_names" ]; then
+        for binding in "$core/circuit_api.c" "$lib/bindings/ack/circuit_basic.c"; do
+            awk -v names="$standalone_names" '
+                /^#include/ { print }
+                $0 ~ ("^(int|void) clb?(" names ")\\(") { keep=1 }
+                keep { print }
+                /^}/ { keep=0 }
+            ' "$binding" > "${binding##*/}"
+        done
+        ack_text=
+        text_core=
+        pascal_array=
+        if [ "$program" = hd44780 ]; then
+            ack_text=lcd-text-basic.c
+            text_core=$core/circuit_text.c
+            pascal_array=$lib/examples/circuit/z80-spi/pascal-array.c
+            sed '/^void clboledtext(/,$d' "$lib/bindings/ack/circuit_text_basic.c" > "$ack_text"
+        fi
+        ack_via -.bas -DCRISP_W65C22_I2C -I"$lib/bindings/ack" "$examples/$program-ack.bas" \
+            "$lib/examples/circuit/via-ack-basic-console.c" "$port/ack-basic.c" circuit_api.c circuit_basic.c \
+            ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${ack_text:+"$ack_text"} "$@" -o "$out/ack-basic.rom"
+        ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" circuit_api.c \
+            ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${pascal_array:+"$pascal_array"} "$@" -o "$out/pascal.rom"
+        awk -v names="$standalone_names" '
+            $0 ~ ("^to cl(" names ")( |$)") { keep=1 }
+            keep { print }
+            /^end$/ && keep { print ""; keep=0 }
+        ' "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
+        cat "$examples/$program.lgo" >> logo.lgo
+        logo_source=$PWD/logo.lgo
+    elif [ -n "$display_binding" ]; then
         ack_via -.bas "$examples/$program-ack.bas" "$lib/examples/circuit/via-ack-basic-console.c" \
             "$display_binding" "$@" -o "$out/ack-basic.rom"
         ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" \

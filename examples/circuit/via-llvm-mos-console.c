@@ -8,7 +8,7 @@ extern void __chrout(char value);
 #if defined(CRISP_OLED_TEXT_EXAMPLE)
 extern int crisp_oled_console_write(const char *, int);
 #define display_console_write crisp_oled_console_write
-#elif defined(CRISP_LCD20_EXAMPLE)
+#elif defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE)
 extern int crisp_lcd_console_write(const char *, int);
 #define display_console_write crisp_lcd_console_write
 #endif
