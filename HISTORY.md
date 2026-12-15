@@ -1,5 +1,35 @@
 # CrispLib history
 
+## 15 December 2026 — ELEGOO Uno kit libraries and language bindings
+
+CrispLib gained an installable Arduino package, an inventory of the March 2025 ELEGOO kit and its reference APIs, and examples for MicroPython and CircuitPython. The kit guide identifies the wired part variants and the capabilities of each binding. [Arduino install and examples](bindings/arduino/README.md) · [Kit inventory](docs/elegoo-uno-starter-kit.md) · [Python examples](examples/circuit/elegoo-uno-kit/README.md#python-boards)
+
+Native ACK Pascal and CrispBASIC Uno firmware passed these simulator replays. The [native guide](docs/uno-kit-native.md) has the source programs, wiring, exact compiler revision, build commands and replay tools.
+
+| Kit workflow | Recorded result |
+| --- | --- |
+| 5461AS and 74HC595, parallel LCD1602 | Four-digit output displayed 1.23 with blanking between digit selects. Parallel LCD replay read both expected lines. |
+| Keypad, rotary encoder, ULN2003 and 28BYJ-48 | Replay covered keypad bounce and ghost rejection, encoder direction and switch, and eight half-steps in each direction followed by coil release. |
+| DS1307, QMI8658C | The I²C fixture checked the RTC timestamp, IMU configuration and sample lock, all 14 IMU data bytes, and address fallback after NACK. |
+| DHT11 and HC-SR04 | Scripted pulses produced measurements and exercised timeout, checksum and range failures. |
+| NEC IR, MFRC522, nRF24L01+ | Replays covered standard, extended and repeat NEC frames, the RFID UID and SAK SPI transaction, and separate transmit and receive radio fixtures with CE and interrupt checks. |
+| ADC, joystick and MF52D thermistor | Raw ADC reported 512, 768 and 512. The mapped joystick was 0 and 481 per thousand, the thermistor was 25.0 °C, and D2 read low. |
+| Buzzers, relay and internal EEPROM | Output replays measured the active beep, passive tone and relay pulse through return to inactive. EEPROM replay checked reboot persistence, skipping writes to unchanged bytes, and distinct timeout and readback errors. |
+
+## 6 December 2026 — native Circuit qualification and gallery candidates
+
+Native fixtures used ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol and ACK Pascal on the documented AVR, RP2040, W65C22, STM32, micro:bit V2, Z80 and STC89C52RC profiles. Uno and classic Nano L293D cards were published. The Uno/Nano sensor and bus candidates, micro:bit V2 bus and sensor candidates, and Z80 sensor and 5 V I²C cards passed Chromium candidate checks. STC89C52RC had published ACK Pascal cards and native replay evidence in all five languages. [Board pins, timing and receipts](notes/circuit-qualification.md#native-board-benches)
+
+## 6 December 2026 — hosted Uno device matrix
+
+All five language routes passed wired Chromium replays for 15 peripherals. The final replay covered 75 device/language combinations, 45 Stop cases, five missing-pull-up cases and one ACK instruction limit. [Device matrix and pinned revisions](notes/circuit-qualification.md#hosted-uno-matrix)
+
+## 6 December 2026 — combined offline worker and Pascal packages
+
+The combined 18-module Brickwright worker passed both offline consoles after the Base64 pin repair, ceiling division and packed BCD integrations. [Base64 pin repair #19](https://github.com/CrispStrobe/CrispLib/pull/19) · [Ceiling division #25](https://github.com/CrispStrobe/CrispLib/pull/25) · [Packed BCD #27](https://github.com/CrispStrobe/CrispLib/pull/27)
+
+The standalone and linked C89 EM44 CRC packages reproduced 10673 for the original caller and 14736 after an edit. The linked candidate preserved the selected provider after an offline Chromium save and reopen. Native and browser-hosted Pascal-P5 reproduced the checksum with the same P-code. [Standalone EM44](reports/2026-12-05/pascal-em44-package.md) · [Linked EM44](reports/2026-12-05/pascal-em44-c89-package.md) · [Pascal-P5](reports/2026-12-05/pascal-p5-crc.md)
+
 ## 5 December 2026 — ceiling division qualification
 
 All nine consumers counted 256 blocks of 128 bytes for a 32,767-byte payload. The host C oracle checked every valid pair, and native and browser Pascal-P5 reproduced the same P-code. The installed and injected Brickwright SDKs each passed 68 fresh offline worker sessions. The 17-module branch snapshot combines 86 fresh execution records and 67 matching earlier records. [Qualification report](reports/2026-12-05/ceildiv.md) · [Catalog snapshot](reports/2026-12-05/ceildiv-seventeen-modules.jsonl)
