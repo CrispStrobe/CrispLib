@@ -50,6 +50,47 @@ prescaler when polled, the poll cancels pending outputs and returns `-1`. A stal
 can leave a relay active. Use an independent cutoff for circuits that require
 the relay to turn off if software stops.
 
+Detach the native SG90 before starting a timed signal, since the servo uses
+Timer1's PWM mode. Keep EEPROM writes outside a timing-sensitive tone or
+relay window so the loop can poll on time.
+
+### Time outputs in Arduino C++ or Python
+
+Open [KitTimedOutputs](../../bindings/arduino/examples/KitTimedOutputs/KitTimedOutputs.ino)
+with the same Uno pin map. Its relay driver is active high. The Arduino
+facade supports either polarity on active buzzers and relays.
+
+```cpp
+#include <CrispTimedOutputs.h>
+Crisp::Relay relay(8);
+
+void setup() {
+    if (relay.begin()) relay.pulse(800);
+}
+
+void loop() {
+    relay.update();
+}
+```
+
+`Crisp::ActiveBuzzer` takes the same `begin()`, `set(on)`, `pulse(ms)`,
+`update()` and `cancel()` calls. For a passive buzzer, use
+`Crisp::PassiveBuzzer note(5)`, `note.begin()` and
+`note.start(1000, 250)`. The passive buzzer uses Arduino's hardware timer
+for one note at a time. On the Uno this affects Timer2 PWM on D3 and D11.
+`update()` returns whether the action still has time remaining.
+`cancel()` stops a running action and drives its output inactive.
+[Arduino tone reference](https://docs.arduino.cc/language-reference/en/functions/advanced-io/tone/)
+
+On a Pico, use [python_timed_outputs.py](../../examples/circuit/elegoo-uno-kit/python_timed_outputs.py)
+with [timed_outputs.py](../../bindings/micropython/timed_outputs.py).
+It uses GP6 for an active buzzer, GP5 for passive buzzer PWM and GP8 for the
+relay driver. Choose drivers that accept 3.3 V control, power them as marked,
+and share ground with the Pico. The Python `TimedOutput` accepts a level
+callback. `PassiveBuzzer` accepts PWM frequency and duty callbacks. Their
+`update()` services the timer and `cancel()` turns off the output or sets
+PWM duty to zero.
+
 ## Internal EEPROM
 
 The Uno R3 stores 1,024 bytes in its ATmega328P EEPROM. It needs no wiring.
@@ -65,3 +106,13 @@ through 255. An update returns `1` when a byte was programmed and verified,
 `0` when the same byte was already stored, `-1` for bad arguments, `-2` on a
 controller timeout, or `-3` if readback differs. The sample writes the same
 value twice so the second update exercises the skipped-write path.
+
+Open [KitEepromBlock](../../bindings/arduino/examples/KitEepromBlock/KitEepromBlock.ino)
+or the [native block guide](../../examples/circuit/elegoo-uno-kit/eeprom-block.md)
+to save several bytes as one record. On Arduino,
+`Crisp::UnoEeprom::update(address, bytes, count)` returns the number of
+changed bytes, `-1` for invalid input or `-2` for a failed readback.
+`Crisp::UnoEeprom::read(address, buffer, count)` returns zero on success.
+Both accept an optional `int *completed` to report the completed prefix.
+The byte range is checked before work starts. A hardware or power failure
+can leave a partly updated record.

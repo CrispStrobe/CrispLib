@@ -32,6 +32,7 @@ python3 tools/package-arduino.py CrispLib-uno.zip
 | **KitRgbLed** | Mix three PWM channels and set brightness on common-cathode or common-anode LEDs. [RGB wiring](docs/circuit-api/rgb-led.md) |
 | **KitPir** · **KitServo** | Read motion events after PIR warm-up, or move an SG90 by angle or pulse width. [PIR wiring](docs/circuit-api/pir.md) · [SG90 wiring](examples/circuit/elegoo-uno-kit/servo-sg90.md) |
 | **KitOutputs** · **KitEeprom** | Sound a buzzer, pulse a relay driver or save an EEPROM byte. [Outputs and EEPROM guide](docs/circuit-api/uno-kit-io.md) |
+| **KitTimedOutputs** · **KitEepromBlock** | Run cancellable buzzer and relay actions, or save a bounds-checked record without rewriting unchanged bytes. [Timing and block calls](docs/circuit-api/uno-kit-io.md) |
 | **KitInputs** · **KitInfrared** | Read a membrane keypad, count rotary-encoder detents, or decode the supplied NEC remote. |
 | **KitLCD** · **KitSevenSegment** | Print on a parallel LCD1602 or refresh a four-digit display through a 74HC595. |
 | **KitMotion** | Read DHT11 and HC-SR04, step a 28BYJ-48 through ULN2003, and drive 74HC595 and MAX7219 outputs. |

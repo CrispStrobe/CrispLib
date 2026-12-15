@@ -31,6 +31,13 @@ The [sound module example](../../../docs/circuit-api/sound.md) uses A0 and D3
 in a separate circuit and shows both microphone peaks and the module
 comparator.
 
+## Outputs and stored settings
+
+The [timed outputs guide](../../../docs/circuit-api/uno-kit-io.md) shows how
+to run a buzzer and relay while the main loop continues, then stop either
+output. The [EEPROM block example](eeprom-block.md) saves and restores a
+small record on the Uno and reports how many bytes needed programming.
+
 ## Read and control
 
 - **Clock.** `begin()` checks I²C communication. `now(value)` fills a

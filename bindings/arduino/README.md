@@ -26,7 +26,9 @@ For `KitServo`, install **Servo** by Arduino (1.2.2 or newer) from **Library Man
 | HC-SR501 PIR | `KitPir` | Use `CrispPir.h` to poll motion start and end after warm-up. [PIR wiring and calls](../../docs/circuit-api/pir.md) |
 | SG90 servo | `KitServo` | Use `CrispServo.h` to attach the servo, write an angle or pulse width, and detach. [Servo wiring and calls](../../examples/circuit/elegoo-uno-kit/servo-sg90.md) |
 | Buzzers and relay | `KitOutputs` | Active buzzer `digitalWrite`, passive buzzer `tone`, and a timed relay-driver pulse. [Output wiring](../../docs/circuit-api/uno-kit-io.md) |
+| Cooperative buzzers and relay | `KitTimedOutputs` | `Crisp::Relay relay(8)`, then `relay.begin()`, `relay.pulse(800)`, and `relay.update()` in the loop. Use `relay.cancel()` to turn it off immediately. [Timed outputs](../../docs/circuit-api/uno-kit-io.md) |
 | Internal EEPROM | `KitEeprom` | Use `EEPROM.read(address)` and `EEPROM.update(address, value)` on the Uno. [EEPROM example](../../docs/circuit-api/uno-kit-io.md#internal-eeprom) |
+| EEPROM records | `KitEepromBlock` | `Crisp::UnoEeprom::update(address, bytes, count)` verifies changed bytes. `Crisp::UnoEeprom::read(address, buffer, count)` restores the block. [EEPROM examples](../../docs/circuit-api/uno-kit-io.md#internal-eeprom) |
 | DS1307 | `KitClock` | `Crisp::DS1307 rtc;`, `rtc.begin()`, `rtc.now(value)` |
 | HC-SR04 | `KitMotion` | `Crisp::HC_SR04 sonar(2, 3);`, `sonar.begin()`, `sonar.distanceCm()` |
 | DHT11 | `KitMotion` | `Crisp::DHT11 weather(A0);`, `weather.begin()`, `weather.read(celsius, percent)` |

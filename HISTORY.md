@@ -1,5 +1,15 @@
 # CrispLib history
 
+## 15 December 2026 — EEPROM records and cooperative outputs
+
+The Uno kit added bounds-checked EEPROM blocks with update-on-change,
+per-byte readback and progress on failure. Buzzer and relay examples can
+run overlapping actions and cancel either output. Native Pascal and
+CrispBASIC retain the byte and blocking APIs. AVR replays checked EEPROM
+persistence and partial failures, plus timing, cancellation and inactive
+output after a Timer1 configuration change.
+[EEPROM records](examples/circuit/elegoo-uno-kit/eeprom-block.md) · [Timed outputs](docs/circuit-api/uno-kit-io.md) · [Replay details](notes/circuit-qualification.md#december-2026-uno-kit-eeprom-blocks-and-timed-outputs)
+
 ## 15 December 2026 — light and water calibration, sound sensing
 
 The Uno kit package added light and water calibration from three measured

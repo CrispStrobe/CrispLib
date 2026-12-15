@@ -2,6 +2,29 @@
 
 [Open circuit tasks](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) · [Device APIs](../docs/circuit-api/README.md) · [Board profiles and build commands](../docs/circuit-platforms.md) · [Transport ABI](../docs/circuit-peripherals.md)
 
+## December 2026 Uno kit EEPROM blocks and timed outputs
+
+- **EEPROM.** AVR8js `0.21.1-bw.1` replayed the native C, ACK Pascal and
+  CrispBASIC examples. It checked the end of the EEPROM, rejection before
+  programming when the range or staged bytes were invalid, persistence
+  across reboot, skipped programming on repeat writes, and the completed
+  prefix on injected read and verification failures. The previous byte
+  replay also passed in both languages. The packaged Arduino block example
+  programmed three bytes on the first boot and zero on reboot.
+  [EEPROM replay](../tests/replay-uno-kit-eeprom.mjs)
+- **Timed outputs.** Simavr 1.7 replayed the native Pascal and CrispBASIC
+  cooperative examples with overlapping buzzer and active-low relay
+  actions, a Timer1 wrap, delayed polling, cancellation, and an injected
+  Timer1 mode change. The original blocking signal replay also passed in
+  both languages. The packaged Arduino example produced a 150 ms active
+  beep, canceled the relay at 300 ms, and played a 250 ms note.
+  [Signal replay](../tests/uno-kit-signals-native.c)
+
+The native runs used CrispBASIC `572d0992947e64df237e06d0179c4506b76ea345`
+with avr-gcc 9.5.0 or the ACK frontend and AVR backend revisions recorded
+below. The replays check AVR pins, timer behavior and EEPROM controller
+requests. Physical output and power-loss tests remain open.
+
 ## December 2026 Uno kit calibration and sound
 
 The March 28, 2025 ELEGOO V2.0 archive wires the CdS cell above a 1 kΩ resistor

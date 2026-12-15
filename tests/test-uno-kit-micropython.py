@@ -2,6 +2,7 @@
 from pathlib import Path
 import runpy
 import unittest
+from unittest.mock import patch
 
 DRIVER = Path(__file__).resolve().parents[1] / "bindings" / "micropython" / "uno_kit.py"
 driver = runpy.run_path(str(DRIVER))
@@ -212,6 +213,36 @@ class ServoTests(unittest.TestCase):
         servo.detach()
         self.assertIsNone(servo.pulse_us)
         self.assertEqual(duties[-1], 0)
+
+
+class TimedOutputTests(unittest.TestCase):
+    def test_interleaving_and_cancel_across_clock_wrap(self):
+        outputs = runpy.run_path(str(DRIVER.with_name("timed_outputs.py")))
+        timed_output = outputs["TimedOutput"]
+        note_class = outputs["PassiveBuzzer"]
+        clock = [250]
+        levels, frequencies, duties = [], [], []
+        with patch.dict(timed_output.update.__globals__,
+                        {"_clock": lambda: clock[0], "_elapsed": lambda now, then: (now - then) & 255}):
+            relay = timed_output(levels.append, active_high=False)
+            buzzer = note_class(frequencies.append, duties.append)
+            self.assertEqual(levels, [True])
+            self.assertEqual(duties, [0])
+            relay.pulse(25)
+            buzzer.start(1000, 10)
+            self.assertEqual(levels[-1], False)
+            self.assertEqual(frequencies, [1000])
+            self.assertEqual(duties[-1], 32768)
+            clock[0] = 4
+            self.assertTrue(relay.update())
+            self.assertFalse(buzzer.update())
+            self.assertEqual(duties[-1], 0)
+            relay.cancel()
+            self.assertFalse(relay.update())
+            self.assertEqual(levels[-1], True)
+            with self.assertRaises(ValueError):
+                relay.pulse(0)
+            self.assertEqual(levels[-1], True)
 
 
 if __name__ == "__main__":
