@@ -23,9 +23,19 @@ the DOUT phase and both model orders in a two-chip chain.
 
 The engine test covers headless fixtures. The keypad model handles one key
 at a time, and the encoder replay advances in 100 µs slices during turns.
-The installed Brickwright package and editor gallery still need the model
-fix and a replay at that revision.
 [Build and replay command](../docs/uno-kit-native.md#verify-on-a-development-machine)
+
+### Brickwright Uno and Nano gallery candidate
+
+Brickwright `c00028c96d` adds the two-panel circuit with ACK EM BASIC and
+Cowgol firmware for the Uno R3 and classic Nano. The candidate used
+bw-circuit-ui `857bb812` and bw-board `78e0cbe4`, which applies the cascade
+fix to Brickwright's `d822f190` dependency pin. All four gallery choices
+selected the matching circuit and firmware. A focused Chromium run of
+the Circuit canvas checked the exact lit pixels on both panels. The ten
+existing single-panel replays also passed on the same dependencies.
+Publishing the supplier revision, updating the app pin and running the
+packaged editor gallery are still open.
 
 ### Installed-package baseline
 
