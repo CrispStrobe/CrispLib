@@ -20,6 +20,7 @@ Connect R0–R3 to D2–D5 and C0–C3 to D6–D9. The columns use input pull-up
 | Native simulator | 65C02 with W65C22 | All five | Native 32 KiB ROMs on the Eater and G-Pascal console profiles, with a 5 V MCP3008 reference and VIA keypad rows released as inputs. [Replay and setup](../w65c22-gpio-peripherals.md) |
 | Native simulator | Raspberry Pi Pico 2 (RP2350) | All five | Scan the held key, observe its release, and check that all rows are released. [Replay and setup](../pico-gpio-peripherals.md) |
 | Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | The held 9 key returns code 10. Releasing it returns zero on the next scan. The library releases each row after reading it. [Replay and setup](../pico-gpio-device-cards.md) |
+| Native simulator | Arduino Uno R3, Arduino Nano (classic) | All five | The held 9 key returns code 10. Releasing it returns zero on the next scan. The library releases each row after reading it. [Replay and setup](../avr-gpio-device-cards.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

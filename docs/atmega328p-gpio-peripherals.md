@@ -1,5 +1,7 @@
 # Native shift registers, keypad, display, and TMP36 on Uno and Nano
 
+For examples with one device per circuit, see the [Uno and Nano device cards](avr-gpio-device-cards.md).
+
 The same ATmega328P program image runs on the 16 MHz Uno R3 and classic Nano.
 The five native Circuit examples run compiled firmware through the simulated
 processor, GPIO registers, and peripheral wiring. Choose a language card for

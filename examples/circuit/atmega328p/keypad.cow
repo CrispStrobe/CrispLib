@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Read the held 4×4 keypad key and scan it again.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var status: int16;
+status := ClKeypad4Scan(2, 14);
+if status != 10 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClKeypad4Scan(2, 4);
+if status != -1 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClDelayMs(100);
+if status != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClKeypad4Scan(2, 14);
+if (status != 10) and (status != 0) then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+bw_print_text("BUS OK");

@@ -162,6 +162,8 @@ Pico and Pico 2 cards in all five languages. [SPI and I²C device wiring, source
 74HC595, 74HC165, the seven-segment digit, TMP36, and the 4×4 keypad have
 individual Pico and Pico 2 cards in all five languages.
 [Pico GPIO device wiring, source, and replay commands](docs/pico-gpio-device-cards.md)
+The same five device cards also offer Uno R3 and classic Nano.
+[Uno and Nano GPIO device wiring, source, and replay commands](docs/avr-gpio-device-cards.md)
 
 The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
 and classic Nano in all five languages.

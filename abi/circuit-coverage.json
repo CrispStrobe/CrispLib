@@ -3580,6 +3580,101 @@
       ],
       "evidence": "../pico-gpio-device-cards.md",
       "scope": "The held 9 key returns code 10. Releasing it returns zero on the next scan. The library releases each row after reading it."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "74hc595"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-gpio-device-cards.md",
+      "scope": "Eight LEDs show 0xA5. An out-of-range byte leaves the outputs alone."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "74hc165"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-gpio-device-cards.md",
+      "scope": "Read the strapped inputs as 0xA5, most-significant bit first. Grounding the H strap changes the result."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "seven-segment"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-gpio-device-cards.md",
+      "scope": "A common-cathode digit shows hexadecimal A for 100 ms, clears, then restores A so it remains visible."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "tmp36"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-gpio-device-cards.md",
+      "scope": "The MCP3008 returns codes 153 at 25 °C and 82 at −10 °C. With the 5 V reference the library reports 747 mV and 400 mV."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "keypad-4x4"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-gpio-device-cards.md",
+      "scope": "The held 9 key returns code 10. Releasing it returns zero on the next scan. The library releases each row after reading it."
     }
   ]
 }
