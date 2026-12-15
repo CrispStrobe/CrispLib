@@ -1,5 +1,12 @@
 # CrispLib history
 
+## 15 December 2026 — wired light and water calibration
+
+The Uno calibration bench uses a wired photoresistor divider and an
+exposed-trace water probe. ACK C, ACK Pascal, CrispBASIC and CrispLogo
+read both ADC channels and convert changing probe readings to millimeters.
+[Circuit and instructions](docs/circuit-api/analog-kit.md#run-the-simulated-uno-bench) · [Test results](notes/circuit-qualification.md#light-and-water-uno-bench)
+
 ## 15 December 2026 — wired Uno kit replays in bw-board
 
 The ACK EM BASIC and Cowgol LCD1602, MAX7219, keypad and encoder examples

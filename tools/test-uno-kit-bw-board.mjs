@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 
 const [packageDir, fixture, hexPath] = process.argv.slice(2);
 const profiles = ['lcd', 'lcd-entry', 'max7219-chain', 'keypad-hold', 'encoder-capture',
-    'ds1307', 'qmi8658c', 'qmi8658c-low', 'mfrc522'];
+    'ds1307', 'qmi8658c', 'qmi8658c-low', 'mfrc522', 'calibration'];
 assert.ok(packageDir && hexPath && profiles.includes(fixture),
     `Usage: node tools/test-uno-kit-bw-board.mjs BW_BOARD_PACKAGE_DIR ${profiles.join('|')} FIRMWARE.hex`);
 
@@ -105,6 +105,19 @@ function rfidBoard() {
     ], 3.3);
 }
 
+function calibrationBoard() {
+    const board = connectBoard(['A0', 'A1'], [
+        part('light', 'ldr', ['a', 'b'], {rDark: 15600}),
+        part('divider', 'resistor', ['a', 'b'], {ohms: 10000}),
+        part('probe', 'water_level_probe', ['vcc', 'gnd', 'out'], {wetness: 31.4}),
+    ], [
+        ['supply.vcc', 'light.a', 'probe.vcc'],
+        ['ground.gnd', 'divider.b', 'probe.gnd'],
+        ['uno.A0', 'light.b', 'divider.a'], ['uno.A1', 'probe.out'],
+    ]);
+    return board;
+}
+
 function inputBoard() {
     const pins = ['D10', 'D11', 'D12'];
     const peripherals = [part('rotary', 'ky040', ['vcc', 'gnd', 'clk', 'dt', 'sw'],
@@ -127,7 +140,8 @@ const board = fixture.startsWith('lcd') ? lcdBoard()
     : fixture === 'max7219-chain' ? matrixBoard()
         : fixture === 'ds1307' ? clockBoard()
             : fixture.startsWith('qmi8658c') ? imuBoard()
-                : fixture === 'mfrc522' ? rfidBoard() : inputBoard();
+                : fixture === 'mfrc522' ? rfidBoard()
+                    : fixture === 'calibration' ? calibrationBoard() : inputBoard();
 const {adapter} = await createDebugTarget('avr8js', {
     board, chip: 'atmega328p', clockHz: 16_000_000, hex: await readFile(hexPath, 'utf8'),
 });
@@ -186,6 +200,14 @@ if (fixture.startsWith('lcd')) {
     assert.equal(reports().length, 2, serial);
     assert.ok(lines().every(line => line.includes('classroom tag') || tag.test(line)), serial);
     console.log(JSON.stringify({fixture, reports: reports()}));
+} else if (fixture === 'calibration') {
+    advance(100);
+    assert.deepEqual(lines().map(line => line.replace(/\s+/g, ' ')), ['400 270', '350 25'], serial);
+    board.setPartParam('probe', 'wetness', 51.2);
+    advance(500);
+    const reports = lines().map(line => line.replace(/\s+/g, ' '));
+    assert.deepEqual(reports, ['400 270', '350 25', '400 440', '350 40'], serial);
+    console.log(JSON.stringify({fixture, reports}));
 } else if (fixture === 'keypad-hold') {
     advance(20);
     board.setPartParam('keypad', 'pressed', 5);

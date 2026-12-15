@@ -192,7 +192,7 @@ loops to keep the display steady.
 | **NEC infrared** | Both builds decode a standard button, its hold repeat, and an extended frame, and reject a corrupt frame and stale repeat in simavr. |
 | **MFRC522** | ACK Pascal and CrispBASIC print the synthetic tag's UID and SAK once per presentation in bw-board. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/mfrc522-uno.json) |
 | **Analog kit** | Both builds select A0/A1/A2, report the raw readings, apply the joystick dead zone, convert the thermistor to 25.0 °C and read the active-low D2 switch. |
-| **Photoresistor and water probe** | ACK C, ACK Pascal, CrispBASIC and CrispLogo report fixture counts 400 and 270 and interpolate to 350 lx and 25 mm. Pass `calibration` as the last argument to the analog ADC replay. |
+| **Photoresistor and water probe** | ACK C, ACK Pascal, CrispBASIC and CrispLogo read 400 counts on A0 and 270 then 440 on A1 in the wired bw-board replay. The water estimates change from 25 to 40 mm. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/calibration-uno.json) |
 | **Sound module** | ACK C, ACK Pascal, CrispBASIC and CrispLogo read four scripted A0 windows and separate D3 levels. The alarm starts at the trigger threshold, holds in the hysteresis band, and ends at the lower release threshold. |
 | **RGB LED** | Both builds drive D6/D5/D3 at about 490 Hz. Replays check 25%, 50%, and 100% logical duty, half brightness and off for both LED polarities. |
 | **HC-SR501 PIR** | Both builds ignore startup pulses, adopt an initial high level without a start event, and report end, start, end on later D7 transitions. The short fixture uses a one-second warm-up. |

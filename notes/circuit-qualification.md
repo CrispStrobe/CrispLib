@@ -93,6 +93,25 @@ after removal and a second presentation. Both also ran through the
 imported circuit. Tag memory, authentication and IRQ signaling remain open.
 [Uno circuit](../examples/circuit/elegoo-uno-kit/mfrc522-uno.json) · [MFRC522 datasheet](https://www.nxp.com/docs/en/data-sheet/MFRC522.pdf)
 
+### Light and water Uno bench
+
+bw-board branch `feat/uno-kit-board-models` at `2917a6d3` combines the water probe, MFRC522,
+QMI8658C and DS1307 with the MAX7219 cascade and CI workflow fixes. The matching
+Circuit Designer branch `feat/uno-kit-water-module` at `51daffcd` adds a water probe part,
+its wetness slider and the MFRC522 tag-presence checkbox.
+
+The water model approximates the module's analog response between its wired
+supply and ground. Its 0–100% stimulus spans 0–4.2 V at a 5 V supply. Tests
+also exercise a 3.3 V rail and power off.
+[ELEGOO wiring lesson](https://wiki.elegoo.com/en/oshw-getting-started-%26-kits/watersensor-uno)
+
+The ACK C, ACK Pascal, CrispBASIC and CrispLogo images all reported light and
+water counts of 400 and 270 and estimates of 350 lx and 25 mm. Changing the
+probe from 31.4% to 51.2% moved the water reading to 440 counts and 40 mm.
+The [Uno replay tool](../tools/test-uno-kit-bw-board.mjs) accepts the
+`calibration` fixture. The same images were also replayed headlessly after a
+Circuit Designer import of the [wired bench](../examples/circuit/elegoo-uno-kit/calibration-uno.json).
+
 ### Installed-package baseline
 
 The [Uno replay tool](../tools/test-uno-kit-bw-board.mjs) loads native

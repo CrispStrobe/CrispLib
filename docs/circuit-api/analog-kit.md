@@ -32,6 +32,7 @@ For the thermistor, `Crisp::ntcTemperature(raw)` or `AnalogTemperature(raw, 1)` 
 | Arduino Uno | [KitCalibration](../../bindings/arduino/examples/KitCalibration/KitCalibration.ino), Serial Monitor at 9600 baud |
 | Native Uno and classic Nano | [CrispBASIC](../../examples/circuit/atmega328p/uno-kit-calibration.bas), [ACK Pascal](../../examples/circuit/atmega328p/uno-kit-calibration.p), [ACK C](../../examples/circuit/atmega328p/uno-kit-calibration.c), or [CrispLogo](../../examples/circuit/atmega328p/uno-kit-calibration.lgo), profile `analog` |
 | Pico with MicroPython or CircuitPython | [python_calibration.py](../../examples/circuit/elegoo-uno-kit/python_calibration.py) with [analog_kit.py](../../bindings/micropython/analog_kit.py) |
+| Circuit Designer | [Wired Uno calibration bench](../../examples/circuit/elegoo-uno-kit/calibration-uno.json) with a native Uno HEX from the row above |
 
 Each example prints the raw light and water ADC counts, then the estimated
 whole lux and millimeters on the next line. Replace the illustrative constants
@@ -83,3 +84,14 @@ Calibrate on the board where you will run the example.
 
 For the electret module's analog samples and digital threshold output, use
 the [sound module guide](sound.md).
+
+### Run the simulated Uno bench
+
+Import the [wired calibration bench](../../examples/circuit/elegoo-uno-kit/calibration-uno.json)
+and load one of the native Uno HEX files. The first serial pair gives
+ADC counts `400 270`. The next pair gives `350 25` in lux and millimeters.
+Raise **Probe wetness** from 31.4% to 51.2% in the stimulus panel. Expect
+`400 440`, followed by `350 40`.
+
+The simulation sets the divider resistance and probe response to exercise
+the sample calibration. Use measured calibration points with physical sensors.

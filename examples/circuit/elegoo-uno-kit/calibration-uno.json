@@ -1,0 +1,22 @@
+{
+  "vcc": 5,
+  "parts": [
+    {"id": "uno", "kind": "arduino_uno", "x": 180, "y": 190, "terminals": ["5v", "gnd2", "a0", "a1"], "params": {}},
+    {"id": "light", "kind": "ldr", "x": 355, "y": 150, "terminals": ["a", "b"], "params": {"rDark": 15600}},
+    {"id": "divider", "kind": "resistor", "x": 355, "y": 225, "terminals": ["a", "b"], "params": {"ohms": 10000}},
+    {"id": "probe", "kind": "water_level_probe", "x": 465, "y": 185, "terminals": ["out", "vcc", "gnd"], "params": {"wetness": 31.4}},
+    {"id": "VCC", "kind": "vcc", "x": 105, "y": 55, "terminals": ["vcc"], "params": {}},
+    {"id": "GND", "kind": "gnd", "x": 305, "y": 275, "terminals": ["gnd"], "params": {}}
+  ],
+  "wires": [
+    {"id": "uno-5v", "from": {"part": "VCC", "terminal": "vcc"}, "to": {"part": "uno", "terminal": "5v"}},
+    {"id": "uno-ground", "from": {"part": "GND", "terminal": "gnd"}, "to": {"part": "uno", "terminal": "gnd2"}},
+    {"id": "light-5v", "from": {"part": "VCC", "terminal": "vcc"}, "to": {"part": "light", "terminal": "a"}},
+    {"id": "light-a0", "from": {"part": "light", "terminal": "b"}, "to": {"part": "uno", "terminal": "a0"}},
+    {"id": "divider-a0", "from": {"part": "divider", "terminal": "a"}, "to": {"part": "uno", "terminal": "a0"}},
+    {"id": "divider-ground", "from": {"part": "GND", "terminal": "gnd"}, "to": {"part": "divider", "terminal": "b"}},
+    {"id": "probe-5v", "from": {"part": "VCC", "terminal": "vcc"}, "to": {"part": "probe", "terminal": "vcc"}},
+    {"id": "probe-ground", "from": {"part": "GND", "terminal": "gnd"}, "to": {"part": "probe", "terminal": "gnd"}},
+    {"id": "probe-a1", "from": {"part": "probe", "terminal": "out"}, "to": {"part": "uno", "terminal": "a1"}}
+  ]
+}
