@@ -18,10 +18,12 @@ mkdir -p "$out"
     --emit-c -o "$out/$name.c"
 "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections \
     -Dmain=crisp_avr_program -Werror=implicit-function-declaration -I"$root/include" \
-    -include crisp/uno_kit_language.h -c "$out/$name.c" -o "$out/$name.o"
+    -include crisp/uno_kit_language.h -include crisp/uno_kit_rfid.h -include crisp/uno_kit_infrared.h -c "$out/$name.c" -o "$out/$name.o"
 "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections -Wl,--gc-sections \
     -I"$root/include" "$out/$name.o" "$root/examples/circuit/atmega328p/main.c" \
     "$root/c/ports/atmega328p/uno-kit-circuit.c" "$root/c/core/i2c_gpio.c" \
     "$root/c/core/ds1307.c" "$root/c/core/qmi8658c.c" "$root/c/core/seven_segment.c" \
+    "$root/c/ports/atmega328p/uno-kit-infrared.c" "$root/c/core/ir_nec.c" \
+    "$root/c/ports/atmega328p/uno-kit-rfid.c" "$root/c/core/mfrc522.c" \
     -o "$out/$name.elf"
 "$objcopy" -O ihex -R .eeprom "$out/$name.elf" "$out/$name.hex"

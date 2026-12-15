@@ -28,10 +28,14 @@ nor bus callbacks. [Arduino library installation](https://support.arduino.cc/hc/
 | 28BYJ-48 with ULN2003 | `KitMotion` | `Crisp::Stepper28BYJ48 motor(4, 5, 6, 7);`, `motor.begin()`, `motor.moveTo(512)`, call `motor.run()` repeatedly |
 | QMI8658C | `KitImu` | `Crisp::QMI8658C imu;`, `imu.begin()`, `imu.read(sample)` |
 | 5461AS and 74HC595 | `KitSevenSegment` | `Crisp::SevenSegment4 display(segments, digitPins);`, `display.begin()`, `display.setNumber(123, 2)`, `display.refresh()` in each loop |
+| AX-1838HS infrared receiver | `KitInfrared` | `Crisp::NecReceiver receiver(2);`, `receiver.begin()`, `receiver.read(frame)` |
+| MFRC522 RFID | `KitRfid` | `Crisp::MFRC522 reader(10, 9);`, `reader.begin()`, `reader.poll(tag)` |
 | nRF24L01+ | `RadioLink` | `Crisp::RF24 radio(9, 10);`, `radio.begin(76, address)`, `radio.send(uint8_t(14))` or `radio.listen()` and `radio.readByte()` |
 
 See the [device wiring and API notes](../../examples/circuit/elegoo-uno-kit/README.md)
 and the [kit coverage comparison](../../docs/elegoo-uno-starter-kit.md).
+[NEC receiver wiring](../../docs/circuit-api/ir-nec.md) · [RFID reader wiring](../../examples/circuit/elegoo-uno-kit/mfrc522.md)
+
 `RadioLink` uses the same addressed packets as the
 [two-Uno portable C example](../../examples/circuit/nrf24/README.md).
 

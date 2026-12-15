@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
 set -eu
-if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 PROGRAM.p OUTPUT_DIRECTORY" >&2
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+    echo "Usage: $0 PROGRAM.p OUTPUT_DIRECTORY [core|infrared|rfid]" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -32,9 +32,24 @@ compile() {
     "$assembler" -u -o "$stem.o" "$stem.s"
 }
 
-for unit in "$root/c/ports/atmega328p/uno-kit-circuit.c" "$root/c/core/i2c_gpio.c" \
-    "$root/c/core/ds1307.c" "$root/c/core/qmi8658c.c" "$root/c/core/seven_segment.c"; do
-    compile "$unit" -ansi -DCRISP_QMI8658C_RAW_ONLY -DCRISP_I2C_GPIO_CPU_PACES_PINS \
+set -- "${3:-core}"
+case "$1" in
+    core)
+        define=-DCRISP_QMI8658C_RAW_ONLY
+        set -- "$root/c/core/ds1307.c" "$root/c/core/qmi8658c.c" "$root/c/core/seven_segment.c"
+        ;;
+    infrared)
+        define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        set -- "$root/c/ports/atmega328p/uno-kit-infrared.c" "$root/c/core/ir_nec.c"
+        ;;
+    rfid)
+        define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        set -- "$root/c/ports/atmega328p/uno-kit-rfid.c" "$root/c/core/mfrc522.c"
+        ;;
+    *) echo "Unknown Uno kit provider: $1" >&2; exit 2 ;;
+esac
+for unit in "$root/c/ports/atmega328p/uno-kit-circuit.c" "$root/c/core/i2c_gpio.c" "$@"; do
+    compile "$unit" -ansi "$define" -DCRISP_I2C_GPIO_CPU_PACES_PINS \
         -DF_CPU=16000000UL -DPC4=4 -DPC5=5 -I"$root/include" -I"$platform/probe-include"
 done
 compile "$program" -Rpc-B1
@@ -45,6 +60,6 @@ compile "$program" -Rpc-B1
 "$assembler" -u -o kit-runtime.o "$root/examples/circuit/atmega328p/ack-uno-kit-runtime.s"
 "$assembler" -u -o libem.o "$source_tree/mach/avr/libem/libem.s"
 "$ACKDIR/lib/ack/em_led" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 -o "$name.out" \
-    boot.o probe-begin.o "$name.p.o" kit-runtime.o console.o uno-kit-circuit.c.o \
-    i2c_gpio.c.o ds1307.c.o qmi8658c.c.o seven_segment.c.o libem.o probe-end.o
+    boot.o probe-begin.o "$name.p.o" kit-runtime.o console.o \
+    ./*.c.o libem.o probe-end.o
 "$ACKDIR/bin/aout2hex" -b 0 -r "$name.out" "$out/$name.hex"

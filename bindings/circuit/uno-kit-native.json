@@ -21,6 +21,20 @@
     "FNCircuitSevenSegmentPattern": "ii",
     "FNCircuitSevenSegmentBrightness": "i",
     "FNCircuitSevenSegmentRefresh": "",
-    "FNCircuitSevenSegmentClear": ""
+    "FNCircuitSevenSegmentClear": "",
+    "FNCircuitIrNecBegin": "i",
+    "FNCircuitIrNecPoll": "",
+    "FNCircuitIrNecAddressByte": "i",
+    "FNCircuitIrNecCommand": "",
+    "FNCircuitIrNecExtended": "",
+    "FNCircuitIrNecEnd": "",
+    "FNCircuitMfrc522Begin": "",
+    "FNCircuitMfrc522Version": "",
+    "FNCircuitMfrc522Poll": "",
+    "FNCircuitMfrc522UidLength": "",
+    "FNCircuitMfrc522UidByte": "i",
+    "FNCircuitMfrc522AtqaByte": "i",
+    "FNCircuitMfrc522Sak": "",
+    "FNCircuitMfrc522Type": ""
   }
 }

@@ -12,12 +12,14 @@
 #define SLOT_TICKS 5000u
 
 static struct crisp_i2c_bus i2c;
+#ifndef CRISP_UNO_KIT_CONSOLE_ONLY
 static struct crisp_qmi8658c imu;
 static struct crisp_qmi8658c_raw motion;
 static unsigned char clock_fields[CRISP_RTC_FIELDS];
 static unsigned char clock_ready, motion_ready, shift_ready;
 static unsigned char display[4], digit, display_ready, common_anode, digit_active_high, duty;
 static unsigned int slot_start;
+#endif
 
 int crisp_atmega328p_circuit_init(void)
 {
@@ -58,6 +60,7 @@ int clkitwait(int ms)
     return ms < 0 ? -1 : i2c.delay_ms(i2c.context, ms);
 }
 
+#ifndef CRISP_UNO_KIT_CONSOLE_ONLY
 static int begin_imu(int address, const struct crisp_qmi8658c_config *config)
 {
     motion_ready = 0;
@@ -262,3 +265,4 @@ int clsevensegmentclear(void)
     shift(common_anode ? 255 : 0);
     return 0;
 }
+#endif

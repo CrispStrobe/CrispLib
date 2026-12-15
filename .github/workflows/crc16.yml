@@ -42,6 +42,10 @@ jobs:
           "$RUNNER_TEMP/crisp-uno-kit"
           cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/qmi8658c.c c/core/seven_segment.c tests/uno-kit-devices.c -o "$RUNNER_TEMP/crisp-uno-kit-devices"
           "$RUNNER_TEMP/crisp-uno-kit-devices"
+          cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/ir_nec.c tests/ir-nec.c -o "$RUNNER_TEMP/crisp-ir-nec"
+          "$RUNNER_TEMP/crisp-ir-nec"
+          cc -std=c89 -pedantic-errors -Wall -Wextra -Werror -Iinclude c/core/mfrc522.c tests/mfrc522.c -o "$RUNNER_TEMP/crisp-mfrc522"
+          "$RUNNER_TEMP/crisp-mfrc522"
           python3 -B tests/test-uno-kit-micropython.py
       - name: Verify C89 sensors, OLED and servo drivers
         run: |

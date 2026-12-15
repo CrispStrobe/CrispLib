@@ -72,6 +72,11 @@ modules. Each row lists one device's wires so you can also try it alone.
   them. The gearbox's exact steps per revolution varies. Measure it if angle
   accuracy matters.
 
+## Remote and tag reader
+
+- **KitInfrared** decodes the kit handset’s NEC button codes and repeats. Use the [IR wiring and first program](../../../docs/circuit-api/ir-nec.md).
+- **KitRfid** reads a kit tag’s UID through the MFRC522 SPI reader. Use the [RFID wiring and first program](mfrc522.md).
+
 ## QMI8658C motion sensor
 
 **KitImu** automatically probes `0x6A` and `0x6B`. The default setup is ±2 g,

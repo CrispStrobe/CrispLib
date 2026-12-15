@@ -26,10 +26,10 @@ python3 tools/package-arduino.py CrispLib-uno.zip
 | Sketch | What it shows |
 | --- | --- |
 | **KitClock** · **KitImu** | DS1307 clock over I²C. Read QMI8658C accelerometer, gyro and die temperature. |
-| **KitInputs** | Read a membrane keypad and count rotary-encoder detents. |
+| **KitInputs** · **KitInfrared** | Read a membrane keypad, count rotary-encoder detents, or decode the supplied NEC remote. |
 | **KitLCD** · **KitSevenSegment** | Print on a parallel LCD1602 or refresh a four-digit display through a 74HC595. |
 | **KitMotion** | Read DHT11 and HC-SR04, step a 28BYJ-48 through ULN2003, and drive 74HC595 and MAX7219 outputs. |
-| **RadioLink** | Send a byte from one Uno with nRF24L01+ and read it on another. [Portable C motor-control example](examples/circuit/nrf24/README.md) |
+| **RadioLink** · **KitRfid** | Send a byte between two nRF24L01+ modules or read a classroom tag UID. [Two-Uno motor example](examples/circuit/nrf24/README.md) · [RFID wiring](examples/circuit/elegoo-uno-kit/mfrc522.md) |
 
 [Arduino API and examples](bindings/arduino/README.md) · [ELEGOO kit coverage and remaining gaps](docs/elegoo-uno-starter-kit.md)
 
