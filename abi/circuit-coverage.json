@@ -4031,6 +4031,237 @@
       ],
       "evidence": "../stm32-basic-gpio-cards.md",
       "scope": "Standalone PWM and PWM stop lessons. Checks duty cycles, current into the LED, and a low pin after the last pulse."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "servo"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../retro-servo.md",
+      "scope": "W65C22 Timer 1. Measures both pulse widths, shaft movement, idle-low output, and a disconnected signal."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "servo"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../retro-servo.md",
+      "scope": "W65C22 Timer 1. Measures both pulse widths, shaft movement, idle-low output, and a disconnected signal."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M"
+      ],
+      "devices": [
+        "servo"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../retro-servo.md",
+      "scope": "Z80 output latch. Measures both pulse widths, shaft movement, idle-low output, and a disconnected signal."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Uno R3",
+        "classic Nano"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-basic-gpio-cards.md",
+      "scope": "Standalone button input, digital LED, and debounced button lessons. Checks active-low states and LED current."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STC89C52RC"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stc89-basic-gpio-cards.md",
+      "scope": "Standalone button input, digital LED, and debounce on Port 1."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-basic-gpio-cards.md",
+      "scope": "Standalone button input, digital LED, and debounce through the input buffer and output latch."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "65C02 with W65C22"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../w65c22-basic-gpio-cards.md",
+      "scope": "Standalone button input, digital LED, and debounce. The PB5 button uses an external pull-up."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-basic-gpio-cards.md",
+      "scope": "Standalone button input, digital LED, and debounced button. Checks GPIO state and LED current."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "micro:bit V2"
+      ],
+      "devices": [
+        "led-pwm"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../microbit-basic-gpio-cards.md",
+      "scope": "Standalone PWM and PWM stop. Checks duty cycles, LED current, and a low output after the last pulse."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Uno R3",
+        "classic Nano"
+      ],
+      "devices": [
+        "led-pwm"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../avr-basic-gpio-cards.md",
+      "scope": "Standalone PWM and PWM stop lessons. Checks duty cycles, LED current, and a low pin after the last pulse."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STC89C52RC"
+      ],
+      "devices": [
+        "led-pwm"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stc89-basic-gpio-cards.md",
+      "scope": "Standalone LED PWM and PWM stop. Timer 0 supplies the delays and a 74HC04 drives LED current."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Z80/CP/M"
+      ],
+      "devices": [
+        "led-pwm"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../z80-basic-gpio-cards.md",
+      "scope": "Standalone LED PWM and PWM stop through the Q0 output latch."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "65C02 with W65C22"
+      ],
+      "devices": [
+        "led-pwm"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../w65c22-basic-gpio-cards.md",
+      "scope": "Standalone LED PWM and PWM stop. Timer 1 supplies the millisecond delays."
     }
   ]
 }

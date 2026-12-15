@@ -1,0 +1,11 @@
+; SPDX-License-Identifier: MIT
+; Move a servo to each endpoint
+to peripheral
+  if notequalp (clservopulse 8 1 12) 0 [print "SERVO-ERROR stop]
+  if notequalp (clservopulse 8 2 12) 0 [print "SERVO-ERROR stop]
+  if notequalp (clservopulse 8 0 12) -1 [print "SERVO-ERROR stop]
+  if notequalp (clservopulse 8 2 0) -1 [print "SERVO-ERROR stop]
+  print "SERVO-OK
+end
+
+peripheral

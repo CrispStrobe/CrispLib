@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY gpio-input|gpio-output|gpio|pwm|pwm-stop|servo|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
     exit 2
 fi
 : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
@@ -17,6 +17,7 @@ scenario=$2
 case "$scenario" in
     gpio-input|gpio-output|gpio|pwm|pwm-stop) names='gpio(input|output|read|write)|buttondebounce|ledpulse|delayms'; count=7 ;;
     gpio-peripherals|74hc595|74hc165|seven-segment|tmp36) names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'; count=7 ;;
+    servo) source=$examples/retro-servo; names=servopulse; count=1 ;;
     keypad) names='keypad4scan|delayms'; count=2 ;;
     *) echo "Unknown W65C22 peripheral fixture: $scenario" >&2; exit 2 ;;
 esac
@@ -46,11 +47,17 @@ slice_bindings() {
 slice_bindings "$core/circuit_api.c"
 set -- -I"$lib/include" "$port/circuit.c" "$core/gpio.c"
 case "$scenario" in
+    servo)
+        set -- "$@" -DCRISP_W65C22_SERVO
+        ;;
     gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad)
         set -- "$@" -DCRISP_W65C22_GADGETS "$core/spi_peripherals.c"
         ;;
 esac
 ack_via() {
+    if [ "$scenario" = servo ]; then
+        set -- -DCRISP_VIA_ACK_SERVO "$@" "$port/servo-gpascal.s"
+    fi
     "$ACK" -m./via65c02 -ansi -O2 -DCRISP_VIA_BASE=0x7ff0 -DCRISP_VIA_T1_POLLS=32 "$@"
 }
 "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$source/$scenario.bas}" --target eater6502 \

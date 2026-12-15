@@ -12,17 +12,17 @@ Connect an LED through a resistor. This example uses D13. Use a longer period wh
 | --- | --- | --- | --- |
 | Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030F4, STC89C52RC | All five | Named portable APIs. See below for native-only methods. [Replay and setup](../circuit-platforms.md#circuit-editor-chip-choices) |
 | Native simulator | Raspberry Pi Pico (RP2040) | All five |  [Replay and setup](../pico-gpio-motor.md) |
-| Native simulator | micro:bit V2 | All five | Standalone PWM and PWM stop. Checks duty cycles, LED current, and a low output after the last pulse. [Replay and setup](../microbit-basic-gpio-cards.md) |
-| Native simulator | Uno R3, classic Nano | All five | Standalone PWM and PWM stop lessons. Checks duty cycles, LED current, and a low pin after the last pulse. [Replay and setup](../avr-basic-gpio-cards.md) |
 | Native simulator | STM32F030F4, STM32G030C6 | All five |  [Replay and setup](../stm32f030-gpio-motor.md) |
-| Native simulator | STC89C52RC | All five | Standalone LED PWM and PWM stop. Timer 0 supplies the delays and a 74HC04 drives LED current. [Replay and setup](../stc89-basic-gpio-cards.md) |
-| Native simulator | Z80/CP/M | All five | Standalone LED PWM and PWM stop through the Q0 output latch. [Replay and setup](../z80-basic-gpio-cards.md) |
-| Native simulator | 65C02 with W65C22 | All five | Standalone LED PWM and PWM stop. Timer 1 supplies the millisecond delays. [Replay and setup](../w65c22-basic-gpio-cards.md) |
 | Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol |  [Replay and setup](../w65c22-gpio-motor.md) |
 | Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal |  [Replay and setup](../w65c22-gpio-motor.md) |
 | Native simulator | Raspberry Pi Pico 2 (RP2350) | All five | GP13 LED current, 25% duty in 20 ms frames, zero and full duty, and idle-low stop. [Replay and setup](../pico-gpio-motor.md) |
 | Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | Standalone PWM and PWM stop lessons. Checks duty cycles, current into the LED, and a low pin after the last pulse. [Replay and setup](../pico-basic-gpio-cards.md) |
 | Native simulator | STM32F030F4, STM32G030C6 | All five | Standalone PWM and PWM stop lessons. Checks duty cycles, current into the LED, and a low pin after the last pulse. [Replay and setup](../stm32-basic-gpio-cards.md) |
+| Native simulator | micro:bit V2 | All five | Standalone PWM and PWM stop. Checks duty cycles, LED current, and a low output after the last pulse. [Replay and setup](../microbit-basic-gpio-cards.md) |
+| Native simulator | Uno R3, classic Nano | All five | Standalone PWM and PWM stop lessons. Checks duty cycles, LED current, and a low pin after the last pulse. [Replay and setup](../avr-basic-gpio-cards.md) |
+| Native simulator | STC89C52RC | All five | Standalone LED PWM and PWM stop. Timer 0 supplies the delays and a 74HC04 drives LED current. [Replay and setup](../stc89-basic-gpio-cards.md) |
+| Native simulator | Z80/CP/M | All five | Standalone LED PWM and PWM stop through the Q0 output latch. [Replay and setup](../z80-basic-gpio-cards.md) |
+| Native simulator | 65C02 with W65C22 | All five | Standalone LED PWM and PWM stop. Timer 1 supplies the millisecond delays. [Replay and setup](../w65c22-basic-gpio-cards.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

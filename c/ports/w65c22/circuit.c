@@ -142,6 +142,33 @@ static int pwm(unsigned char mask, int duty, int period, int cycles)
     return status;
 }
 
+#ifdef CRISP_W65C22_SERVO
+#ifdef CRISP_VIA_ACK_SERVO
+unsigned char crisp_via_servo_low, crisp_via_servo_high;
+unsigned crisp_via_servo_on_ticks, crisp_via_servo_off_ticks, crisp_via_servo_frames;
+extern int crisp_via_servo_run(void);
+#endif
+
+static int servo_pulses(unsigned char mask, int width, int frames, int reserved)
+{
+    if (!mask || width < 1 || width > 2 || frames < 1 || frames > 1000 || reserved)
+        return -1;
+    crisp_w65c22_circuit_init();
+    drive(mask, 0);
+    DIRECTION_B |= mask;
+#ifdef CRISP_VIA_ACK_SERVO
+    crisp_via_servo_low = latch;
+    crisp_via_servo_high = latch | mask;
+    crisp_via_servo_frames = frames;
+    crisp_via_servo_on_ticks = width * 1000U - 2;
+    crisp_via_servo_off_ticks = (20 - width) * 1000U - 2;
+    return crisp_via_servo_run();
+#else
+    return pwm(mask, width * 5, 20, frames);
+#endif
+}
+#endif
+
 static int motor(unsigned char enable, unsigned char first, unsigned char second, int command)
 {
     int levels = crisp_motor_levels(command);
@@ -162,6 +189,10 @@ static int motor(unsigned char enable, unsigned char first, unsigned char second
 int clcircuit(int service, int a, int b, int c, int d)
 {
     unsigned char mask;
+#ifdef CRISP_W65C22_SERVO
+    if (service == CL_CIRCUIT_SERVO)
+        return servo_pulses(mask_for(a), b, c, d);
+#endif
     if (!ready || a < 0 || b < 0 || c < 0 || d < 0)
         return -1;
 #if INT_MAX > 32767

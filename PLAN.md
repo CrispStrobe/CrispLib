@@ -483,6 +483,26 @@ device combinations before advertising their native support.
 - [x] Add the five standalone GPIO and PWM cards for STC89C52RC. Qualify 25 firmware routes, 75 wired runs, and five edited CrispBASIC projects. Check button press and release, timing, inverter-driven LED current, and stable output after completion. [STC89 basic GPIO cards](docs/stc89-basic-gpio-cards.md)
 - [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
 
+#### Finish the standalone servo and pressure sensor board choices
+
+**Scope.** Extend the shared **RC servo** and **BMP280** cards to Z80/CP/M
+and 65C02 with W65C22. Keep one named API and a board-specific firmware
+recipe for each card.
+
+- [x] Add the RC servo on the W65C22 Timer 1 and Z80 latch fixtures.
+  Run all five languages on both boards. Check pulse width, frame period,
+  shaft movement, final low state, the open signal, and the W65C22 timer
+  failure. Rebuild and replay an edited CrispBASIC project on each board.
+  [Wiring, build commands, and sources](docs/retro-servo.md)
+- [ ] Add BMP280 to the two retro fixtures. Reuse the compensated snapshot
+  API and the existing I²C transport. Verify the 3.3 V sensor supply,
+  both address straps, chip ID, trim loading and signed temperature.
+  Run all ten native firmware and language choices from the shared card.
+  Verify cold boots, subzero compensation, address NACK, held SCL and SDA,
+  bus release, output size, and two edited CrispBASIC firmware exports.
+  Update the [device API coverage](docs/circuit-api/bmp280.md).
+
+
 ### Firmware adapters and physical qualification
 
 The native CrispBASIC micro:bit SDK branch has the matrix and pull-up

@@ -16,6 +16,9 @@ Connect the signal to an output-capable pin. Connect motor power and ground acco
 | Native simulator | Arduino Uno R3, Arduino Nano (classic), micro:bit V2, Raspberry Pi Pico (RP2040), STM32F030F4, STM32G030C6 | All five | 1 ms and 2 ms pulses in 20 ms frames, verified servo movement, and output released low. [Replay and setup](../native-display-sensor-servo.md) |
 | Native simulator | STC89C52RC | All five | Timer 0 drives P1.0 with 1 ms and 2 ms pulses in 20 ms frames. Verifies shaft movement, idle-low output, and disconnected signal behavior. [Replay and setup](../native-display-sensor-servo.md#bmp280-and-rc-servo-on-stc89c52rc) |
 | Native simulator | Raspberry Pi Pico 2 (RP2350) | All five | GP9 produces 1 ms and 2 ms pulses in 20 ms frames. Checks movement, idle-low output, and a disconnected signal. [Replay and setup](../native-display-sensor-servo.md#pico-2-rp2350) |
+| Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol | W65C22 Timer 1. Measures both pulse widths, shaft movement, idle-low output, and a disconnected signal. [Replay and setup](../retro-servo.md) |
+| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | W65C22 Timer 1. Measures both pulse widths, shaft movement, idle-low output, and a disconnected signal. [Replay and setup](../retro-servo.md) |
+| Native simulator | Z80/CP/M | All five | Z80 output latch. Measures both pulse widths, shaft movement, idle-low output, and a disconnected signal. [Replay and setup](../retro-servo.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

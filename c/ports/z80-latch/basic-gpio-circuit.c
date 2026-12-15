@@ -9,6 +9,9 @@
 
 extern void crisp_latch_write(int levels);
 extern unsigned crisp_latch_read(void);
+#ifdef CRISP_Z80_SERVO
+extern void crisp_z80_servo_frame(int width);
+#endif
 
 static int output_ready;
 static int led_level;
@@ -65,6 +68,15 @@ int clcircuit(int service, int a, int b, int c, int d)
         return d ? -1 : crisp_gpio_debounce(a, b, c);
     case CL_CIRCUIT_PWM:
         return a == LED_PIN ? pulse_train(b, c, d) : -1;
+#ifdef CRISP_Z80_SERVO
+    case CL_CIRCUIT_SERVO:
+        if (a != LED_PIN || b < 1 || b > 2 || c < 1 || c > 1000 || d)
+            return -1;
+        drive_led(0);
+        output_ready = 1;
+        while (c-- > 0) crisp_z80_servo_frame(b);
+        return 0;
+#endif
     default:
         return -1;
     }

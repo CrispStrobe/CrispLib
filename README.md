@@ -79,7 +79,7 @@ It covers named functions in board firmware and
 | [SSD1306 OLED](docs/circuit-api/ssd1306.md) | Initialize a 128×64 I²C display and write bounded page spans or draw and show a buffered frame |
 | [SH1106 OLED](docs/circuit-api/sh1106.md) | Display whole strings using buffered drawing or page-aligned STC89 text, with a configurable visible column offset |
 | [BMP280 environmental sensor](docs/circuit-api/bmp280.md) | Trim-based temperature and pressure compensation, including subzero temperature |
-| [RC servo](docs/circuit-api/servo.md) | Bounded 20 ms frames, measured 1 ms and 2 ms high times, and simulated shaft travel |
+| [RC servo](docs/circuit-api/servo.md) | Bounded 20 ms frames, measured 1 ms and 2 ms high times, and simulated shaft travel on ten board choices |
 | [TCS34725 color sensor](docs/circuit-api/tcs34725.md) | Clear, red, green, and blue counts from one burst |
 | [INA219 shunt and bus monitor](docs/circuit-api/ina219.md) | Signed shunt voltage code and bus-voltage register |
 | [MPU6050 motion sensor](docs/circuit-api/mpu6050.md) | A single burst for acceleration, temperature, and gyro |
