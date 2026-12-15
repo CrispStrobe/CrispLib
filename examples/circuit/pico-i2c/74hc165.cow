@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Read eight strapped parallel inputs.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var status: int16;
+status := ClShift165Read(18, 7, 10);
+if status != 165 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+bw_print_text("BUS OK");

@@ -3485,6 +3485,101 @@
       ],
       "evidence": "../w65c22-spi-device-cards.md",
       "scope": "Draw a glyph in page zero and set the last byte in page seven. Check that page eight is rejected."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "74hc595"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-device-cards.md",
+      "scope": "Eight LEDs show the byte 0xA5. An out-of-range byte leaves the outputs alone."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "74hc165"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-device-cards.md",
+      "scope": "Read the strapped inputs as 0xA5, most-significant bit first. Moving the H strap to ground changes the result."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "seven-segment"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-device-cards.md",
+      "scope": "A common-cathode digit shows hexadecimal A for 100 ms, clears, then restores A so it remains visible."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-device-cards.md",
+      "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C. Both the ADC and its reference use 3.3 V."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "keypad-4x4"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-gpio-device-cards.md",
+      "scope": "The held 9 key returns code 10. Releasing it returns zero on the next scan. The library releases each row after reading it."
     }
   ]
 }

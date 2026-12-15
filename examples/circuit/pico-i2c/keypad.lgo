@@ -1,0 +1,16 @@
+; SPDX-License-Identifier: MIT
+; Read the held 4×4 keypad key and scan it again.
+to example
+  localmake "status 0
+  make "status (clkeypad4scan 2 14)
+  if notequalp :status 10 [print "BUS-ERROR stop]
+  make "status (clkeypad4scan 2 4)
+  if notequalp :status -1 [print "BUS-ERROR stop]
+  make "status (cldelayms 100)
+  if notequalp :status 0 [print "BUS-ERROR stop]
+  make "status (clkeypad4scan 2 14)
+  if notequalp :status 10 [if notequalp :status 0 [print "BUS-ERROR stop]]
+  print "BUS-OK
+end
+
+example

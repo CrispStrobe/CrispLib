@@ -159,6 +159,10 @@ Pico and Pico 2 cards in all five languages. [Pico sensor wiring, source, and re
 MAX7219, MCP3008, BH1750, AS5600, and SSD1306 page mode also have individual
 Pico and Pico 2 cards in all five languages. [SPI and I²C device wiring, source, and replay commands](docs/pico-spi-device-cards.md)
 
+74HC595, 74HC165, the seven-segment digit, TMP36, and the 4×4 keypad have
+individual Pico and Pico 2 cards in all five languages.
+[Pico GPIO device wiring, source, and replay commands](docs/pico-gpio-device-cards.md)
+
 The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
 and classic Nano in all five languages.
 Each also has a standalone card and an editable CrispBASIC firmware profile

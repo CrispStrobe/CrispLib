@@ -19,6 +19,7 @@ Wire the shift register as in the 74HC595 example. Connect QA through QG to segm
 | Native simulator | Z80/CP/M with port latch | All five | Native COM programs with extracted ports, a 5 V MCP3008 reference, and low-side keypad row switches. [Replay and setup](../z80-gpio-peripherals.md) |
 | Native simulator | 65C02 with W65C22 | All five | Native 32 KiB ROMs on the Eater and G-Pascal console profiles, with a 5 V MCP3008 reference and VIA keypad rows released as inputs. [Replay and setup](../w65c22-gpio-peripherals.md) |
 | Native simulator | Raspberry Pi Pico 2 (RP2350) | All five | Measure LED currents for the displayed digit and clear the display. [Replay and setup](../pico-gpio-peripherals.md) |
+| Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | A common-cathode digit shows hexadecimal A for 100 ms, clears, then restores A so it remains visible. [Replay and setup](../pico-gpio-device-cards.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

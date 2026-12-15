@@ -1,0 +1,12 @@
+; SPDX-License-Identifier: MIT
+; Send a bit pattern to eight LEDs.
+to example
+  localmake "status 0
+  make "status (clshift595write 6 7 8 165)
+  if notequalp :status 0 [print "BUS-ERROR stop]
+  make "status (clshift595write 6 7 8 256)
+  if notequalp :status -1 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+example

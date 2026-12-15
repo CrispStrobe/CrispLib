@@ -19,6 +19,7 @@ Connect TMP36 OUT to CH0 and share ground with the ADC. Connect the ADC as in th
 | Native simulator | Z80/CP/M with port latch | All five | Native COM programs with extracted ports, a 5 V MCP3008 reference, and low-side keypad row switches. [Replay and setup](../z80-gpio-peripherals.md) |
 | Native simulator | 65C02 with W65C22 | All five | Native 32 KiB ROMs on the Eater and G-Pascal console profiles, with a 5 V MCP3008 reference and VIA keypad rows released as inputs. [Replay and setup](../w65c22-gpio-peripherals.md) |
 | Native simulator | Raspberry Pi Pico 2 (RP2350) | All five | Read two simulated temperatures through MCP3008 and detect grounded MISO. [Replay and setup](../pico-gpio-peripherals.md) |
+| Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C. Both the ADC and its reference use 3.3 V. [Replay and setup](../pico-gpio-device-cards.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 
