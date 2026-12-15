@@ -62,6 +62,20 @@ and `12:34:57` after importing the Uno bench and simulating a previously
 commissioned clock. Both supplier commits are local.
 [Uno circuit](../examples/circuit/elegoo-uno-kit/ds1307-uno.json) · [DS1307 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/ds1307.pdf)
 
+### QMI8658C Uno bench
+
+bw-board `1a283827` adds the QMI8658C module's polled I²C path with
+scheduled acceleration, angular-rate and temperature samples. Its tests
+check SA0 address selection, auto-increment, soft reset, and preservation
+and release of the SyncSample data lock. The Circuit Designer part is in
+`b1acf943`.
+
+The exact native ACK Pascal and CrispBASIC images both reported the
+acceleration X bytes `52 / 18` on `0x6A` and `0x6B`. The two images also
+passed through the imported Uno circuit at `0x6A`. The model uses ideal
+samples. SPI, FIFO, interrupts and the motion co-processor remain open.
+[Uno circuit](../examples/circuit/elegoo-uno-kit/qmi8658c-uno.json) · [QMI8658C datasheet](https://www.qstcorp.com/upload/pdf/202210/13-52-27%20QMI8658C%20Datasheet%20Rev%20A%20%281%29.pdf)
+
 ### Installed-package baseline
 
 The [Uno replay tool](../tools/test-uno-kit-bw-board.mjs) loads native

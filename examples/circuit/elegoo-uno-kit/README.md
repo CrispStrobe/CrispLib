@@ -17,7 +17,7 @@ modules. Each row lists one device's wires so you can also try it alone.
 | MAX7219 | DIN D11, CLK D13, CS/LOAD D12 | 5 V and GND. Use a regulated supply suitable for the lit LEDs. |
 | 4×4 keypad | Rows D2–D5, columns D6–D9 | The keypad is a passive switch matrix. Check its ribbon pin order against the kit tutorial. |
 | Rotary encoder | CLK D10, DT D11 in the combined-input example | [Edge capture examples](rotary-encoder.md) show the separate native and Arduino pin maps, including the switch. |
-| QMI8658C IMU | SDA A4, SCL A5 | Use the supply and logic levels specified for your breakout. On a 5 V Uno bus, level-shift a 3.3 V-only breakout. |
+| QMI8658C IMU | SDA A4, SCL A5 | Use the supply and logic levels specified for your breakout. On a 5 V Uno bus, level-shift a 3.3 V-only breakout. [3.3 V simulation bench](qmi8658c-uno.json) |
 | 5461AS with 74HC595 | SER D8, SHCP D10, STCP D9. D2–D5 drive the digit switches left to right. | Use one resistor per segment and four low-side transistors for the common cathodes. See the [multiplex wiring](#four-digit-display). |
 | ULN2003 / 28BYJ-48 | IN1 D4 through IN4 D7, in order | Plug the stepper into the ULN2003. Use a regulated supply matched to the motor marking and join its ground to the Uno ground. |
 
