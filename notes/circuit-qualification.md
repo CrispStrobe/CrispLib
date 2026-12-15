@@ -2,6 +2,38 @@
 
 [Open circuit tasks](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) · [Device APIs](../docs/circuit-api/README.md) · [Board profiles and build commands](../docs/circuit-platforms.md) · [Transport ABI](../docs/circuit-peripherals.md)
 
+## December 2026 wired bw-board checks for the Uno kit
+
+The [Uno replay tool](../tools/test-uno-kit-bw-board.mjs) loads native
+ATmega328P HEX into the installed bw-board package's AVR adapter and
+connects the MCU pins to its own device models. This run used installed
+bw-board af38f0f266724f9b13e557e9f12afa7bafdeb387 from the local Brickwright
+integration checkout d6d6f89814. The app's committed lockfile and historical
+gallery qualifications reference other engine revisions. These are headless
+tests of the board engine and fixture netlists. Editor and gallery runs
+require separate verification.
+
+| Firmware | Wired outcome |
+| --- | --- |
+| Existing CrispBASIC LCD smoke | The parallel HD44780 model displays CrispLib on Uno and Pascal / BASIC. |
+| Existing ACK C input smoke | The keypad model reports key 5 and its hold after each of two presses. A separate playback with the same image checked rotary position and the switch on the wired KY-040 model. |
+| ACK EM BASIC LCD entry | The HD44780 model ends with ABCDE and 123 !, four-bit mode and viewport offset zero. |
+| ACK EM BASIC keypad hold | The keypad model reports K 53 then H 53 twice, with a release between presses. This model takes one key at a time; the direct AVR8js test covers ghosting. |
+| ACK EM BASIC encoder capture | The KY-040 model reports positions 2 then 1 and switch press and release. The board test uses 100 µs adapter slices during 200 µs quarter-steps. With one 30 ms slice per turn, the tested adapter reported switch events while missing movement. |
+| ACK EM BASIC MAX7219 chain | The near matrix matches the expected last-row pixel and intensity. The far matrix remains in shutdown and has incorrect row data. A direct two-model pin test also reproduces the far-device failure without firmware. The standalone AVR8js firmware replay verifies 38 correct two-chip SPI frames. |
+
+The rebuilt ACK EM BASIC HEX images used the existing pinned AVR staging.
+Their SHA-256 values were:
+
+- LCD entry: 7c3cace122f78ac93389b8b274b4090a3483c914171f331c09182360a301c3e2
+- Keypad hold: d4e8b3012c0ec289ca410b64d5b5dccd78214480a675664512d140788520b529
+- Encoder capture: f82830ad270d582aa1919a2940c76b0b3b3090b78f003fe1478b0d61fb41a411
+- MAX7219 chain: 2d6f63ec9e6ac0c89d4003e72bc05d86e7b7e871f3fcb51918f37775f57c059c
+
+The other kit images retain their previously documented replay coverage.
+Cowgol still needs a bw-board replay. The installed registry also lacks
+the kit's exact DS1307, QMI8658C, MFRC522 and exposed-trace water probe models.
+
 ## December 2026 Uno kit language routes
 
 - **ACK EM BASIC.** The `891e676b8a97a133aae49a0d0fa030cb2c0bb7a4`
