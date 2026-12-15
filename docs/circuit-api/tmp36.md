@@ -25,6 +25,7 @@ Connect TMP36 OUT to CH0 and share ground with the ADC. Connect the ADC as in th
 | Native simulator | STC89C52RC, Z80/CP/M with port latch | All five | MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference. [Replay and setup](../retro-gpio-device-cards.md) |
 | Native simulator | Eater 65C02 with W65C22 | CrispBASIC, CrispLogo, Cowgol | MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference. [Replay and setup](../retro-gpio-device-cards.md) |
 | Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference. [Replay and setup](../retro-gpio-device-cards.md) |
+| Native simulator | STC89C52RC | All five | Shared shift and ADC clock. Checks display latch, shift input, live TMP36 output, wrong input strap and grounded ADC DOUT. [Replay and setup](../stc89-gpio-peripherals.md#combined-digital-and-analog-workbench) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

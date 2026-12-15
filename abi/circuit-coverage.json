@@ -4366,6 +4366,28 @@
       ],
       "evidence": "../continuous-button-led.md",
       "scope": "Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STC89C52RC"
+      ],
+      "devices": [
+        "74hc595",
+        "74hc165",
+        "seven-segment",
+        "mcp3008",
+        "tmp36"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stc89-gpio-peripherals.md#combined-digital-and-analog-workbench",
+      "scope": "Shared shift and ADC clock. Checks display latch, shift input, live TMP36 output, wrong input strap and grounded ADC DOUT."
     }
   ]
 }

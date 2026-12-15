@@ -61,6 +61,7 @@ a program you can try in the simulator.
 
 - [Find a peripheral, its wiring, and its API](docs/circuit-api/README.md#device-reference)
 - [Choose a board and find build instructions](docs/circuit-platforms.md)
+- [Try the combined shift-register, display, and TMP36 example on STC89](docs/stc89-gpio-peripherals.md#combined-digital-and-analog-workbench)
 - [Export, rebuild, and reload CrispBASIC firmware](docs/circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
 ## Contributing

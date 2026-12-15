@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -44,6 +44,13 @@ case "$scenario" in
         count=7
         define=-DCRISP_STC89_LED_PWM
         set -- "$port/gpio-circuit.c" "$core/gpio.c"
+        ;;
+    gpio-peripherals)
+        programs=$scenario
+        names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'
+        count=7
+        define=-DCRISP_STC89_GPIO_PERIPHERALS
+        set -- "$port/gpio-circuit.c"
         ;;
     shift-registers|74hc595|74hc165|seven-segment)
         programs=$scenario
@@ -427,11 +434,11 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
             -e 's/)(intptr_t)(ws+/)(ws+/g' \
             -e 's@i8\* __himem = .*;@i8* __himem = \&ram[COWGOL_RAM_SIZE / 8];@' \
             cowgol.c > program.c
-        if [ "$scenario" = bmp280 ]; then
+        if [ "$scenario" = bmp280 ] || [ "$scenario" = gpio-peripherals ]; then
             python3 "$lib/tools/prepare-stc89-cowgol-c.py" program.c compact.c
             mv compact.c program.c
         fi
-        if [ "$define" = -DCRISP_STC89_LED_PWM ]; then
+        if [ "$define" = -DCRISP_STC89_LED_PWM ] || [ "$define" = -DCRISP_STC89_GPIO_PERIPHERALS ]; then
             hold_after_main
         fi
         "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
@@ -480,7 +487,7 @@ if [ -n "${LOGOC:-}" ]; then
         cat "$example/$program.lgo" >> program.lgo
         "$LOGOC" --target mcs51 program.lgo -o program.c
         if [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = servo ] ||
-           [ "$define" = -DCRISP_STC89_LED_PWM ]; then
+           [ "$define" = -DCRISP_STC89_LED_PWM ] || [ "$define" = -DCRISP_STC89_GPIO_PERIPHERALS ]; then
             hold_after_main
         fi
         "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \

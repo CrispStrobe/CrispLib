@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compact the Cgen output used by the STC89 BMP280 example."""
+"""Compact Cgen output for the STC89 code and workspace limits."""
 # SPDX-License-Identifier: MIT
 from pathlib import Path
 import re

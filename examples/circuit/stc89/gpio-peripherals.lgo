@@ -1,0 +1,19 @@
+; SPDX-License-Identifier: MIT
+; Shift registers, seven-segment digit and TMP36
+to checkperipherals
+  if notequalp (clshift595write 0 2 1 165) 0 [print "BUS-ERROR stop]
+  if notequalp (cldelayms 100) 0 [print "BUS-ERROR stop]
+  if notequalp (clshift165read 7 2 5) 165 [print "BUS-ERROR stop]
+  if notequalp (clsegment595digit 0 2 1 10) 0 [print "BUS-ERROR stop]
+  if notequalp (cldelayms 100) 0 [print "BUS-ERROR stop]
+  if notequalp (clsegment595clear 0 2 1) 0 [print "BUS-ERROR stop]
+  if notequalp (cladcselect 2 3 6 4) 0 [print "BUS-ERROR stop]
+  if notequalp (cltmp36millivolts 0 5000) 747 [print "BUS-ERROR stop]
+  if notequalp (cldelayms 100) 0 [print "BUS-ERROR stop]
+  localmake "result (cltmp36millivolts 0 5000)
+  if equalp :result 400 [print "LIVE-OK print "BUS-OK stop]
+  if notequalp :result 747 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+checkperipherals

@@ -89,3 +89,39 @@ for fixture in shift-registers tmp36 keypad; do
   done
 done
 ```
+
+## Combined digital and analog workbench
+
+In Brickwright, open **Circuit → Examples → Shift registers, display, and
+analog input**, then choose **STC89C52RC** and a language. The program writes
+the pattern `0xA5` to the [74HC595](circuit-api/74hc595.md), reads the same
+pattern from the [74HC165](circuit-api/74hc165.md), displays **A** on the
+[seven-segment display](circuit-api/seven-segment.md), and clears it. It then
+reads the [TMP36](circuit-api/tmp36.md) twice through the
+[MCP3008](circuit-api/mcp3008.md).
+
+| Pin | Connection |
+| --- | --- |
+| P1.0, P1.1 | 74HC595 serial data and latch clock |
+| P1.2 | Shared clock for the 74HC595, 74HC165 and MCP3008 |
+| P1.3, P1.4 | MCP3008 DIN and DOUT |
+| P1.5, P1.7 | 74HC165 parallel load and serial output |
+| P1.6 | MCP3008 chip select with pull-up |
+
+The pull-up keeps the ADC deselected during shift operations. During ADC
+transfers the output latch stays fixed, so the shared clock cannot change
+the visible display. This fixture uses all eight Port 1 pins. Open the
+standalone keypad lesson to try the matrix keypad.
+
+| Language | Complete program |
+| --- | --- |
+| ACK EM BASIC | [gpio-peripherals-ack.bas](../examples/circuit/stc89/gpio-peripherals-ack.bas) |
+| CrispBASIC | [gpio-peripherals.bas](../examples/circuit/stc89/gpio-peripherals.bas) |
+| CrispLogo | [gpio-peripherals.lgo](../examples/circuit/stc89/gpio-peripherals.lgo) |
+| Cowgol | [gpio-peripherals.cow](../examples/circuit/stc89/gpio-peripherals.cow) |
+| ACK Pascal | [gpio-peripherals.p](../examples/circuit/stc89/gpio-peripherals.p) |
+
+Use `gpio-peripherals` as the fixture name in the build and replay commands
+above. The normal Circuit run shows `BUS OK` on the serial console. The
+wired replay also changes the TMP36 from 25 °C to −10 °C between samples
+and expects `LIVE OK`. See the [simulator qualification report](../reports/stc89-combined-gpio-qualification.md).
