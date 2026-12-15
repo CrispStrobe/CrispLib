@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -57,7 +57,7 @@ case "$scenario" in
         set -- "$port/oled-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c" \
             "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c"
         ;;
-    gpio-input|gpio-output|gpio|pwm|pwm-stop)
+    gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led)
         runtime=basic-gpio
         names='gpio(inputpullup|output|read|write)|buttondebounce|ledpulse|delayms'
         count=7
@@ -238,8 +238,13 @@ esac
 "$assembler" -u -o fixture-runtime.o fixture-runtime.s
 "$assembler" -u -o libem.o "$source_tree/mach/avr/libem/libem.s"
 
-compile "$examples/$scenario-ack.bas"
-compile "$examples/$scenario.p" -Rpc-B1
+lesson_source=$examples
+if [ "$scenario" = button-led ]; then
+    lesson_source=$work/continuous
+    python3 "$lib/tools/prepare-continuous-button.py" "$examples" "$lesson_source"
+fi
+compile "$lesson_source/$scenario-ack.bas"
+compile "$lesson_source/$scenario.p" -Rpc-B1
 
 link() {
     image=$1

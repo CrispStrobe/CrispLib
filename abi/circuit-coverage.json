@@ -4311,6 +4311,61 @@
       ],
       "evidence": "../retro-bmp280.md",
       "scope": "The latch sinks the 3.3 V bus and the input buffer reads it. Checks subzero temperature, pressure, chip ID, address NACK, cache invalidation, and held clock and data."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)",
+        "STM32F030F4",
+        "STM32G030C6",
+        "Z80/CP/M"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../continuous-button-led.md",
+      "scope": "Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../continuous-button-led.md",
+      "scope": "Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../continuous-button-led.md",
+      "scope": "Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit."
     }
   ]
 }

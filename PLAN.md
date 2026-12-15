@@ -483,6 +483,17 @@ device combinations before advertising their native support.
 - [x] Add the five standalone GPIO and PWM cards for STC89C52RC. Qualify 25 firmware routes, 75 wired runs, and five edited CrispBASIC projects. Check button press and release, timing, inverter-driven LED current, and stable output after completion. [STC89 basic GPIO cards](docs/stc89-basic-gpio-cards.md)
 - [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
 
+#### Extend the continuous button and LED card
+
+- [x] Generate continuous examples from the qualified debounce lessons
+  for Uno, Nano, Pico, Pico 2, both STM32 profiles, 65C02, and Z80.
+  Keep the existing micro:bit V2 and STC89 choices. Compile all five
+  languages, exercise repeated button transitions and open wires, and
+  verify LED current before and after powering the circuit off. Open
+  all ten board choices in the gallery and rebuild edited CrispBASIC
+  projects on the eight added boards.
+  [Wiring, sources, and compiler requirement](docs/continuous-button-led.md)
+
 #### Finish the standalone servo and pressure sensor board choices
 
 **Scope.** Extend the shared **RC servo** and **BMP280** cards to Z80/CP/M

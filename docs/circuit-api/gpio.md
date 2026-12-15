@@ -25,6 +25,9 @@ The example uses a button on D2 and an LED with a series resistor on D13. The in
 | Native simulator | Z80/CP/M | All five | Standalone button input, digital LED, and debounce through the input buffer and output latch. [Replay and setup](../z80-basic-gpio-cards.md) |
 | Native simulator | 65C02 with W65C22 | All five | Standalone button input, digital LED, and debounce. The PB5 button uses an external pull-up. [Replay and setup](../w65c22-basic-gpio-cards.md) |
 | Native simulator | micro:bit V2 | All five | Standalone button input, digital LED, and debounced button. Checks GPIO state and LED current. [Replay and setup](../microbit-basic-gpio-cards.md) |
+| Native simulator | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350), STM32F030F4, STM32G030C6, Z80/CP/M | All five | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
+| Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
+| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

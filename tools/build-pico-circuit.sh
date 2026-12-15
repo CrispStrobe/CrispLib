@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY [pico|pico2]" >&2
+    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY [pico|pico2]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the compact CrispBASIC CLI}"
@@ -19,7 +19,7 @@ case "$board" in pico|pico2) ;; *) echo "Unsupported Pico SDK board: $board" >&2
 scenario=$1
 oled=OFF
 case "$scenario" in
-    l293d|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|servo|max7219|mcp3008) gpio_only=ON; lcd20=OFF ;;
+    l293d|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|servo|max7219|mcp3008) gpio_only=ON; lcd20=OFF ;;
     bmp280|peripherals|spi-sensors|sensor-snapshots|pcf8574|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|bh1750|as5600|ssd1306) gpio_only=OFF; lcd20=OFF ;;
     lcd20|hd44780) gpio_only=OFF; lcd20=ON ;;
     oled-text|sh1106-text) gpio_only=OFF; lcd20=OFF; oled=ON ;;
@@ -35,20 +35,25 @@ out=$(CDPATH= cd -- "$2" && pwd)
 work=$(mktemp -d "$out/build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 
+lesson_source=$examples
+if [ "$scenario" = button-led ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    lesson_source=$work/continuous
+    python3 "$lib/tools/prepare-continuous-button.py" "$examples" "$lesson_source"
+fi
 languages=crispbasic
-"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$examples/$scenario.bas}" --target native --numeric-profile portable-integer \
+"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \
     --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "$work/crispbasic.c"
 if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
-    logo_source=$examples/$scenario.lgo
+    logo_source=$lesson_source/$scenario.lgo
     case "$scenario" in
-        gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306)
+        gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306)
             cat "$lib/bindings/circuit/peripherals.lgo" "$logo_source" > "$work/logo.lgo"
             logo_source=$work/logo.lgo
             ;;
     esac
     "$LOGOC" --target c89 "$logo_source" -o "$work/logo.c"
-    python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
+    python3 "$COWGOL_SOURCE/scripts/compile.py" "$lesson_source/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
         --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o "$work/cowgol.c"
 fi
@@ -118,7 +123,7 @@ case "$scenario" in
         set -- -DCRISP_ACK_GPIO_MOTOR "$@"
         pascal_runtime=$examples/ack-lesson-pascal.c
         ;;
-    gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad)
+    gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad)
         set -- "$@" "$core/circuit_api.c"
         ack_binding=$lib/bindings/ack/circuit_basic.c
         ;;
@@ -145,10 +150,10 @@ esac
 ack_output=$out
 if [ "$board" = pico2 ]; then ack_output=$work; fi
 "$ack" -m"$ack_target" -.bas -ansi -O -I"$lib/include" \
-    -o "$ack_output/ack-basic.$ack_ext" "$examples/$scenario-ack.bas" "$@" "$port/i2c_ack_basic.c" ${ack_binding:+"$ack_binding"}
+    -o "$ack_output/ack-basic.$ack_ext" "$lesson_source/$scenario-ack.bas" "$@" "$port/i2c_ack_basic.c" ${ack_binding:+"$ack_binding"}
 # ACK names its intermediate objects by basename. The Pascal servo lesson
 # and the C provider both have the basename "servo".
-cp "$examples/$scenario.p" lesson.p
+cp "$lesson_source/$scenario.p" lesson.p
 "$ack" -m"$ack_target" -.p -ansi -O -I"$lib/include" \
     -o "$ack_output/pascal.$ack_ext" lesson.p "$@" ${pascal_runtime:+"$pascal_runtime"}
 

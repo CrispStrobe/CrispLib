@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -122,7 +122,7 @@ case "$scenario" in
         peripheral_names='servopulse'
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/circuit_devices.c"
         ;;
-    gpio-input|gpio-output|gpio|pwm|pwm-stop)
+    gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led)
         example_define=-DCRISP_GPIO_MOTOR_EXAMPLE
         peripheral_names='gpio(inputpullup|read|output|write)|buttondebounce|ledpulse|delayms'
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/circuit_devices.c"
@@ -137,12 +137,17 @@ case "$scenario" in
         ;;
 esac
 
+lesson_source=$examples
+if [ "$scenario" = button-led ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    lesson_source=$work/continuous
+    python3 "$lib/tools/prepare-continuous-button.py" "$examples" "$lesson_source"
+fi
 languages=crispbasic
-"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$examples/$scenario.bas}" --target native --numeric-profile portable-integer \
+"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \
     --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
 if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
-    logo_source=$examples/$scenario.lgo
+    logo_source=$lesson_source/$scenario.lgo
     if [ -n "$peripheral_names" ]; then
         # Keep checks for operands that the Logo wrapper transforms before
         # the provider sees them, such as a row number turned into a register.
@@ -158,7 +163,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
         logo_source=$PWD/logo.lgo
     fi
     "$LOGOC" --target c89 "$logo_source" -o logo.c
-    python3 "$COWGOL_SOURCE/scripts/compile.py" "$examples/$scenario.cow" \
+    python3 "$COWGOL_SOURCE/scripts/compile.py" "$lesson_source/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
         --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o cowgol.c
 fi
@@ -246,8 +251,8 @@ if [ -n "$peripheral_names" ]; then
     ack_named=circuit_api.c.o
     ack_basic_named=circuit_basic.c.o
 fi
-"$ack" -m./stm32.descr -c.out -o ack-basic.out "$examples/$scenario-ack.bas" ack-basic-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_lcd:+"$ack_lcd"} ${ack_basic_named:+"$ack_basic_named"} ${ack_named:+"$ack_named"}
-"$ack" -m./stm32.descr -c.out -o pascal.out "$examples/$scenario.p" pascal-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_named:+"$ack_named"}
+"$ack" -m./stm32.descr -c.out -o ack-basic.out "$lesson_source/$scenario-ack.bas" ack-basic-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_lcd:+"$ack_lcd"} ${ack_basic_named:+"$ack_basic_named"} ${ack_named:+"$ack_named"}
+"$ack" -m./stm32.descr -c.out -o pascal.out "$lesson_source/$scenario.p" pascal-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_named:+"$ack_named"}
 for language in ack-basic pascal; do
     if ! "$ack_bin/asize" "$language.out" | awk -v limit="$ack_ram" -F '[+ ]' 'NR == 1 {ok = NF >= 5 && $3 + $4 <= limit} END {exit !ok}'; then
         echo "$language exceeds the ACK application RAM window" >&2

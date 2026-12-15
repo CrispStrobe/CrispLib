@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY gpio-input|gpio-output|gpio|pwm|pwm-stop|servo|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
     exit 2
 fi
 : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
@@ -15,7 +15,7 @@ port=$lib/c/ports/w65c22
 core=$lib/c/core
 scenario=$2
 case "$scenario" in
-    gpio-input|gpio-output|gpio|pwm|pwm-stop) names='gpio(input|output|read|write)|buttondebounce|ledpulse|delayms'; count=7 ;;
+    gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led) names='gpio(input|output|read|write)|buttondebounce|ledpulse|delayms'; count=7 ;;
     gpio-peripherals|74hc595|74hc165|seven-segment|tmp36) names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'; count=7 ;;
     servo) source=$examples/retro-servo; names=servopulse; count=1 ;;
     keypad) names='keypad4scan|delayms'; count=2 ;;
@@ -34,6 +34,11 @@ out=$(CDPATH= cd -- "$1" && pwd)
 work=$(mktemp -d "$out/w65c22-gpio.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 cd "$work"
+
+if [ "$scenario" = button-led ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    python3 "$lib/tools/prepare-continuous-button.py" "$source" "$work/continuous"
+    source=$work/continuous
+fi
 
 slice_bindings() {
     awk -v names="$names" -v expected="$count" '
