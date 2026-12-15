@@ -5,7 +5,13 @@
 /* Native Uno kit controls. All timings use the kit runtime's 2 MHz Timer 1.
  * These are integer C exports for the Pascal and CrispBASIC bindings. */
 int clparallellcdbegin(void);
+/* Clear resets the cursor and display offset and restores increment mode.
+ * It preserves the autoscroll setting. Home preserves both flags and text. */
 int clparallellcdclear(void);
+int clparallellcdhome(void);
+int clparallellcdlefttoright(void);
+int clparallellcdrighttoleft(void);
+int clparallellcdautoscroll(int enabled); /* 0 disabled, 1 enabled */
 int clparallellcdcursor(int column, int row);
 int clparallellcdput(int byte);
 int clparallellcdtext(const char *text, int length);

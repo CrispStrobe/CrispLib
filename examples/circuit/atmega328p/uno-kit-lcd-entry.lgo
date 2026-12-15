@@ -1,0 +1,27 @@
+; SPDX-License-Identifier: MIT
+; LCD RS D12, E D11, DB4..DB7 D5..D2, RW grounded.
+to kit.lcd.entry
+  if notequalp (clcircuit 110 0 0 0 0) 0 [stop]
+  if notequalp (clcircuit 112 65 0 0 0) 0 [stop]
+  if notequalp (clcircuit 112 66 0 0 0) 0 [stop]
+  ; From row two, column two, write 321 right to left to get 123.
+  if notequalp (clcircuit 116 0 0 0 0) 0 [stop]
+  if notequalp (clcircuit 111 2 1 0 0) 0 [stop]
+  if notequalp (clcircuit 112 51 0 0 0) 0 [stop]
+  if notequalp (clcircuit 112 50 0 0 0) 0 [stop]
+  if notequalp (clcircuit 112 49 0 0 0) 0 [stop]
+  if notequalp (clcircuit 117 1 0 0 0) 0 [stop]
+  if notequalp (clcircuit 111 4 1 0 0) 0 [stop]
+  if notequalp (clcircuit 112 33 0 0 0) 0 [stop]
+  ; Updating direction keeps autoscroll on.
+  if notequalp (clcircuit 115 0 0 0 0) 0 [stop]
+  if notequalp (clcircuit 111 2 0 0 0) 0 [stop]
+  if notequalp (clcircuit 112 67 0 0 0) 0 [stop]
+  if notequalp (clcircuit 112 68 0 0 0) 0 [stop]
+  if notequalp (clcircuit 117 0 0 0 0) 0 [stop]
+  if notequalp (clcircuit 112 69 0 0 0) 0 [stop]
+  ; Home reveals ABCDE and 123 ! on the two rows.
+  localmake "status (clcircuit 114 0 0 0 0)
+end
+
+kit.lcd.entry

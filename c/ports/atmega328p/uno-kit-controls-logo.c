@@ -3,10 +3,10 @@
 #include <crisp/uno_kit_controls.h>
 #include <crisp/uno_kit_language.h>
 
-/* This standalone Uno kit link owns services 100 through 109 only. */
+/* This standalone Uno kit link owns services 100 through 117 only. */
 int clcircuit(int service, int a, int b, int c, int d)
 {
-    if (c != 0 || d != 0 || (service != 109 && b != 0))
+    if (c != 0 || d != 0 || (service != 109 && service != 111 && b != 0))
         return -1;
 
     switch (service) {
@@ -26,6 +26,14 @@ int clcircuit(int service, int a, int b, int c, int d)
         clkitput(' ');
         clkitprint(b);
         return clkitput('\n');
+    case 110: return a == 0 ? clparallellcdbegin() : -1;
+    case 111: return clparallellcdcursor(a, b);
+    case 112: return clparallellcdput(a);
+    case 113: return a == 0 ? clparallellcdclear() : -1;
+    case 114: return a == 0 ? clparallellcdhome() : -1;
+    case 115: return a == 0 ? clparallellcdlefttoright() : -1;
+    case 116: return a == 0 ? clparallellcdrighttoleft() : -1;
+    case 117: return clparallellcdautoscroll(a);
     default:
         return -1;
     }

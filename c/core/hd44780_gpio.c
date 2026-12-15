@@ -46,6 +46,12 @@ int crisp_lcd4_cursor(const struct crisp_lcd4 *lcd, int column, int row)
     return crisp_lcd4_command(lcd, (unsigned char)(0x80 + row * 0x40 + column));
 }
 
+int crisp_lcd4_entry_mode(const struct crisp_lcd4 *lcd, int increment, int shift)
+{
+    if ((increment != 0 && increment != 1) || (shift != 0 && shift != 1)) return -1;
+    return crisp_lcd4_command(lcd, (unsigned char)(4 | (increment << 1) | shift));
+}
+
 int crisp_lcd4_glyph(const struct crisp_lcd4 *lcd, int slot, const unsigned char rows[8])
 {
     int i, status;

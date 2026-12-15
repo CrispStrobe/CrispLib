@@ -19,7 +19,7 @@
 #define ENCODER_SW 16u
 #define ENCODER_PINS (ENCODER_AB | ENCODER_SW)
 
-static unsigned char lcd_ready;
+static unsigned char lcd_ready, lcd_entry;
 
 static int timer_ready(void) { return !(TCCR1A & 3) && ((TCCR1B & 31) == 2); }
 
@@ -69,6 +69,7 @@ int clparallellcdbegin(void)
     DDRD |= LCD_DATA;
     result = crisp_lcd4_begin(&lcd);
     lcd_ready = result == 0;
+    lcd_entry = 2;  /* Increment, no display shift. */
     return result;
 }
 
@@ -79,11 +80,31 @@ int clparallellcdcursor(int column, int row)
 
 int clparallellcdcommand(int byte)
 {
+    int result;
     if (!lcd_ready || byte < 0 || byte > 255) return -1;
-    return crisp_lcd4_command(&lcd, (unsigned char)byte);
+    result = crisp_lcd4_command(&lcd, (unsigned char)byte);
+    if (!result) {
+        if (byte >= 4 && byte <= 7) lcd_entry = (unsigned char)(byte & 3);
+        if (byte == 1) lcd_entry |= 2;  /* Clear forces increment, preserving shift. */
+    }
+    return result;
 }
 
 int clparallellcdclear(void) { return clparallellcdcommand(1); }
+int clparallellcdhome(void) { return clparallellcdcommand(2); }
+
+static int lcd_set_entry(int increment, int shift)
+{
+    int result;
+    if (!lcd_ready) return -1;
+    result = crisp_lcd4_entry_mode(&lcd, increment, shift);
+    if (!result) lcd_entry = (unsigned char)((increment << 1) | shift);
+    return result;
+}
+
+int clparallellcdlefttoright(void) { return lcd_set_entry(1, lcd_entry & 1); }
+int clparallellcdrighttoleft(void) { return lcd_set_entry(0, lcd_entry & 1); }
+int clparallellcdautoscroll(int enabled) { return lcd_set_entry((lcd_entry >> 1) & 1, enabled); }
 
 int clparallellcdput(int byte)
 {

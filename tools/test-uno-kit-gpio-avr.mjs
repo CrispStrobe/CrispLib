@@ -6,8 +6,8 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
 const [hexPath, profile, avr8jsManifest] = process.argv.slice(2);
-assert.ok(hexPath && ['lcd', 'stepper', 'inputs', 'inputs-hold'].includes(profile) && avr8jsManifest,
-    'Usage: node tools/test-uno-kit-gpio-avr.mjs FIRMWARE.hex lcd|stepper|inputs|inputs-hold /path/to/avr8js/package.json');
+assert.ok(hexPath && ['lcd', 'lcd-entry', 'stepper', 'inputs', 'inputs-hold'].includes(profile) && avr8jsManifest,
+    'Usage: node tools/test-uno-kit-gpio-avr.mjs FIRMWARE.hex lcd|lcd-entry|stepper|inputs|inputs-hold /path/to/avr8js/package.json');
 
 const {CPU, avrInstruction, AVRIOPort, portBConfig, portDConfig, AVRTimer, timer1Config, AVRUSART, usart0Config} =
     createRequire(resolve(avr8jsManifest))(resolve(avr8jsManifest, '..'));
@@ -49,14 +49,14 @@ function runUntil(done, microseconds, beforeInstruction) {
     }
 }
 
-function replayLcd() {
+function replayLcd(entryDemo) {
     const e = 1 << 3;  // Uno D11
     const rs = 1 << 4; // Uno D12
     const dataPins = 0x3c; // Uno D5, D4, D3, D2 carry LCD DB4..DB7.
     const startup = [3, 3, 3, 2];
     const minimumStartupDelays = [15_000, 4_100, 100, 100];
     const initCommands = [0x28, 8, 1, 6, 12];
-    const rows = ['CrispLib on Uno', 'Pascal / BASIC'];
+    const rows = entryDemo ? ['ABCDE', '123 !'] : ['CrispLib on Uno', 'Pascal / BASIC'];
     const screen = new Uint8Array(0x80).fill(32);
     const commands = [];
     let risesAt = 0;
@@ -64,7 +64,20 @@ function replayLcd() {
     let readyNibbles = 0;
     let prefix;
     let address = 0;
-    let characters = 0;
+    let byteDelay = 0;
+    let direction = 1;
+    let autoscroll = false;
+    let shift = 0;
+    const writes = [];
+    function render() {
+        return [0, 0x40].map(offset => Array.from({length: 16}, (_, column) =>
+            String.fromCharCode(screen[offset + (shift + column) % 40])).join('').trimEnd());
+    }
+    function stepAddress() {
+        if (direction === 1 && (address === 0x27 || address === 0x67)) address = (address ^ 0x40) & 0x40;
+        else if (direction === -1 && (address === 0 || address === 0x40)) address = (address ^ 0x40) | 0x27;
+        else address += direction;
+    }
 
     portB.addListener((value, previous) => {
         if (!((value ^ previous) & e)) return;
@@ -88,40 +101,61 @@ function replayLcd() {
             return;
         }
         if (prefix === undefined) {
-            if (commands.at(-1) === 1 && characters === 0) {
-                assert.ok(elapsed >= 1_520, 'LCD clear requires at least 1.52 ms before the next write');
-            }
+            assert.ok(elapsed >= byteDelay, `LCD instruction spacing ${elapsed} us, expected at least ${byteDelay} us`);
             prefix = {nibble, isData};
             return;
         }
         assert.equal(isData, prefix.isData, 'LCD RS changed between high and low nibbles');
         const byte = (prefix.nibble << 4) | nibble;
         prefix = undefined;
+        byteDelay = !isData && byte > 0 && byte <= 3 ? 1_520 : 37;
         if (isData) {
             assert.ok(commands.length >= initCommands.length, 'LCD data before initialization');
             screen[address] = byte;
-            address = (address + 1) & 0x7f;
-            characters++;
+            if (autoscroll) shift = (shift + direction + 40) % 40;
+            writes.push({byte, address, shift, visible: render()});
+            stepAddress();
         } else {
             if (commands.length < initCommands.length) {
                 assert.equal(byte, initCommands[commands.length], 'Incorrect LCD setup command');
             }
             commands.push(byte);
-            if (byte === 1) {
-                screen.fill(32);
+            if (byte > 0 && byte <= 3) {
                 address = 0;
+                shift = 0;
+                if (byte === 1) {
+                    screen.fill(32);
+                    direction = 1;
+                }
+            } else if (byte >= 4 && byte <= 7) {
+                direction = byte & 2 ? 1 : -1;
+                autoscroll = Boolean(byte & 1);
             } else if (byte & 0x80) {
                 address = byte & 0x7f;
             }
         }
     });
 
-    const expectedCharacters = rows.reduce((count, row) => count + row.length, 0);
-    runUntil(() => characters === expectedCharacters, 250_000);
-    const rendered = [0, 0x40].map(offset => String.fromCharCode(...screen.subarray(offset, offset + 16)).trimEnd());
-    assert.deepEqual(rendered, rows, 'Incorrect text or DDRAM row addresses');
-    assert.ok(commands.includes(0xc0), 'Expected second-row DDRAM address command');
-    console.log(`HD44780 4-bit startup, clear timing and text passed: ${rendered.map(row => JSON.stringify(row)).join(' / ')}.`);
+    if (entryDemo) {
+        runUntil(() => commands.at(-1) === 2, 250_000);
+        assert.deepEqual(commands, [...initCommands, 4, 0xc2, 5, 0xc4, 7, 0x82, 6, 2]);
+        assert.equal(String.fromCharCode(...writes.map(write => write.byte)), 'AB321!CDE');
+        assert.deepEqual(writes.map(write => write.address), [0, 1, 0x42, 0x41, 0x40, 0x44, 2, 3, 4]);
+        assert.deepEqual(writes.map(write => write.shift), [0, 0, 0, 0, 0, 39, 0, 1, 1]);
+        assert.deepEqual(writes[5].visible, [' AB', ' 123 !'], 'Rightward shift affects both rows');
+        assert.deepEqual(writes[7].visible, ['BCD', '23 !'], 'Leftward shift affects both rows');
+        assert.deepEqual(writes[8].visible, ['BCDE', '23 !'], 'Autoscroll off holds the current shift');
+        assert.deepEqual(render(), rows, 'Home restores both display origins and preserves DDRAM');
+        assert.equal(address, 0, 'Home resets cursor address');
+        console.log('HD44780 entry commands, DDRAM addresses, both shift directions, autoscroll off and Home passed.');
+    } else {
+        const expectedCharacters = rows.reduce((count, row) => count + row.length, 0);
+        runUntil(() => writes.length === expectedCharacters, 250_000);
+        const rendered = render();
+        assert.deepEqual(rendered, rows, 'Incorrect text or DDRAM row addresses');
+        assert.ok(commands.includes(0xc0), 'Expected second-row DDRAM address command');
+        console.log(`HD44780 4-bit startup, clear timing and text passed: ${rendered.map(row => JSON.stringify(row)).join(' / ')}.`);
+    }
 }
 
 function replayStepper() {
@@ -285,6 +319,6 @@ function replayInputs(holds) {
     }
 }
 
-if (profile === 'lcd') replayLcd();
+if (profile === 'lcd' || profile === 'lcd-entry') replayLcd(profile === 'lcd-entry');
 else if (profile === 'stepper') replayStepper();
 else replayInputs(profile === 'inputs-hold');

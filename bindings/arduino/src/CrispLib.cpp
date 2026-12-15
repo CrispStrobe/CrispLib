@@ -275,7 +275,8 @@ void LCD1602::blink(bool on) { displayFlag(1, on); }
 
 void LCD1602::entryFlag(uint8_t mask, bool on) {
     entry_ = on ? (entry_ | mask) : (entry_ & ~mask);
-    command(4 | entry_);
+    auto transport = bus();
+    crisp_lcd4_entry_mode(&transport, (entry_ >> 1) & 1, entry_ & 1);
 }
 
 void LCD1602::leftToRight() { entryFlag(2, true); }
