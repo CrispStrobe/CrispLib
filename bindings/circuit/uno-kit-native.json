@@ -51,6 +51,7 @@
     "FNCircuitStepperStop": "",
     "FNCircuitStepperRelease": "",
     "FNCircuitKeypadBegin": "i",
+    "FNCircuitKeypadHold": "i",
     "FNCircuitKeypadScan": "",
     "FNCircuitKeypadState": "i",
     "FNCircuitKeypadChar": "i",

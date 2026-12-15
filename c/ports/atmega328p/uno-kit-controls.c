@@ -222,6 +222,8 @@ static unsigned char keypad_ready;
 static int keypad_delay;
 static unsigned int keypad_sample, keypad_down, keypad_pressed, keypad_released;
 static struct debounce_timer keypad_clock;
+static unsigned int keypad_hold_previous, keypad_held, keypad_hold_events;
+static unsigned long keypad_hold_ticks, keypad_hold_now, keypad_hold_started[16];
 
 int clkeypadbegin(int debounce_ms)
 {
@@ -232,6 +234,8 @@ int clkeypadbegin(int debounce_ms)
     PORTB |= COLS_B;
     keypad_delay = debounce_ms;
     keypad_sample = keypad_down = keypad_pressed = keypad_released = 0;
+    keypad_hold_ticks = 0;
+    keypad_held = keypad_hold_events = 0;
     debounce_start(&keypad_clock, debounce_ms);
     keypad_ready = 1;
     return 0;
@@ -265,25 +269,61 @@ static int keypad_read(unsigned int *sample)
     return 0;
 }
 
+static void keypad_track_holds(unsigned int restart)
+{
+    unsigned int pending = keypad_down & ~keypad_held;
+    int index;
+    for (index = 0; pending; ++index, pending >>= 1, restart >>= 1) {
+        if (!(pending & 1u)) continue;
+        if (restart & 1u) keypad_hold_started[index] = keypad_hold_now;
+        else if (keypad_hold_now - keypad_hold_started[index] >= keypad_hold_ticks)
+            keypad_hold_events |= 1u << index;
+    }
+    keypad_held |= keypad_hold_events;
+}
+
+int clkeypadhold(int hold_ms)
+{
+    if (!keypad_ready || hold_ms < 0) return -1;
+    keypad_hold_ticks = 2000UL * (unsigned int)hold_ms;
+    keypad_hold_now = 0;
+    keypad_hold_previous = TCNT1;
+    keypad_hold_events = 0;
+    if (keypad_hold_ticks) keypad_track_holds(keypad_down);
+    return 0;
+}
+
 int clkeypadscan(void)
 {
-    unsigned int sample;
+    unsigned int sample, now;
+    int ambiguous;
     if (!keypad_ready) return -1;
-    keypad_pressed = keypad_released = 0;
-    if (keypad_read(&sample)) {
+    keypad_pressed = keypad_released = keypad_hold_events = 0;
+    ambiguous = keypad_read(&sample);
+    if (keypad_hold_ticks) {
+        now = TCNT1;
+        keypad_hold_now += (unsigned int)(now - keypad_hold_previous);
+        keypad_hold_previous = now;
+    }
+    if (ambiguous) {
         keypad_sample = keypad_down;
         debounce_start(&keypad_clock, keypad_delay);
+        if (keypad_hold_ticks) keypad_track_holds(keypad_down);
         return 0;
     }
     if (sample != keypad_sample) {
         keypad_sample = sample;
         debounce_start(&keypad_clock, keypad_delay);
     }
-    if (!debounce_due(&keypad_clock) || sample == keypad_down) return 0;
-    keypad_pressed = sample & ~keypad_down;
-    keypad_released = keypad_down & ~sample;
-    keypad_down = sample;
-    return 1;
+    if (!debounce_due(&keypad_clock)) return 0;
+    if (sample != keypad_down) {
+        keypad_pressed = sample & ~keypad_down;
+        keypad_released = keypad_down & ~sample;
+        keypad_down = sample;
+        keypad_held &= sample;
+    }
+    if (keypad_hold_ticks) keypad_track_holds(keypad_pressed);
+    return !!(keypad_pressed | keypad_released | keypad_hold_events);
 }
 
 int clkeypadstate(int index)
@@ -293,6 +333,7 @@ int clkeypadstate(int index)
     bit = 1u << index;
     if (keypad_pressed & bit) return 2;
     if (keypad_released & bit) return 3;
+    if (keypad_hold_events & bit) return 4;
     return !!(keypad_down & bit);
 }
 

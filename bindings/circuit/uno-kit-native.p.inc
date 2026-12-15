@@ -51,6 +51,7 @@ function ClStepperRun: integer; extern;
 function ClStepperStop: integer; extern;
 function ClStepperRelease: integer; extern;
 function ClKeypadBegin(debouncems: integer): integer; extern;
+function ClKeypadHold(holdms: integer): integer; extern;
 function ClKeypadScan: integer; extern;
 function ClKeypadState(keyindex: integer): integer; extern;
 function ClKeypadChar(keyindex: integer): integer; extern;

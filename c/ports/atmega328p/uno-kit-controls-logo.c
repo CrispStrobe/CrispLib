@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: MIT */
+#include <crisp/circuit.h>
+#include <crisp/uno_kit_controls.h>
+#include <crisp/uno_kit_language.h>
+
+/* This standalone Uno kit link owns services 100 through 109 only. */
+int clcircuit(int service, int a, int b, int c, int d)
+{
+    if (c != 0 || d != 0 || (service != 109 && b != 0))
+        return -1;
+
+    switch (service) {
+    case 100: return clkeypadbegin(a);
+    case 101: return clkeypadhold(a);
+    case 102: return a == 0 ? clkeypadscan() : -1;
+    case 103: return clkeypadstate(a);
+    case 104: return clkeypadchar(a);
+    case 105: return clencoderbegin(a);
+    case 106: return a == 0 ? clencoderpoll() : -2;
+    case 107: return a == 0 ? clencoderposition() : -1;
+    case 108: return a == 0 ? clencoderbutton() : -1;
+    case 109:
+        if (a != 'K' && a != 'H' && a != 'E' && a != 'S')
+            return -1;
+        clkitput(a);
+        clkitput(' ');
+        clkitprint(b);
+        return clkitput('\n');
+    default:
+        return -1;
+    }
+}

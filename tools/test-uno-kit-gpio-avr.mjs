@@ -6,8 +6,8 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
 const [hexPath, profile, avr8jsManifest] = process.argv.slice(2);
-assert.ok(hexPath && ['lcd', 'stepper', 'inputs'].includes(profile) && avr8jsManifest,
-    'Usage: node tools/test-uno-kit-gpio-avr.mjs FIRMWARE.hex lcd|stepper|inputs /path/to/avr8js/package.json');
+assert.ok(hexPath && ['lcd', 'stepper', 'inputs', 'inputs-hold'].includes(profile) && avr8jsManifest,
+    'Usage: node tools/test-uno-kit-gpio-avr.mjs FIRMWARE.hex lcd|stepper|inputs|inputs-hold /path/to/avr8js/package.json');
 
 const {CPU, avrInstruction, AVRIOPort, portBConfig, portDConfig, AVRTimer, timer1Config, AVRUSART, usart0Config} =
     createRequire(resolve(avr8jsManifest))(resolve(avr8jsManifest, '..'));
@@ -146,7 +146,7 @@ function replayStepper() {
     console.log(`ULN2003 received eight forward steps and eight reverse steps at 250 half-steps/s. All four outputs released after ${releaseDelay} us on the last phase.`);
 }
 
-function replayInputs() {
+function replayInputs(holds) {
     const uart = new AVRUSART(cpu, usart0Config, 16_000_000);
     const rows = 0x3c; // Uno D2..D5 are rows 0..3, driven low one at a time.
     const columns = [[portD, 6], [portD, 7], [portB, 0], [portB, 1]];
@@ -209,38 +209,82 @@ function replayInputs() {
     encoder(3);
     portB.setPin(encoderSwitch, true);
 
-    const events = [
+    const tap = [
         [25, () => setKeys([[1, 1]])], [27, () => setKeys([])],
         [30, () => setKeys([[1, 1]])], [90, () => setKeys([])],
-        [105, () => encoder(1)], [108, () => encoder(0)],
-        [111, () => encoder(2)], [114, () => encoder(3)],
-        [125, () => encoder(2)], [128, () => encoder(0)],
-        [131, () => encoder(1)], [134, () => encoder(3)],
-        [155, () => portB.setPin(encoderSwitch, false)], [195, () => portB.setPin(encoderSwitch, true)],
+    ];
+    function encoderEvents(offset) {
+        return [
+            [offset, () => encoder(1)], [offset + 3, () => encoder(0)],
+            [offset + 6, () => encoder(2)], [offset + 9, () => encoder(3)],
+            [offset + 20, () => encoder(2)], [offset + 23, () => encoder(0)],
+            [offset + 26, () => encoder(1)], [offset + 29, () => encoder(3)],
+            [offset + 50, () => portB.setPin(encoderSwitch, false)],
+            [offset + 90, () => portB.setPin(encoderSwitch, true)],
+        ];
+    }
+
+    const events = holds ? [
+        ...tap.slice(0, -1),                           // Key 5 bounces, then settles.
+        [73, () => setKeys([[1, 1], [1, 2]])],          // Key 6 starts later.
+        [122, () => setKeys([[1, 2]])],                 // A bounced release must not alter key 5.
+        [124, () => setKeys([[1, 1], [1, 2]])],
+        [245, () => setKeys([])],
+        ...encoderEvents(280),
+        [430, () => setKeys([[0, 0]])],                 // Key 1 is down before ambiguity begins.
+        [490, () => setKeys([[0, 0], [0, 1], [1, 1]])],
+        [580, () => setKeys([[0, 0]])],                 // Its hold interval must restart.
+        [725, () => setKeys([])],
+        [770, () => setKeys([[0, 0]])],                 // A full release rearms the key.
+        [925, () => setKeys([])],
+        [970, () => setKeys([[0, 0], [0, 1], [1, 1]])], // A long ghost by itself yields no events.
+        [1090, () => setKeys([])],
+    ] : [
+        ...tap, ...encoderEvents(105),
         [220, () => setKeys([[0, 0], [0, 1], [1, 1]])], [270, () => setKeys([])],
     ];
     const cyclesPerMillisecond = cyclesPerMicrosecond * 1000;
-    runUntil(() => false, 310_000, () => {
+    runUntil(() => false, holds ? 1_140_000 : 310_000, () => {
         if (nextEvent < events.length && cpu.cycles >= events[nextEvent][0] * cyclesPerMillisecond) {
             events[nextEvent++][1]();
         }
     });
     assert.deepEqual([...scans].sort(), [1, 2, 4, 8], 'The keypad must scan all four rows');
     assert.ok(ghostScans.has(1) && ghostScans.has(2), 'Firmware must scan the two rows of the ghost rectangle');
-    const names = {K: 'KEY', E: 'ENC', S: 'SW'};
-    assert.deepEqual(reports.map(({line}) => {
+    const names = {K: 'KEY', H: 'HOLD', E: 'ENC', S: 'SW'};
+    const observed = reports.map(({line}) => {
         const match = /^([A-Z]+) (-?\d+)$/.exec(line);
         assert.ok(match, `Unexpected UART output ${JSON.stringify(line)}`);
         const [, label, value] = match;
         return [names[label] ?? label, value];
-    }), [
+    });
+    const expected = holds ? [
+        ['KEY', '53'], ['KEY', '54'], ['HOLD', '53'], ['HOLD', '54'],
+        ['ENC', '-1'], ['ENC', '0'], ['SW', '1'], ['SW', '0'],
+        ['KEY', '49'], ['HOLD', '49'], ['KEY', '49'], ['HOLD', '49'],
+    ] : [
         ['KEY', '53'], ['ENC', '-1'], ['ENC', '0'], ['SW', '1'], ['SW', '0'],
-    ], 'Expected one debounced 5, reverse/forward positions and switch edges. The ghost rectangle must produce no key report.');
-    assert.ok(reports[0].cycle >= 50 * cyclesPerMillisecond && reports[0].cycle < 90 * cyclesPerMillisecond,
-        'Bounced key must be reported only after the stable 20 ms debounce');
-    console.log('Keypad reported one debounced 5 and ignored the ghost rectangle. Encoder reported -1 then 0, and D12 reported press and release.');
+    ];
+    assert.deepEqual(observed, expected, 'Expected one-shot keypad events and encoder movement/switch reports');
+    function checkTime(index, earliest, latest) {
+        const time = reports[index].cycle / cyclesPerMillisecond;
+        assert.ok(time >= earliest && time < latest, `Unexpected time ${time} ms for ${reports[index].line}`);
+    }
+    checkTime(0, 50, 90);
+    if (holds) {
+        checkTime(1, 93, 115);
+        checkTime(2, 144, 170);
+        checkTime(3, 173, 195);
+        checkTime(8, 450, 480);
+        checkTime(9, 658, 685);
+        checkTime(10, 790, 820);
+        checkTime(11, 870, 900);
+        console.log('Keypad holds survived Timer 1 wrap and release bounce. Independent keys held once, ghost timing restarted, and release rearmed the key. Encoder reports passed.');
+    } else {
+        console.log('Keypad reported one debounced 5 and ignored the ghost rectangle. Encoder reported -1 then 0, and D12 reported press and release.');
+    }
 }
 
 if (profile === 'lcd') replayLcd();
 else if (profile === 'stepper') replayStepper();
-else replayInputs();
+else replayInputs(profile === 'inputs-hold');

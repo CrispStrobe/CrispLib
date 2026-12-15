@@ -1,0 +1,43 @@
+; SPDX-License-Identifier: MIT
+; The Uno controls adapter provides board-specific services 100 through 109.
+to report :kind :value
+  localmake "sent (clcircuit 109 :kind :value 0 0)
+end
+
+to kit.inputs
+  if notequalp (clcircuit 100 20 0 0 0) 0 [stop]
+  if notequalp (clcircuit 101 80 0 0 0) 0 [stop]
+  if notequalp (clcircuit 105 4 0 0 0) 0 [stop]
+
+  localmake "previous.button (clcircuit 108 0 0 0 0)
+  localmake "key 0
+  localmake "state 0
+  localmake "movement 0
+  localmake "button 0
+  ; Nested counts keep this demo within the compact C89 loop profile.
+  repeat 32767 [
+    repeat 32767 [
+      if equalp (clcircuit 102 0 0 0 0) 1 [
+        repeat 16 [
+          make "key repcount - 1
+          make "state (clcircuit 103 :key 0 0 0)
+          if equalp :state 2 [report 75 (clcircuit 104 :key 0 0 0)]
+          if equalp :state 4 [report 72 (clcircuit 104 :key 0 0 0)]
+        ]
+      ]
+      make "movement (clcircuit 106 0 0 0 0)
+      if equalp :movement 1 [report 69 (clcircuit 107 0 0 0 0)]
+      if equalp :movement -1 [report 69 (clcircuit 107 0 0 0 0)]
+
+      make "button (clcircuit 108 0 0 0 0)
+      if :button > -1 [
+        if notequalp :button :previous.button [
+          report 83 :button
+          make "previous.button :button
+        ]
+      ]
+    ]
+  ]
+end
+
+kit.inputs

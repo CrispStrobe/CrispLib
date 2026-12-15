@@ -21,8 +21,12 @@ int clstepperstop(void);
 int clstepperrelease(void);
 
 int clkeypadbegin(int debounce_ms);
-int clkeypadscan(void); /* -1 unavailable, 0 no change, 1 state changed */
-int clkeypadstate(int index); /* 0 up, 1 down, 2 pressed, 3 released */
+/* Use after begin. Zero disables hold events. Positive milliseconds start
+ * at a debounced press. Reconfiguring or an ambiguous scan restarts pending
+ * hold timers. Poll faster than the 32.768 ms Timer 1 wrap interval. */
+int clkeypadhold(int hold_ms);
+int clkeypadscan(void); /* -1 unavailable, 0 no event, 1 an event occurred */
+int clkeypadstate(int index); /* 0 up, 1 down, 2 pressed, 3 released, 4 hold */
 int clkeypadchar(int index); /* ASCII for the standard 4x4 kit layout */
 
 int clencoderbegin(int edges_per_detent);
