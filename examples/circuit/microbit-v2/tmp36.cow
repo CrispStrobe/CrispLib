@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+# Read TMP36 millivolts through an MCP3008.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var status: int16;
+status := ClAdcSelect(13, 15, 16, 14);
+if status != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClTmp36Millivolts(0, 0);
+if status != -1 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClTmp36Millivolts(0, 3300);
+if ((status < 748) or (status > 751)) then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClDelayMs(100);
+if status != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClTmp36Millivolts(0, 3300);
+if (status != 400) and ((status < 748) or (status > 751)) then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+bw_print_text("BUS OK");

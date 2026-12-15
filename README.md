@@ -165,6 +165,10 @@ individual Pico and Pico 2 cards in all five languages.
 The same five device cards also offer Uno R3 and classic Nano.
 [Uno and Nano GPIO device wiring, source, and replay commands](docs/avr-gpio-device-cards.md)
 
+The 74HC595, 74HC165, seven-segment digit, and TMP36 cards also offer STM32F030,
+STM32G030, and micro:bit V2 in all five languages.
+[STM32 and micro:bit GPIO wiring, source, and replay commands](docs/stm32-microbit-gpio-device-cards.md)
+
 The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
 and classic Nano in all five languages.
 Each also has a standalone card and an editable CrispBASIC firmware profile

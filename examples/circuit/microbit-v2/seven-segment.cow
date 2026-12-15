@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+# Show hexadecimal A, clear the digit, then restore A.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var status: int16;
+status := ClSegment595Digit(0, 13, 1, 10);
+if status != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClSegment595Digit(0, 13, 1, 16);
+if status != -1 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClDelayMs(100);
+if status != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClSegment595Clear(0, 13, 1);
+if status != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+status := ClSegment595Digit(0, 13, 1, 10);
+if status != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+bw_print_text("BUS OK");

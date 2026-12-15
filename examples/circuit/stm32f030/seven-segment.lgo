@@ -1,0 +1,18 @@
+; SPDX-License-Identifier: MIT
+; Show hexadecimal A, clear the digit, then restore A.
+to example
+  localmake "status 0
+  make "status (clsegment595digit 0 2 1 10)
+  if notequalp :status 0 [print "BUS-ERROR stop]
+  make "status (clsegment595digit 0 2 1 16)
+  if notequalp :status -1 [print "BUS-ERROR stop]
+  make "status (cldelayms 100)
+  if notequalp :status 0 [print "BUS-ERROR stop]
+  make "status (clsegment595clear 0 2 1)
+  if notequalp :status 0 [print "BUS-ERROR stop]
+  make "status (clsegment595digit 0 2 1 10)
+  if notequalp :status 0 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+example

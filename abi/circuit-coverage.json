@@ -3675,6 +3675,86 @@
       ],
       "evidence": "../avr-gpio-device-cards.md",
       "scope": "The held 9 key returns code 10. Releasing it returns zero on the next scan. The library releases each row after reading it."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6",
+        "micro:bit V2 breakout"
+      ],
+      "devices": [
+        "74hc595"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-microbit-gpio-device-cards.md",
+      "scope": "Eight LEDs show 0xA5. An invalid byte leaves the outputs alone."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6",
+        "micro:bit V2 breakout"
+      ],
+      "devices": [
+        "74hc165"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-microbit-gpio-device-cards.md",
+      "scope": "The strapped inputs read as 0xA5, most-significant bit first. Grounding H changes the byte."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6",
+        "micro:bit V2 breakout"
+      ],
+      "devices": [
+        "seven-segment"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-microbit-gpio-device-cards.md",
+      "scope": "The common-cathode digit shows hexadecimal A for 100 ms, clears, then restores A."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6",
+        "micro:bit V2 breakout"
+      ],
+      "devices": [
+        "tmp36"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-microbit-gpio-device-cards.md",
+      "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 3.3 V reference."
     }
   ]
 }

@@ -1,5 +1,7 @@
 # Shift registers, seven-segment digit, TMP36, and keypad on STM32
 
+For examples with one device per circuit, see the [STM32 and micro:bit device cards](stm32-microbit-gpio-device-cards.md).
+
 In Brickwright, open **Circuit → Examples** and choose **CrispLib Shift
 registers, display, and analog input** or **CrispLib 4×4 keypad**. Select
 **STM32F030** or **STM32G030** and a language. Run the
