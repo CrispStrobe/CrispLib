@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 set -eu
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 PROGRAM.p OUTPUT_DIRECTORY [core|controls|sensing|analog|signals|eeprom|rgb|pir|servo|infrared|rfid|nrf24]" >&2
+    echo "Usage: $0 PROGRAM.p OUTPUT_DIRECTORY [core|controls|sensing|analog|sound|signals|eeprom|rgb|pir|servo|infrared|rfid|nrf24]" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -50,6 +50,11 @@ case "$profile" in
     analog)
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
         set -- "$root/c/ports/atmega328p/uno-kit-analog.c" "$root/c/core/analog_kit.c"
+        ;;
+    sound)
+        define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        set -- "$root/c/ports/atmega328p/uno-kit-sound.c" "$root/c/core/sound.c" \
+            "$root/c/ports/atmega328p/uno-kit-analog.c" "$root/c/core/analog_kit.c"
         ;;
     signals)
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY

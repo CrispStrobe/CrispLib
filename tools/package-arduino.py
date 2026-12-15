@@ -33,6 +33,7 @@ def main():
                 "../../../docs/circuit-api/uno-kit-io.md": "Uno-kit-io.md",
                 "../../../docs/circuit-api/rgb-led.md": "RGB-LED.md",
                 "../../../docs/circuit-api/pir.md": "PIR.md",
+                "../../../docs/circuit-api/sound.md": "Sound.md",
                 "servo-sg90.md": "SG90.md",
                 "(mfrc522.md)": "(MFRC522.md)",
             }),
@@ -47,13 +48,15 @@ def main():
                 "../tools/test-uno-kit-rgb-avr.mjs": "replay/test-uno-kit-rgb-avr.mjs",
                 "../tools/test-uno-kit-analog-avr.mjs": "replay/test-uno-kit-analog-avr.mjs",
                 "../tests/uno-kit-pir-native.c": "replay/uno-kit-pir-native.c",
+                "../tests/uno-kit-sound-native.c": "replay/uno-kit-sound-native.c",
                 "../tests/replay-uno-kit-servo.mjs": "replay/replay-uno-kit-servo.mjs",
                 "../tools/": "https://github.com/CrispStrobe/CrispLib/tree/main/tools/",
                 "../tests/": "https://github.com/CrispStrobe/CrispLib/tree/main/tests/",
-                "(circuit-api/analog-kit.md)": "(Analog-kit.md)",
+                "circuit-api/analog-kit.md": "Analog-kit.md",
                 "circuit-api/uno-kit-io.md": "Uno-kit-io.md",
                 "circuit-api/rgb-led.md": "RGB-LED.md",
                 "circuit-api/pir.md": "PIR.md",
+                "circuit-api/sound.md": "Sound.md",
                 "(atmega328p-sensor-snapshots.md)": "(https://github.com/CrispStrobe/CrispLib/blob/main/docs/atmega328p-sensor-snapshots.md)",
             }),
             "../../docs/circuit-api/analog-kit.md": ("docs/Analog-kit.md", {
@@ -63,6 +66,7 @@ def main():
                 "../../examples/circuit/elegoo-uno-kit/python_calibration.py": "python/python_calibration.py",
                 "../../examples/circuit/atmega328p/": "native/",
                 "../../bindings/micropython/analog_kit.py": "python/analog_kit.py",
+                "(sound.md)": "(Sound.md)",
             }),
             "../../docs/circuit-api/uno-kit-io.md": ("docs/Uno-kit-io.md", {
                 "../../bindings/arduino/examples/": "../examples/",
@@ -82,6 +86,15 @@ def main():
                 "../uno-kit-native.md": "UNO-kit-native.md",
                 "../../examples/circuit/elegoo-uno-kit/python_pir.py": "python/python_pir.py",
                 "../../bindings/micropython/pir.py": "python/pir.py",
+            }),
+            "../../docs/circuit-api/sound.md": ("docs/Sound.md", {
+                "../../bindings/arduino/README.md": "../README.md",
+                "../../bindings/arduino/examples/": "../examples/",
+                "../../examples/circuit/atmega328p/": "native/",
+                "../../examples/circuit/elegoo-uno-kit/python_sound.py": "python/python_sound.py",
+                "../../bindings/micropython/sound.py": "python/sound.py",
+                "../uno-kit-native.md": "UNO-kit-native.md",
+                "../../tests/uno-kit-sound-native.c": "replay/uno-kit-sound-native.c",
             }),
             "../../examples/circuit/elegoo-uno-kit/servo-sg90.md": ("docs/SG90.md", {
                 "../../../bindings/arduino/examples/": "../examples/",
@@ -112,6 +125,7 @@ def main():
                 "circuit-api/uno-kit-io.md": "Uno-kit-io.md",
                 "circuit-api/rgb-led.md": "RGB-LED.md",
                 "circuit-api/pir.md": "PIR.md",
+                "circuit-api/sound.md": "Sound.md",
                 "../examples/circuit/elegoo-uno-kit/servo-sg90.md": "SG90.md",
                 "../examples/circuit/elegoo-uno-kit/README.md": "UNO-kit.md",
             }),
@@ -138,9 +152,11 @@ def main():
                          "examples/circuit/elegoo-uno-kit/python_rgb.py",
                          "examples/circuit/elegoo-uno-kit/python_pir.py",
                          "examples/circuit/elegoo-uno-kit/python_servo.py",
+                         "examples/circuit/elegoo-uno-kit/python_sound.py",
                          "bindings/micropython/pir.py",
                          "bindings/micropython/rgb_led.py",
                          "bindings/micropython/servo_sg90.py",
+                         "bindings/micropython/sound.py",
                          "bindings/micropython/analog_kit.py"):
             path = root / relative
             archive.write(path, f"CrispLib/docs/python/{path.name}")
@@ -148,7 +164,7 @@ def main():
         for relative in ("uno-kit-native.json", "uno-kit-native.p.inc"):
             archive.write(root / "bindings" / "circuit" / relative, f"CrispLib/docs/native/{relative}")
         for relative in ("tools/test-uno-kit-rgb-avr.mjs", "tools/test-uno-kit-analog-avr.mjs",
-                         "tests/uno-kit-pir-native.c",
+                         "tests/uno-kit-pir-native.c", "tests/uno-kit-sound-native.c",
                          "tests/replay-arduino-uno-servo.mjs", "tests/replay-uno-kit-servo.mjs",
                          "tests/fixtures/arduino/uno-sg90-smoke/uno-sg90-smoke.ino"):
             path = root / relative
@@ -157,7 +173,7 @@ def main():
                      "uno-kit-lcd", "uno-kit-stepper", "uno-kit-inputs", "uno-kit-sensing",
                      "uno-kit-nrf24-send", "uno-kit-nrf24-receive", "uno-kit-analog",
                      "uno-kit-signals", "uno-kit-eeprom", "uno-kit-rgb", "uno-kit-pir", "uno-kit-servo",
-                     "uno-kit-calibration"):
+                     "uno-kit-calibration", "uno-kit-sound"):
             for ext in ("bas", "p"):
                 filename = f"{name}.{ext}"
                 archive.write(root / "examples" / "circuit" / "atmega328p" / filename,
@@ -166,10 +182,10 @@ def main():
                       "CrispLib/docs/native/uno-kit-servo.c")
 
         for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24",
-                     "pir", "qmi8658c", "rgb_led", "seven_segment", "spi_peripherals", "uno_kit"):
+                     "pir", "qmi8658c", "rgb_led", "seven_segment", "sound", "spi_peripherals", "uno_kit"):
             archive.write(root / "c" / "core" / f"{name}.c", f"CrispLib/src/{name}.c")
         for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24",
-                     "pir", "qmi8658c", "rgb_led", "seven_segment", "spi_peripherals",
+                     "pir", "qmi8658c", "rgb_led", "seven_segment", "sound", "spi_peripherals",
                      "i2c_peripherals", "uno_kit"):
             archive.write(root / "include" / "crisp" / f"{name}.h", f"CrispLib/src/crisp/{name}.h")
         archive.write(root / "examples/circuit/nrf24/uno.c", "CrispLib/docs/uno.c")

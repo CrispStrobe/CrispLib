@@ -27,6 +27,9 @@ modules. Each row lists one device's wires so you can also try it alone.
 thermistor. [KitCalibration](../../../docs/circuit-api/analog-kit.md#estimate-light-in-lux-or-water-depth-in-millimeters)
 uses a photocell and the exposed-trace water probe with three reference points
 per sensor.
+The [sound module example](../../../docs/circuit-api/sound.md) uses A0 and D3
+in a separate circuit and shows both microphone peaks and the module
+comparator.
 
 ## Read and control
 
@@ -143,6 +146,9 @@ PWM channels on either Python runtime. The [PIR example](../../../docs/circuit-a
 shows warm-up and motion events over a single GPIO.
 The [SG90 example](servo-sg90.md#micropython-and-circuitpython-on-a-pico)
 uses calibrated pulses on GP9.
+The [calibration example](../../../docs/circuit-api/analog-kit.md#estimate-light-in-lux-or-water-depth-in-millimeters)
+uses GP26 and GP27 for light and water. Run the [sound example](../../../docs/circuit-api/sound.md#micropython-and-circuitpython)
+separately on GP26 and GP3 with the guide's voltage translation.
 
 With a 3.3 V board, level-shift the 5 V HC-SR04 echo and use bidirectional I²C
 level shifting for DS1307 modules with 5 V pull-ups. A 74HC595 powered at 5 V

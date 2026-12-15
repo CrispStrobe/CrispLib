@@ -80,3 +80,6 @@ On the Pico, wire the divider to 3V3 and GP26. Connect the water output to
 GP27 only if it stays within the Pico ADC's input range. Use a shared ground.
 The sample converts the runtime's 16-bit ADC readings to 10-bit counts.
 Calibrate on the board where you will run the example.
+
+For the electret module's analog samples and digital threshold output, use
+the [sound module guide](sound.md).

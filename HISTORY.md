@@ -1,5 +1,15 @@
 # CrispLib history
 
+## 15 December 2026 — light and water calibration, sound sensing
+
+The Uno kit package added light and water calibration from three measured
+reference points and separate analog and digital sound sensing. Arduino,
+native Pascal and CrispBASIC, MicroPython and CircuitPython have runnable
+examples. AVR fixtures checked the calibrated lux and depth estimates,
+software sound thresholds and independent comparator readback. The guides
+show where to enter measurements taken with the installed sensors.
+[Light and water](docs/circuit-api/analog-kit.md#estimate-light-in-lux-or-water-depth-in-millimeters) · [Sound module](docs/circuit-api/sound.md) · [Replay details](notes/circuit-qualification.md#december-2026-uno-kit-calibration-and-sound)
+
 ## 15 December 2026 — RGB LED, PIR and SG90
 
 The Uno kit package added three Arduino sketches, native Pascal and

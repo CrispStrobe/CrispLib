@@ -17,6 +17,7 @@ Use the pin map for your example, since the devices reuse pins.
 | **DHT11 and HC-SR04** | [Read temperature, humidity and range](../examples/circuit/atmega328p/uno-kit-sensing.bas) | [Read temperature, humidity and range](../examples/circuit/atmega328p/uno-kit-sensing.p) | `sensing` |
 | **Analog kit** | [Read joystick, thermistor and switch](../examples/circuit/atmega328p/uno-kit-analog.bas) | [Read joystick, thermistor and switch](../examples/circuit/atmega328p/uno-kit-analog.p) | `analog` |
 | **Photoresistor and water probe** | [Read raw and calibrated values](../examples/circuit/atmega328p/uno-kit-calibration.bas) | [Read raw and calibrated values](../examples/circuit/atmega328p/uno-kit-calibration.p) | `analog` |
+| **Sound module** | [Report windows and thresholds](../examples/circuit/atmega328p/uno-kit-sound.bas) | [Report windows and thresholds](../examples/circuit/atmega328p/uno-kit-sound.p) | `sound` |
 | **RGB LED** | [Mix colors and change brightness](../examples/circuit/atmega328p/uno-kit-rgb.bas) | [Mix colors and change brightness](../examples/circuit/atmega328p/uno-kit-rgb.p) | `rgb` |
 | **HC-SR501 PIR** | [Report motion events](../examples/circuit/atmega328p/uno-kit-pir.bas) | [Report motion events](../examples/circuit/atmega328p/uno-kit-pir.p) | `pir` |
 | **SG90 servo** | [Move and detach](../examples/circuit/atmega328p/uno-kit-servo.bas) | [Move and detach](../examples/circuit/atmega328p/uno-kit-servo.p) | `servo` |
@@ -70,6 +71,7 @@ stepper examples are standalone.
 | DHT11 and HC-SR04 | DHT11 data D7 with a pull-up to its supply. HC-SR04 TRIG D2 and ECHO D3. Leave at least two seconds between DHT11 reads and 60 ms between pings. |
 | Joystick and thermistor | VRx A0, VRy A1, switch D2. The thermistor goes from 5 V to A2, with a 10k resistor from A2 to ground. See the [analog guide](circuit-api/analog-kit.md). |
 | Photoresistor and water probe | LDR divider on A0 and water signal on A1. [Wiring and calibration](circuit-api/analog-kit.md#estimate-light-in-lux-or-water-depth-in-millimeters) |
+| Sound module | AO to A0, DO to D3, with shared 5 V and GND. [Sound module guide](circuit-api/sound.md) |
 | RGB LED | Red D6, green D5, blue D3, with one resistor per channel. Native PWM uses Timer0 and Timer2 at about 490 Hz. See the [RGB guide](circuit-api/rgb-led.md). |
 | HC-SR501 | OUT D7 on the kit example. See the [PIR guide](circuit-api/pir.md) for supply and module jumper settings. |
 | SG90 servo | Signal D9 or D10, rated external servo supply, and shared ground. The provider owns Timer1 while attached. [Native SG90 guide](../examples/circuit/elegoo-uno-kit/servo-sg90-native.md) |
@@ -92,6 +94,7 @@ and [ACK Pascal declarations](../bindings/circuit/uno-kit-native.p.inc).
 | **5461AS** | `SevenSegmentBegin(0, 1)` selects active-high common-cathode switches. `SevenSegmentNumber(123, 2, 0)` gives `1.23`. `SevenSegmentPattern(digit, byte)` accepts a raw pattern for a digit at index `0..3`. `SevenSegmentBrightness(0..100)` changes duty. Call `SevenSegmentRefresh` continuously. `SevenSegmentClear` blanks it. |
 | **Analog kit** | `AnalogBegin` selects AVcc. `AnalogRead(channel)` returns raw 0–1023 for ADC0–ADC5 (A0–A5), `-1` for invalid setup/channel or `-2` for a stalled conversion. `AnalogScale(raw, zero, full)` gives 0–1000, and `AnalogAxis(raw, low, center, high, dead_zone)` gives −1000 to +1000. `AnalogTemperature(raw, high_side)` gives tenths of °C for the nominal kit thermistor. All three return `-32768` for invalid input. `AnalogSwitchBegin(pin, pullup)` configures one D2–D13 input; `AnalogSwitchLevel` reads 0 or 1. |
 | **Photoresistor and water probe** | `LightCalibrate(adc0, lux0, adc1, lux1, adc2, lux2)` and `WaterCalibrate(adc0, mm0, adc1, mm1, adc2, mm2)` store three measured points. `LightLux(raw)` and `WaterDepth(raw)` give estimated whole lux or millimeters. Invalid operations return `-32768`. |
+| **Sound module** | `SoundBegin(channel, do_pin, active_high)` accepts `-1` for an unused input. Configure `SoundWindow(samples, trigger, release)`, then call `SoundPoll` frequently. Use `SoundPeak` and `SoundActive` after a complete window. `SoundRaw` reads AO once and `SoundComparator` reads DO independently. |
 | **RGB LED** | `RgbBegin(0)` selects common cathode, and `RgbBegin(1)` selects common anode. `RgbWrite(red, green, blue)` and `RgbBrightness(level)` take values from 0 to 255. `RgbClear` turns off all three channels. |
 | **HC-SR501 PIR** | `PirBegin(pin, warmup_seconds)` starts with GPIO D2–D13. Call `PirPoll` frequently to advance warm-up and detect edges. Read `PirReady` and `PirLevel` after polling. See the [PIR guide](circuit-api/pir.md) for the return values. |
 | **SG90 servo** | `Sg90Begin(pin)` starts calibrated position control on D9 or D10. Use `Sg90Angle(degrees)` or `Sg90Pulse(microseconds)`. `Sg90Wait(ms)` waits while hardware PWM continues. `Sg90Detach` stops the pulse train and restores the kit timer. |
@@ -121,6 +124,7 @@ loops to keep the display steady.
 | **MFRC522** | Both builds send the expected SPI commands and print a fixture UID and SAK. |
 | **Analog kit** | Both builds select A0/A1/A2, report the raw readings, apply the joystick dead zone, convert the thermistor to 25.0 °C and read the active-low D2 switch. |
 | **Photoresistor and water probe** | Both builds select A0/A1, report fixture counts 400 and 270, and interpolate to 350 lx and 25 mm. Pass `calibration` as the last argument to the analog ADC replay. |
+| **Sound module** | Both builds read four scripted A0 windows and separate D3 levels. The software alarm starts above the trigger threshold, holds in the hysteresis band, and ends below the release threshold. |
 | **RGB LED** | Both builds drive D6/D5/D3 at about 490 Hz. Replays check 25%, 50%, and 100% logical duty, half brightness and off for both LED polarities. |
 | **HC-SR501 PIR** | Both builds ignore startup pulses, adopt an initial high level without a start event, and report end, start, end on later D7 transitions. The short fixture uses a one-second warm-up. |
 | **SG90 servo** | Both builds produce 1500, 1300 and 1700 µs pulses in 20 ms frames, then drive the signal low and restore the kit timer. The replay covers D9 and D10. |
@@ -135,11 +139,12 @@ The repository has replay tools for [display output](../tools/test-uno-kit-displ
 [RFID SPI traffic](../tests/replay-uno-kit-rfid.mjs), [LCD and controls GPIO](../tools/test-uno-kit-gpio-avr.mjs),
 [DHT11 and HC-SR04 pulses](../tests/uno-kit-sensing-native.c),
 [analog ADC](../tools/test-uno-kit-analog-avr.mjs), [buzzers and relay](../tests/uno-kit-signals-native.c),
+[sound ADC and DO](../tests/uno-kit-sound-native.c),
 [RGB PWM](../tools/test-uno-kit-rgb-avr.mjs), [PIR motion](../tests/uno-kit-pir-native.c),
 [SG90 pulses](../tests/replay-uno-kit-servo.mjs),
 [EEPROM](../tests/replay-uno-kit-eeprom.mjs),
 and [nRF24L01+ SPI and CE](../tests/replay-uno-kit-nrf24.mjs).
-The JavaScript tools print their invocation with no arguments. The IR, sensor and buzzer tests
+The JavaScript tools print their invocation with no arguments. The IR, sound, sensor and buzzer tests
 use `simavr` and `libelf` and take the path to one HEX file. For the PIR
 replay, build a copy of the example with a one-second warm-up. These are
 GPIO and bus fixtures. Physical kit verification remains open.

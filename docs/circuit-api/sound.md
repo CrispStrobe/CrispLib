@@ -4,12 +4,14 @@ The March 2025 ELEGOO Most Complete Uno R3 kit lesson 2.19 uses the four-pin lar
 
 | Module | Uno R3 | Pico |
 | --- | --- | --- |
-| AO | A0 | GP26 through a divider sized for the ADC input range |
+| AO | A0 | AO through 10 kΩ to GP26, with 15 kΩ from GP26 to GND |
 | DO | D3 | GP3 through a 5 V to 3.3 V level shifter |
 | VCC | 5 V | 5 V supply |
 | GND | GND | GND shared with the 5 V supply |
 
-Check the labels on the module before connecting. For the Pico example, keep AO and DO at or below 3.3 V at the MCU pins. [Raspberry Pi Pico datasheet](https://datasheets.raspberrypi.org/pico/pico-datasheet.pdf)
+Check the labels on the module before connecting. The AO divider scales 5 V
+to 3.0 V on GP26. Keep AO and DO within the Pico's 3.3 V range at the MCU
+pins. [Raspberry Pi Pico datasheet](https://datasheets.raspberrypi.org/pico/pico-datasheet.pdf)
 
 ## Detect sound
 
@@ -48,6 +50,11 @@ For portable C, include `crisp/sound.h` and link `c/core/sound.c`. Zero-initiali
 AO channels are 0 to 5. DO takes Uno pins D2 to D13. Pass `-1` for whichever route is unused and `0` for active-low DO. Setup returns `0` on success. A `-1` indicates invalid configuration or an unavailable reading. With AO enabled, a raw read or poll returns `-2` on ADC timeout.
 
 [Native Pascal example, using the `sound` build profile](../../examples/circuit/atmega328p/uno-kit-sound.p) · [Native CrispBASIC example](../../examples/circuit/atmega328p/uno-kit-sound.bas) · [Build setup](../uno-kit-native.md)
+
+The [simavr fixture](../../tests/uno-kit-sound-native.c) checks the ADC
+peaks, alarm hysteresis and independent comparator readback in both
+native examples. Build it with `simavr` and `libelf`, then pass the native
+example's HEX file to the fixture executable.
 
 ## MicroPython and CircuitPython
 

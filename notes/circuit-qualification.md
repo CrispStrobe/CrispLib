@@ -2,6 +2,29 @@
 
 [Open circuit tasks](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) · [Device APIs](../docs/circuit-api/README.md) · [Board profiles and build commands](../docs/circuit-platforms.md) · [Transport ABI](../docs/circuit-peripherals.md)
 
+## December 2026 Uno kit calibration and sound
+
+The March 28, 2025 ELEGOO V2.0 archive wires the CdS cell above a 1 kΩ resistor
+in lesson 3.4, the exposed-trace probe to one ADC channel in lesson 2.17, and
+the four-pin electret module to A0 (AO) and D3 (DO) in lesson 2.19.
+The [calibration example](../docs/circuit-api/analog-kit.md#estimate-light-in-lux-or-water-depth-in-millimeters)
+places the water probe on A1 so both analog readings can run together.
+
+- **Light and water.** AVR8js `0.21.1-bw.1` supplied 400 and 270 ADC counts
+  on A0 and A1. Both native programs reported those counts and estimated
+  350 lx and 25 mm from the fixture's three-point curves. The packaged
+  Arduino sketch passed the same calibration replay. The default
+  joystick and thermistor replay also passed. [ADC replay](../tools/test-uno-kit-analog-avr.mjs)
+- **Sound.** Simavr 1.7 supplied four 16-sample windows on A0 and a separate
+  logic input on D3. Both native programs reported quiet, start, hold and
+  end through the 64/16-count thresholds. DO stayed low for the first two
+  windows and high for the last two. [Sound replay](../tests/uno-kit-sound-native.c)
+
+The native runs used CrispBASIC `572d0992947e64df237e06d0179c4506b76ea345`
+with avr-gcc 9.5.0, or the ACK frontend and AVR backend revisions recorded
+below. The fixtures verify conversion and event behavior. On the bench,
+measure reference lux and depth and select thresholds for the actual module.
+
 ## December 2026 Uno kit RGB, PIR and SG90
 
 The [Uno kit guide](../docs/uno-kit-native.md) has the example sources and
