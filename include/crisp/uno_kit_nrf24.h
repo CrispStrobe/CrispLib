@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: MIT */
+#ifndef CRISP_UNO_KIT_NRF24_H
+#define CRISP_UNO_KIT_NRF24_H
+
+/* Native Uno R3 flat integer ABI. Requires Timer 1 at 2 MHz. The radio
+ * uses D9 CE, D10 CSN and hardware SPI on D11/D12/D13. One radio is owned
+ * by this provider. The RC522 and 74HC595 examples reuse these pins. */
+
+/* Start one-byte TX with the staged address, initially A1 B2 C3 D4 E5. */
+int clnrf24begin(int channel);
+/* Stage one address octet (index 0..4, in SPI register order). The change
+ * takes effect only at the next successful begin or configure. */
+int clnrf24addressbyte(int index, int value);
+/* Apply the staged address, channel (0..125), and fixed payload size (1..32).
+ * After success the radio is in standby/TX and the TX buffer is zero-filled. */
+int clnrf24configure(int channel, int size);
+/* Set RX (1) or return to standby/TX (0). */
+int clnrf24listen(int enabled);
+/* One-byte convenience sends directly, independent of the staging buffer. */
+int clnrf24send(int value);
+/* Set one byte in the TX staging buffer and send the configured length. */
+int clnrf24write(int index, int value);
+int clnrf24transmit(void);
+/* Poll returns 1 for a packet, 0 for an empty FIFO, or a negative status.
+ * Read the last successful poll with byte(index). A later poll invalidates
+ * that result even if the FIFO is then empty. Byte indices start at zero. */
+int clnrf24poll(void);
+int clnrf24byte(int index);
+
+/* Operations other than poll/byte return 0 on success. Negative results:
+ * -1 for invalid arguments or mode, -2 for transport/readback failure,
+ * -3 for TX timeout, -4 for MAX_RT. TX success confirms local radio
+ * transmission. This core uses fixed-payload 1 Mbps without automatic ACK. */
+
+#endif
