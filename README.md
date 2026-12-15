@@ -92,6 +92,9 @@ The wired simulator checks GPIO levels, I²C transactions, SPI frames,
 and connected component behavior. The [platform coverage guide](docs/circuit-platforms.md)
 lists the supported compiler and board combinations.
 
+The [nRF24L01+ C driver and two-Uno motor example](examples/circuit/nrf24/README.md)
+use the same SPI bus interface for addressed 2.4 GHz packets.
+
 The named L293D operations run on the wired Z80/CP/M latch and 65C02
 W65C22 boards in all five languages. Search for **Z80 L293D motor
 control** or **65C02 L293D motor control** in Brickwright

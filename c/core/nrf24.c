@@ -1,0 +1,138 @@
+/* SPDX-License-Identifier: MIT */
+#include "crisp/nrf24.h"
+
+enum {
+    CONFIG = 0x00, EN_AA = 0x01, EN_RXADDR = 0x02, SETUP_AW = 0x03,
+    RF_CH = 0x05, RF_SETUP = 0x06, STATUS = 0x07, RX_ADDR_P0 = 0x0a,
+    TX_ADDR = 0x10, RX_PW_P0 = 0x11, FIFO_STATUS = 0x17,
+    DYNPD = 0x1c, FEATURE = 0x1d,
+    R_RX_PAYLOAD = 0x61, W_TX_PAYLOAD = 0xa0, FLUSH_TX = 0xe1, FLUSH_RX = 0xe2,
+    NOP = 0xff, RX_DR = 0x40, TX_DS = 0x20, MAX_RT = 0x10,
+    CRC16 = 0x0c, POWER_UP = 0x02, PRIM_RX = 0x01, LIMIT = 32
+};
+
+static int ready(struct crisp_nrf24 *radio)
+{
+    return radio && radio->payload_size && radio->spi.transfer &&
+        radio->ce && radio->delay_us;
+}
+
+static int xfer(struct crisp_nrf24 *radio, const unsigned char *tx,
+                unsigned char *rx, int size)
+{
+    return radio->spi.transfer(radio->spi.context, tx, rx, size) ? -2 : 0;
+}
+
+static int select_ce(struct crisp_nrf24 *radio, int level)
+{
+    return radio->ce(radio->spi.context, level) ? -2 : 0;
+}
+
+static void wait_us(struct crisp_nrf24 *radio, unsigned int us)
+{
+    radio->delay_us(radio->spi.context, us);
+}
+
+static int command(struct crisp_nrf24 *radio, unsigned char byte)
+{
+    return xfer(radio, &byte, 0, 1);
+}
+
+static int write_bytes(struct crisp_nrf24 *radio, int opcode,
+                       const unsigned char *data, int size)
+{
+    unsigned char frame[LIMIT + 1];
+    int i;
+    frame[0] = (unsigned char)opcode;
+    for (i = 0; i < size; ++i) frame[i + 1] = data[i];
+    return xfer(radio, frame, 0, size + 1);
+}
+
+static int write_reg(struct crisp_nrf24 *radio, int reg, unsigned char value)
+{
+    return write_bytes(radio, 0x20 | reg, &value, 1);
+}
+
+int crisp_nrf24_init(struct crisp_nrf24 *radio, int channel,
+                    const unsigned char address[5], int payload_size)
+{
+    if (!radio) return -1;
+    radio->payload_size = 0;
+    radio->listening = 0;
+    if (!radio->spi.transfer || !radio->ce || !radio->delay_us || !address ||
+            channel < 0 || channel > 125 || payload_size < 1 || payload_size > LIMIT)
+        return -1;
+    if (select_ce(radio, 0)) return -2;
+
+    /* For clients that start the MCU at the same time as the radio. */
+    wait_us(radio, 60000u);
+    wait_us(radio, 40000u);
+    if (write_reg(radio, CONFIG, CRC16) ||
+            write_reg(radio, EN_AA, 0) ||
+            write_reg(radio, EN_RXADDR, 1) ||
+            write_reg(radio, SETUP_AW, 3) ||
+            write_reg(radio, RF_CH, (unsigned char)channel) ||
+            write_reg(radio, RF_SETUP, 0x06) ||
+            write_bytes(radio, 0x20 | RX_ADDR_P0, address, 5) ||
+            write_bytes(radio, 0x20 | TX_ADDR, address, 5) ||
+            write_reg(radio, RX_PW_P0, (unsigned char)payload_size) ||
+            write_reg(radio, FEATURE, 0) || write_reg(radio, DYNPD, 0) ||
+            command(radio, FLUSH_TX) || command(radio, FLUSH_RX) ||
+            write_reg(radio, STATUS, RX_DR | TX_DS | MAX_RT) ||
+            write_reg(radio, CONFIG, CRC16 | POWER_UP))
+        return -2;
+    wait_us(radio, 5000);
+    radio->payload_size = (unsigned char)payload_size;
+    return 0;
+}
+
+int crisp_nrf24_listen(struct crisp_nrf24 *radio, int enabled)
+{
+    if (!ready(radio)) return -1;
+    if (select_ce(radio, 0) ||
+            write_reg(radio, CONFIG, (unsigned char)(CRC16 | POWER_UP | (enabled ? PRIM_RX : 0))) ||
+            (enabled && select_ce(radio, 1))) {
+        radio->payload_size = 0;
+        return -2;
+    }
+    radio->listening = (unsigned char)!!enabled;
+    wait_us(radio, 150);
+    return 0;
+}
+
+int crisp_nrf24_send(struct crisp_nrf24 *radio, const unsigned char *payload, int size)
+{
+    unsigned char nop = NOP, flags;
+    int i;
+    if (!ready(radio) || radio->listening || !payload || size != radio->payload_size)
+        return -1;
+    if (command(radio, FLUSH_TX) || write_reg(radio, STATUS, TX_DS | MAX_RT) ||
+            write_bytes(radio, W_TX_PAYLOAD, payload, size) || select_ce(radio, 1))
+        return -2;
+    wait_us(radio, 15);
+    if (select_ce(radio, 0)) return -2;
+    for (i = 0; i < 20; ++i) {
+        wait_us(radio, 250);
+        if (xfer(radio, &nop, &flags, 1)) return -2;
+        if (flags & MAX_RT) return command(radio, FLUSH_TX) ? -2 : -4;
+        if (flags & TX_DS) return write_reg(radio, STATUS, TX_DS);
+    }
+    return command(radio, FLUSH_TX) ? -2 : -3;
+}
+
+int crisp_nrf24_receive(struct crisp_nrf24 *radio, unsigned char *payload, int size)
+{
+    unsigned char fifo[] = {FIFO_STATUS, NOP};
+    unsigned char tx[LIMIT + 1], rx[LIMIT + 1];
+    int i;
+    if (!ready(radio) || !radio->listening || !payload || size != radio->payload_size)
+        return -1;
+    if (xfer(radio, fifo, rx, 2)) return -2;
+    if (rx[1] & 1) return 0;
+    tx[0] = R_RX_PAYLOAD;
+    for (i = 1; i <= size; ++i) tx[i] = NOP;
+    if (xfer(radio, tx, rx, size + 1) || write_reg(radio, STATUS, RX_DR))
+        return -2;
+    for (i = 0; i < size; ++i) payload[i] = rx[i + 1];
+    return 1;
+}
