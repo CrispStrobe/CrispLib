@@ -7,10 +7,10 @@ and UF2 for Pico 2. Qualification covers Brickwright’s wired simulators.
 
 ## Wired circuit
 
-Open **Circuit → Examples**, choose **CrispLib SPI and I²C peripherals**,
-and select **Pico 2** and a language. Start the simulation and open the
-serial console. To open the original Pico schematic separately, download
-its circuit JSON. [Editable Pico circuit](https://raw.githubusercontent.com/CrispStrobe/brickwright/main/overlay/scratch-gui/static/code-examples/crisplib-pico-spi-sensors-bench.json)
+In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+open **Circuit → Examples**, choose **CrispLib SPI and I²C peripherals**,
+and select **Pico** or **Pico 2** and a language. Start the simulation
+and open the serial console.
 
 | Pico signal | Connection |
 | --- | --- |
@@ -52,11 +52,11 @@ tools/build-pico-circuit.sh spi-sensors /tmp/pico2-spi pico2
 | ACK Pascal | [spi-sensors.p](../examples/circuit/pico-i2c/spi-sensors.p) |
 
 Run the verifier from Brickwright. To edit CrispBASIC and rebuild, choose
-the matching Pico 2 SPI and I²C profile in **Export CrispLib firmware
+the matching Pico or Pico 2 SPI and I²C profile in **Export CrispLib firmware
 project…**. [ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
 ```sh
-node scripts/verify-crisplib-spi-sensors-firmware.mjs /tmp/pico-spi/crispbasic.uf2
+node scripts/verify-crisplib-spi-sensors-firmware.mjs /tmp/pico-spi/crispbasic.uf2 pico
 node scripts/verify-crisplib-spi-sensors-firmware.mjs /tmp/pico2-spi/crispbasic.elf pico2
 ```
 

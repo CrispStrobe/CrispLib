@@ -52,6 +52,15 @@ void clreport(int status)
     const char *line = status == 2 ? "I2C HELD\n" : status ? "I2C ERROR\n" : "I2C OK\n";
 #elif defined(CRISP_ACK_SPI_SENSORS) || defined(CRISP_ACK_BUS)
     const char *line = status ? "BUS ERROR\n" : "BUS OK\n";
+#elif defined(CRISP_ACK_SNAPSHOT_WORKBENCH)
+    const char *line;
+    switch (status) {
+    case 0: line = "SENSOR OK\n"; break;
+    case -7: line = "SENSOR FAULT -7\n"; break;
+    case -8: line = "SENSOR FAULT -8\n"; break;
+    case -9: line = "SENSOR FAULT -9\n"; break;
+    default: line = "SENSOR ERROR\n"; break;
+    }
 #elif defined(CRISP_ACK_SENSOR_SNAPSHOTS)
     const char *line;
     switch (status) {

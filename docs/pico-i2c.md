@@ -1,11 +1,12 @@
 # Native Pico I²C with CrispLib
 
-Open **Circuit → Examples**, choose **CrispLib I²C peripherals**, then
-choose **Pico 2** and a language. The firmware runs on GP5 (SCL) and GP4
-(SDA). The wired Pico 2 bench connects this 3.3 V bus to the 5 V
-PCF8574, HD44780, DS3231, MCP4725, and AT24C02 through a bidirectional
-level shifter. The LCD shows `CRISP` and `OK`, and the console reports
-`I2C OK`. The original Pico replay uses its 3.3 V bench.
+In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+open **Circuit → Examples**, choose **CrispLib I²C peripherals**, then
+choose **Pico** or **Pico 2**, and select a language. The two boards use
+GP5 (SCL) and GP4 (SDA). A bidirectional level shifter connects the
+3.3 V GPIO bus to the 5 V PCF8574, HD44780, DS3231, MCP4725, and
+AT24C02. The LCD shows `CRISP` and `OK`, and the console reports
+`I2C OK`.
 
 The device references describe the public functions, arguments and
 examples in all five languages.
@@ -17,17 +18,17 @@ examples in all five languages.
 
 ## Wiring
 
-On the original Pico fixture, connect each device's SDA to GP4, SCL to GP5, and grounds together. Fit
-one 4.7 kΩ pull-up from each bus line to 3.3 V. Use devices and modules
-rated for the selected supply and input levels. The replay uses the
-following addresses and straps.
+Connect GP5 and GP4 to the shifter’s 3.3 V side. Connect device SCL
+and SDA to the 5 V side, and share ground across both supplies.
+Use pull-ups appropriate to each supply. On a standalone 3.3 V bench,
+fit one 4.7 kΩ pull-up per line and use devices rated for 3.3 V.
 
 | Part | 7-bit address | Wiring and behavior in the example |
 | --- | --- | --- |
 | PCF8574 | `0x20` | A2:A0 low. Write `0xfb` to sink current through an LED on P2. Read back the pin octet. |
 | HD44780 via PCF8574 | `0x27` | A2:A0 high. P0–P3 are RS, R/W, E, and backlight. P4–P7 are D4–D7. Display `CRISP` on row 1 and `OK` on row 2. |
 | DS3231 | `0x68` | Set seconds to 12 and read a coherent snapshot. The simulated temperature is −10.25 °C. |
-| MCP4725 | `0x61` | A0 high. Write and read back 3072. The simulated nominal output at 3.3 V supply is 2.475 V. |
+| MCP4725 | `0x61` | A0 high. Write and read back 3072. The nominal output is 3.75 V on the gallery’s 5 V supply. |
 | AT24C02 | `0x50` and `0x51` | Write and read byte 255 on the first chip. The second chip has A0 and WP high and preserves its original byte. |
 
 [PCF8574 datasheet](https://www.nxp.com/docs/en/data-sheet/PCF8574_PCF8574A.pdf) ·
@@ -41,93 +42,34 @@ following addresses and straps.
 | Cowgol | [peripherals.cow](../examples/circuit/pico-i2c/peripherals.cow) |
 | ACK Pascal | [peripherals.p](../examples/circuit/pico-i2c/peripherals.p) |
 
-## Build with Pico SDK
+## Build, edit, and replay
 
-Use CrispBASIC at `bc0f11e` with compact Circuit support, CrispLogo at
-`dec2508` with `LOGO_ENABLE_CIRCUIT=ON`, or Cowgol at `c69bbcd`. The
-Pico build uses Pico SDK 2.2.0, GNU Arm GCC, and picotool from the SDK or
-installed separately. The three frontends each produce C. Run the
-applicable command below from CrispLib. Change `CRISPLIB` and the
-compiler paths for your checkouts. On macOS, pass `--bootstrap-cc clang`
-to the Cowgol driver if needed.
-
-```sh
-CRISPLIB="$PWD"
-EXAMPLE="$CRISPLIB/examples/circuit/pico-i2c"
-OUT="$(mktemp -d)"
-PROGRAM="${PROGRAM:-peripherals}"
-
-crispbasic compile "$EXAMPLE/$PROGRAM.bas" --target native \
-  --numeric-profile portable-integer --allow-crisplib-circuit --emit-c -o "$OUT/basic.c"
-
-logoc --target c89 "$EXAMPLE/$PROGRAM.lgo" -o "$OUT/logo.c"
-
-python3 /path/to/cowgol/scripts/compile.py "$EXAMPLE/$PROGRAM.cow" \
-  --profile embedded-console --ram-size 1024 --emit c \
-  -I "$CRISPLIB/bindings/cowgol/cgen" -o "$OUT/cowgol.c"
-```
-
-Set `LANGUAGE` to `basic`, `logo`, or `cowgol`. Set `PICO_SDK_PATH`
-to the absolute SDK path. The example uses UART0 on GP0/GP1 for status.
-
-```sh
-LANGUAGE=basic
-cmake -S "$EXAMPLE" -B "$OUT/$LANGUAGE" -G Ninja \
-  -DCMAKE_BUILD_TYPE=MinSizeRel -DPICO_SDK_PATH="$PICO_SDK_PATH" \
-  -DPROGRAM_C="$OUT/$LANGUAGE.c" -DPICO_NO_PICOTOOL=1 \
-  -DCIRCUIT_GPIO_ONLY="${CIRCUIT_GPIO_ONLY:-OFF}"
-cmake --build "$OUT/$LANGUAGE"
-picotool uf2 convert "$OUT/$LANGUAGE/crisplib_pico_i2c.elf" \
-  "$OUT/$LANGUAGE/crisplib_pico_i2c.uf2"
-```
-
-## Build with ACK EM BASIC or ACK Pascal
-
-Use the [qualified ACK Pico toolchain revision](https://github.com/CrispStrobe/ack/tree/f88e0ebbe1b14c89dbb9e7bc85034ca212730d1b).
-It exports the `rp2040` platform with BASIC and Pascal runtimes. From
-the ACK checkout, build the compiler and target libraries. Use the
-[ACK build prerequisites](https://github.com/CrispStrobe/ack/tree/f88e0ebbe1b14c89dbb9e7bc85034ca212730d1b#readme).
-
-```sh
-gmake PLATS='em44 cpm rp2040' OBJ=.obj/pico PREFIX="$PWD/.obj/pico/staging" \
-  +compiler plat/rp2040/+all
-```
-
-From CrispLib, set `ACK` to the staged `bin/ack`, `ACKDIR` to its install
-prefix, and configure the other compilers and Pico SDK. The builder links
-the ACK Thumb programs with the Pico 2 SDK startup and builds all five
-images.
+Set up the [Pico SDK and language tools](pico-gpio-peripherals.md#build-and-replay).
+Build the five programs for the board you want.
 
 ```sh
 tools/build-pico-circuit.sh peripherals /tmp/pico-i2c pico
 tools/build-pico-circuit.sh peripherals /tmp/pico2-i2c pico2
 ```
 
-Pico uses the UF2. Pico 2 uses the ELF in LabWired and also builds a UF2.
+Pico loads the UF2 in rp2040js. Pico 2 loads the ELF in LabWired.
 To edit CrispBASIC, choose **Export CrispLib firmware project…** with the
-Pico 2 I²C profile, build the archive, and load the result into the same
-wired project. [ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
+matching board’s **5 V I²C peripherals** profile. Build the archive and
+import the result into the same wired project.
+[ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-## Replay the firmware in Brickwright
-
-From Brickwright, pass the resulting image to the wired replay. It loads
-the UF2 into a fresh Pico CPU model. Both cold boots and four fault
-scenarios are covered. The recovery and stretch cases replay the first
-write, read, and address NACK to verify the transfer resumes. Provide
-scenario names to run a subset of
-`cold-boot-1`, `cold-boot-2`, `no-pullups`, `held-scl`, `held-sda`,
-and `stretch`.
+From Brickwright, replay the 5 V gallery schematic. Each replay checks
+two cold boots, SCL and SDA held low, and recovery after either line is
+released. It also checks the LCD text, DAC voltage, EEPROM write delay
+and protection, and open-drain pin release.
 
 ```sh
-node scripts/verify-crisplib-i2c-firmware.mjs /tmp/pico-i2c/crispbasic.uf2
+node scripts/verify-crisplib-stm32-i2c-peripherals.mjs /tmp/pico-i2c/crispbasic.uf2 pico
 node scripts/verify-crisplib-stm32-i2c-peripherals.mjs /tmp/pico2-i2c/crispbasic.elf pico2
 ```
 
-The Pico 2 replay verifies two cold boots, a fault with each line held low,
-and recovery after each line is released. It checks the LCD text, DAC
-voltage, EEPROM write delay and protection, and open-drain bus behavior.
-
-[Measured behavior and tested image hashes](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-pico-i2c-firmware)
+The [original 3.3 V command-line bench](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-pico-i2c-firmware)
+is still available through `verify-crisplib-i2c-firmware.mjs`.
 
 ## Calling the provider
 

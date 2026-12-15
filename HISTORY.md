@@ -1,6 +1,13 @@
 # CrispLib history
 
 
+## 15 December 2026 — combined I²C and SPI workbenches on Pico
+
+The original RP2040 Pico gained 5 V I²C peripherals, mixed SPI and I²C,
+and I²C sensor snapshot routes in all five CrispLib languages. Both Pico
+boards now share a named snapshot example with a separate 1.8 V SGP30
+branch. [Guides and test evidence](reports/pico-i2c-workbench-qualification.md)
+
 ## 15 December 2026 — combined I²C workbenches on 65C02
 
 The two shared I²C cards gained W65C22 firmware in all five languages.

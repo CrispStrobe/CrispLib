@@ -1,60 +1,64 @@
 ; SPDX-License-Identifier: MIT
-to board.sensors
-  if notequalp (clcircuit 38 0 0 0 0) -1 [print "SENSOR-ERROR-2 stop]
-  if notequalp (clcircuit 36 644 41 1 0) 0 [print "SENSOR-ERROR-3 stop]
-  if notequalp (clcircuit 37 644 41 1 0) 0 [print "SENSOR-ERROR-4 stop]
-  if notequalp (clcircuit 38 0 0 0 0) 80 [print "SENSOR-ERROR-5 stop]
-  if notequalp (clcircuit 38 0 1 0 0) 195 [print "SENSOR-ERROR-6 stop]
-  if notequalp (clcircuit 38 1 0 0 0) 0 [print "SENSOR-ERROR-7 stop]
-  if notequalp (clcircuit 38 1 1 0 0) 1 [print "SENSOR-ERROR-8 stop]
-  if notequalp (clcircuit 38 2 0 0 0) 11 [print "SENSOR-ERROR-9 stop]
-  if notequalp (clcircuit 38 2 1 0 0) 118 [print "SENSOR-ERROR-10 stop]
-  if notequalp (clcircuit 38 3 0 0 0) 255 [print "SENSOR-ERROR-11 stop]
-  if notequalp (clcircuit 38 3 1 0 0) 255 [print "SENSOR-ERROR-12 stop]
-  if notequalp (clcircuit 38 4 0 0 0) -1 [print "SENSOR-ERROR-13 stop]
-  if notequalp (clcircuit 36 644 64 2 0) 0 [print "SENSOR-ERROR-14 stop]
-  if notequalp (clcircuit 37 644 64 2 0) 0 [print "SENSOR-ERROR-15 stop]
-  if notequalp (clcircuit 38 0 0 0 0) 30 [print "SENSOR-ERROR-16 stop]
-  if notequalp (clcircuit 38 0 1 0 0) 251 [print "SENSOR-ERROR-17 stop]
-  if notequalp (clcircuit 38 1 0 0 0) 130 [print "SENSOR-ERROR-18 stop]
-  if notequalp (clcircuit 38 1 1 0 0) 37 [print "SENSOR-ERROR-19 stop]
-  if notequalp (clcircuit 38 2 0 0 0) -1 [print "SENSOR-ERROR-20 stop]
-  if notequalp (clcircuit 36 644 104 3 0) 0 [print "SENSOR-ERROR-21 stop]
-  if notequalp (clcircuit 37 644 104 3 0) 0 [print "SENSOR-ERROR-22 stop]
-  if notequalp (clcircuit 38 0 0 0 0) 0 [print "SENSOR-ERROR-23 stop]
-  if notequalp (clcircuit 38 0 1 0 0) 16 [print "SENSOR-ERROR-24 stop]
-  if notequalp (clcircuit 38 1 0 0 0) 0 [print "SENSOR-ERROR-25 stop]
-  if notequalp (clcircuit 38 1 1 0 0) 224 [print "SENSOR-ERROR-26 stop]
-  if notequalp (clcircuit 38 2 0 0 0) 0 [print "SENSOR-ERROR-27 stop]
-  if notequalp (clcircuit 38 2 1 0 0) 64 [print "SENSOR-ERROR-28 stop]
-  if notequalp (clcircuit 38 3 0 0 0) 176 [print "SENSOR-ERROR-29 stop]
-  if notequalp (clcircuit 38 3 1 0 0) 79 [print "SENSOR-ERROR-30 stop]
-  if notequalp (clcircuit 38 4 0 0 0) 196 [print "SENSOR-ERROR-31 stop]
-  if notequalp (clcircuit 38 4 1 0 0) 245 [print "SENSOR-ERROR-32 stop]
-  if notequalp (clcircuit 38 5 0 0 0) 150 [print "SENSOR-ERROR-33 stop]
-  if notequalp (clcircuit 38 5 1 0 0) 25 [print "SENSOR-ERROR-34 stop]
-  if notequalp (clcircuit 38 6 0 0 0) 0 [print "SENSOR-ERROR-35 stop]
-  if notequalp (clcircuit 38 6 1 0 0) 0 [print "SENSOR-ERROR-36 stop]
-  if notequalp (clcircuit 38 7 0 0 0) -1 [print "SENSOR-ERROR-37 stop]
-  if notequalp (clcircuit 36 644 16 4 0) 0 [print "SENSOR-ERROR-38 stop]
-  if notequalp (clcircuit 37 644 16 4 0) 0 [print "SENSOR-ERROR-39 stop]
-  if notequalp (clcircuit 38 0 0 0 0) 64 [print "SENSOR-ERROR-40 stop]
-  if notequalp (clcircuit 38 0 1 0 0) 156 [print "SENSOR-ERROR-41 stop]
-  if notequalp (clcircuit 38 1 0 0 0) 0 [print "SENSOR-ERROR-42 stop]
-  if notequalp (clcircuit 38 1 1 0 0) 100 [print "SENSOR-ERROR-43 stop]
-  if notequalp (clcircuit 38 2 0 0 0) -1 [print "SENSOR-ERROR-44 stop]
-  if notequalp (clcircuit 37 644 88 5 0) 0 [print "SENSOR-ERROR-45 stop]
-  if notequalp (clcircuit 38 0 0 0 0) 0 [print "SENSOR-ERROR-46 stop]
-  if notequalp (clcircuit 38 0 1 0 0) 38 [print "SENSOR-ERROR-47 stop]
-  if notequalp (clcircuit 38 1 0 0 0) 0 [print "SENSOR-ERROR-48 stop]
-  if notequalp (clcircuit 38 1 1 0 0) 26 [print "SENSOR-ERROR-49 stop]
-  if notequalp (clcircuit 38 2 0 0 0) -1 [print "SENSOR-ERROR-50 stop]
-  if notequalp (clcircuit 37 644 105 3 0) -3 [print "SENSOR-ERROR-51 stop]
-  if notequalp (clcircuit 38 0 0 0 0) -1 [print "SENSOR-ERROR-52 stop]
-  if notequalp (clcircuit 37 644 41 3 0) -1 [print "SENSOR-ERROR-53 stop]
-  if notequalp (clcircuit 37 645 41 1 0) -1 [print "SENSOR-ERROR-54 stop]
-  if notequalp (clcircuit 38 0 2 0 0) -1 [print "SENSOR-ERROR-55 stop]
+to matches :actual :expected
+  if equalp :actual :expected [output 1]
+  if :actual < -6 [
+    if :actual > -10 [
+      if equalp (cltcs34725clearbyte 0) -1 [
+        print "SENSOR-FAULT
+        print :actual
+        output 0
+      ]
+    ]
+  ]
+  print "SENSOR-ERROR
+  output 0
+end
+
+to sample.sensors :scl :sda
+
+  ; Initial cache
+  if equalp (matches (cltcs34725clearbyte 0) -1) 0 [stop]
+
+  ; TCS34725 color
+  if equalp (matches (cltcs34725begin :scl :sda 41) 0) 0 [stop]
+  if equalp (matches (cltcs34725sample :scl :sda 41) 0) 0 [stop]
+  if equalp (matches (cltcs34725clearbyte 0) 80) 0 [stop]
+  if equalp (matches (cltcs34725clearbyte 1) 195) 0 [stop]
+  if equalp (matches (cltcs34725bluebyte 1) 255) 0 [stop]
+
+  ; INA219 shunt and bus readings
+  if equalp (matches (clina219begin :scl :sda 64) 0) 0 [stop]
+  if equalp (matches (clina219sample :scl :sda 64) 0) 0 [stop]
+  if equalp (matches (clina219shuntbyte 0) 30) 0 [stop]
+  if equalp (matches (clina219shuntbyte 1) 251) 0 [stop]
+  if equalp (matches (clina219busbyte 0) 130) 0 [stop]
+  if equalp (matches (clina219busbyte 1) 37) 0 [stop]
+
+  ; MPU6050 acceleration and rotation
+  if equalp (matches (clmpu6050begin :scl :sda 104) 0) 0 [stop]
+  if equalp (matches (clmpu6050sample :scl :sda 104) 0) 0 [stop]
+  if equalp (matches (clmpu6050accelybyte 0) 0) 0 [stop]
+  if equalp (matches (clmpu6050accelybyte 1) 224) 0 [stop]
+  if equalp (matches (clmpu6050gyroxbyte 0) 196) 0 [stop]
+  if equalp (matches (clmpu6050gyroxbyte 1) 245) 0 [stop]
+
+  ; VEML7700 ambient and white light
+  if equalp (matches (clveml7700begin :scl :sda 16) 0) 0 [stop]
+  if equalp (matches (clveml7700sample :scl :sda 16) 0) 0 [stop]
+  if equalp (matches (clveml7700ambientbyte 0) 64) 0 [stop]
+  if equalp (matches (clveml7700ambientbyte 1) 156) 0 [stop]
+  if equalp (matches (clveml7700whitebyte 1) 100) 0 [stop]
+
+  ; SGP30 raw gas readings
+  if equalp (matches (clsgp30sample :scl :sda 88) 0) 0 [stop]
+  if equalp (matches (clsgp30hydrogenbyte 0) 0) 0 [stop]
+  if equalp (matches (clsgp30hydrogenbyte 1) 38) 0 [stop]
+  if equalp (matches (clsgp30ethanolbyte 1) 26) 0 [stop]
+
+  ; An unoccupied address must return NACK and clear the cache
+  if equalp (matches (clmpu6050sample :scl :sda 105) -3) 0 [stop]
+  if equalp (matches (clmpu6050accelybyte 0) -1) 0 [stop]
   print "SENSOR-OK
 end
 
-board.sensors
+sample.sensors 5 4

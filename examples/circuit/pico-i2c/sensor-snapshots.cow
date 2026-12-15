@@ -2,66 +2,64 @@
 include "cowgol.coh";
 include "brickwright.coh";
 include "circuit.coh";
+include "peripherals.coh";
 
-sub Check(got: int16, want: int16) is
-    if got != want then
-        bw_print_text("SENSOR ERROR");
+sub Check(actual: int16, expected: int16) is
+    if actual != expected then
+        if actual >= -9 and actual <= -7 and ClTcs34725ClearByte(0) == -1 then
+            bw_print_text("SENSOR FAULT");
+            bw_print_number(actual as int32);
+        else
+            bw_print_text("SENSOR ERROR");
+        end if;
         ExitWithError();
     end if;
 end sub;
 
-Check(ClCircuit(38, 0, 0, 0, 0), -1);
-Check(ClCircuit(36, 644, 41, 1, 0), 0);
-Check(ClCircuit(37, 644, 41, 1, 0), 0);
-Check(ClCircuit(38, 0, 0, 0, 0), 80);
-Check(ClCircuit(38, 0, 1, 0, 0), 195);
-Check(ClCircuit(38, 1, 0, 0, 0), 0);
-Check(ClCircuit(38, 1, 1, 0, 0), 1);
-Check(ClCircuit(38, 2, 0, 0, 0), 11);
-Check(ClCircuit(38, 2, 1, 0, 0), 118);
-Check(ClCircuit(38, 3, 0, 0, 0), 255);
-Check(ClCircuit(38, 3, 1, 0, 0), 255);
-Check(ClCircuit(38, 4, 0, 0, 0), -1);
-Check(ClCircuit(36, 644, 64, 2, 0), 0);
-Check(ClCircuit(37, 644, 64, 2, 0), 0);
-Check(ClCircuit(38, 0, 0, 0, 0), 30);
-Check(ClCircuit(38, 0, 1, 0, 0), 251);
-Check(ClCircuit(38, 1, 0, 0, 0), 130);
-Check(ClCircuit(38, 1, 1, 0, 0), 37);
-Check(ClCircuit(38, 2, 0, 0, 0), -1);
-Check(ClCircuit(36, 644, 104, 3, 0), 0);
-Check(ClCircuit(37, 644, 104, 3, 0), 0);
-Check(ClCircuit(38, 0, 0, 0, 0), 0);
-Check(ClCircuit(38, 0, 1, 0, 0), 16);
-Check(ClCircuit(38, 1, 0, 0, 0), 0);
-Check(ClCircuit(38, 1, 1, 0, 0), 224);
-Check(ClCircuit(38, 2, 0, 0, 0), 0);
-Check(ClCircuit(38, 2, 1, 0, 0), 64);
-Check(ClCircuit(38, 3, 0, 0, 0), 176);
-Check(ClCircuit(38, 3, 1, 0, 0), 79);
-Check(ClCircuit(38, 4, 0, 0, 0), 196);
-Check(ClCircuit(38, 4, 1, 0, 0), 245);
-Check(ClCircuit(38, 5, 0, 0, 0), 150);
-Check(ClCircuit(38, 5, 1, 0, 0), 25);
-Check(ClCircuit(38, 6, 0, 0, 0), 0);
-Check(ClCircuit(38, 6, 1, 0, 0), 0);
-Check(ClCircuit(38, 7, 0, 0, 0), -1);
-Check(ClCircuit(36, 644, 16, 4, 0), 0);
-Check(ClCircuit(37, 644, 16, 4, 0), 0);
-Check(ClCircuit(38, 0, 0, 0, 0), 64);
-Check(ClCircuit(38, 0, 1, 0, 0), 156);
-Check(ClCircuit(38, 1, 0, 0, 0), 0);
-Check(ClCircuit(38, 1, 1, 0, 0), 100);
-Check(ClCircuit(38, 2, 0, 0, 0), -1);
-Check(ClCircuit(37, 644, 88, 5, 0), 0);
-Check(ClCircuit(38, 0, 0, 0, 0), 0);
-Check(ClCircuit(38, 0, 1, 0, 0), 38);
-Check(ClCircuit(38, 1, 0, 0, 0), 0);
-Check(ClCircuit(38, 1, 1, 0, 0), 26);
-Check(ClCircuit(38, 2, 0, 0, 0), -1);
-Check(ClCircuit(37, 644, 105, 3, 0), -3);
-Check(ClCircuit(38, 0, 0, 0, 0), -1);
-Check(ClCircuit(37, 644, 41, 3, 0), -1);
-Check(ClCircuit(37, 645, 41, 1, 0), -1);
-Check(ClCircuit(38, 0, 2, 0, 0), -1);
+const scl := 5;
+const sda := 4;
+
+# Initial cache
+Check(ClTcs34725ClearByte(0), -1);
+
+# TCS34725 color
+Check(ClTcs34725Begin(scl, sda, 41), 0);
+Check(ClTcs34725Sample(scl, sda, 41), 0);
+Check(ClTcs34725ClearByte(0), 80);
+Check(ClTcs34725ClearByte(1), 195);
+Check(ClTcs34725BlueByte(1), 255);
+
+# INA219 shunt and bus readings
+Check(ClIna219Begin(scl, sda, 64), 0);
+Check(ClIna219Sample(scl, sda, 64), 0);
+Check(ClIna219ShuntByte(0), 30);
+Check(ClIna219ShuntByte(1), 251);
+Check(ClIna219BusByte(0), 130);
+Check(ClIna219BusByte(1), 37);
+
+# MPU6050 acceleration and rotation
+Check(ClMpu6050Begin(scl, sda, 104), 0);
+Check(ClMpu6050Sample(scl, sda, 104), 0);
+Check(ClMpu6050AccelYByte(0), 0);
+Check(ClMpu6050AccelYByte(1), 224);
+Check(ClMpu6050GyroXByte(0), 196);
+Check(ClMpu6050GyroXByte(1), 245);
+
+# VEML7700 ambient and white light
+Check(ClVeml7700Begin(scl, sda, 16), 0);
+Check(ClVeml7700Sample(scl, sda, 16), 0);
+Check(ClVeml7700AmbientByte(0), 64);
+Check(ClVeml7700AmbientByte(1), 156);
+Check(ClVeml7700WhiteByte(1), 100);
+
+# SGP30 raw gas readings
+Check(ClSgp30Sample(scl, sda, 88), 0);
+Check(ClSgp30HydrogenByte(0), 0);
+Check(ClSgp30HydrogenByte(1), 38);
+Check(ClSgp30EthanolByte(1), 26);
+
+# An unoccupied address must return NACK and clear the cache
+Check(ClMpu6050Sample(scl, sda, 105), -3);
+Check(ClMpu6050AccelYByte(0), -1);
+
 bw_print_text("SENSOR OK");

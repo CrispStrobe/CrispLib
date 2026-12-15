@@ -47,7 +47,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     languages="crispbasic logo cowgol"
     logo_source=$lesson_source/$scenario.lgo
     case "$scenario" in
-        gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306)
+        gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|sensor-snapshots|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306)
             cat "$lib/bindings/circuit/peripherals.lgo" "$logo_source" > "$work/logo.lgo"
             logo_source=$work/logo.lgo
             ;;
@@ -111,11 +111,15 @@ case "$scenario" in
         ack_binding=$lib/bindings/ack/circuit_basic.c
         pascal_runtime=$examples/ack-lesson-pascal.c
         ;;
-    peripherals|spi-sensors|sensor-snapshots)
+    sensor-snapshots)
+        set -- -DCRISP_ACK_SNAPSHOT_WORKBENCH "$@" "$core/circuit_api.c"
+        ack_binding=$lib/bindings/ack/circuit_basic.c
+        pascal_runtime=$examples/ack-lesson-pascal.c
+        ;;
+    peripherals|spi-sensors)
         case "$scenario" in
             peripherals) set -- -DCRISP_ACK_I2C_PERIPHERALS "$@" ;;
             spi-sensors) set -- -DCRISP_ACK_SPI_SENSORS "$@" ;;
-            sensor-snapshots) set -- -DCRISP_ACK_SENSOR_SNAPSHOTS "$@" ;;
         esac
         pascal_runtime=$examples/ack-lesson-pascal.c
         ;;

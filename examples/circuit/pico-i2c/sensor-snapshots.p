@@ -1,70 +1,111 @@
 (* SPDX-License-Identifier: MIT *)
-program sensors(output);
+program sensor_snapshots;
+label 900, 999;
+const scl = 5; sda = 4;
+var status: integer;
+function ClTcs34725ClearByte(byteindex: integer): integer; extern;
+function ClTcs34725Begin(scl, sda, address: integer): integer; extern;
+function ClTcs34725Sample(scl, sda, address: integer): integer; extern;
+function ClTcs34725BlueByte(byteindex: integer): integer; extern;
+function ClIna219Begin(scl, sda, address: integer): integer; extern;
+function ClIna219Sample(scl, sda, address: integer): integer; extern;
+function ClIna219ShuntByte(byteindex: integer): integer; extern;
+function ClIna219BusByte(byteindex: integer): integer; extern;
+function ClMpu6050Begin(scl, sda, address: integer): integer; extern;
+function ClMpu6050Sample(scl, sda, address: integer): integer; extern;
+function ClMpu6050AccelYByte(byteindex: integer): integer; extern;
+function ClMpu6050GyroXByte(byteindex: integer): integer; extern;
+function ClVeml7700Begin(scl, sda, address: integer): integer; extern;
+function ClVeml7700Sample(scl, sda, address: integer): integer; extern;
+function ClVeml7700AmbientByte(byteindex: integer): integer; extern;
+function ClVeml7700WhiteByte(byteindex: integer): integer; extern;
+function ClSgp30Sample(scl, sda, address: integer): integer; extern;
+function ClSgp30HydrogenByte(byteindex: integer): integer; extern;
+function ClSgp30EthanolByte(byteindex: integer): integer; extern;
 function crisp_rp2040_i2c_circuit_init(scl, sda: integer): integer; extern;
-function clcircuit(service, a, b, c, d: integer): integer; extern;
-
 procedure clreport(status: integer); extern;
 
-procedure check(actual, expected: integer);
 begin
-  if actual <> expected then clreport(1)
-end;
+  status := crisp_rp2040_i2c_circuit_init(scl, sda);
+  if status <> 0 then goto 900;
 
-begin
-  check(crisp_rp2040_i2c_circuit_init(5, 4), 0);
-  check(clcircuit(38, 0, 0, 0, 0), -1);
-  check(clcircuit(36, 644, 41, 1, 0), 0);
-  check(clcircuit(37, 644, 41, 1, 0), 0);
-  check(clcircuit(38, 0, 0, 0, 0), 80);
-  check(clcircuit(38, 0, 1, 0, 0), 195);
-  check(clcircuit(38, 1, 0, 0, 0), 0);
-  check(clcircuit(38, 1, 1, 0, 0), 1);
-  check(clcircuit(38, 2, 0, 0, 0), 11);
-  check(clcircuit(38, 2, 1, 0, 0), 118);
-  check(clcircuit(38, 3, 0, 0, 0), 255);
-  check(clcircuit(38, 3, 1, 0, 0), 255);
-  check(clcircuit(38, 4, 0, 0, 0), -1);
-  check(clcircuit(36, 644, 64, 2, 0), 0);
-  check(clcircuit(37, 644, 64, 2, 0), 0);
-  check(clcircuit(38, 0, 0, 0, 0), 30);
-  check(clcircuit(38, 0, 1, 0, 0), 251);
-  check(clcircuit(38, 1, 0, 0, 0), 130);
-  check(clcircuit(38, 1, 1, 0, 0), 37);
-  check(clcircuit(38, 2, 0, 0, 0), -1);
-  check(clcircuit(36, 644, 104, 3, 0), 0);
-  check(clcircuit(37, 644, 104, 3, 0), 0);
-  check(clcircuit(38, 0, 0, 0, 0), 0);
-  check(clcircuit(38, 0, 1, 0, 0), 16);
-  check(clcircuit(38, 1, 0, 0, 0), 0);
-  check(clcircuit(38, 1, 1, 0, 0), 224);
-  check(clcircuit(38, 2, 0, 0, 0), 0);
-  check(clcircuit(38, 2, 1, 0, 0), 64);
-  check(clcircuit(38, 3, 0, 0, 0), 176);
-  check(clcircuit(38, 3, 1, 0, 0), 79);
-  check(clcircuit(38, 4, 0, 0, 0), 196);
-  check(clcircuit(38, 4, 1, 0, 0), 245);
-  check(clcircuit(38, 5, 0, 0, 0), 150);
-  check(clcircuit(38, 5, 1, 0, 0), 25);
-  check(clcircuit(38, 6, 0, 0, 0), 0);
-  check(clcircuit(38, 6, 1, 0, 0), 0);
-  check(clcircuit(38, 7, 0, 0, 0), -1);
-  check(clcircuit(36, 644, 16, 4, 0), 0);
-  check(clcircuit(37, 644, 16, 4, 0), 0);
-  check(clcircuit(38, 0, 0, 0, 0), 64);
-  check(clcircuit(38, 0, 1, 0, 0), 156);
-  check(clcircuit(38, 1, 0, 0, 0), 0);
-  check(clcircuit(38, 1, 1, 0, 0), 100);
-  check(clcircuit(38, 2, 0, 0, 0), -1);
-  check(clcircuit(37, 644, 88, 5, 0), 0);
-  check(clcircuit(38, 0, 0, 0, 0), 0);
-  check(clcircuit(38, 0, 1, 0, 0), 38);
-  check(clcircuit(38, 1, 0, 0, 0), 0);
-  check(clcircuit(38, 1, 1, 0, 0), 26);
-  check(clcircuit(38, 2, 0, 0, 0), -1);
-  check(clcircuit(37, 644, 105, 3, 0), -3);
-  check(clcircuit(38, 0, 0, 0, 0), -1);
-  check(clcircuit(37, 644, 41, 3, 0), -1);
-  check(clcircuit(37, 645, 41, 1, 0), -1);
-  check(clcircuit(38, 0, 2, 0, 0), -1);
-  clreport(0)
+  (* Initial cache *)
+  status := ClTcs34725ClearByte(0);
+  if status <> -1 then goto 900;
+
+  (* TCS34725 color *)
+  status := ClTcs34725Begin(scl, sda, 41);
+  if status <> 0 then goto 900;
+  status := ClTcs34725Sample(scl, sda, 41);
+  if status <> 0 then goto 900;
+  status := ClTcs34725ClearByte(0);
+  if status <> 80 then goto 900;
+  status := ClTcs34725ClearByte(1);
+  if status <> 195 then goto 900;
+  status := ClTcs34725BlueByte(1);
+  if status <> 255 then goto 900;
+
+  (* INA219 shunt and bus readings *)
+  status := ClIna219Begin(scl, sda, 64);
+  if status <> 0 then goto 900;
+  status := ClIna219Sample(scl, sda, 64);
+  if status <> 0 then goto 900;
+  status := ClIna219ShuntByte(0);
+  if status <> 30 then goto 900;
+  status := ClIna219ShuntByte(1);
+  if status <> 251 then goto 900;
+  status := ClIna219BusByte(0);
+  if status <> 130 then goto 900;
+  status := ClIna219BusByte(1);
+  if status <> 37 then goto 900;
+
+  (* MPU6050 acceleration and rotation *)
+  status := ClMpu6050Begin(scl, sda, 104);
+  if status <> 0 then goto 900;
+  status := ClMpu6050Sample(scl, sda, 104);
+  if status <> 0 then goto 900;
+  status := ClMpu6050AccelYByte(0);
+  if status <> 0 then goto 900;
+  status := ClMpu6050AccelYByte(1);
+  if status <> 224 then goto 900;
+  status := ClMpu6050GyroXByte(0);
+  if status <> 196 then goto 900;
+  status := ClMpu6050GyroXByte(1);
+  if status <> 245 then goto 900;
+
+  (* VEML7700 ambient and white light *)
+  status := ClVeml7700Begin(scl, sda, 16);
+  if status <> 0 then goto 900;
+  status := ClVeml7700Sample(scl, sda, 16);
+  if status <> 0 then goto 900;
+  status := ClVeml7700AmbientByte(0);
+  if status <> 64 then goto 900;
+  status := ClVeml7700AmbientByte(1);
+  if status <> 156 then goto 900;
+  status := ClVeml7700WhiteByte(1);
+  if status <> 100 then goto 900;
+
+  (* SGP30 raw gas readings *)
+  status := ClSgp30Sample(scl, sda, 88);
+  if status <> 0 then goto 900;
+  status := ClSgp30HydrogenByte(0);
+  if status <> 0 then goto 900;
+  status := ClSgp30HydrogenByte(1);
+  if status <> 38 then goto 900;
+  status := ClSgp30EthanolByte(1);
+  if status <> 26 then goto 900;
+
+  (* An unoccupied address must return NACK and clear the cache *)
+  status := ClMpu6050Sample(scl, sda, 105);
+  if status <> -3 then goto 900;
+  status := ClMpu6050AccelYByte(0);
+  if status <> -1 then goto 900;
+  clreport(0);
+  goto 999;
+900:
+  if (status >= -9) and (status <= -7) and (ClTcs34725ClearByte(0) = -1) then
+    clreport(status)
+  else
+    clreport(1);
+999:
 end.

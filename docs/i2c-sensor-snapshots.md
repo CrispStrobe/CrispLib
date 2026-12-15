@@ -51,13 +51,13 @@ use `(high − 256) × 256 + low` when `high ≥ 128`.
 
 ## Use the examples
 
-In Brickwright, open **Circuit → Examples** and search for the sensor
-name. Choose the language, then open **Code → Run in Circuit**.
-The Uno fixture uses SCL A5 and SDA A4. The Pico firmware uses
-GP5/GP4. Both fixtures use two 4.7 kΩ pull-ups to a 3.3 V rail and a
-common ground. The circuits have only one device at each address.
-The fixture powers the SGP30 module at its modeled breakout input.
-A bare SGP30 requires its datasheet’s 1.8 V supply and I²C levels.
+In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+open **Circuit → Examples**, choose **CrispLib I²C
+sensor snapshots**, and select **Pico** or **Pico 2** and a language.
+Start the simulation and open the serial console. Both boards use GP5
+for SCL and GP4 for SDA with 4.7 kΩ pull-ups to 3.3 V and a shared
+ground. The SGP30 has a separate 1.8 V rail and bidirectional level
+shifter. The other four sensors use the 3.3 V bus.
 
 | Consumer | Native Pico replay program |
 | --- | --- |
@@ -67,35 +67,35 @@ A bare SGP30 requires its datasheet’s 1.8 V supply and I²C levels.
 | Cowgol | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots.cow) |
 | ACK Pascal | [Sensor snapshots](../examples/circuit/pico-i2c/sensor-snapshots.p) |
 
-The Pico replay programs exercise the transport ABI. For application
-source, use the named calls and the examples on each device page.
+The Pico programs use named begin, sample, and cached-byte calls.
+See each device page for its function signatures and examples.
 
 The simulated stimuli come from the component parameters. The INA219
 model supplies its shunt and bus registers from the fixture’s current,
 resistance, and voltage values. The SGP30 model supplies fixed raw words.
-The firmware verifies all returned octets, including negative
-motion and shunt values and unsigned counts above 32,767. The Pico
-replay checks the repeated starts and confirms that the SGP30 command
-and reply occupy separate transactions with the required delay.
+The program checks representative cached bytes. The wired replay
+compares the full transfers, including signed motion and shunt values
+and unsigned counts above 32,767. The serial console reports
+`SENSOR OK` when all five samples complete.
 
-For native firmware, build the examples with the [Pico
-toolchains](pico-gpio-peripherals.md#build-and-replay). In **Circuit →
-Examples**, open **CrispLib I²C sensor snapshots** and choose **Pico 2**
-and a language. The serial console reports `SENSOR OK` when the five
-snapshots complete.
+For native firmware, set up the [Pico toolchains](pico-gpio-peripherals.md#build-and-replay)
+and build for your board.
 
 ```sh
 tools/build-pico-circuit.sh sensor-snapshots /tmp/pico-sensors pico
 tools/build-pico-circuit.sh sensor-snapshots /tmp/pico2-sensors pico2
 ```
 
-From Brickwright, replay either firmware format. The Pico 2 suite checks
-the color-sensor chip ID and ready flag, both SGP30 CRC bytes, the I²C
-clock, and the command-to-read delay. The Pico 2 snapshot test program
-prints `SENSOR ERROR` when it stops on an invalid reply.
+From Brickwright, replay the matching firmware. Both suites check the
+color-sensor chip ID and ready flag, both SGP30 CRC bytes, the I²C clock,
+and the gas command-to-read delay. The program reports `SENSOR FAULT`
+and a status code for those invalid replies. Use the matching sensor
+snapshot profile in **Export CrispLib firmware project…** to rebuild an
+edited CrispBASIC program.
+[ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
 ```sh
-node scripts/verify-crisplib-sensor-firmware.mjs /tmp/pico-sensors/crispbasic.uf2
+node scripts/verify-crisplib-sensor-snapshots.mjs pico /tmp/pico-sensors/crispbasic.uf2
 node scripts/verify-crisplib-sensor-snapshots.mjs pico2 /tmp/pico2-sensors/crispbasic.elf
 ```
 
