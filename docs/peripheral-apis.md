@@ -1,7 +1,7 @@
 # Using CrispLib peripherals
 
 Start with the [Circuit library setup](circuit-api/README.md) and choose
-a [device reference](../README.md#circuit-peripheral-libraries). The
+a [device reference](circuit-api/README.md#device-reference). The
 device pages explain the calls in ACK EM BASIC, CrispBASIC, CrispLogo,
 Cowgol, and ACK Pascal.
 

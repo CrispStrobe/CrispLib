@@ -1,6 +1,6 @@
 # Circuit peripheral examples
 
-Open a [device reference](../README.md#circuit-peripheral-libraries) and
+Open a [device reference](circuit-api/README.md#device-reference) and
 choose your language in its quick start. Each reference links the
 available board wiring and complete firmware examples.
 
