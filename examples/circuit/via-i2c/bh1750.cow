@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Read both bytes of 40,000 lux
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClLightBegin(14, 15, 92) != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClLightSample(14, 15, 92) != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClLightLowByte() != 64 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClLightHighByte() != 156 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClLightSample(14, 15, 0) != -1 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClLightLowByte() != -1 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+bw_print_text("BUS OK");

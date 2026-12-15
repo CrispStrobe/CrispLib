@@ -39,6 +39,9 @@ fixture orientation, and the SSD1306 address to `0x3c`.
 [MCP3008 datasheet](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/MCP3004-MCP3008-Data-Sheet-DS20001295.pdf) ·
 [I²C device datasheets](circuit-peripherals.md)
 
+The [standalone W65C22 device cards](w65c22-spi-device-cards.md) each use a
+separate circuit and teach the named library calls in all five languages.
+
 ## Use the five language bindings
 
 Each example initializes the provider once, draws eight matrix rows,
