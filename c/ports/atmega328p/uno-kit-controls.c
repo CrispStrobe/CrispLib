@@ -4,6 +4,11 @@
 #include <crisp/uno_kit.h>
 #include <crisp/uno_kit_controls.h>
 
+#if defined(__GNUC__) && defined(__AVR__)
+#include <avr/interrupt.h>
+#define CRISP_UNO_ENCODER_CAPTURE 1
+#endif
+
 #if F_CPU != 16000000UL
 #error The Uno kit controls require a 16 MHz CPU clock.
 #endif
@@ -364,39 +369,19 @@ int clkeypadchar(int index)
     return index >= 0 && index < 16 ? keys[index] : -1;
 }
 
-static unsigned char encoder_ready, last_edge, button_down, button_sample;
-static int encoder_edges, encoder_partial, encoder_position;
+static unsigned char encoder_ready, button_down, button_sample;
+static volatile unsigned char last_edge;
+static int encoder_edges;
+static volatile int encoder_partial, encoder_position;
 static struct debounce_timer button_clock;
 
 static unsigned char encoder_level(void) { return (PINB & ENCODER_AB) >> 2; }
 static unsigned char button_level(void) { return !(PINB & ENCODER_SW); }
 
-int clencoderbegin(int edges)
+static int encoder_observe(void)
 {
-    if (!timer_ready() || (edges != 1 && edges != 2 && edges != 4)) return -1;
-    DDRB &= 227u;
-    PORTB |= ENCODER_PINS;
-    encoder_edges = edges;
-    encoder_partial = encoder_position = 0;
-    last_edge = encoder_level();
-    button_down = button_sample = button_level();
-    debounce_start(&button_clock, 20);
-    encoder_ready = 1;
-    return 0;
-}
-
-int clencoderpoll(void)
-{
-    unsigned char levels, pressed;
+    unsigned char levels = encoder_level();
     int edge;
-    if (!encoder_ready) return -2;
-    pressed = button_level();
-    if (pressed != button_sample) {
-        button_sample = pressed;
-        debounce_start(&button_clock, 20);
-    }
-    if (debounce_due(&button_clock)) button_down = pressed;
-    levels = encoder_level();
     if (levels == last_edge) return 0;
     edge = crisp_quadrature_edge(last_edge, levels);
     last_edge = levels;
@@ -412,14 +397,161 @@ int clencoderpoll(void)
     return edge;
 }
 
-int clencoderposition(void) { return encoder_position; }
+#ifdef CRISP_UNO_ENCODER_CAPTURE
+/* ATmega328P data-space offsets, also usable by the ACK AVR frontend. */
+#define CAPTURE_REG8(address) (*(volatile unsigned char *)(address))
+#define CAPTURE_SREG CAPTURE_REG8(0x5f)
+#define CAPTURE_PCICR CAPTURE_REG8(0x68)
+#define CAPTURE_PCIFR CAPTURE_REG8(0x3b)
+#define CAPTURE_PCMSK0 CAPTURE_REG8(0x6b)
+#define CAPTURE_PCINT0 1u
+#define CAPTURE_GLOBAL_I 128u
+
+static volatile unsigned char encoder_capturing;
+static int encoder_reported;
+
+static unsigned char encoder_lock(void)
+{
+    unsigned char saved = CAPTURE_SREG;
+#if defined(__GNUC__) && defined(__AVR__)
+    cli();
+#else
+    CAPTURE_SREG = saved & 127u;
+#endif
+    return saved;
+}
+
+static void encoder_unlock(unsigned char saved)
+{
+    CAPTURE_SREG = saved;
+}
+
+static void encoder_stop_capture(void)
+{
+    CAPTURE_PCMSK0 &= 255u ^ ENCODER_AB;
+    if (!CAPTURE_PCMSK0) {
+        CAPTURE_PCICR &= 255u ^ CAPTURE_PCINT0;
+        CAPTURE_PCIFR = CAPTURE_PCINT0;
+    }
+    encoder_capturing = 0;
+}
+
+#if defined(__GNUC__) && defined(__AVR__)
+ISR(PCINT0_vect)
+#else
+/* The ACK encoder startup calls this through its register-saving stub. */
+void crisp_uno_encoder_irq(void)
+#endif
+{
+    if (encoder_capturing) encoder_observe();
+}
+#endif
+
+int clencoderbegin(int edges)
+{
+    if (!timer_ready() || (edges != 1 && edges != 2 && edges != 4)) return -1;
+#ifdef CRISP_UNO_ENCODER_CAPTURE
+    if (encoder_capturing) clencodercapture(0);
+#endif
+    DDRB &= 227u;
+    PORTB |= ENCODER_PINS;
+    encoder_edges = edges;
+    encoder_partial = encoder_position = 0;
+    last_edge = encoder_level();
+    button_down = button_sample = button_level();
+    debounce_start(&button_clock, 20);
+    encoder_ready = 1;
+    return 0;
+}
+
+int clencodercapture(int enabled)
+{
+#ifdef CRISP_UNO_ENCODER_CAPTURE
+    unsigned char saved;
+#endif
+    if (!encoder_ready || (enabled != 0 && enabled != 1)) return -1;
+#ifdef CRISP_UNO_ENCODER_CAPTURE
+    saved = encoder_lock();
+    if (enabled == encoder_capturing) {
+        encoder_unlock(saved);
+        return 0;
+    }
+    if (enabled) {
+        if (CAPTURE_PCMSK0 || (CAPTURE_PCICR & CAPTURE_PCINT0)) {
+            encoder_unlock(saved);
+            return -1;
+        }
+        CAPTURE_PCMSK0 = ENCODER_AB;
+        CAPTURE_PCICR |= CAPTURE_PCINT0;
+        /* Clear only our pending flag. PCIFR uses write-one-to-clear. */
+        CAPTURE_PCIFR = CAPTURE_PCINT0;
+        encoder_capturing = 1;
+        saved |= CAPTURE_GLOBAL_I;
+    } else {
+        encoder_stop_capture();
+    }
+    last_edge = encoder_level();
+    encoder_partial = 0;
+    encoder_reported = encoder_position;
+    encoder_unlock(saved);
+    return 0;
+#else
+    return enabled ? -1 : 0;
+#endif
+}
+
+int clencoderpoll(void)
+{
+    unsigned char pressed;
+    if (!encoder_ready) return -2;
+    pressed = button_level();
+    if (pressed != button_sample) {
+        button_sample = pressed;
+        debounce_start(&button_clock, 20);
+    }
+    if (debounce_due(&button_clock)) button_down = pressed;
+#ifdef CRISP_UNO_ENCODER_CAPTURE
+    if (encoder_capturing) {
+        unsigned char saved = encoder_lock();
+        int position = encoder_position;
+        int previous = encoder_reported;
+        encoder_reported = position;
+        encoder_unlock(saved);
+        return (position > previous) - (position < previous);
+    }
+#endif
+    return encoder_observe();
+}
+
+int clencoderposition(void)
+{
+#ifdef CRISP_UNO_ENCODER_CAPTURE
+    unsigned char saved = encoder_lock();
+    int position = encoder_position;
+    encoder_unlock(saved);
+    return position;
+#else
+    return encoder_position;
+#endif
+}
 
 int clencoderreset(int position)
 {
+#ifdef CRISP_UNO_ENCODER_CAPTURE
+    unsigned char saved;
+#endif
     if (!encoder_ready) return -1;
+#ifdef CRISP_UNO_ENCODER_CAPTURE
+    saved = encoder_lock();
+    if (encoder_capturing) CAPTURE_PCIFR = CAPTURE_PCINT0;
+    encoder_reported = position;
+#endif
     encoder_position = position;
     encoder_partial = 0;
     last_edge = encoder_level();
+#ifdef CRISP_UNO_ENCODER_CAPTURE
+    encoder_unlock(saved);
+#endif
     return 0;
 }
 
