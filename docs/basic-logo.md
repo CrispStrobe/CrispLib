@@ -6,7 +6,7 @@ NUL, without sharing language strings, borrowing an object pointer or allocating
 a buffer. The module is enabled explicitly when configuring a host or generating
 an application.
 
-## BBC BASIC
+## BASIC
 
 Start the state at 65535. Each `FNclcrc16(state,octet)` returns an integer
 in 0…65535. Numeric inputs must be integral and in range (0…65535 for the
