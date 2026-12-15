@@ -1,9 +1,5 @@
 # CrispLib
 
-## Planned NES and Amiga providers
-
-The [provider tasks in PLAN](PLAN.md#nes-and-amiga-native-compilation--14-december-2026) and [shared roadmap](https://github.com/CrispStrobe/brickwright/blob/main/docs/NES-AMIGA-ROADMAP.md) scope compact NROM tile/sprite/input/APU and Amiga OCS bitplane/blitter/Paula/input services. These are proposed target-specific providers with independent ABI, resource and actual guest execution gates, not cataloged support. Shared C89/C99 and language bindings remain separate from language/game semantics and SDL host providers.
-
 **A portable, permissively licensed library SDK for multiple programming languages — from retrocomputers and microcontrollers to desktop and WebAssembly.**
 
 CrispLib combines two complementary stacks in one project:
@@ -51,6 +47,10 @@ The C providers compile as C89. Every module except JSON and INI has an independ
 | Brickwright JavaScript and Python | [Offline worker SDK](docs/brickwright.md) | [Arguments, results and memory budget](docs/search.md#browser-memory-and-cost) | [Sorting in place](docs/brickwright.md#sorting-in-place) |
 
 The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. The JSON and INI records fingerprint the upstream source, notice, portability edit, vectors and frontend adapters. The [INI qualification report](reports/2026-12-05/ini.md) records execution routes, downstream revisions, linked image costs and measured application stack. The [Q8.8 qualification report](reports/2026-12-05/q8.md) includes the exhaustive C oracle, the independent Pascal checks and the eight-module consumer replays. The [Base64 qualification report](reports/2026-12-05/base64.md) covers all nine consumers, canonical padding and the measured cost on retro targets. The [encoder report](reports/2026-12-05/base64_encode.md) gives the ten-module results, host oracle, 16-bit overflow check and archive measurements. The [CRC-8 report](reports/2026-12-05/crc8.md) records exhaustive C and Pascal results, all nine consumer replays and retro target costs. The [calendar report](reports/2026-12-05/calendar.md) records the civil-year contract, nine consumer replays and measured link costs. The [GCD report](reports/2026-12-05/gcd.md) records the consumer revisions and linked size measurements. The [development plan](PLAN.md) tracks the next increment.
+
+### Planned NES and Amiga providers
+
+The [provider tasks in PLAN](PLAN.md#nes-and-amiga-native-compilation--14-december-2026) and [shared roadmap](https://github.com/CrispStrobe/brickwright/blob/main/docs/NES-AMIGA-ROADMAP.md) scope compact NROM tile/sprite/input/APU and Amiga OCS bitplane/blitter/Paula/input services. These are proposed target-specific providers with independent ABI, resource and actual guest execution gates, not cataloged support. Shared C89/C99 and language bindings remain separate from language/game semantics and SDL host providers.
 
 ## Circuit peripheral libraries
 
