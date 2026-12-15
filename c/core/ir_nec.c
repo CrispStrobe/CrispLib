@@ -3,7 +3,7 @@
 
 #define NEC_REPEAT_MIN_US 20000UL
 #define NEC_REPEAT_MAX_US 150000UL
-#define NEC_FRAME_GAP_US 10000UL
+#define NEC_FRAME_GAP_US 10000U
 #define NEC_REPEAT_SPACE_SPLIT_US 3100U
 
 static int in_range(unsigned int value, unsigned int minimum, unsigned int maximum)
@@ -21,7 +21,6 @@ int crisp_ir_nec_decode(const volatile unsigned int *pulses, unsigned int count,
 {
     unsigned char octets[4] = {0, 0, 0, 0};
     unsigned int bit, offset, space;
-    struct crisp_ir_nec_frame decoded;
 
     if (!pulses || !frame ||
         (count != CRISP_IR_NEC_PULSES && count != CRISP_IR_NEC_REPEAT_PULSES))
@@ -44,32 +43,45 @@ int crisp_ir_nec_decode(const volatile unsigned int *pulses, unsigned int count,
     }
 
     if ((octets[2] ^ octets[3]) != 255) return CRISP_IR_NEC_INVALID;
-    decoded.address = octets[0];
-    decoded.command = octets[2];
-    decoded.extended = (unsigned char)((octets[0] ^ octets[1]) != 255);
-    if (decoded.extended) decoded.address |= (unsigned int)octets[1] << 8;
-    *frame = decoded;
+    frame->command = octets[2];
+    frame->extended = (unsigned char)((octets[0] ^ octets[1]) != 255);
+    frame->address = octets[0];
+    if (frame->extended) frame->address |= (unsigned int)octets[1] << 8;
     return CRISP_IR_NEC_FRAME;
+}
+
+/* Keep the 32-bit elapsed-time arithmetic out of the frame update. */
+static int repeat_gap(unsigned long end, unsigned long previous)
+{
+    const unsigned long gap = end - previous;
+    if (gap > NEC_REPEAT_MAX_US) return -1;
+    return gap >= NEC_REPEAT_MIN_US;
+}
+
+/* The ACK AVR runtime links scalar stores without a block-copy helper. */
+static void copy_frame(struct crisp_ir_nec_frame *to, const struct crisp_ir_nec_frame *from)
+{
+    to->address = from->address;
+    to->command = from->command;
+    to->extended = from->extended;
 }
 
 int crisp_ir_nec_receive(struct crisp_ir_nec_receiver *receiver,
                          const volatile unsigned int *pulses, unsigned int count,
                          unsigned long end_us, struct crisp_ir_nec_frame *frame)
 {
-    int result;
-    unsigned long gap;
+    int result, timing;
     if (!receiver) return CRISP_IR_NEC_INVALID;
     result = crisp_ir_nec_decode(pulses, count, frame);
     if (result == CRISP_IR_NEC_FRAME) {
-        receiver->last = *frame;
+        copy_frame(&receiver->last, frame);
         receiver->has_last = 1;
     } else if (result == CRISP_IR_NEC_REPEAT) {
-        gap = end_us - receiver->last_end_us;
-        if (!receiver->has_last || gap < NEC_REPEAT_MIN_US || gap > NEC_REPEAT_MAX_US) {
-            if (gap > NEC_REPEAT_MAX_US) receiver->has_last = 0;
-            return CRISP_IR_NEC_NONE;
-        }
-        *frame = receiver->last;
+        if (!receiver->has_last) return CRISP_IR_NEC_NONE;
+        timing = repeat_gap(end_us, receiver->last_end_us);
+        if (timing < 0) receiver->has_last = 0;
+        if (timing <= 0) return CRISP_IR_NEC_NONE;
+        copy_frame(frame, &receiver->last);
     } else {
         return result;
     }
@@ -88,15 +100,20 @@ void crisp_ir_nec_capture_begin(struct crisp_ir_nec_capture *capture, int high,
     capture->count = 0;
 }
 
+static unsigned int pulse_width(unsigned long now, unsigned long previous)
+{
+    const unsigned long width = now - previous;
+    return width >= 65535UL ? 65535U : (unsigned int)width;
+}
+
 void crisp_ir_nec_capture_edge(struct crisp_ir_nec_capture *capture, int high,
                               unsigned long now_us)
 {
-    unsigned long width;
-    unsigned int count;
+    unsigned int width, count;
     high = high != 0;
     if (high == capture->high) return;
     capture->high = (unsigned char)high;
-    width = now_us - capture->last_edge_us;
+    width = pulse_width(now_us, capture->last_edge_us);
     capture->last_edge_us = now_us;
     if (capture->ready) return;
 
@@ -106,7 +123,7 @@ void crisp_ir_nec_capture_edge(struct crisp_ir_nec_capture *capture, int high,
         return;
     }
     if (!capture->recording) return;
-    if (width > 65535UL) {
+    if (width == 65535U) {
         capture->recording = 0;
         return;
     }
