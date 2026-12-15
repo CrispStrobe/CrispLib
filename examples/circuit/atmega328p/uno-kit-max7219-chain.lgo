@@ -1,0 +1,38 @@
+; SPDX-License-Identifier: MIT
+; Two matrices: D11 to DIN, D13 to CLK, D10 to LOAD. Serial at 9600.
+; The native MAX7219 adapter provides board-specific services 110 through 118.
+to report :value
+  localmake "sent (clcircuit 118 :value 0 0 0)
+end
+
+to matrix.chain
+  report (clcircuit 111 0 0 0 0)
+  report (clcircuit 115 0 0 1 0)
+  report (clcircuit 110 9 4 0 0)
+  localmake "status (clcircuit 110 2 4 0 0)
+  report :status
+  if notequalp :status 0 [stop]
+
+  report (clcircuit 111 0 0 0 0)
+  report (clcircuit 110 2 16 0 0)
+  report (clcircuit 111 0 0 0 0)
+  report (clcircuit 115 2 0 128 0)
+  report (clcircuit 116 1 8 2 0)
+  report (clcircuit 117 0 7 0 2)
+  report (clcircuit 112 -1 4 0 0)
+  report (clcircuit 113 0 2 0 0)
+  report (clcircuit 114 2 0 0 0)
+  report (clcircuit 115 0 0 128 0)
+  report (clcircuit 115 1 0 8 0)
+  report (clcircuit 117 1 0 1 1)
+  report (clcircuit 117 1 0 4 0)
+  report (clcircuit 116 1 7 129 0)
+  report (clcircuit 112 1 2 0 0)
+  report (clcircuit 113 1 1 0 0)
+  report (clcircuit 113 1 0 0 0)
+  report (clcircuit 114 0 0 0 0)
+  report (clcircuit 115 0 7 2 0)
+  report (clcircuit 111 0 0 0 0)
+end
+
+matrix.chain

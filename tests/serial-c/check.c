@@ -144,6 +144,61 @@ static void test_spi(const struct crisp_spi_bus *bus, struct script *test)
     assert(crisp_max7219_init(bus, 0) == -5 && test->calls == 19);
 }
 
+struct matrix_script {
+    int calls;
+    int frame_size;
+    int fail_count;
+    unsigned char frame[2 * CRISP_MAX7219_CHAIN_MAX_DEVICES];
+};
+
+static int transfer_chain(void *context, const unsigned char *output, unsigned char *input, int count)
+{
+    struct matrix_script *state = context;
+    assert(!input && count > 0 && count <= (int)sizeof(state->frame));
+    ++state->calls;
+    state->frame_size = count;
+    memcpy(state->frame, output, (size_t)count);
+    return state->calls == state->fail_count ? -5 : 0;
+}
+
+static void test_matrix_chain(void)
+{
+    static struct matrix_script state;
+    static const struct crisp_spi_bus spi = {&state, transfer_chain};
+    static const unsigned char started[] = {12,1, 12,1, 12,1};
+    static const unsigned char middle[] = {0,0, 3,0x55, 0,0};
+    static const unsigned char farthest[] = {1,0x80, 0,0, 0,0};
+    static const unsigned char nearest[] = {0,0, 0,0, 8,0x01};
+    const int maximum = CRISP_MAX7219_CHAIN_MAX_DEVICES;
+    int i;
+
+    assert(crisp_max7219_chain_init(&spi, 0, 4) == -1);
+    assert(crisp_max7219_chain_init(&spi, maximum + 1, 4) == -1);
+    assert(crisp_max7219_chain_init(&spi, 3, -1) == -1);
+    assert(crisp_max7219_chain_write(&spi, 3, -2, 1, 0) == -1);
+    assert(crisp_max7219_chain_write(&spi, 3, 3, 1, 0) == -1);
+    assert(crisp_max7219_chain_write(&spi, 3, 0, 0, 0) == -1);
+    assert(crisp_max7219_chain_write(&spi, 3, 0, 10, 16) == -1);
+    assert(crisp_max7219_chain_write(0, 3, 0, 1, 0) == -1 && state.calls == 0);
+
+    assert(crisp_max7219_chain_init(&spi, 3, 4) == 0 && state.calls == 14);
+    assert(state.frame_size == 6 && memcmp(state.frame, started, sizeof(started)) == 0);
+    assert(crisp_max7219_chain_write(&spi, 3, 1, 3, 0x55) == 0);
+    assert(memcmp(state.frame, middle, sizeof(middle)) == 0);
+    assert(crisp_max7219_chain_write(&spi, 3, 2, 1, 0x80) == 0);
+    assert(memcmp(state.frame, farthest, sizeof(farthest)) == 0);
+    assert(crisp_max7219_chain_write(&spi, 3, 0, 8, 1) == 0);
+    assert(memcmp(state.frame, nearest, sizeof(nearest)) == 0);
+
+    assert(crisp_max7219_chain_write(&spi, maximum, CRISP_MAX7219_CHAIN_ALL, 10, 15) == 0);
+    assert(state.frame_size == 2 * maximum);
+    for (i = 0; i < state.frame_size; i += 2) {
+        assert(state.frame[i] == 10 && state.frame[i + 1] == 15);
+    }
+    state.fail_count = state.calls + 2;
+    assert(crisp_max7219_chain_init(&spi, 2, 4) == -5 && state.calls == state.fail_count);
+}
+
 int main(void)
 {
     static struct script state;
@@ -152,5 +207,6 @@ int main(void)
     test_rtc(&i2c, &state);
     test_memory_dac(&i2c, &state);
     test_spi(&spi, &state);
+    test_matrix_chain();
     return 0;
 }
