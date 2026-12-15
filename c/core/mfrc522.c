@@ -173,11 +173,12 @@ int crisp_mfrc522_poll(struct crisp_mfrc522 *reader, struct crisp_mfrc522_tag *t
 {
     static const unsigned char selectors[] = {0x93, 0x95, 0x97};
     const unsigned char request = 0x26;
-    struct crisp_mfrc522_tag detected = {{0}, 0, {0, 0}, 0};
+    struct crisp_mfrc522_tag detected;
     unsigned char level_uid[5], halt[4];
     int status, level, more, i, start;
     if (!reader || !reader->version || !reader->spi.transfer || !reader->delay_us || !tag)
         return CRISP_MFRC522_INVALID;
+    detected.uid_length = 0;
     status = read_register(reader, COLLISION, &level_uid[0]);
     if (!status) status = write_register(reader, COLLISION, level_uid[0] & 0x7f);
     if (!status) status = transceive(reader, &request, 1, 7, detected.atqa, 2);
@@ -198,7 +199,12 @@ int crisp_mfrc522_poll(struct crisp_mfrc522 *reader, struct crisp_mfrc522_tag *t
     append_crc(halt, 2);
     status = transceive(reader, halt, sizeof halt, 0, 0, 0);
     if (status != NO_REPLY) return status ? status : CRISP_MFRC522_FRAME;
-    *tag = detected;
+    for (i = 0; i < CRISP_MFRC522_UID_MAX; ++i)
+        tag->uid[i] = i < detected.uid_length ? detected.uid[i] : 0;
+    tag->uid_length = detected.uid_length;
+    tag->atqa[0] = detected.atqa[0];
+    tag->atqa[1] = detected.atqa[1];
+    tag->sak = detected.sak;
     return CRISP_MFRC522_TAG;
 }
 
