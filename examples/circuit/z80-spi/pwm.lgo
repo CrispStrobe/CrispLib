@@ -1,0 +1,10 @@
+; SPDX-License-Identifier: MIT
+; Compare 25% and 75% duty on the latch Q0 LED.
+to example
+  if notequalp (clgpiooutput 8) 0 [print "GPIO-ERROR stop]
+  if notequalp (clledpulse 8 25 80 2) 0 [print "GPIO-ERROR stop]
+  if notequalp (clledpulse 8 75 80 2) 0 [print "GPIO-ERROR stop]
+  print "GPIO-OK
+end
+
+example

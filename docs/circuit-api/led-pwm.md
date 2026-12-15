@@ -15,6 +15,7 @@ Connect an LED through a resistor. This example uses D13. Use a longer period wh
 | Native simulator | micro:bit V2 | All five | Standalone PWM and PWM stop. Checks duty cycles, LED current, and a low output after the last pulse. [Replay and setup](../microbit-basic-gpio-cards.md) |
 | Native simulator | Uno R3, classic Nano | All five | Standalone PWM and PWM stop lessons. Checks duty cycles, LED current, and a low pin after the last pulse. [Replay and setup](../avr-basic-gpio-cards.md) |
 | Native simulator | STM32F030F4, STM32G030C6 | All five |  [Replay and setup](../stm32f030-gpio-motor.md) |
+| Native simulator | Z80/CP/M | All five | Standalone LED PWM and PWM stop through the Q0 output latch. [Replay and setup](../z80-basic-gpio-cards.md) |
 | Native simulator | 65C02 with W65C22 | All five | Standalone LED PWM and PWM stop. Timer 1 supplies the millisecond delays. [Replay and setup](../w65c22-basic-gpio-cards.md) |
 | Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol |  [Replay and setup](../w65c22-gpio-motor.md) |
 | Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal |  [Replay and setup](../w65c22-gpio-motor.md) |

@@ -1,0 +1,71 @@
+/* SPDX-License-Identifier: MIT */
+#include <crisp/circuit.h>
+#include <crisp/gpio.h>
+#include "board.h"
+
+#define BUTTON_PIN 13
+#define LED_PIN 8
+#define BUTTON_MASK 8u
+
+extern void crisp_latch_write(int levels);
+extern unsigned crisp_latch_read(void);
+
+static int output_ready;
+static int led_level;
+
+static void drive_led(int level)
+{
+    /* This fixture owns the latch. Only Q0 is wired as an output. */
+    crisp_latch_write(level);
+    led_level = level;
+}
+
+static int pulse_train(int duty, int period, int cycles)
+{
+    int high = crisp_gpio_pwm_on_ms(period, duty);
+    if (!output_ready || high < 0 || cycles < 1 || cycles > 32767 / period)
+        return -1;
+
+    if (!high || high == period) {
+        drive_led(high != 0);
+        wait_ms(0, period * cycles);
+        drive_led(0);
+        return 0;
+    }
+    while (cycles-- > 0) {
+        drive_led(1);
+        wait_ms(0, high);
+        drive_led(0);
+        wait_ms(0, period - high);
+    }
+    return 0;
+}
+
+int clcircuit(int service, int a, int b, int c, int d)
+{
+    switch (service) {
+    case CL_CIRCUIT_MODE:
+        if (c || d) return -1;
+        if (a == BUTTON_PIN && b == 0) return 0;
+        if (a != LED_PIN || b != 1) return -1;
+        drive_led(0);
+        output_ready = 1;
+        return 0;
+    case CL_CIRCUIT_READ:
+        if (b || c || d) return -1;
+        if (a == BUTTON_PIN) return (crisp_latch_read() & BUTTON_MASK) != 0;
+        return a == LED_PIN && output_ready ? led_level : -1;
+    case CL_CIRCUIT_WRITE:
+        if (a != LED_PIN || !output_ready || (b != 0 && b != 1) || c || d) return -1;
+        drive_led(b);
+        return 0;
+    case CL_CIRCUIT_WAIT:
+        return b || c || d ? -1 : wait_ms(0, a);
+    case CL_CIRCUIT_DEBOUNCE:
+        return d ? -1 : crisp_gpio_debounce(a, b, c);
+    case CL_CIRCUIT_PWM:
+        return a == LED_PIN ? pulse_train(b, c, d) : -1;
+    default:
+        return -1;
+    }
+}

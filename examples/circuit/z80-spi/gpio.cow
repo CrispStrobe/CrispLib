@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MIT
+# Use the debounced button on input B3 to control the LED on latch Q0.
+include "cowgol.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+sub Check(actual: int16, expected: int16) is
+    if actual != expected then
+        print("GPIO ERROR"); print_nl();
+        ExitWithError();
+    end if;
+end sub;
+
+var state: int16 := 1;
+Check(ClGpioInput(13), 0);
+Check(ClGpioOutput(8), 0);
+print("PRESS"); print_nl();
+loop
+    state := ClButtonDebounce(state, ClGpioRead(13), 3);
+    if state < 0 then Check(state, 0); end if;
+    if state == 0 then break; end if;
+    Check(ClDelayMs(4), 0);
+end loop;
+Check(ClGpioWrite(8, 1), 0);
+print("PRESSED"); print_nl();
+print("RELEASE"); print_nl();
+loop
+    state := ClButtonDebounce(state, ClGpioRead(13), 3);
+    if state < 0 then Check(state, 0); end if;
+    if state == 1 then break; end if;
+    Check(ClDelayMs(4), 0);
+end loop;
+Check(ClGpioWrite(8, 0), 0);
+print("RELEASED"); print_nl();
+print("GPIO OK"); print_nl();
