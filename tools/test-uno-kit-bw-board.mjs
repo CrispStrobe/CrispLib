@@ -6,7 +6,7 @@ import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const [packageDir, fixture, hexPath] = process.argv.slice(2);
-const profiles = ['lcd', 'lcd-entry', 'max7219-chain', 'keypad-hold', 'encoder-capture'];
+const profiles = ['lcd', 'lcd-entry', 'max7219-chain', 'keypad-hold', 'encoder-capture', 'ds1307'];
 assert.ok(packageDir && hexPath && profiles.includes(fixture),
     `Usage: node tools/test-uno-kit-bw-board.mjs BW_BOARD_PACKAGE_DIR ${profiles.join('|')} FIRMWARE.hex`);
 
@@ -65,6 +65,22 @@ function matrixBoard() {
         ]);
 }
 
+function clockBoard() {
+    const board = connectBoard(['A4', 'A5'], [
+        part('rtc', 'ds1307', ['vcc', 'gnd', 'sda', 'scl', 'sqw']),
+        part('dataPullup', 'resistor', ['a', 'b'], {ohms: 4700}),
+        part('clockPullup', 'resistor', ['a', 'b'], {ohms: 4700}),
+    ], [
+        ['supply.vcc', 'rtc.vcc', 'dataPullup.a', 'clockPullup.a'],
+        ['ground.gnd', 'rtc.gnd'],
+        ['uno.A4', 'rtc.sda', 'dataPullup.b'],
+        ['uno.A5', 'rtc.scl', 'clockPullup.b'],
+    ]);
+    // Both example images read a previously commissioned, battery-backed RTC.
+    Object.assign(board.getDeviceState('rtc'), {halted: false, hour: 12, min: 34, sec: 56});
+    return board;
+}
+
 function inputBoard() {
     const pins = ['D10', 'D11', 'D12'];
     const peripherals = [part('rotary', 'ky040', ['vcc', 'gnd', 'clk', 'dt', 'sw'],
@@ -84,7 +100,8 @@ function inputBoard() {
 }
 
 const board = fixture.startsWith('lcd') ? lcdBoard()
-    : fixture === 'max7219-chain' ? matrixBoard() : inputBoard();
+    : fixture === 'max7219-chain' ? matrixBoard()
+        : fixture === 'ds1307' ? clockBoard() : inputBoard();
 const {adapter} = await createDebugTarget('avr8js', {
     board, chip: 'atmega328p', clockHz: 16_000_000, hex: await readFile(hexPath, 'utf8'),
 });
@@ -113,6 +130,11 @@ if (fixture.startsWith('lcd')) {
         {digits: [0, 0, 0, 0, 0, 0, 0, 2], intensity: 4, shutdown: false},
         {digits: [65, 0, 0, 0, 0, 0, 0, 1], intensity: 2, shutdown: false},
     ]);
+} else if (fixture === 'ds1307') {
+    advance(1100);
+    const timestamps = lines().map(line => line.replace(/\s/g, ''));
+    assert.deepEqual(timestamps, ['12:34:56', '12:34:57'], serial);
+    console.log(JSON.stringify({fixture, timestamps}));
 } else if (fixture === 'keypad-hold') {
     advance(20);
     board.setPartParam('keypad', 'pressed', 5);

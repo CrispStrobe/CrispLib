@@ -187,7 +187,7 @@ loops to keep the display steady.
 | Example | What the replay checks |
 | --- | --- |
 | **5461AS** | Both firmware builds show `1.23`, with blanking between digit selects and about 70% on-time. |
-| **DS1307** | Both builds read time over A4/A5 and print `12:34:56` from the I²C fixture. |
+| **DS1307** | ACK Pascal and CrispBASIC read `12:34:56` and `12:34:57` over A4/A5 in the wired simulator replay. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/ds1307-uno.json) |
 | **QMI8658C** | Both builds configure the sensor, lock the sample, read all 14 data bytes and print `52 / 18` for acceleration X. The replay also tests the second address after a NACK at `0x6A`. |
 | **NEC infrared** | Both builds decode a standard button, its hold repeat, and an extended frame, and reject a corrupt frame and stale repeat in simavr. |
 | **MFRC522** | Both builds send the expected SPI commands and print a fixture UID and SAK. |

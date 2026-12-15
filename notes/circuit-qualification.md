@@ -51,6 +51,17 @@ and the exact lit pixels on both panels. The Brickwright release gate
 still needs a successful upstream CI run for `67fe8f37`.
 [Upstream release qualification](https://github.com/CrispStrobe/bw-board/actions/runs/49634412937)
 
+### DS1307 Uno bench
+
+bw-board `901b186a` models the DS1307 module with a fitted 3 V backup
+cell. Its tests cover clock halt, leap day, a coherent time read across
+midnight, SRAM wrap and retention, and all four square-wave rates. The
+Circuit Designer sidecar at `8a2ebc0d` exposes VCC, GND, SDA, SCL and SQW.
+The exact native ACK Pascal and CrispBASIC examples printed `12:34:56`
+and `12:34:57` after importing the Uno bench and simulating a previously
+commissioned clock. Both supplier commits are local.
+[Uno circuit](../examples/circuit/elegoo-uno-kit/ds1307-uno.json) · [DS1307 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/ds1307.pdf)
+
 ### Installed-package baseline
 
 The [Uno replay tool](../tools/test-uno-kit-bw-board.mjs) loads native

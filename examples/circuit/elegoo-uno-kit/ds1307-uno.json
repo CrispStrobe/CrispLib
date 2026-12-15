@@ -1,0 +1,23 @@
+{
+  "vcc": 5,
+  "parts": [
+    {"id": "uno", "kind": "arduino_uno", "x": 180, "y": 160, "terminals": ["5v", "gnd2", "a4", "a5"], "params": {}},
+    {"id": "rtc", "kind": "ds1307", "x": 415, "y": 155, "terminals": ["vcc", "gnd", "sda", "scl", "sqw"], "params": {}},
+    {"id": "dataPullup", "kind": "resistor", "x": 325, "y": 65, "terminals": ["a", "b"], "params": {"ohms": 4700}},
+    {"id": "clockPullup", "kind": "resistor", "x": 415, "y": 65, "terminals": ["a", "b"], "params": {"ohms": 4700}},
+    {"id": "VCC", "kind": "vcc", "x": 270, "y": 35, "terminals": ["vcc"], "params": {}},
+    {"id": "GND", "kind": "gnd", "x": 275, "y": 255, "terminals": ["gnd"], "params": {}}
+  ],
+  "wires": [
+    {"id": "uno-5v", "from": {"part": "VCC", "terminal": "vcc"}, "to": {"part": "uno", "terminal": "5v"}},
+    {"id": "uno-ground", "from": {"part": "GND", "terminal": "gnd"}, "to": {"part": "uno", "terminal": "gnd2"}},
+    {"id": "rtc-5v", "from": {"part": "VCC", "terminal": "vcc"}, "to": {"part": "rtc", "terminal": "vcc"}},
+    {"id": "rtc-ground", "from": {"part": "GND", "terminal": "gnd"}, "to": {"part": "rtc", "terminal": "gnd"}},
+    {"id": "data", "from": {"part": "uno", "terminal": "a4"}, "to": {"part": "rtc", "terminal": "sda"}},
+    {"id": "clock", "from": {"part": "uno", "terminal": "a5"}, "to": {"part": "rtc", "terminal": "scl"}},
+    {"id": "data-pullup-power", "from": {"part": "VCC", "terminal": "vcc"}, "to": {"part": "dataPullup", "terminal": "a"}},
+    {"id": "data-pullup", "from": {"part": "dataPullup", "terminal": "b"}, "to": {"part": "rtc", "terminal": "sda"}},
+    {"id": "clock-pullup-power", "from": {"part": "VCC", "terminal": "vcc"}, "to": {"part": "clockPullup", "terminal": "a"}},
+    {"id": "clock-pullup", "from": {"part": "clockPullup", "terminal": "b"}, "to": {"part": "rtc", "terminal": "scl"}}
+  ]
+}

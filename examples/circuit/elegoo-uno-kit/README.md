@@ -6,7 +6,7 @@ modules. Each row lists one device's wires so you can also try it alone.
 
 | Device | Uno signal wiring | Power and setup |
 | --- | --- | --- |
-| DS1307 | SDA A4, SCL A5 | 5 V and GND. Use the module's specified backup cell. If an initial read fails or time is invalid, check wiring and set a valid timestamp with `adjust`. |
+| DS1307 | SDA A4, SCL A5 | 5 V and GND. Use the module's specified backup cell. Set a valid timestamp with `adjust`. [Circuit Designer bench](ds1307-uno.json) |
 | HC-SR04 | TRIG D2, ECHO D3 | 5 V and GND. Leave at least 60 ms between measurements. |
 | DHT11 | DATA A0 | Use 5 V and GND for the Uno and a pull-up to the module supply if it has none. Give the sensor two seconds before the first read. |
 | RGB LED | Red D6, green D5, blue D3 | One 220 Ω resistor per color. Common cathode to ground. [RGB wiring and polarity](../../../docs/circuit-api/rgb-led.md) |
