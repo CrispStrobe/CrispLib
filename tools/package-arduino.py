@@ -62,6 +62,7 @@ def main():
                 "../examples/circuit/elegoo-uno-kit/calibration-uno.json": "circuits/calibration-uno.json",
                 "../examples/circuit/elegoo-uno-kit/ds1307-uno.json": "circuits/ds1307-uno.json",
                 "../examples/circuit/elegoo-uno-kit/mfrc522-uno.json": "circuits/mfrc522-uno.json",
+                "../examples/circuit/elegoo-uno-kit/infrared-send-uno.json": "circuits/infrared-send-uno.json",
                 "../examples/circuit/elegoo-uno-kit/qmi8658c-uno.json": "circuits/qmi8658c-uno.json",
                 "(circuit-api/ir-nec.md)": "(IR-NEC.md)",
                 "../examples/circuit/atmega328p/": "native/",
@@ -70,6 +71,7 @@ def main():
                 "../tools/test-uno-kit-analog-avr.mjs": "replay/test-uno-kit-analog-avr.mjs",
                 "../tools/test-uno-kit-gpio-avr.mjs": "replay/test-uno-kit-gpio-avr.mjs",
                 "../tools/test-uno-kit-nrf24-paired.mjs": "replay/test-uno-kit-nrf24-paired.mjs",
+                "../tools/test-uno-kit-ir-transmit-avr.mjs": "replay/test-uno-kit-ir-transmit-avr.mjs",
                 "../tests/uno-kit-pir-native.c": "replay/uno-kit-pir-native.c",
                 "../tests/uno-kit-sound-native.c": "replay/uno-kit-sound-native.c",
                 "../tests/uno-kit-signals-native.c": "replay/uno-kit-signals-native.c",
@@ -174,6 +176,8 @@ def main():
                 "../../bindings/arduino/README.md": "../README.md",
                 "../../bindings/arduino/examples/": "../examples/",
                 "../../examples/circuit/atmega328p/": "native/",
+                "../../examples/circuit/elegoo-uno-kit/infrared-send-uno.json": "circuits/infrared-send-uno.json",
+                "node tools/test-uno-kit-ir-transmit-avr.mjs": "node docs/replay/test-uno-kit-ir-transmit-avr.mjs",
                 "../uno-kit-native.md": "UNO-kit-native.md",
             }),
             "../../examples/circuit/elegoo-uno-kit/mfrc522.md": ("docs/MFRC522.md", {}),
@@ -249,6 +253,7 @@ def main():
             archive.write(path, f"CrispLib/docs/native/{path.name}")
         for relative in ("tools/test-uno-kit-rgb-avr.mjs", "tools/test-uno-kit-analog-avr.mjs",
                          "tools/test-uno-kit-nrf24-paired.mjs",
+                         "tools/test-uno-kit-ir-transmit-avr.mjs",
                          "tools/test-uno-kit-gpio-avr.mjs",
                          "tests/uno-kit-pir-native.c", "tests/uno-kit-sound-native.c",
                          "tests/uno-kit-signals-native.c", "tests/replay-uno-kit-eeprom.mjs",
@@ -260,7 +265,7 @@ def main():
                          "tests/fixtures/arduino/uno-sg90-smoke/uno-sg90-smoke.ino"):
             path = root / relative
             archive.write(path, f"CrispLib/docs/replay/{path.name}")
-        for name in ("uno-kit", "uno-kit-clock", "uno-kit-imu", "uno-kit-infrared", "uno-kit-rfid",
+        for name in ("uno-kit", "uno-kit-clock", "uno-kit-imu", "uno-kit-infrared", "uno-kit-infrared-send", "uno-kit-rfid",
                      "uno-kit-lcd", "uno-kit-stepper", "uno-kit-inputs", "uno-kit-sensing",
                      "uno-kit-nrf24-send", "uno-kit-nrf24-receive", "uno-kit-analog",
                      "uno-kit-signals", "uno-kit-eeprom", "uno-kit-rgb", "uno-kit-pir", "uno-kit-servo",
@@ -281,6 +286,7 @@ def main():
                          "uno-kit-nrf24-send.c", "uno-kit-nrf24-receive.lgo",
                          "uno-kit-nrf24-packets-send.c", "uno-kit-nrf24-packets-receive.lgo",
                          "uno-kit-nrf24-packets-send.p", "uno-kit-nrf24-packets-receive.bas",
+                         "uno-kit-infrared-send.c", "uno-kit-infrared-send.lgo",
                          "ack-uno-kit-encoder-irq.s"):
             archive.write(root / "examples/circuit/atmega328p" / filename,
                           f"CrispLib/docs/native/{filename}")
@@ -291,18 +297,20 @@ def main():
                               f"CrispLib/docs/native/{filename}")
         archive.write(root / "examples/circuit/atmega328p/ack-uno-kit-basic-runtime.s",
                       "CrispLib/docs/native/ack-uno-kit-basic-runtime.s")
-        for name in ("calibration", "ds1307", "mfrc522", "qmi8658c"):
+        for name in ("calibration", "ds1307", "infrared-send", "mfrc522", "qmi8658c"):
             filename = f"{name}-uno.json"
             archive.write(root / "examples/circuit/elegoo-uno-kit" / filename,
                           f"CrispLib/docs/circuits/{filename}")
 
-        for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24",
+        for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "ir_nec_encode", "mfrc522", "nrf24",
                      "pir", "qmi8658c", "rgb_led", "seven_segment", "sound", "spi_peripherals", "uno_kit"):
             archive.write(root / "c" / "core" / f"{name}.c", f"CrispLib/src/{name}.c")
         for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24",
                      "pir", "qmi8658c", "rgb_led", "seven_segment", "sound", "spi_peripherals",
                      "i2c_peripherals", "uno_kit"):
             archive.write(root / "include" / "crisp" / f"{name}.h", f"CrispLib/src/crisp/{name}.h")
+        archive.write(root / "include/crisp/uno_kit_infrared_tx.h", "CrispLib/src/crisp/uno_kit_infrared_tx.h")
+        archive.write(root / "c/ports/atmega328p/uno-kit-infrared-tx.c", "CrispLib/src/uno-kit-infrared-tx.c")
         archive.write(root / "examples/circuit/nrf24/uno.c", "CrispLib/docs/uno.c")
         archive.write(root / "LICENSE", "CrispLib/LICENSE")
 

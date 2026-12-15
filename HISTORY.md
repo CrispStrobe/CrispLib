@@ -1,5 +1,12 @@
 # CrispLib history
 
+## 15 December 2026 — NEC infrared transmission from Uno
+
+The Uno and classic Nano can send standard NEC, a short hold repeat, and
+extended NEC using Timer 2 on D3. The compiled ACK C, ACK Pascal,
+CrispBASIC, CrispLogo and Arduino examples produced a 37.7 kHz carrier
+in simulation. [Sender API, circuit and replay](docs/circuit-api/ir-nec.md#send-nec-from-an-uno-or-classic-nano)
+
 ## 15 December 2026 — variable-length nRF24L01+ packets
 
 The paired Uno replay sends one-byte and 32-byte packets without changing

@@ -29,6 +29,7 @@ Use the pin map for your example, since the devices reuse pins.
 | **Internal EEPROM** | [Update and read a byte](../examples/circuit/atmega328p/uno-kit-eeprom.bas) | [Update and read a byte](../examples/circuit/atmega328p/uno-kit-eeprom.p) | `eeprom` |
 | **Internal EEPROM block** | [Save and reload a record](../examples/circuit/atmega328p/uno-kit-eeprom-block.bas) | [Save and reload a record](../examples/circuit/atmega328p/uno-kit-eeprom-block.p) | `eeprom` |
 | **NEC infrared receiver** | [Decode the kit handset](../examples/circuit/atmega328p/uno-kit-infrared.bas) | [Decode the kit handset](../examples/circuit/atmega328p/uno-kit-infrared.p) | `infrared` |
+| **NEC infrared sender** | [Send a command and repeat](../examples/circuit/atmega328p/uno-kit-infrared-send.bas) | [Send a command and repeat](../examples/circuit/atmega328p/uno-kit-infrared-send.p) | `infrared-tx` |
 | **MFRC522** | [Print kit tag IDs](../examples/circuit/atmega328p/uno-kit-rfid.bas) | [Print kit tag IDs](../examples/circuit/atmega328p/uno-kit-rfid.p) | `rfid` |
 | **nRF24L01+** | [Send](../examples/circuit/atmega328p/uno-kit-nrf24-send.bas) and [receive](../examples/circuit/atmega328p/uno-kit-nrf24-receive.bas) | [Send](../examples/circuit/atmega328p/uno-kit-nrf24-send.p) and [receive](../examples/circuit/atmega328p/uno-kit-nrf24-receive.p) | `nrf24` |
 | **nRF24L01+ variable lengths** | [Receive](../examples/circuit/atmega328p/uno-kit-nrf24-packets-receive.bas) | [Send](../examples/circuit/atmega328p/uno-kit-nrf24-packets-send.p) | `nrf24` |
@@ -90,6 +91,7 @@ with the Circuit-enabled compact C89 compiler and avr-gcc.
 | Light and water calibration | [C source](../examples/circuit/atmega328p/uno-kit-calibration.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-calibration.lgo) | `analog` |
 | nRF24L01+ acknowledged link | [C sender](../examples/circuit/atmega328p/uno-kit-nrf24-send.c) | [Logo receiver](../examples/circuit/atmega328p/uno-kit-nrf24-receive.lgo) | `nrf24` |
 | nRF24L01+ variable lengths | [C sender](../examples/circuit/atmega328p/uno-kit-nrf24-packets-send.c) | [Logo receiver](../examples/circuit/atmega328p/uno-kit-nrf24-packets-receive.lgo) | `nrf24` |
+| NEC infrared send | [C sender](../examples/circuit/atmega328p/uno-kit-infrared-send.c) | [Logo sender](../examples/circuit/atmega328p/uno-kit-infrared-send.lgo) | `infrared-tx` |
 | Sound module | [C source](../examples/circuit/atmega328p/uno-kit-sound.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-sound.lgo) | ACK C `sound`, CrispLogo `analog` |
 
 The Logo `analog` profile uses `clcircuit` services 120–134. For calibration,
@@ -147,6 +149,7 @@ variable. For example, assign `EDGES%=4`, then use
 | SG90 servo | Signal D9 or D10, rated external servo supply, and shared ground. The provider owns Timer1 while attached. [Native SG90 guide](../examples/circuit/elegoo-uno-kit/servo-sg90-native.md) |
 | Buzzers, relay and EEPROM | Active buzzer D6, passive D5, relay driver D8. EEPROM is internal. See the [outputs and EEPROM guide](circuit-api/uno-kit-io.md). |
 | NEC infrared | Use the kit lesson D11 wire and poll continuously. See the [IR guide](circuit-api/ir-nec.md). |
+| NEC infrared LED | D3 → 1 kΩ → IR LED anode, LED cathode → GND. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/infrared-send-uno.json) |
 | MFRC522 | D10 select, D9 reset and D11–D13 SPI with level translation. See the [RFID guide](../examples/circuit/elegoo-uno-kit/mfrc522.md). |
 | nRF24L01+ | D9 CE, D10 CSN and D11–D13 SPI. Use a regulated 3.3 V radio supply. Both examples use channel 76 and the default address and send a single byte with value 14. See the [nRF24L01+ wiring guide](../examples/circuit/nrf24/README.md). |
 
@@ -193,6 +196,7 @@ loops to keep the display steady.
 | **DS1307** | ACK Pascal and CrispBASIC read `12:34:56` and `12:34:57` over A4/A5 in the wired simulator replay. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/ds1307-uno.json) |
 | **QMI8658C** | ACK Pascal and CrispBASIC read the locked sample and report X acceleration bytes `52 / 18` on both I²C addresses. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/qmi8658c-uno.json) |
 | **NEC infrared** | Both builds decode a standard button, its hold repeat, and an extended frame, and reject a corrupt frame and stale repeat in simavr. |
+| **NEC infrared send** | ACK C, ACK Pascal, CrispBASIC, CrispLogo and Arduino emit standard and extended NEC plus a short repeat on a 37.7 kHz carrier. [Waveform replay](../tools/test-uno-kit-ir-transmit-avr.mjs) |
 | **MFRC522** | ACK Pascal and CrispBASIC print the synthetic tag's UID and SAK once per presentation in bw-board. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/mfrc522-uno.json) |
 | **Analog kit** | Both builds select A0/A1/A2, report the raw readings, apply the joystick dead zone, convert the thermistor to 25.0 °C and read the active-low D2 switch. |
 | **Photoresistor and water probe** | ACK C, ACK Pascal, CrispBASIC and CrispLogo read 400 counts on A0 and 270 then 440 on A1 in the wired bw-board replay. The water estimates change from 25 to 40 mm. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/calibration-uno.json) |

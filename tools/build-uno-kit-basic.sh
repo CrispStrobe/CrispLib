@@ -25,6 +25,7 @@ mkdir -p "$out"
 "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections \
     -Dmain=crisp_avr_program -Werror=implicit-function-declaration -I"$root/include" \
     -include crisp/uno_kit_language.h -include crisp/uno_kit_rfid.h -include crisp/uno_kit_infrared.h \
+    -include crisp/uno_kit_infrared_tx.h \
     -include crisp/uno_kit_controls.h -include crisp/uno_kit_sensing.h -include crisp/uno_kit_nrf24.h \
     -include crisp/uno_kit_analog.h -include crisp/uno_kit_signals.h -include crisp/uno_kit_eeprom.h \
     -include crisp/uno_kit_rgb.h -include crisp/uno_kit_pir.h -include crisp/uno_kit_servo.h \
@@ -36,6 +37,7 @@ mkdir -p "$out"
     "$root/c/ports/atmega328p/uno-kit-circuit.c" "$root/c/core/i2c_gpio.c" \
     "$root/c/core/ds1307.c" "$root/c/core/qmi8658c.c" "$root/c/core/seven_segment.c" \
     "$root/c/ports/atmega328p/uno-kit-infrared.c" "$root/c/core/ir_nec.c" \
+    "$root/c/ports/atmega328p/uno-kit-infrared-tx.c" "$root/c/core/ir_nec_encode.c" \
     "$root/c/ports/atmega328p/uno-kit-rfid.c" "$root/c/core/mfrc522.c" \
     "$root/c/ports/atmega328p/uno-kit-controls.c" "$root/c/core/hd44780_gpio.c" "$root/c/core/uno_kit.c" \
     "$root/c/ports/atmega328p/uno-kit-sensing.c" \

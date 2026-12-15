@@ -28,6 +28,8 @@
     "FNCircuitIrNecCommand": "",
     "FNCircuitIrNecExtended": "",
     "FNCircuitIrNecEnd": "",
+    "FNCircuitIrNecSend": "iiii",
+    "FNCircuitIrNecSendRepeat": "",
     "FNCircuitMfrc522Begin": "",
     "FNCircuitMfrc522Version": "",
     "FNCircuitMfrc522Poll": "",

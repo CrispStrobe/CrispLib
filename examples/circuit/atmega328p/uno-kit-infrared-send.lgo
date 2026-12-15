@@ -1,0 +1,15 @@
+; SPDX-License-Identifier: MIT
+to kit.infrared.send
+  localmake "status (clcircuit 145 0 0 69 0)
+  localmake "ignored 0
+  if equalp :status 0 [
+    make "ignored (clcircuit 147 43 0 0 0)
+    make "status (clcircuit 146 0 0 0 0)
+  ]
+  if equalp :status 0 [
+    make "ignored (clcircuit 147 100 0 0 0)
+    make "status (clcircuit 145 52 18 165 1)
+  ]
+  make "ignored (clcircuit 148 :status 0 0 0)
+end
+kit.infrared.send

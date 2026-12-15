@@ -44,6 +44,7 @@ For `KitServo`, install **Servo** by Arduino (1.2.2 or newer) from **Library Man
 | QMI8658C | `KitImu` | `Crisp::QMI8658C imu;`, `imu.begin()`, `imu.read(sample)` |
 | 5461AS and 74HC595 | `KitSevenSegment` | `Crisp::SevenSegment4 display(segments, digitPins);`, `display.begin()`, `display.setNumber(123, 2)`, `display.refresh()` in each loop |
 | AX-1838HS infrared receiver | `KitInfrared` | `Crisp::NecReceiver receiver(2);`, `receiver.begin()`, `receiver.read(frame)` |
+| NEC infrared LED on D3 | `KitInfraredSend` | `Crisp::NecSender sender;`, `sender.send(0x00, 0x45)`, `sender.sendRepeat()`. Uses Timer 2 on a 16 MHz Uno or classic Nano. |
 | MFRC522 RFID | `KitRfid` | `Crisp::MFRC522 reader(10, 9);`, `reader.begin()`, `reader.poll(tag)` |
 | nRF24L01+ | `RadioLink` | `Crisp::RF24 radio(9, 10);`, `radio.begin(76, address)`, `radio.setAutoAck()`, then `radio.send(uint8_t(14))` or `radio.listen()` and `radio.readByte()` |
 | nRF24L01+ variable lengths | `RadioPackets` | After `setAutoAck()`, call `setDynamicPayloads()`. Use `send(bytes, size)` and `receivePacket(bytes, capacity)`. |

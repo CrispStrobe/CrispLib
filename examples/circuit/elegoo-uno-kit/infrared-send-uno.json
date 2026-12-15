@@ -1,0 +1,17 @@
+{
+  "vcc": 5,
+  "parts": [
+    {"id": "uno", "kind": "arduino_uno", "x": 180, "y": 190, "terminals": ["5v", "gnd2", "d3"], "params": {}},
+    {"id": "limiter", "kind": "resistor", "x": 370, "y": 150, "terminals": ["a", "b"], "params": {"ohms": 1000}},
+    {"id": "emitter", "kind": "led", "declName": "IR LED", "x": 465, "y": 200, "terminals": ["anode", "cathode"], "params": {"vForward": 1.2}},
+    {"id": "VCC", "kind": "vcc", "x": 105, "y": 55, "terminals": ["vcc"], "params": {}},
+    {"id": "GND", "kind": "gnd", "x": 380, "y": 275, "terminals": ["gnd"], "params": {}}
+  ],
+  "wires": [
+    {"id": "uno-5v", "from": {"part": "VCC", "terminal": "vcc"}, "to": {"part": "uno", "terminal": "5v"}},
+    {"id": "uno-ground", "from": {"part": "GND", "terminal": "gnd"}, "to": {"part": "uno", "terminal": "gnd2"}},
+    {"id": "d3-resistor", "from": {"part": "uno", "terminal": "d3"}, "to": {"part": "limiter", "terminal": "a"}},
+    {"id": "resistor-anode", "from": {"part": "limiter", "terminal": "b"}, "to": {"part": "emitter", "terminal": "anode"}},
+    {"id": "led-ground", "from": {"part": "emitter", "terminal": "cathode"}, "to": {"part": "GND", "terminal": "gnd"}}
+  ]
+}

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 set -eu
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 PROGRAM.lgo OUTPUT_DIRECTORY [controls|encoder|max7219|analog|nrf24]" >&2
+    echo "Usage: $0 PROGRAM.lgo OUTPUT_DIRECTORY [controls|encoder|max7219|analog|nrf24|infrared-tx]" >&2
     exit 2
 fi
 : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
@@ -31,6 +31,9 @@ case "$profile" in
         ;;
     nrf24)
         set -- "$port/uno-kit-nrf24.c" "$port/uno-kit-nrf24-logo.c" "$core/nrf24.c"
+        ;;
+    infrared-tx)
+        set -- "$port/uno-kit-infrared-tx.c" "$port/uno-kit-infrared-tx-logo.c" "$core/ir_nec_encode.c"
         ;;
     *) echo "Unknown Uno kit Logo provider: $profile" >&2; exit 2 ;;
 esac

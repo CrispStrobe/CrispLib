@@ -28,6 +28,8 @@ function ClIrNecAddressByte(highbyte: integer): integer; extern;
 function ClIrNecCommand: integer; extern;
 function ClIrNecExtended: integer; extern;
 function ClIrNecEnd: integer; extern;
+function ClIrNecSend(lowbyte, highbyte, command, extended: integer): integer; extern;
+function ClIrNecSendRepeat: integer; extern;
 function ClMfrc522Begin: integer; extern;
 function ClMfrc522Version: integer; extern;
 function ClMfrc522Poll: integer; extern;

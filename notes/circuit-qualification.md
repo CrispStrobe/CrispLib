@@ -4,6 +4,36 @@
 
 ## December 2026 wired bw-board checks for the Uno kit
 
+### NEC infrared sender
+
+The 16 MHz Uno transmitter uses Timer 2 fast PWM on D3. The compiled ACK C,
+ACK Pascal, CrispBASIC, CrispLogo and Arduino examples each emitted standard
+address `00`, command `45`, one short repeat, then extended address `1234`,
+command `A5`. The replay used AVR8js `0.21.1-bw.1` and bw-board
+`8f0446c24129635667ffe560d8c825f9d428d96c`.
+
+| Simulated D3 measurement | Result |
+| --- | --- |
+| Carrier | 37,736 Hz at 32.1% duty |
+| Standard NEC frame | 67.894–67.896 ms |
+| Repeat frame | 11.793–11.797 ms |
+| Standard-to-repeat start interval | 110.99–111.20 ms |
+| Extended NEC frame | 64.475–64.479 ms |
+
+The wired 1 kΩ and LED bench drew 3.17 mA in its first simulated mark. An
+imported Circuit Designer bench also ran the ACK Pascal image with 2,427
+rising edges and the emitter ending off. The busy-timer test reserved
+Timer 2 and verified status −2 with no D3 transitions.
+
+The AVR builds used ACK AVR staging
+`133377403cb63bae6b4adc21b988fb3e95ce3311`, CrispBASIC
+`572d0992947e64df237e06d0179c4506b76ea345`, CrispLogo
+`dec2508e6e8c3096f70c847ed3d27351fb697e4a` and AVR-GCC 9.5.0. The ZIP
+example compiled for Uno and classic Nano with Arduino AVR Boards 1.8.6
+at 4,076 bytes of flash and 305 bytes of globals. These are simulation
+and build results. Physical carrier measurement and optical reception
+remain open. [Wiring and replay](../docs/circuit-api/ir-nec.md#send-nec-from-an-uno-or-classic-nano)
+
 ### nRF24L01+ paired Uno link
 
 The [paired replay](../tools/test-uno-kit-nrf24-paired.mjs) used bw-board

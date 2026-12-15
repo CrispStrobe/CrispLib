@@ -1,4 +1,4 @@
-# NEC infrared remote receiver
+# NEC infrared receive and transmit
 
 Use the kit’s AX-1838HS receiver to read the 21-button remote from ELEGOO lesson 2.13. The receiver supplies an active-low digital signal and removes the 38 kHz carrier. The kit remote sends standard NEC frames with address `0x00`. Holding a button sends short repeat frames. [ELEGOO kit archive and tutorial](https://de.elegoo.com/blogs/arduino-projects/elegoo-uno-r3-project-the-most-complete-starter-kit-tutorial)
 
@@ -50,4 +50,42 @@ simavr replay sends digital NEC pulses into D11 and checks the UART results.
 cc tests/uno-kit-infrared-native.c $(pkg-config --cflags --libs simavr libelf) \
   -o /tmp/crisp-nec-replay
 /tmp/crisp-nec-replay /tmp/crisp-ir-basic/uno-kit-infrared.hex
+```
+
+## Send NEC from an Uno or classic Nano
+
+Connect **D3 → 1 kΩ → IR LED anode**, then connect the cathode to **GND**.
+The [Circuit Designer bench](../../examples/circuit/elegoo-uno-kit/infrared-send-uno.json)
+models the LED load and lets you probe D3. The IR LED is a separate component
+from the kit receiver. To receive across the bench, aim the LED at the
+AX-1838HS on a second board wired as described above.
+
+| Route | Example |
+| --- | --- |
+| Arduino AVR | [KitInfraredSend](../../bindings/arduino/examples/KitInfraredSend/KitInfraredSend.ino) uses `Crisp::NecSender` from `CrispNecSender.h`. Call `send(address, command, extended)` or `sendRepeat()`. |
+| ACK C, ACK Pascal, CrispBASIC and CrispLogo | [ACK C](../../examples/circuit/atmega328p/uno-kit-infrared-send.c), [ACK Pascal](../../examples/circuit/atmega328p/uno-kit-infrared-send.p), [CrispBASIC](../../examples/circuit/atmega328p/uno-kit-infrared-send.bas), [CrispLogo](../../examples/circuit/atmega328p/uno-kit-infrared-send.lgo). Use the native `infrared-tx` provider profile for ACK and CrispLogo. |
+| Portable C for another MCU | Link `c/core/ir_nec_encode.c` and pass a caller-owned array to `crisp_ir_nec_encode` or `crisp_ir_nec_encode_repeat`. The output is 67 or 3 alternating mark/space durations in microseconds. Emit each mark with the board's PWM peripheral and hold the LED off during each space. |
+
+The native functions `IrNecSend(low, high, command, extended)` and
+`IrNecSendRepeat()` use the usual language prefixes. Supply both address
+bytes explicitly. For standard NEC, set `extended` and `high` to 0.
+Extended NEC accepts addresses whose high byte differs from the inverse
+of the low byte. Receivers identify an inverse byte pair as standard NEC.
+The senders return 0 after transmitting, −1 for invalid arguments and −2
+if Timer 2 is unavailable.
+
+The sender borrows Timer 2 during each blocking call and leaves D3 low
+between calls. Leave D3, Timer 2 PWM and Timer 2 interrupts free while
+sending. Each short repeat is a separate call. Schedule it about 110 ms
+after the previous frame starts. Keep interrupt handlers shorter than one
+26.5 µs carrier cycle to avoid stretching pulse timings.
+[NEC protocol reference](https://www.nxp.com/docs/en/application-note/AN4152.pdf)
+
+The examples send address `0x00`, command `0x45`, a short repeat, then
+extended address `0x1234`, command `0xa5`. The UART reports `0` on success
+at 9600 baud. The replay measures the carrier and checks every mark and
+space. Append `normal /path/to/bw-board` to also use a wired LED model.
+
+```sh
+node tools/test-uno-kit-ir-transmit-avr.mjs firmware.hex /path/to/avr8js/package.json
 ```

@@ -42,6 +42,14 @@ enum crisp_ir_nec_result {
     CRISP_IR_NEC_REPEAT = 2
 };
 
+/* Write nominal mark/space lengths to a caller-owned buffer. Return the
+ * number of elements written, or CRISP_IR_NEC_INVALID without writing.
+ * A standard address is 0..255. An extended address is 0..65535
+ * with a high byte that differs from the inverse of its low byte. */
+int crisp_ir_nec_encode(const struct crisp_ir_nec_frame *frame,
+                        unsigned int *pulses, unsigned int capacity);
+int crisp_ir_nec_encode_repeat(unsigned int *pulses, unsigned int capacity);
+
 /* Pulse lengths are microseconds, alternating mark and space from the
  * leader mark through the stop mark. Exclude both surrounding idle gaps.
  * The decoder only reads an exact frame or repeat length. It updates frame
