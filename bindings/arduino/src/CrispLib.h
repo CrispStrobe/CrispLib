@@ -103,16 +103,20 @@ public:
     bool createChar(uint8_t slot, const uint8_t (&rows)[8]);
     void scrollLeft();
     void scrollRight();
+    void leftToRight();
+    void rightToLeft();
+    void autoscroll(bool on = true);
     void display(bool on = true);
     void cursor(bool on = true);
     void blink(bool on = true);
     using Print::write;
     size_t write(uint8_t value) override;
 private:
-    uint8_t rs_, enable_, pins_[4], flags_ = 4;
+    uint8_t rs_, enable_, pins_[4], flags_ = 4, entry_ = 2;
     crisp_lcd4 bus() { return {this, nibble, waitUs}; }
     void command(uint8_t value);
     void displayFlag(uint8_t mask, bool on);
+    void entryFlag(uint8_t mask, bool on);
     static int nibble(void *, int, unsigned char);
     static void waitUs(void *, unsigned int);
 };

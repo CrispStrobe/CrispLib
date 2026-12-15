@@ -115,3 +115,19 @@ micro:bit release receipts pin [LabWired Wasm 8a051879](https://github.com/Crisp
 ## Editor inventory snapshot
 
 On 6 December 2026, Brickwright `910290648` pinned bw-circuit-ui `72173f3` and bw-board `b63701e5`. The sidebar had 191 entries, 154 distinct literal kinds and 18 categories. The engine reported 304 registered kinds and 31 further built-ins. The sidebar counts include placement aids and variants. The engine includes internal stages and kinds reachable through examples, imports or direct netlists. At that date, the standalone editor exercised bw-board `da447ee8` and the engine head was `e3ecbb82`. Use a matching package pair and check placement, behavior, visible readout and language execution for the exact part you are qualifying. [Sidebar snapshot](https://github.com/CrispStrobe/bw-circuit-ui/blob/72173f3/src/components/PartPalette.jsx) · [Alias and coverage test](https://github.com/CrispStrobe/bw-circuit-ui/blob/72173f3/test/palette-engine-coverage.test.js) · [Engine census](https://github.com/CrispStrobe/bw-board/blob/b63701e5/DEVICE-CENSUS.md)
+
+## ELEGOO LCD1602A entry-mode replay
+
+The packaged `KitLCDEntry` sketch compiled for Arduino AVR Boards 1.8.6
+on Uno R3. It used 4,454 bytes of flash and 341 bytes of static RAM.
+AVR8js 0.21.0 traced 36 command/data frames on RS D12, E D11 and D4–D7
+on Uno D5–D2. The trace covered decrement and increment, autoscroll on
+and off, forward CGRAM writes while the selected display direction was
+right-to-left, and restoring direction after the hardware clear command.
+This replay verifies the board's output signals. Physical module readout
+remains open. [Kit wiring](../examples/circuit/elegoo-uno-kit/README.md) ·
+[HD44780 behavior](https://www.liquidcrystaltechnologies.com/PDF/hd44780.pdf#page=26)
+
+```sh
+node tests/replay-arduino-uno-lcd-entry.mjs /path/to/avr8js /path/to/KitLCDEntry.ino.hex
+```

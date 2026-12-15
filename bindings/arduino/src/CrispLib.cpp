@@ -225,6 +225,7 @@ void LCD1602::begin() {
     pinMode(rs_, OUTPUT);
     for (auto pin : pins_) pinMode(pin, OUTPUT);
     flags_ = 4;
+    entry_ = 2;
     auto transport = bus();
     crisp_lcd4_begin(&transport);
 }
@@ -234,7 +235,11 @@ void LCD1602::command(uint8_t value) {
     crisp_lcd4_command(&transport, value);
 }
 
-void LCD1602::clear() { command(1); }
+void LCD1602::clear() {
+    command(1);
+    // Clear resets the controller to increment mode without changing the shift flag.
+    if (!(entry_ & 2)) command(4 | entry_);
+}
 void LCD1602::home() { command(2); }
 void LCD1602::scrollLeft() { command(0x18); }
 void LCD1602::scrollRight() { command(0x1c); }
@@ -245,8 +250,13 @@ bool LCD1602::setCursor(uint8_t column, uint8_t row) {
 }
 
 bool LCD1602::createChar(uint8_t slot, const uint8_t (&rows)[8]) {
+    if (slot > 7) return false;
+    const bool decrement = !(entry_ & 2);
+    if (decrement) command(4 | entry_ | 2);
     auto transport = bus();
-    return crisp_lcd4_glyph(&transport, slot, rows) == 0;
+    const bool written = crisp_lcd4_glyph(&transport, slot, rows) == 0;
+    if (decrement) command(4 | entry_);
+    return written;
 }
 
 size_t LCD1602::write(uint8_t value) {
@@ -262,6 +272,15 @@ void LCD1602::displayFlag(uint8_t mask, bool on) {
 void LCD1602::display(bool on) { displayFlag(4, on); }
 void LCD1602::cursor(bool on) { displayFlag(2, on); }
 void LCD1602::blink(bool on) { displayFlag(1, on); }
+
+void LCD1602::entryFlag(uint8_t mask, bool on) {
+    entry_ = on ? (entry_ | mask) : (entry_ & ~mask);
+    command(4 | entry_);
+}
+
+void LCD1602::leftToRight() { entryFlag(2, true); }
+void LCD1602::rightToLeft() { entryFlag(2, false); }
+void LCD1602::autoscroll(bool on) { entryFlag(1, on); }
 
 int Max7219Matrix::transfer(void *context, const unsigned char *bytes, unsigned char *, int size) {
     auto &matrix = *static_cast<Max7219Matrix *>(context);

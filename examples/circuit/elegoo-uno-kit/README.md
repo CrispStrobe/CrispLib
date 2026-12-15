@@ -71,6 +71,10 @@ small record on the Uno and reports how many bytes needed programming.
   indices from zero, then `clear`, `home`, `scrollLeft`, `scrollRight`,
   `display`, `cursor` and `blink` as needed. After `createChar(slot, rows)`,
   call `setCursor` before writing that character slot.
+  **KitLCDEntry** demonstrates `rightToLeft()`, `leftToRight()` and
+  `autoscroll()`. Use `autoscroll(false)` to stop shifting on each write.
+  The sample writes `CBA` from column 2 so the screen reads `ABC`, then
+  clears to `Ready` and a custom glyph.
 - **MAX7219.** `pixel(row, column, on)`, `row(index, byte)`,
   `column(index, byte)`, `clear()`, `brightness(0..15)` and `sleep(enabled)`
   control one matrix. Row and column indices are zero-based, with the most
