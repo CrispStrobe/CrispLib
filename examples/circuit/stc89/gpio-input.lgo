@@ -1,0 +1,22 @@
+; SPDX-License-Identifier: MIT
+; Read an active-low button on P1.0.
+to wait.level :wanted
+  forever [
+    if equalp (clgpioread 0) :wanted [output 0]
+    if notequalp (cldelayms 4) 0 [output -1]
+  ]
+  output -1
+end
+
+to example
+  if notequalp (clgpioinputpullup 0) 0 [print "GPIO-ERROR stop]
+  print "PRESS
+  if notequalp (wait.level 0) 0 [print "GPIO-ERROR stop]
+  print "PRESSED
+  print "RELEASE
+  if notequalp (wait.level 1) 0 [print "GPIO-ERROR stop]
+  print "RELEASED
+  print "GPIO-OK
+end
+
+example

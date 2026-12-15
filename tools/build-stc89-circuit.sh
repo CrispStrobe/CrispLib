@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -37,6 +37,13 @@ case "$scenario" in
         count=11
         define=-DCRISP_L293D_PIN_LAST=7
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
+        ;;
+    gpio-input|gpio-output|gpio|pwm|pwm-stop)
+        programs=$scenario
+        names='gpio(inputpullup|output|read|write)|buttondebounce|delayms|ledpulse'
+        count=7
+        define=-DCRISP_STC89_LED_PWM
+        set -- "$port/gpio-circuit.c" "$core/gpio.c"
         ;;
     shift-registers|74hc595|74hc165|seven-segment)
         programs=$scenario
@@ -372,6 +379,20 @@ fi
 
 [ -z "${CRISPBASIC_PROGRAM:-}" ] || exit 0
 
+# SDCC startup jumps to main. Hold the final port state after the lesson returns.
+hold_after_main() {
+    sed 's/^int main(void)$/int crisp_board_program(void)/' program.c > board-program.c
+    cat >> board-program.c <<'HALT'
+
+int main(void)
+{
+    crisp_board_program();
+    for (;;) {}
+}
+HALT
+    mv board-program.c program.c
+}
+
 if [ -n "${COWGOL_SOURCE:-}" ]; then
     cowgol_bindings=$lib/bindings/circuit
     if [ "$scenario" != gpio-motor ]; then
@@ -409,6 +430,9 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
         if [ "$scenario" = bmp280 ]; then
             python3 "$lib/tools/prepare-stc89-cowgol-c.py" program.c compact.c
             mv compact.c program.c
+        fi
+        if [ "$define" = -DCRISP_STC89_LED_PWM ]; then
+            hold_after_main
         fi
         "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
             --iram-size 256 --xram-size 256 --code-size 8192 \
@@ -455,19 +479,9 @@ if [ -n "${LOGOC:-}" ]; then
         fi
         cat "$example/$program.lgo" >> program.lgo
         "$LOGOC" --target mcs51 program.lgo -o program.c
-        if [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = servo ]; then
-            # The SDCC startup jumps to main. Returning from the top level
-            # falls back into startup and can start a second transaction.
-            sed 's/^int main(void)$/int crisp_display_program(void)/' program.c > display-program.c
-            cat >> display-program.c <<'HALT'
-
-int main(void)
-{
-    crisp_display_program();
-    for (;;) {}
-}
-HALT
-            mv display-program.c program.c
+        if [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = servo ] ||
+           [ "$define" = -DCRISP_STC89_LED_PWM ]; then
+            hold_after_main
         fi
         "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
             --iram-size 256 --xram-size 256 --code-size 8192 \

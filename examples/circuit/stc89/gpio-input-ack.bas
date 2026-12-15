@@ -1,0 +1,27 @@
+10 REM SPDX-License-Identifier: MIT
+20 REM Read an active-low button on P1.0.
+50 A%=0: CALL clbgpioinputpullup(A%, R%)
+60 IF R% <> 0 THEN 900
+70 PRINT "PRESS"
+80 A%=0: CALL clbgpioread(A%, R%)
+90 LEVEL%=R%
+100 IF LEVEL% < 0 THEN 900
+110 IF LEVEL% = 0 THEN 150
+120 A%=4: CALL clbdelayms(A%, R%)
+130 IF R% <> 0 THEN 900
+140 GOTO 80
+150 PRINT "PRESSED"
+160 PRINT "RELEASE"
+170 A%=0: CALL clbgpioread(A%, R%)
+180 LEVEL%=R%
+190 IF LEVEL% < 0 THEN 900
+200 IF LEVEL% = 1 THEN 240
+210 A%=4: CALL clbdelayms(A%, R%)
+220 IF R% <> 0 THEN 900
+230 GOTO 170
+240 PRINT "RELEASED"
+250 PRINT "GPIO OK"
+260 END
+900 PRINT "GPIO ERROR"
+910 END
+950 DATA 0

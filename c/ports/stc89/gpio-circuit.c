@@ -100,6 +100,30 @@ static int gadget_read(int pin)
 #endif
 
 #if !defined(CRISP_STC89_SHIFT) && !defined(CRISP_STC89_ADC) && !defined(CRISP_STC89_KEYPAD) && !defined(CRISP_STC89_I2C) && !defined(CRISP_STC89_SPI)
+#ifdef CRISP_STC89_LED_PWM
+static int led_pulses(int pin, int duty, int period, int cycles)
+{
+    unsigned char mask = pin_mask(pin);
+    int high = crisp_gpio_pwm_on_ms(period, duty);
+    int status = 0;
+    if (!(outputs & mask) || high < 0 || cycles < 1 || cycles > 32767 / period)
+        return -1;
+
+    if (!high || high == period) {
+        drive(mask, high != 0);
+        status = wait_ms(period * cycles);
+    } else {
+        while (cycles-- > 0 && !status) {
+            drive(mask, 1);
+            status = wait_ms(high);
+            drive(mask, 0);
+            if (!status) status = wait_ms(period - high);
+        }
+    }
+    drive(mask, 0);
+    return status;
+}
+#else
 static int motor(int enable, int first, int second, int command)
 {
     unsigned char en = pin_mask(enable);
@@ -118,6 +142,7 @@ static int motor(int enable, int first, int second, int command)
         drive(en, 1);
     return 0;
 }
+#endif
 
 #endif
 
@@ -214,12 +239,17 @@ int clcircuit(int service, int a, int b, int c, int d)
         return b || c || d ? -1 : gadget_read(a);
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
+#ifdef CRISP_STC89_LED_PWM
+    case CL_CIRCUIT_PWM:
+        return led_pulses(a, b, c, d);
+#else
     case CL_CIRCUIT_MOTOR:
         return motor(a, b, c, d);
     case CL_CIRCUIT_L293D_BEGIN:
         return d ? -1 : crisp_l293d_begin(a, b, c);
     case CL_CIRCUIT_L293D_COMMAND:
         return c || d ? -1 : crisp_l293d_command(a, b);
+#endif
 #endif
     default:
         return -1;

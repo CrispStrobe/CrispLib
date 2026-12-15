@@ -14,6 +14,7 @@ The example uses a button on D2 and an LED with a series resistor on D13. The in
 | Native simulator | Raspberry Pi Pico (RP2040) | All five |  [Replay and setup](../pico-gpio-motor.md) |
 | Native simulator | Uno R3, classic Nano | All five | Standalone button input, digital LED, and debounced button lessons. Checks active-low states and LED current. [Replay and setup](../avr-basic-gpio-cards.md) |
 | Native simulator | STM32F030F4, STM32G030C6 | All five |  [Replay and setup](../stm32f030-gpio-motor.md) |
+| Native simulator | STC89C52RC | All five | Standalone button input, digital LED, and debounce on Port 1. [Replay and setup](../stc89-basic-gpio-cards.md) |
 | Native simulator | Z80/CP/M | All five | Standalone button input, digital LED, and debounce through the input buffer and output latch. [Replay and setup](../z80-basic-gpio-cards.md) |
 | Native simulator | 65C02 with W65C22 | All five | Standalone button input, digital LED, and debounce. The PB5 button uses an external pull-up. [Replay and setup](../w65c22-basic-gpio-cards.md) |
 | Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol |  [Replay and setup](../w65c22-gpio-motor.md) |

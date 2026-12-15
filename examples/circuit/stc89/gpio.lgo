@@ -1,0 +1,30 @@
+; SPDX-License-Identifier: MIT
+; Use the debounced button on P1.0 to control the LED on P1.7.
+to wait.level :wanted
+  localmake "state (1 - :wanted)
+  localmake "level 0
+  forever [
+    make "level (clgpioread 0)
+    make "state (clbuttondebounce :state :level 3)
+    if equalp :state -1 [output -1]
+    if equalp :state :wanted [output 0]
+    if notequalp (cldelayms 4) 0 [output -1]
+  ]
+  output -1
+end
+
+to example
+  if notequalp (clgpioinputpullup 0) 0 [print "GPIO-ERROR stop]
+  if notequalp (clgpiooutput 7) 0 [print "GPIO-ERROR stop]
+  print "PRESS
+  if notequalp (wait.level 0) 0 [print "GPIO-ERROR stop]
+  if notequalp (clgpiowrite 7 1) 0 [print "GPIO-ERROR stop]
+  print "PRESSED
+  print "RELEASE
+  if notequalp (wait.level 1) 0 [print "GPIO-ERROR stop]
+  if notequalp (clgpiowrite 7 0) 0 [print "GPIO-ERROR stop]
+  print "RELEASED
+  print "GPIO-OK
+end
+
+example

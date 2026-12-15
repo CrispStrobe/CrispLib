@@ -10,6 +10,8 @@ the pin with the chip's internal pull-up.
 - [GPIO, timing, and button debounce API](circuit-api/gpio.md)
 - [L293D motor API](circuit-api/l293d.md)
 
+[Standalone button, LED, and PWM cards](stc89-basic-gpio-cards.md)
+
 ## Build
 
 Choose the toolchains you want to use. `ACKDIR` points to an ACK toolchain
