@@ -58,3 +58,9 @@ tag. [NXP UID cascade guide](https://www.nxp.com/docs/en/application-note/AN1092
 The host test replays SPI transactions for the three UID lengths, a quiet field,
 a collision, a lost tag, timing failure and bad replies. Hardware verification
 requires an actual kit reader and tag.
+
+The native Uno CrispBASIC and ACK Pascal examples use the same wiring. The
+optional AVR replay models RC522 replies over SPI and checks the firmware's
+actual UART output. Pass an installed AVR8js module path and a native Uno HEX
+image to `node tests/replay-uno-kit-rfid.mjs AVR8JS_PATH IMAGE.hex basic` or
+use `pascal` as the last argument for the ACK Pascal image.
