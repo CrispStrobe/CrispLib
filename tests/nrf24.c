@@ -13,6 +13,7 @@ struct fake {
     int rx_size;
     int tx_size;
     int silence;
+    int disconnected;
     unsigned long elapsed;
 };
 
@@ -37,6 +38,8 @@ static int spi(void *context, const unsigned char *tx, unsigned char *rx, int n)
         else f->reg[reg] = tx[1];
     } else if (reg == 0x17 && rx) {
         rx[1] = f->rx_size ? 0 : 1;
+    } else if ((op & 0xe0) == 0 && rx && n == 2) {
+        rx[1] = f->disconnected ? 0xff : f->reg[reg];
     } else {
         assert(0);
     }
@@ -67,6 +70,9 @@ int main(void)
     memset(&f, 0, sizeof f);
     radio.spi.context = &f;
     assert(crisp_nrf24_init(&radio, 126, addr, 1) == -1);
+    f.disconnected = 1;
+    assert(crisp_nrf24_init(&radio, 76, addr, 1) == -2);
+    f.disconnected = 0;
     assert(crisp_nrf24_init(&radio, 76, addr, 1) == 0);
     assert(f.elapsed >= 100000UL && f.reg[5] == 76 && f.reg[1] == 0);
     assert(memcmp(addr, f.address, 5) == 0);

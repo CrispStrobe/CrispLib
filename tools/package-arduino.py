@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Build an Arduino IDE installable CrispLib ZIP from the checked-out sources."""
+import argparse
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="destination ZIP file")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    arduino = root / "bindings" / "arduino"
+    with ZipFile(args.output, "x", compression=ZIP_DEFLATED) as archive:
+        files = [arduino / "library.properties", *sorted((arduino / "src").glob("CrispLib.*")),
+                 *sorted((arduino / "examples").glob("*/*.ino"))]
+        for path in files:
+            archive.write(path, f"CrispLib/{path.relative_to(arduino).as_posix()}")
+
+        readme = (arduino / "README.md").read_text(encoding="utf-8")
+        docs = {
+            "../../examples/circuit/elegoo-uno-kit/README.md": ("docs/UNO-kit.md", {
+                "../../../bindings/arduino/README.md": "../README.md",
+                "../../../bindings/micropython/uno_kit.py": "python/uno_kit.py",
+                "(micropython_pico.py)": "(python/micropython_pico.py)",
+                "(circuitpython_clock.py)": "(python/circuitpython_clock.py)",
+            }),
+            "../../docs/elegoo-uno-starter-kit.md": ("docs/UNO-kit-coverage.md", {}),
+            "../../examples/circuit/nrf24/README.md": ("docs/nRF24L01.md", {
+                "../../../include/crisp/nrf24.h": "../src/crisp/nrf24.h",
+                "-I../../../include": "-I../src",
+                "../../../c/core/nrf24.c": "../src/nrf24.c",
+            }),
+        }
+        for source, (target, links) in docs.items():
+            document = (arduino / source).read_text(encoding="utf-8")
+            for old, new in links.items():
+                document = document.replace(old, new)
+            archive.writestr(f"CrispLib/{target}", document)
+            readme = readme.replace(source, target)
+        archive.writestr("CrispLib/README.md", readme)
+        for relative in ("bindings/micropython/uno_kit.py",
+                         "examples/circuit/elegoo-uno-kit/micropython_pico.py",
+                         "examples/circuit/elegoo-uno-kit/circuitpython_clock.py"):
+            path = root / relative
+            archive.write(path, f"CrispLib/docs/python/{path.name}")
+
+        for name in ("ds1307", "hd44780_gpio", "nrf24", "spi_peripherals", "uno_kit"):
+            archive.write(root / "c" / "core" / f"{name}.c", f"CrispLib/src/{name}.c")
+        for name in ("ds1307", "hd44780_gpio", "nrf24", "spi_peripherals", "i2c_peripherals", "uno_kit"):
+            archive.write(root / "include" / "crisp" / f"{name}.h", f"CrispLib/src/crisp/{name}.h")
+        archive.write(root / "examples/circuit/nrf24/uno.c", "CrispLib/docs/uno.c")
+        archive.write(root / "LICENSE", "CrispLib/LICENSE")
+
+
+if __name__ == "__main__":
+    main()

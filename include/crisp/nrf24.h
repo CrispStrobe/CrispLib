@@ -16,7 +16,7 @@ struct crisp_nrf24 {
 
 /* Fixed-width payloads, a 5-byte address, 1 Mbps, 16-bit CRC and no auto-ACK.
  * Address bytes are in the order written to the SPI registers.
- * Returns 0 on success, -1 for invalid arguments or -2 for bus/GPIO failure. */
+ * Returns 0 on success, -1 for invalid arguments or -2 for bus/GPIO failure or failed radio readback. */
 int crisp_nrf24_init(struct crisp_nrf24 *, int channel,
                      const unsigned char address[5], int payload_size);
 int crisp_nrf24_listen(struct crisp_nrf24 *, int enabled);

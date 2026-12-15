@@ -92,6 +92,11 @@ The wired simulator checks GPIO levels, I²C transactions, SPI frames,
 and connected component behavior. The [platform coverage guide](docs/circuit-platforms.md)
 lists the supported compiler and board combinations.
 
+The [Arduino Uno library ZIP and sketches](bindings/arduino/README.md) expose
+pin-based APIs for starter-kit peripherals. See the [ELEGOO UNO R3 device
+and library comparison](docs/elegoo-uno-starter-kit.md) for kit coverage and
+[UNO and Python wiring examples](examples/circuit/elegoo-uno-kit/README.md).
+
 The [nRF24L01+ C driver and two-Uno motor example](examples/circuit/nrf24/README.md)
 use the same SPI bus interface for addressed 2.4 GHz packets.
 

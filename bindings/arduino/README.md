@@ -1,0 +1,41 @@
+# CrispLib for Arduino Uno R3
+
+From the CrispLib repository, build the library ZIP with Python 3.
+
+```sh
+python3 tools/package-arduino.py CrispLib-uno.zip
+```
+
+In Arduino IDE select **Sketch → Include Library → Add .ZIP Library**, choose
+`CrispLib-uno.zip`, then select **Tools → Board → Arduino Uno**. The first
+programs are under **File → Examples → CrispLib**. Arduino IDE's bundled
+AVR `Wire` and `SPI` libraries supply the board buses. The ZIP includes the
+portable C sources, and the sketches need neither a separate CrispLib checkout
+nor bus callbacks. [Arduino library installation](https://support.arduino.cc/hc/en-us/articles/5145457742236-Add-libraries-to-Arduino-IDE)
+
+## Pick a device
+
+| Device | Sketch | Setup and first read/write |
+| --- | --- | --- |
+| DS1307 | `KitClock` | `Crisp::DS1307 rtc;`, `rtc.begin()`, `rtc.now(value)` |
+| HC-SR04 | `KitMotion` | `Crisp::HC_SR04 sonar(2, 3);`, `sonar.begin()`, `sonar.distanceCm()` |
+| DHT11 | `KitMotion` | `Crisp::DHT11 weather(A0);`, `weather.begin()`, `weather.read(celsius, percent)` |
+| 74HC595 | `KitMotion` | `Crisp::ShiftRegister595 leds(8, 9, 10);`, `leds.begin()`, `leds.writePin(0, true)` |
+| LCD1602A | `KitLCD` | `Crisp::LCD1602 lcd(12, 11, 5, 4, 3, 2);`, `lcd.begin()`, `lcd.print("Hello")` |
+| MAX7219 matrix | `KitMotion` | `Crisp::Max7219Matrix matrix(11, 13, 12);`, `matrix.begin()`, `matrix.pixel(0, 0)` |
+| Membrane keypad | `KitInputs` | `Crisp::Keypad4x4 keypad(rows, columns);`, `keypad.begin()`, `keypad.update()`, `keypad.firstPressed()` |
+| Rotary encoder | `KitInputs` | `Crisp::RotaryEncoder encoder(10, 11);`, `encoder.begin()`, `encoder.update()`, `encoder.position()` |
+| 28BYJ-48 with ULN2003 | `KitMotion` | `Crisp::Stepper28BYJ48 motor(4, 5, 6, 7);`, `motor.begin()`, `motor.moveTo(512)`, call `motor.run()` repeatedly |
+| nRF24L01+ | `RadioLink` | `Crisp::RF24 radio(9, 10);`, `radio.begin(76, address)`, `radio.send(uint8_t(14))` or `radio.listen()` and `radio.readByte()` |
+
+See the [device wiring and API notes](../../examples/circuit/elegoo-uno-kit/README.md)
+and the [kit coverage comparison](../../docs/elegoo-uno-starter-kit.md).
+`RadioLink` uses the same addressed packets as the
+[two-Uno portable C example](../../examples/circuit/nrf24/README.md).
+
+For the radio, `begin()` checks register readback. A `false` result calls
+for checking power, SPI and CE/CSN wiring. Use a regulated 3.3 V radio
+supply. `readByte()` returns `-1` when no byte is available or a read fails.
+Use `receive(buffer, length)` for distinct packet (`1`), empty (`0`) and
+negative error results. A successful `send` confirms local transmission.
+The other node must match channel, address, fixed payload length and mode.

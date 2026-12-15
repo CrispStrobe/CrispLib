@@ -53,9 +53,20 @@ static int write_reg(struct crisp_nrf24 *radio, int reg, unsigned char value)
     return write_bytes(radio, 0x20 | reg, &value, 1);
 }
 
+static int read_reg(struct crisp_nrf24 *radio, unsigned char reg, unsigned char *value)
+{
+    unsigned char frame[2], response[2];
+    frame[0] = reg;
+    frame[1] = NOP;
+    if (xfer(radio, frame, response, 2)) return -2;
+    *value = response[1];
+    return 0;
+}
+
 int crisp_nrf24_init(struct crisp_nrf24 *radio, int channel,
                     const unsigned char address[5], int payload_size)
 {
+    unsigned char actual_channel, address_width;
     if (!radio) return -1;
     radio->payload_size = 0;
     radio->listening = 0;
@@ -79,7 +90,9 @@ int crisp_nrf24_init(struct crisp_nrf24 *radio, int channel,
             write_reg(radio, FEATURE, 0) || write_reg(radio, DYNPD, 0) ||
             command(radio, FLUSH_TX) || command(radio, FLUSH_RX) ||
             write_reg(radio, STATUS, RX_DR | TX_DS | MAX_RT) ||
-            write_reg(radio, CONFIG, CRC16 | POWER_UP))
+            write_reg(radio, CONFIG, CRC16 | POWER_UP) ||
+            read_reg(radio, RF_CH, &actual_channel) || actual_channel != channel ||
+            read_reg(radio, SETUP_AW, &address_width) || address_width != 3)
         return -2;
     wait_us(radio, 5000);
     radio->payload_size = (unsigned char)payload_size;

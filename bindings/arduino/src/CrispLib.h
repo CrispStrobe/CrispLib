@@ -1,0 +1,196 @@
+// SPDX-License-Identifier: MIT
+#ifndef CRISPLIB_ARDUINO_H
+#define CRISPLIB_ARDUINO_H
+
+#include <Arduino.h>
+#include <SPI.h>
+#include <Wire.h>
+
+extern "C" {
+#include "crisp/ds1307.h"
+#include "crisp/nrf24.h"
+#include "crisp/hd44780_gpio.h"
+#include "crisp/uno_kit.h"
+}
+
+namespace Crisp {
+
+struct DateTime {
+    unsigned int year;
+    uint8_t month, day, hour, minute, second, weekday;
+};
+
+class DS1307 {
+public:
+    explicit DS1307(TwoWire &wire = Wire) : wire_(wire) {}
+    bool begin();
+    bool now(DateTime &value);
+    bool adjust(const DateTime &value);
+    int isRunning();
+    bool setRunning(bool enabled);
+    bool squareWave(crisp_ds1307_output mode);
+    bool readRam(uint8_t offset, uint8_t *bytes, uint8_t size);
+    bool writeRam(uint8_t offset, const uint8_t *bytes, uint8_t size);
+private:
+    TwoWire &wire_;
+    crisp_i2c_bus bus() { return {&wire_, exchange, nullptr}; }
+    static int exchange(void *, int, const unsigned char *, int, unsigned char *, int);
+};
+
+class HC_SR04 {
+public:
+    HC_SR04(uint8_t trigger, uint8_t echo) : trigger_(trigger), echo_(echo) {}
+    void begin();
+    int distanceMm(unsigned long timeoutUs = 30000UL);
+    float distanceCm(unsigned long timeoutUs = 30000UL);
+    float averageCm(uint8_t samples = 5, unsigned long timeoutUs = 30000UL);
+private:
+    uint8_t trigger_, echo_;
+};
+
+class DHT11 {
+public:
+    enum class Sample { Waiting, Ready, Error };
+    explicit DHT11(uint8_t pin) : pin_(pin) {}
+    void begin();
+    // Returns a cached sample during the two-second sampling interval.
+    bool read(float &temperatureC, float &humidityPercent);
+    Sample poll(float &temperatureC, float &humidityPercent);
+private:
+    uint8_t pin_;
+    unsigned long last_ = 0;
+    bool sampling_ = false, valid_ = false;
+    int temperature_ = 0, humidity_ = 0;
+    int pulse(uint8_t level);
+    bool capture();
+    void values(float &temperatureC, float &humidityPercent) const;
+};
+
+class LCD1602 : public Print {
+public:
+    LCD1602(uint8_t rs, uint8_t enable, uint8_t d4, uint8_t d5, uint8_t d6, uint8_t d7)
+        : rs_(rs), enable_(enable), pins_{d4, d5, d6, d7} {}
+    void begin();
+    void clear();
+    void home();
+    bool setCursor(uint8_t column, uint8_t row);
+    bool createChar(uint8_t slot, const uint8_t (&rows)[8]);
+    void scrollLeft();
+    void scrollRight();
+    void display(bool on = true);
+    void cursor(bool on = true);
+    void blink(bool on = true);
+    using Print::write;
+    size_t write(uint8_t value) override;
+private:
+    uint8_t rs_, enable_, pins_[4], flags_ = 4;
+    crisp_lcd4 bus() { return {this, nibble, waitUs}; }
+    void command(uint8_t value);
+    void displayFlag(uint8_t mask, bool on);
+    static int nibble(void *, int, unsigned char);
+    static void waitUs(void *, unsigned int);
+};
+
+class Max7219Matrix {
+public:
+    Max7219Matrix(uint8_t data, uint8_t clock, uint8_t select)
+        : data_(data), clock_(clock), select_(select) {}
+    bool begin(uint8_t intensity = 4);
+    bool brightness(uint8_t intensity);
+    void sleep(bool enabled);
+    void clear();
+    bool row(uint8_t index, uint8_t pattern);
+    bool column(uint8_t index, uint8_t pattern);
+    bool pixel(uint8_t row, uint8_t column, bool on = true);
+private:
+    uint8_t data_, clock_, select_, rows_[8] = {};
+    crisp_spi_bus bus() { return {this, transfer}; }
+    void command(int reg, int value);
+    static int transfer(void *, const unsigned char *, unsigned char *, int);
+};
+
+class ShiftRegister595 {
+public:
+    ShiftRegister595(uint8_t data, uint8_t clock, uint8_t latch)
+        : data_(data), clock_(clock), latch_(latch), output_(0) {}
+    void begin();
+    void write(uint8_t value);
+    bool writePin(uint8_t pin, bool value);
+    uint8_t output() const { return output_; }
+    // MSB first. Pass the byte for the farthest device first in a chain.
+    void writeChain(const uint8_t *bytes, size_t count);
+private:
+    uint8_t data_, clock_, latch_, output_;
+};
+
+class RotaryEncoder {
+public:
+    RotaryEncoder(uint8_t a, uint8_t b) : a_(a), b_(b) {}
+    bool begin(uint8_t edgesPerDetent = 4);
+    int update();
+    long position() const { return position_; }
+    void reset(long position = 0) { position_ = position; partial_ = 0; }
+private:
+    uint8_t a_, b_, edges_ = 4, previous_ = 0;
+    int8_t partial_ = 0;
+    long position_ = 0;
+    uint8_t levels() const;
+};
+
+class Keypad4x4 {
+public:
+    Keypad4x4(const uint8_t (&rows)[4], const uint8_t (&columns)[4]);
+    void begin(uint16_t debounceMs = 20);
+    // Snapshots are row-major. Take pressed/released after each update.
+    bool update();
+    uint16_t pressed() const { return pressed_; }
+    uint16_t released() const { return released_; }
+    uint16_t down() const { return stable_; }
+    char firstPressed(const char *layout = "123A456B789C*0#D") const;
+private:
+    uint8_t rows_[4], columns_[4];
+    uint16_t debounceMs_ = 20, candidate_ = 0, stable_ = 0, pressed_ = 0, released_ = 0;
+    unsigned long changed_ = 0;
+    bool scan(uint16_t &mask);
+};
+
+class Stepper28BYJ48 {
+public:
+    Stepper28BYJ48(uint8_t in1, uint8_t in2, uint8_t in3, uint8_t in4)
+        : pins_{in1, in2, in3, in4} {}
+    void begin();
+    bool setSpeed(unsigned int halfStepsPerSecond);
+    void moveTo(long position) { target_ = position; }
+    long position() const { return position_; }
+    bool moving() const { return position_ != target_; }
+    bool run();
+    void stop() { target_ = position_; }
+    void release();
+private:
+    uint8_t pins_[4], phase_ = 0;
+    long position_ = 0, target_ = 0;
+    unsigned long interval_ = 4000, last_ = 0;
+};
+
+class RF24 {
+public:
+    RF24(uint8_t ce, uint8_t csn, SPIClass &spi = SPI) : ce_(ce), csn_(csn), spi_(spi) {}
+    RF24(const RF24 &) = delete;
+    RF24 &operator=(const RF24 &) = delete;
+    bool begin(uint8_t channel, const uint8_t (&address)[5], uint8_t payloadSize = 1);
+    bool listen(bool enabled = true);
+    bool send(const uint8_t *bytes, uint8_t size);
+    bool send(uint8_t byte) { return send(&byte, 1); }
+    int receive(uint8_t *bytes, uint8_t size);
+    int readByte();
+private:
+    uint8_t ce_, csn_;
+    SPIClass &spi_;
+    crisp_nrf24 radio_ = {{this, transfer}, enable, waitUs, 0, 0};
+    static int transfer(void *, const unsigned char *, unsigned char *, int);
+    static int enable(void *, int);
+    static void waitUs(void *, unsigned int);
+};
+
+} // namespace Crisp
+#endif

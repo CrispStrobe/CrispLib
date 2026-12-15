@@ -1,0 +1,84 @@
+# ELEGOO Most Complete UNO R3 starter kit
+
+This inventory uses the March 28, 2025 V2.0 ZIP, its English packing list and
+lessons, and the [ELEGOO version selector](https://de.elegoo.com/blogs/arduino-projects/elegoo-uno-r3-project-the-most-complete-starter-kit-tutorial).
+It groups the 63 advertised items by the interface learners write code for.
+The supplement covers the USB/serial and timer lessons as well as modules.
+
+The kit contains a **DS1307** connection on I²C. The EEPROM lesson uses
+**ATmega328P internal EEPROM**, and the LCD1602 is wired in **parallel four-bit mode**.
+The archive includes both MPU6050 and QMI8658C tutorials, so identify the chip
+on the supplied module. The separate MAX7219 matrix, single-digit display,
+and multiplexed four-digit display each require their own wiring and API.
+The all-in-one shield carries some of the same devices on shared pins. Its
+pin routing depends on the shield, so use the markings and its schematic
+when adapting the discrete-module sketches.
+
+## Device coverage and API targets
+
+The **CrispLib now** column includes the new drivers in this branch and names
+where a board-independent helper or sketch still needs a hardware adapter.
+The **reference capabilities** column describes the behavior to match before
+calling a device complete. Functions with different timing, electrical or
+chip requirements have their own entries.
+
+| Kit interface | CrispLib now | Reference capabilities to match |
+| --- | --- | --- |
+| Uno R3, USB serial and timer lessons | Arduino core `Serial`, `millis`, `micros`, and GPIO. CrispLib has narrower board-provider APIs. | Start baud rate, write/read bytes and lines, periodic scheduling, wrap-safe elapsed time. The OS/Arduino core supplies the USB serial transport. |
+| Discrete LEDs, RGB LED, pushbuttons, tilt switch | GPIO/PWM/debounce helpers and provider examples. RGB wiring and inversion are application code. | `digitalWrite`, `analogWrite`, MicroPython `Pin`/`PWM`, CircuitPython `digitalio`/`pwmio`. RGB needs polarity, common-anode/cathode support, and independent duty cycles. Button/tilt need debounce and edge events. |
+| Active and passive buzzers | Active buzzer uses GPIO. Dedicated passive buzzer/tone API gap. | Active buzzer on/off. Passive buzzer needs frequency, duration, silence and a nonblocking melody path. Arduino `tone`/`noTone` and Python PWM are useful references. |
+| Potentiometers, joystick with switch, photoresistor, water-level probe | Direct ADC and GPIO where the board exposes them. Dedicated calibration and examples gap. | Read analog value with documented units, joystick neutral/dead zone and button events, light/water calibration. ADC counts depend on the platform. |
+| NTC MF52D 10k/3950 thermistor | Dedicated API gap. | Resistance and temperature conversion with nominal resistance, divider orientation, series resistance and beta configurable. Match [Adafruit Thermistor](https://docs.circuitpython.org/projects/thermistor/en/latest/api.html). |
+| HC-SR501 PIR and sound sensor | GPIO for digital output and ADC for analog sound output where fitted. Dedicated examples gap. | Motion edge/level and PIR warm-up, sound threshold and analog sampling. Calibrate thresholds on the actual module. |
+| HC-SR04 | C pulse-to-mm helper, Arduino and MicroPython distance methods and timeout. Arduino also has a trimmed average. | Installed `SR04` offers `Distance`, `DistanceAvg`, `Ping`, `getDistance`. The Python reference exposes cm and timeout. A nonblocking capture option remains open. [Adafruit HCSR04](https://docs.circuitpython.org/projects/hcsr04/en/latest/api.html) |
+| DHT11 | C frame validation, Arduino combined read with sample interval, cache and cooperative start/poll, MicroPython example using `dht.DHT11`. | Temperature, humidity, checksum, minimum sampling interval and recoverable errors. Installed `DHT_nonblocking` exposes `measure` without blocking for the entire start pulse. The pulse capture still occupies a few milliseconds. Add a CircuitPython example. [MicroPython DHT](https://docs.micropython.org/en/latest/esp8266/tutorial/dht.html), [Adafruit DHT](https://docs.circuitpython.org/projects/dht/en/latest/api.html) |
+| 4×4 membrane keypad | Arduino `Keypad4x4` supports a keymap, debounced press/release snapshots and ambiguous-state suppression. | `getKey`, simultaneous press/release, hold, adjustable debounce, custom keymap and ghosting behavior. Hold events, event queue, and Python binding remain open. [CircuitPython KeyMatrix](https://docs.circuitpython.org/en/latest/shared-bindings/keypad/index.html) |
+| Rotary encoder module with push switch | C quadrature helper and Arduino signed position, reset and 1/2/4 edges per detent. | Signed position, direction, detent/divisor, reset and debounced switch. The Arduino example polls. Add interrupt capture for fast motion and a debounced push-switch example. [CircuitPython rotaryio](https://docs.circuitpython.org/en/latest/shared-bindings/rotaryio/index.html) |
+| AX-1838HS receiver and handset | CrispLib has a Technic IR fixture; general kit receive API gap. | Decode the supplied handset protocol including repeats and key mapping, expose raw timings, then broaden protocols and optional sending. Reference installed `IRremote` and [Adafruit IR guide](https://learn.adafruit.com/ir-sensor/circuitpython). |
+| MAX7219 8×8 LED matrix | C register writes and Circuit provider. Arduino `Max7219Matrix` adds row/column/pixel, brightness, clear and sleep for one module. | `LedControl` adds chains, scan limit, seven-segment digit/character helpers. CircuitPython adds framebuffer drawing/text. [LedControl](https://wayoda.github.io/LedControl/pages/software.html), [Adafruit MAX7219](https://docs.circuitpython.org/projects/max7219/en/latest/api.html) |
+| 74HC595 output shift register | Arduino and MicroPython whole-byte, one-pin and chained writes. | With standard OE/SRCLR straps, bulk and per-pin writes and a single latch update for a chain. Additional conveniences are pin objects, selectable bit order and modeled optional OE/SRCLR control. [Adafruit 74HC595](https://docs.circuitpython.org/projects/74hc595/en/latest/api.html) |
+| 5161AS one-digit and 5461AS four-digit seven segment | C/Arduino and MicroPython can shift raw bit patterns. No numeric display or refresh driver. | Per-segment output, polarity, digit maps, number/text formatting, decimal points, leading zeros, brightness and periodic multiplex refresh. [SevSeg](https://github.com/DeanIsMe/SevSeg) |
+| LCD1602A HD44780 parallel | Portable C GPIO nibble transport and Arduino `LCD1602` for the six kit signal wires. The existing PCF8574 driver also supports backpack displays. | New facade covers four-bit init, cursor, `Print`, clear/home, blink, display shifts and custom characters. Entry direction, autoscroll, and alternate geometries are reference features to add. [Arduino LiquidCrystal](https://github.com/arduino-libraries/LiquidCrystal), [Adafruit Character LCD](https://docs.circuitpython.org/projects/charlcd/en/latest/api.html) |
+| MPU6050 / GY-521 | Existing C and Circuit raw accel/gyro/temperature snapshot, plus basic setup. | Named acceleration and gyro units, scale and filter configuration, bias/calibration, sleep and data-ready; FIFO/DMP depth varies between reference drivers. [Adafruit MPU6050](https://docs.circuitpython.org/projects/mpu6050/en/latest/api.html) |
+| QMI8658C IMU variant | Dedicated API gap. | Detect chip, configure ranges, ODR and filters, read synchronized raw/scaled accel, gyro and temperature; reference FIFO, watermark and calibration support. [CircuitPython QMI8658C](https://circuitpython-qmi8658c.readthedocs.io/en/stable/api.html), [SensorLib](https://github.com/lewisxhe/SensorLib/blob/master/src/sensor/imu/qmi8658/SensorQMI8658.hpp) |
+| DS1307 real-time clock | Portable C, Arduino, MicroPython and CircuitPython bus support. Full timestamp, 12/24-hour read, oscillator state/control, RAM, square-wave output. | Matches core `RTClib` operations on the chip and CircuitPython datetime/RAM/SQW use. C and Python retain the weekday the caller sets. RTClib also offers shared date arithmetic and Arduino `DateTime` helpers. [RTClib](https://github.com/adafruit/RTClib/blob/master/src/RTC_DS1307.cpp), [Adafruit DS1307](https://docs.circuitpython.org/projects/ds1307/en/latest/api.html) |
+| MFRC522 SPI RFID with kit tags | Dedicated API gap. | Detect, select and report tag UID/type, then normal read/write operations for provisioned classroom tags, documented tag-family limits, cleanup and clear errors. [Arduino MFRC522](https://github.com/miguelbalboa/rfid) |
+| SG90 servo | CrispLib Circuit and selected native servo providers, pulse widths documented. No packaged Arduino facade. | Attach, angle/µs setters, pulse bounds, detach, concurrent channels and timer ownership. Python references provide calibrated `Servo.angle` over PWM. [Arduino Servo](https://github.com/arduino-libraries/Servo), [Adafruit motor](https://docs.circuitpython.org/projects/motor/en/latest/api.html) |
+| L293D, 130 DC motor, fan blade | Existing C and board-provider forward/reverse/coast/brake; kit also uses a transistor for one-direction drive. | Named direction and throttle/speed, PWM duty bounds, coast/brake semantics, initialization with enable off. [Adafruit motor](https://docs.circuitpython.org/projects/motor/en/latest/api.html) |
+| 28BYJ-48 and ULN2003 | C half-step phase helper and Arduino/MicroPython target, rate, cooperative stepping, stop and release. | Motor output release, bidirectional stepping, relative/absolute moves, ramping and both step styles. The new API operates at constant speed. [AccelStepper](https://github.com/jrv/AccelStepper/blob/master/AccelStepper.h), [Adafruit motor](https://docs.circuitpython.org/projects/motor/en/latest/api.html) |
+| SRD-05VDC relay | GPIO drive via the kit's transistor and flyback diode, without a dedicated kit API. | Active level option, safe startup state, on/off and optional pulse timing. Start with low-voltage loads. |
+| Uno internal EEPROM | Arduino's bundled `EEPROM` is usable on AVR. Existing CrispLib AT24C02 support is for an external chip. | `read`, `write`, update-on-change, block get/put, length and bounds. Board-specific write/endurance behavior belongs in the board adapter. [Arduino EEPROM](https://docs.arduino.cc/learn/built-in-libraries/eeprom/) |
+| Power, breadboards, cables and discrete electronics | Wiring/lesson material. | Uno clone, power module, breadboard, proto/all-in-one shield, adapters, USB and jumper leads, resistors, rectifier, ceramic/electrolytic capacitors, PN2222/S8050 transistors, battery and clip have no software driver of their own. Document polarity, voltage, and the interfaces they serve. |
+
+## Wider references and the next inventory boundary
+
+The installed Arduino libraries that directly match the kit are `DHT_nonblocking`,
+`HC-SR04`, `IRremote`, `Keypad` and `MFRC522`. `Adafruit_BusIO` and
+`Adafruit_GFX_Library` are infrastructure and ergonomics references. The other
+installed groups represent distinct follow-up hardware or services:
+
+- Displays and touch: SSD1306/SH110X, ILI9341, STMPE610, TSC2007, resistive
+  touch, plus SSD1306Ascii, U8g2 and U8glib. SSD1306 and SH1106 already have
+  CrispLib drivers with more limited drawing APIs.
+- Temperature and radio: DallasTemperature/OneWire (DS18B20), RF24
+  (nRF24L01+), and TEA5767 FM. nRF24L01+ has a CrispLib driver and Arduino
+  facade. Its fixed-width single-pipe mode is smaller than the installed
+  RF24 API's auto-ACK, retries, dynamic payloads, and multiple receive pipes.
+- Audio and location: DFPlayer Mini, TinyGPSPlus, arduino-audio-tools,
+  arduino-espeak-ng. The POSIX filesystem library is a software interface.
+- Adafruit IO contributes network transport, feed save/read, subscriptions,
+  connection status, and reconnect behavior. It belongs in a network-capable
+  board layer. [Adafruit IO Arduino](https://github.com/adafruit/Adafruit_IO_Arduino)
+
+The [Adafruit driver bundle](https://github.com/adafruit/Adafruit_CircuitPython_Bundle/blob/main/.gitmodules)
+provides DS1307, DHT, HCSR04, MAX7219, 74HC595, CharLCD, MPU6050, IRRemote,
+Motor, Debouncer and Thermistor references. The [community bundle](https://github.com/adafruit/CircuitPython_Community_Bundle/blob/main/.gitmodules)
+includes QMI8658C and nRF24L01 examples. The [Learning System guides](https://github.com/adafruit/Adafruit_Learning_System_Guides)
+provide the documentation model used here: install steps, device-specific wiring,
+a short first program, output and troubleshooting.
+
+For kit parity, each row needs the actual kit wiring and a first runnable
+program, library-level operations with explicit units and errors, a matching
+portable C API or board adapter, and Python examples where the board and
+runtime support the device. Advanced features need their own documented
+capability and verification. The rows above remain open wherever they name a gap.
