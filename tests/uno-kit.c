@@ -57,6 +57,17 @@ static void test_lcd(void)
     assert(crisp_lcd4_put(&lcd, 'A') == 0 && trace.nibble[16] == 20 && trace.nibble[17] == 17);
 }
 
+static void test_sonar_conversion(void)
+{
+    unsigned long us, mm;
+    int expected;
+    for (us = 0; us < 28000UL; ++us) {
+        mm = (us * 343UL + 1000UL) / 2000UL;
+        expected = us && us <= 25000UL && mm >= 20 && mm <= 4000 ? (int)mm : -1;
+        assert(crisp_hcsr04_mm(us) == expected);
+    }
+}
+
 int main(void)
 {
     const unsigned char leap[] = {59, 58, 23, 5, 29, 2, 24};
@@ -66,6 +77,7 @@ int main(void)
     struct crisp_i2c_bus i2c = {0, exchange, 0};
     int temperature, humidity;
     test_lcd();
+    test_sonar_conversion();
     memset(&chip, 0, sizeof chip);
     i2c.context = &chip;
     assert(crisp_ds1307_set(&i2c, invalid) == -1 && chip.exchanges == 0);

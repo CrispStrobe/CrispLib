@@ -16,9 +16,15 @@ int crisp_quadrature_edge(unsigned int previous, unsigned int current)
 
 int crisp_hcsr04_mm(unsigned long pulse_us)
 {
-    unsigned long mm;
+    unsigned int pulse, remainder, scaled, mm;
     if (!pulse_us || pulse_us > 25000UL) return -1;
-    mm = (pulse_us * 343UL + 1000UL) / 2000UL;
+    pulse = (unsigned int)pulse_us;
+    remainder = pulse % 2000u;
+    /* Remove the whole 2000-us groups. For the remaining product, split
+     * the input before dividing by 16, then divide by 125. Each partial
+     * product fits in an unsigned 16-bit integer. */
+    scaled = (remainder >> 4) * 343u + (((remainder & 15u) * 343u + 1000u) >> 4);
+    mm = (pulse / 2000u) * 343u + scaled / 125u;
     return mm >= 20 && mm <= 4000 ? (int)mm : -1;
 }
 
