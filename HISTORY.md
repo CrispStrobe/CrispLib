@@ -1,6 +1,14 @@
 # CrispLib history
 
 
+## 15 December 2026 — combined I²C and SPI workbenches on STC89
+
+The three shared workbenches gained a selectable STC89C52RC circuit and
+firmware in all five CrispLib languages. The 8 KiB examples use named
+peripheral functions and keep their simulated outputs after the program
+finishes. [Wiring, sources, and API links](docs/stc89-i2c-workbenches.md) ·
+[Qualification report](reports/stc89-i2c-workbench-qualification.md)
+
 ## 15 December 2026 — combined I²C and SPI workbenches on Pico
 
 The original RP2040 Pico gained 5 V I²C peripherals, mixed SPI and I²C,

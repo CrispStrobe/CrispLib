@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+const scl := 6;
+const sda := 7;
+
+sub Check(actual: int16, expected: int16) is
+    if actual == expected then return; end if;
+    if actual == -7 then
+        bw_print_text("SENSOR ID");
+    elseif actual == -8 then
+        bw_print_text("SENSOR READY");
+    elseif actual == -9 then
+        bw_print_text("SENSOR CRC");
+    else
+        bw_print_text("SENSOR ERROR");
+    end if;
+    ExitWithError();
+end sub;
+
+# TCS34725 color
+Check(ClTcs34725Begin(scl, sda, 41), 0);
+Check(ClTcs34725Sample(scl, sda, 41), 0);
+Check(ClTcs34725ClearByte(1), 195);
+
+# INA219 shunt current
+Check(ClIna219Begin(scl, sda, 64), 0);
+Check(ClIna219Sample(scl, sda, 64), 0);
+Check(ClIna219ShuntByte(1), 251);
+
+# MPU6050 acceleration
+Check(ClMpu6050Begin(scl, sda, 104), 0);
+Check(ClMpu6050Sample(scl, sda, 104), 0);
+Check(ClMpu6050AccelYByte(1), 224);
+
+# VEML7700 ambient light
+Check(ClVeml7700Begin(scl, sda, 16), 0);
+Check(ClVeml7700Sample(scl, sda, 16), 0);
+Check(ClVeml7700AmbientByte(1), 156);
+
+# SGP30 raw hydrogen
+Check(ClSgp30Sample(scl, sda, 88), 0);
+Check(ClSgp30HydrogenByte(1), 38);
+
+Check(ClMpu6050Sample(scl, sda, 105), -3);
+Check(ClMpu6050AccelYByte(0), -1);
+bw_print_text("SENSOR OK");

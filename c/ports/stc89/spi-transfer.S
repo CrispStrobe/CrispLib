@@ -33,7 +33,17 @@ _crisp_stc89_spi_shift:
     movx a,@dptr
     mov r4,a
     inc dptr
+#ifdef CRISP_STC89_SPI_WORKBENCH
+    /* Two-byte MAX7219 writes and three-byte MCP3008 transactions use
+     * independent selects, leaving the I²C pins on P1.6/P1.7 alone. */
+    cjne a,#2,spi_select_adc
+    clr 0x95
+    sjmp spi_byte
+spi_select_adc:
+    clr 0x90
+#else
     clr CS
+#endif
 spi_byte:
     movx a,@dptr
     mov r1,a
@@ -57,7 +67,12 @@ spi_bit:
     movx @dptr,a
     inc dptr
     djnz r4,spi_byte
+#ifdef CRISP_STC89_SPI_WORKBENCH
+    setb 0x95
+    setb 0x90
+#else
     setb CS
+#endif
     clr MOSI
     pop 0x04
     pop 0x03

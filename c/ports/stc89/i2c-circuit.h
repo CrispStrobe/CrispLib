@@ -16,7 +16,7 @@ __xdata
 unsigned char crisp_stc89_i2c_frame[CRISP_STC89_I2C_STATUS + 1];
 extern void crisp_stc89_i2c_transfer(void);
 
-#ifdef CRISP_STC89_LCD20
+#ifdef CRISP_STC89_HD44780
 int crisp_stc89_lcd_write(int address, int value)
 {
     crisp_stc89_i2c_frame[0] = (unsigned char)(address * 2);
@@ -155,6 +155,9 @@ int crisp_stc89_i2c_exchange(int address, const unsigned char *output,
 
 #endif
 
+#ifdef CRISP_STC89_I2C_WORKBENCH
+#include "i2c-peripheral-workbench.h"
+#else
 #ifdef CRISP_STC89_PCF8574
 static int byte_read(void *context, int address)
 {
@@ -269,8 +272,12 @@ void clblcdrestore(int *result)
 #include "i2c-oled-text.h"
 #elif defined(CRISP_STC89_BMP280)
 #include "i2c-bmp280.h"
+#elif defined(CRISP_STC89_SENSOR_WORKBENCH)
+#include "i2c-snapshot-workbench.h"
 #elif defined(CRISP_STC89_SENSOR)
 #include "i2c-snapshot.h"
+#elif defined(CRISP_STC89_SPI_WORKBENCH)
+#include "spi-i2c-workbench.h"
 #elif defined(CRISP_I2C_BH1750_ONLY) || defined(CRISP_I2C_AS5600_ONLY) || defined(CRISP_I2C_OLED_PAGE_ONLY)
 #include "i2c-display-sensors.h"
 #else
@@ -374,4 +381,5 @@ int clcircuit(int service, int a, int b, int c, int d)
 #endif
     return CRISP_I2C_GPIO_INVALID;
 }
+#endif
 #endif

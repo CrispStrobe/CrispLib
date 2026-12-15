@@ -13,10 +13,11 @@ int crisp_stc89_i2c_wait(int milliseconds);
 
 static int valid(const struct crisp_hd44780 *lcd)
 {
-    return lcd && BUS_READY(lcd) &&
-        (lcd->backlight == 0 || lcd->backlight == 1) &&
-        ((lcd->address >= 0x20 && lcd->address <= 0x27) ||
-         (lcd->address >= 0x38 && lcd->address <= 0x3f));
+    int group;
+    if (!lcd || !BUS_READY(lcd) || (lcd->backlight != 0 && lcd->backlight != 1))
+        return 0;
+    group = lcd->address & ~7;
+    return group == 0x20 || group == 0x38;
 }
 
 static int pulse(const struct crisp_hd44780 *lcd, unsigned char nibble, int data)
@@ -77,6 +78,14 @@ int crisp_hd44780_init(const struct crisp_hd44780 *lcd)
     return status;
 }
 
+#ifdef CRISP_STC89_I2C_WORKBENCH
+int crisp_hd44780_seek(const struct crisp_hd44780 *lcd, int row, int column)
+{
+    if (!valid(lcd) || row < 0 || row > 1 || column < 0 || column >= 16)
+        return -1;
+    return send(lcd, 0x80 + row * 64 + column, 0, 1);
+}
+#else
 int crisp_hd44780_clear(const struct crisp_hd44780 *lcd)
 {
     return valid(lcd) ? send(lcd, 0x01, 0, 2) : -1;
@@ -106,6 +115,8 @@ int crisp_hd44780_seek(const struct crisp_hd44780 *lcd, int row, int column)
     return crisp_hd44780_seek_geometry(lcd, CRISP_LCD_16X2, row, column);
 }
 
+#endif
+
 int crisp_hd44780_put(const struct crisp_hd44780 *lcd, int octet)
 {
     if (!valid(lcd) || octet < 0 || octet > 255)
@@ -113,6 +124,7 @@ int crisp_hd44780_put(const struct crisp_hd44780 *lcd, int octet)
     return send(lcd, octet, 1, 1);
 }
 
+#ifndef CRISP_STC89_I2C_WORKBENCH
 int crisp_hd44780_text(const struct crisp_hd44780 *lcd, const char *text)
 {
     int status;
@@ -125,3 +137,4 @@ int crisp_hd44780_text(const struct crisp_hd44780 *lcd, const char *text)
     }
     return 0;
 }
+#endif

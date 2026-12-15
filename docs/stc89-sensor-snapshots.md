@@ -1,5 +1,7 @@
 # Native STC89C52RC I²C sensor snapshots
 
+[Combined workbenches on STC89](stc89-i2c-workbenches.md).
+
 Open **Circuit → Examples** in Brickwright and search for the sensor name.
 Choose **STC89C52RC** and a language, then start the simulation. On a
 successful read the serial console shows `SENSOR OK`, `SENSOR-OK` in

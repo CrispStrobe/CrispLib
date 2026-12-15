@@ -1,5 +1,7 @@
 # Native STC89C52RC SPI and I²C peripherals
 
+[Combined workbenches on STC89](stc89-i2c-workbenches.md).
+
 In Brickwright, open **Circuit → Examples** and search for the part
 number. Choose **STC89**, then ACK EM BASIC, CrispBASIC, CrispLogo,
 Cowgol, or ACK Pascal. Start the simulation. The program prints

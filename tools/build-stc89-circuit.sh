@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|gpio-motor-workbench|gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|gpio-motor-workbench|gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|i2c-peripherals|sensor-snapshots|spi-sensors|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -86,6 +86,17 @@ case "$scenario" in
         define=-DCRISP_STC89_KEYPAD
         set -- "$port/gpio-circuit.c"
         ;;
+    i2c-peripherals)
+        programs=$scenario
+        names='pcf8574(read|write)|delayms|lcd16(begin|cursor|put)|rtc(setsecond|readclock|second)|dac(read|write)|eeprom(readbyte|writebyte)'
+        count=13
+        define=-DCRISP_STC89_I2C_WORKBENCH
+        i2c_define=-DCRISP_STC89_I2C
+        i2c_device="-DCRISP_STC89_FAST_I2C -DCRISP_STC89_HD44780"
+        transfer=i2c-transfer
+        transfer_flags=$define
+        set -- "$port/gpio-circuit.c" "$core/hd44780.c"
+        ;;
     pcf8574)
         programs=$scenario
         names='pcf8574(read|write)'
@@ -158,6 +169,17 @@ case "$scenario" in
         transfer=servo-transfer
         set -- "$port/gpio-circuit.c"
         ;;
+    sensor-snapshots)
+        programs=$scenario
+        names='tcs34725(begin|sample|clearbyte)|ina219(begin|sample|shuntbyte)|mpu6050(begin|sample|accelybyte)|veml7700(begin|sample|ambientbyte)|sgp30(sample|hydrogenbyte)'
+        count=14
+        define=-DCRISP_STC89_SENSOR_WORKBENCH
+        i2c_define=-DCRISP_STC89_I2C
+        i2c_device=-DCRISP_STC89_FAST_I2C
+        transfer=i2c-transfer
+        transfer_flags=$define
+        set -- "$port/gpio-circuit.c"
+        ;;
     tcs34725|ina219|mpu6050|veml7700|sgp30)
         programs=$scenario
         names="$scenario[a-z]+"
@@ -170,6 +192,17 @@ case "$scenario" in
         esac
         define="-DCRISP_STC89_SENSOR=$sensor"
         i2c_define=-DCRISP_STC89_I2C
+        set -- "$port/gpio-circuit.c"
+        ;;
+    spi-sensors)
+        programs=$scenario
+        names='matrix(select|begin|row)|adc(select|readsingle)|light(begin|sample|highbyte)|angleraw|oledpage(begin|write)'
+        count=11
+        define=-DCRISP_STC89_SPI_WORKBENCH
+        i2c_define=-DCRISP_STC89_I2C
+        i2c_device=-DCRISP_STC89_FAST_I2C
+        transfer="i2c-transfer spi-transfer"
+        transfer_flags=$define
         set -- "$port/gpio-circuit.c"
         ;;
     max7219|mcp3008)
@@ -258,7 +291,7 @@ for source do
     sdcc_objs="$sdcc_objs ${name%.c}.rel"
 done
 
-if [ -n "$transfer" ]; then
+for transfer in $transfer; do
     # Feed the same instructions to both assemblers with their own directives.
     host_cc=${CC:-cc}
     if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
@@ -271,7 +304,7 @@ if [ -n "$transfer" ]; then
         "${SDAS8051:-sdas8051}" -lo "$transfer.asm"
         sdcc_objs="$sdcc_objs $transfer.rel"
     fi
-fi
+done
 
 if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
     ack="${ACK:-$ACKDIR/bin/ack}"
@@ -286,7 +319,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ] && [ -n "${ACKDIR:-}" ]; then
     if [ "$scenario" = bmp280 ]; then ack_bindings=; fi
     "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device ${ack_font:+"$ack_font"} \
         -c "$@" $ack_bindings
-    if [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = gpio-motor-workbench ]; then
+    if [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = gpio-motor-workbench ] || [ "$scenario" = sensor-snapshots ] || [ "$scenario" = i2c-peripherals ] || [ "$scenario" = spi-sensors ]; then
         # These polled programs can use the interrupt stack reserve.
         # Keep at least 64 bytes above static XRAM for the heap guard and EM stack.
         python3 - "$ACKDIR/share/ack/stc89/boot.o" "$console_define" <<'BOOT'
@@ -317,6 +350,13 @@ BOOT
             basic_display_objs="$basic_display_objs $obj"
         done
     fi
+    ack_report=
+    case "$scenario" in
+        sensor-snapshots|i2c-peripherals|spi-sensors)
+            "$ack" -mstc89 -O -ansi "$define" -c "$example/ack-peripheral-report.c"
+            ack_report=ack-peripheral-report.o
+            ;;
+    esac
     mkdir -p "$out/ack-basic"
     basic_api=circuit_api.o
     if [ -n "$i2c_define" ] || [ "$define" = -DCRISP_STC89_SPI ] || [ "$define" = -DCRISP_STC89_GPIO_MOTOR ]; then
@@ -341,18 +381,26 @@ BOOT
             "$ack" -mstc89 -O -ansi -I"$lib/include" "$define" $i2c_define $i2c_device \
                 -DCRISP_STC89_ACK_BMP_BASIC -c -o gpio-circuit.o "$port/gpio-circuit.c"
             "$ack" -m./stc89-image -O -ansi -o "$out/ack-basic/$program.ihx" example-ack.bas \
-                $native_objs application-stack.o "$example/bmp280-ack-report.c"
+                $native_objs application-stack.o "$example/ack-peripheral-report.c"
         else
-            "$ack" -mstc89 -O -o "$out/$program.ihx" example.p \
-                $native_objs circuit_api.o
+            pascal_report=
+            pascal_target=stc89
+            pascal_stack=
+            if [ "$scenario" = i2c-peripherals ] || [ "$scenario" = spi-sensors ]; then pascal_report=$ack_report; fi
+            if [ "$scenario" = spi-sensors ]; then
+                pascal_target=./stc89-image
+                pascal_stack=application-stack.o
+            fi
+            "$ack" -m"$pascal_target" -O -o "$out/$program.ihx" example.p \
+                $native_objs circuit_api.o $pascal_stack $pascal_report
             basic_target=stc89
             basic_stack=
-            if [ "$scenario" = gpio-motor-workbench ]; then
+            if [ "$scenario" = gpio-motor-workbench ] || [ "$scenario" = sensor-snapshots ] || [ "$scenario" = i2c-peripherals ] || [ "$scenario" = spi-sensors ]; then
                 basic_target=./stc89-image
                 basic_stack=application-stack.o
             fi
             "$ack" -m"$basic_target" -O -o "$out/ack-basic/$program.ihx" example-ack.bas \
-                $native_objs $basic_api circuit_basic.o $basic_stack
+                $native_objs $basic_api circuit_basic.o $basic_stack $ack_report
         fi
     done
 fi
@@ -377,7 +425,7 @@ if [ -n "${CRISPBASIC:-}" ]; then
     mkdir -p "$basic_out"
     compile_sdcc_provider small "$@"
     basic_text=
-    if [ "$scenario" = hd44780 ] || [ "$scenario" = lcd20 ]; then
+    if [ "$scenario" = hd44780 ] || [ "$scenario" = lcd20 ] || [ "$scenario" = i2c-peripherals ]; then
         "$sdcc" -mmcs51 --model-small --stack-auto --std-c99 --opt-code-size \
             -DCRISP_CIRCUIT_LCD_TEXT_ONLY -I"$lib/include" -c "$core/circuit_text.c"
         basic_text=circuit_text.rel
@@ -399,6 +447,11 @@ if [ -n "${CRISPBASIC:-}" ]; then
 fi
 
 [ -z "${CRISPBASIC_PROGRAM:-}" ] || exit 0
+
+case "$scenario" in
+    i2c-peripherals|sensor-snapshots|spi-sensors) hold_workbench=1 ;;
+    *) hold_workbench= ;;
+esac
 
 # SDCC startup jumps to main. Hold the final port state after the lesson returns.
 hold_after_main() {
@@ -434,8 +487,10 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
         cowgol_bindings=$work
     fi
     mkdir -p "$out/cowgol"
-    compile_sdcc_provider large "$@"
-    "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
+    cowgol_model=large
+    if [ "$scenario" = i2c-peripherals ]; then cowgol_model=small; fi
+    compile_sdcc_provider "$cowgol_model" "$@"
+    "$sdcc" -mmcs51 "--model-$cowgol_model" --stack-auto --std-c99 --opt-code-size \
         -c "$example/sdcc-console.c"
     cc=${COWGOL_HOST_CC:-cc}
     for program in $programs; do
@@ -448,14 +503,23 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
             -e 's/)(intptr_t)(ws+/)(ws+/g' \
             -e 's@i8\* __himem = .*;@i8* __himem = \&ram[COWGOL_RAM_SIZE / 8];@' \
             cowgol.c > program.c
-        if [ "$scenario" = bmp280 ] || [ "$scenario" = gpio-peripherals ] || [ "$scenario" = gpio-motor-workbench ]; then
+        if [ "$scenario" = bmp280 ] || [ "$scenario" = gpio-peripherals ] || [ "$scenario" = gpio-motor-workbench ] ||
+           [ "$scenario" = sensor-snapshots ] || [ "$scenario" = i2c-peripherals ] || [ "$scenario" = spi-sensors ]; then
             python3 "$lib/tools/prepare-stc89-cowgol-c.py" program.c compact.c
             mv compact.c program.c
         fi
-        if [ "$define" = -DCRISP_STC89_LED_PWM ] || [ "$define" = -DCRISP_STC89_GPIO_PERIPHERALS ] || [ "$define" = -DCRISP_STC89_GPIO_MOTOR ]; then
+        if [ "$cowgol_model" = small ]; then
+            # Keep the Cgen arena in XRAM while using near storage for the
+            # provider and console, which reduces instruction count.
+            sed -e 's/^static i8 ram\[/static __xdata i8 ram[/' \
+                -e 's/^static i8 workspace\[/static __xdata i8 workspace[/' program.c > arena.c
+            mv arena.c program.c
+        fi
+        if [ -n "$hold_workbench" ] || [ "$define" = -DCRISP_STC89_LED_PWM ] ||
+           [ "$define" = -DCRISP_STC89_GPIO_PERIPHERALS ] || [ "$define" = -DCRISP_STC89_GPIO_MOTOR ]; then
             hold_after_main
         fi
-        "$sdcc" -mmcs51 --model-large --stack-auto --std-c99 --opt-code-size \
+        "$sdcc" -mmcs51 "--model-$cowgol_model" --stack-auto --std-c99 --opt-code-size \
             --iram-size 256 --xram-size 256 --code-size 8192 \
             -D__BYTE_ORDER__=1234 -D__ORDER_BIG_ENDIAN__=4321 -I"$lib/include" \
             program.c sdcc-console.rel $sdcc_objs \
@@ -500,7 +564,7 @@ if [ -n "${LOGOC:-}" ]; then
         fi
         cat "$example/$program.lgo" >> program.lgo
         "$LOGOC" --target mcs51 program.lgo -o program.c
-        if [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = servo ] ||
+        if [ -n "$hold_workbench" ] || [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = servo ] ||
            [ "$define" = -DCRISP_STC89_LED_PWM ] || [ "$define" = -DCRISP_STC89_GPIO_PERIPHERALS ] || [ "$define" = -DCRISP_STC89_GPIO_MOTOR ]; then
             hold_after_main
         fi

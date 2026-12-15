@@ -1,0 +1,18 @@
+; SPDX-License-Identifier: MIT
+to read.bus
+  if notequalp (clmatrixselect 2 3 5) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixbegin 7) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 0 129) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixrow 7 129) 0 [print "BUS-ERROR stop]
+  if notequalp (cladcselect 2 3 0 4) 0 [print "BUS-ERROR stop]
+  if notequalp (cladcreadsingle 0) 512 [print "BUS-ERROR stop]
+  if notequalp (cllightbegin 6 7 92) 0 [print "BUS-ERROR stop]
+  if notequalp (cllightsample 6 7 92) 0 [print "BUS-ERROR stop]
+  if notequalp (cllighthighbyte) 156 [print "BUS-ERROR stop]
+  if notequalp (clangleraw 6 7) 3072 [print "BUS-ERROR stop]
+  if notequalp (cloledpagebegin 6 7 60) 0 [print "BUS-ERROR stop]
+  if notequalp (cloledpagewrite 6 7 60 7 127 165) 0 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+read.bus

@@ -1,5 +1,7 @@
 # Native I²C peripherals on STC89C52RC
 
+[Combined workbenches on STC89](stc89-i2c-workbenches.md).
+
 In Brickwright, open **Circuit → Examples** and search for the part number.
 Choose **STC89C52RC** and a language, then switch to **Sim mode**.
 The firmware writes `BUS OK` to the serial console on a successful run.

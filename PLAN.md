@@ -416,6 +416,17 @@ five L293D guide programs also run in the same wired Circuit.
 - [x] Build edited CrispBASIC ZIPs, import their images, and verify the same wired fixtures. Link the named APIs, source, pin maps, and replay commands in the [STC89 SPI and I²C guide](docs/stc89-spi-peripherals.md).
 - [ ] Qualify the five circuits on physical hardware.
 
+### STC89 combined I²C and SPI workbenches
+
+- [x] Add STC89C52RC as a selectable chip on all three shared cards.
+  Link the language sources, per-device APIs, wiring, and offline build
+  commands in the [workbench guide](docs/stc89-i2c-workbenches.md).
+- [x] Fit all 15 language images in 8 KiB. Preserve Standard-mode I²C,
+  the 3.3 V and 1.8 V branches, independent SPI chip selects and the
+  ADC conversion deadline. Record the simulator and compiler versions,
+  image sizes, fault replays, and editable CrispBASIC round trips in
+  the [qualification report](reports/stc89-i2c-workbench-qualification.md).
+
 ### Application-facing peripheral APIs
 
 All device references live under [Circuit peripheral API](docs/circuit-api/README.md).
