@@ -17,7 +17,14 @@ struct signal_pin {
     int number;
 };
 
+struct signal_deadline {
+    unsigned int milliseconds, ticks;
+};
+
 static struct signal_pin buzzer, relay;
+static struct signal_deadline buzzer_deadline, relay_deadline;
+static unsigned int last_ticks, scheduled_half, next_edge;
+static int scheduled_level;
 /* Separate storage keeps both deadlines live across the output call on
  * the ACK AVR backend. Tone generation runs only in the foreground. */
 static volatile unsigned int tone_ms_start, tone_edge;
@@ -58,15 +65,22 @@ static int begin(struct signal_pin *signal, int pin, int active_high, int other)
     return 0;
 }
 
-static int set_signal(const struct signal_pin *signal, int enabled)
+static int set_signal(const struct signal_pin *signal, struct signal_deadline *deadline, int enabled)
 {
     if (!signal->number || (enabled != 0 && enabled != 1)) return CRISP_SIGNALS_CONFIG;
+    deadline->milliseconds = 0;
     drive(signal, enabled);
     return 0;
 }
 
-int clbuzzerbegin(int pin, int active_high) { return begin(&buzzer, pin, active_high, relay.number); }
-int clbuzzerset(int enabled) { return set_signal(&buzzer, enabled); }
+int clbuzzerbegin(int pin, int active_high)
+{
+    int result = begin(&buzzer, pin, active_high, relay.number);
+    if (!result) buzzer_deadline.milliseconds = 0;
+    return result;
+}
+
+int clbuzzerset(int enabled) { return set_signal(&buzzer, &buzzer_deadline, enabled); }
 int clbuzzersilence(void) { return clbuzzerset(0); }
 
 static unsigned int half_period(unsigned int frequency)
@@ -88,6 +102,139 @@ static unsigned int half_period(unsigned int frequency)
         }
     }
     return quotient;
+}
+
+static void cancel_timed(void)
+{
+    if (buzzer_deadline.milliseconds) clbuzzersilence();
+    if (relay_deadline.milliseconds) clrelaycancel();
+}
+
+static int elapsed(struct signal_deadline *deadline, unsigned int ticks)
+{
+    unsigned int passed;
+    if (ticks < deadline->ticks) {
+        deadline->ticks -= ticks;
+        return 0;
+    }
+    ticks -= deadline->ticks;
+    passed = 1u + ticks / TICKS_PER_MS;
+    if (passed >= deadline->milliseconds) return 1;
+    deadline->milliseconds -= passed;
+    deadline->ticks = TICKS_PER_MS - ticks % TICKS_PER_MS;
+    return 0;
+}
+
+static void waveform(unsigned int ticks)
+{
+    if (ticks < next_edge) {
+        next_edge -= ticks;
+    } else {
+        /* Recover the current phase without emitting a burst of old edges. */
+        ticks -= next_edge;
+        next_edge = scheduled_half;
+        if (ticks >= scheduled_half) {
+            next_edge -= ticks % scheduled_half;
+            if ((ticks / scheduled_half) & 1u) return;
+        } else {
+            next_edge -= ticks;
+        }
+        scheduled_level = !scheduled_level;
+        drive(&buzzer, scheduled_level);
+    }
+}
+
+int clsignalspoll(void)
+{
+    unsigned int now, ticks;
+    int activity = 0;
+    if (!buzzer_deadline.milliseconds && !relay_deadline.milliseconds) return 0;
+    if (!timer_ready()) {
+        cancel_timed();
+        return CRISP_SIGNALS_CONFIG;
+    }
+    now = TCNT1;
+    ticks = now - last_ticks;
+    last_ticks = now;
+    if (buzzer_deadline.milliseconds) {
+        if (elapsed(&buzzer_deadline, ticks)) {
+            clbuzzersilence();
+        } else {
+            if (scheduled_half) waveform(ticks);
+            activity = CRISP_SIGNALS_BUZZER;
+        }
+    }
+    if (relay_deadline.milliseconds) {
+        if (elapsed(&relay_deadline, ticks)) clrelaycancel();
+        else activity |= CRISP_SIGNALS_RELAY;
+    }
+    return activity;
+}
+
+static int start_timed(const struct signal_pin *signal, struct signal_deadline *deadline, int milliseconds)
+{
+    if (!timer_ready()) {
+        cancel_timed();
+        drive(signal, 0);
+        return CRISP_SIGNALS_CONFIG;
+    }
+    deadline->milliseconds = 0;
+    if (clsignalspoll() <= 0) last_ticks = TCNT1;
+    deadline->milliseconds = (unsigned int)milliseconds;
+    deadline->ticks = TICKS_PER_MS;
+    drive(signal, 1);
+    return 0;
+}
+
+int clbuzzerstart(int milliseconds)
+{
+    int result;
+    if (!buzzer.number || milliseconds < 1 || milliseconds > 5000) return CRISP_SIGNALS_CONFIG;
+    result = start_timed(&buzzer, &buzzer_deadline, milliseconds);
+    if (!result) scheduled_half = 0;
+    return result;
+}
+
+int clbuzzertonestart(int frequency, int milliseconds)
+{
+    unsigned int half;
+    int result;
+    if (!buzzer.number || frequency < 20 || frequency > 5000 ||
+        milliseconds < 1 || milliseconds > 2000) return CRISP_SIGNALS_CONFIG;
+    half = half_period((unsigned int)frequency);
+    result = start_timed(&buzzer, &buzzer_deadline, milliseconds);
+    if (!result) {
+        scheduled_half = next_edge = half;
+        scheduled_level = 1;
+    }
+    return result;
+}
+
+int clrelaypulsestart(int milliseconds)
+{
+    if (!relay.number || milliseconds < 1 || milliseconds > 5000) return CRISP_SIGNALS_CONFIG;
+    return start_timed(&relay, &relay_deadline, milliseconds);
+}
+
+static int block_timed(int channel)
+{
+    unsigned int previous = TCNT1;
+    unsigned int polls = 4096u;
+    int active;
+    do {
+        unsigned int now;
+        active = clsignalspoll();
+        if (active < 0) return active;
+        now = TCNT1;
+        if (now != previous) {
+            previous = now;
+            polls = 4096u;
+        } else if (--polls == 0) {
+            cancel_timed();
+            return CRISP_SIGNALS_TIMEOUT;
+        }
+    } while (active & channel);
+    return 0;
 }
 
 static int run_tone(unsigned int half, int milliseconds)
@@ -119,6 +266,11 @@ int clbuzzertone(int frequency, int milliseconds)
     int result;
     if (!buzzer.number || frequency < 20 || frequency > 5000 ||
         milliseconds < 1 || milliseconds > 2000) return CRISP_SIGNALS_CONFIG;
+    if (relay_deadline.milliseconds) {
+        result = clbuzzertonestart(frequency, milliseconds);
+        return result ? result : block_timed(CRISP_SIGNALS_BUZZER);
+    }
+    buzzer_deadline.milliseconds = 0;
     if (!timer_ready()) {
         drive(&buzzer, 0);
         return CRISP_SIGNALS_CONFIG;
@@ -128,13 +280,25 @@ int clbuzzertone(int frequency, int milliseconds)
     return result;
 }
 
-int clrelaybegin(int pin, int active_high) { return begin(&relay, pin, active_high, buzzer.number); }
-int clrelayset(int enabled) { return set_signal(&relay, enabled); }
+int clrelaybegin(int pin, int active_high)
+{
+    int result = begin(&relay, pin, active_high, buzzer.number);
+    if (!result) relay_deadline.milliseconds = 0;
+    return result;
+}
+
+int clrelayset(int enabled) { return set_signal(&relay, &relay_deadline, enabled); }
+int clrelaycancel(void) { return clrelayset(0); }
 
 int clrelaypulse(int milliseconds)
 {
     int result;
     if (!relay.number || milliseconds < 1 || milliseconds > 5000) return CRISP_SIGNALS_CONFIG;
+    if (buzzer_deadline.milliseconds) {
+        result = clrelaypulsestart(milliseconds);
+        return result ? result : block_timed(CRISP_SIGNALS_RELAY);
+    }
+    relay_deadline.milliseconds = 0;
     if (!timer_ready()) {
         drive(&relay, 0);
         return CRISP_SIGNALS_CONFIG;

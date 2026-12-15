@@ -15,10 +15,40 @@ including the `signals` and `eeprom` build profiles.
 
 Native `Begin` sets the inactive level before enabling the output. The
 external pull resistor holds that level during reset. The Arduino sketch uses
-`digitalWrite`, `tone` and `noTone`. Native timed calls block while running and
-leave the output inactive afterward. They return `0` on success, `-1` for
+`digitalWrite`, `tone` and `noTone`. Native `BuzzerTone` and `RelayPulse` block while running and
+leave their outputs inactive afterward. They return `0` on success, `-1` for
 configuration errors or `-2` if the timer stalls. Run the example on its own
 pin map. [Arduino `tone()` reference](https://docs.arduino.cc/language-reference/en/functions/advanced-io/tone/)
+
+### Time both outputs in the native loop
+
+Use the [Pascal](../../examples/circuit/atmega328p/uno-kit-cooperative-signals.p)
+or [CrispBASIC](../../examples/circuit/atmega328p/uno-kit-cooperative-signals.bas)
+example with the `signals` profile. The example uses an active-low relay
+driver on D8 with an external pull-up. It starts the active buzzer on D6,
+then uses a passive buzzer on D5. Add `Cl` to each name for Pascal and
+`FNCircuit` for CrispBASIC.
+
+| Call | Effect |
+| --- | --- |
+| `BuzzerStart(milliseconds)` | Turn on an active buzzer for 1–5000 ms, then silence it |
+| `BuzzerToneStart(hertz, milliseconds)` | Produce a passive tone at 20–5000 Hz for 1–2000 ms |
+| `RelayPulseStart(milliseconds)` | Activate a relay for 1–5000 ms |
+| `SignalsPoll` | Service pending outputs. Returns `1` for buzzer, `2` for relay, `3` for both, or `0` for idle |
+| `BuzzerSilence`, `RelayCancel` | Cancel a timed output and immediately drive it inactive |
+
+Each start returns immediately. Starting again or setting the output directly
+replaces that channel's pending operation. Both channels can run together.
+
+Call `SignalsPoll` every loop iteration. The native runtime uses the existing
+2 MHz Timer 1 counter. Keep intervals between polls shorter than 32.768 ms
+so the counter difference remains measurable. For a steady passive tone,
+poll well within a half-cycle, for example every 100 µs or faster at 1 kHz.
+A late poll within the measurable interval skips missed tone edges and drives
+an expired output inactive on that poll. If Timer 1 has a different mode or
+prescaler when polled, the poll cancels pending outputs and returns `-1`. A stalled program
+can leave a relay active. Use an independent cutoff for circuits that require
+the relay to turn off if software stops.
 
 ## Internal EEPROM
 
