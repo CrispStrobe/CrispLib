@@ -1,7 +1,7 @@
 # First programs for the ELEGOO UNO R3 starter kit
 
 On an Uno, [install the CrispLib ZIP](../../../bindings/arduino/README.md)
-and open `KitClock`, `KitInputs`, `KitLCD` or `KitMotion` from the examples menu. These use discrete
+and open a sketch from **File → Examples → CrispLib**. These use discrete
 modules. Each row lists one device's wires so you can also try it alone.
 
 | Device | Uno signal wiring | Power and setup |
@@ -14,6 +14,8 @@ modules. Each row lists one device's wires so you can also try it alone.
 | MAX7219 | DIN D11, CLK D13, CS/LOAD D12 | 5 V and GND. Use a regulated supply suitable for the lit LEDs. |
 | 4×4 keypad | Rows D2–D5, columns D6–D9 | The keypad is a passive switch matrix. Check its ribbon pin order against the kit tutorial. |
 | Rotary encoder | CLK D10, DT D11 | GND and module supply as marked. The example uses internal pull-ups and leaves the push switch separate. |
+| QMI8658C IMU | SDA A4, SCL A5 | Use the supply and logic levels specified for your breakout. On a 5 V Uno bus, level-shift a 3.3 V-only breakout. |
+| 5461AS with 74HC595 | SER D8, SHCP D10, STCP D9. D2–D5 drive the digit switches left to right. | Use one resistor per segment and four low-side transistors for the common cathodes. See the [multiplex wiring](#four-digit-display). |
 | ULN2003 / 28BYJ-48 | IN1 D4 through IN4 D7, in order | Plug the stepper into the ULN2003. Use a regulated supply matched to the motor marking and join its ground to the Uno ground. |
 
 ## Read and control
@@ -70,6 +72,36 @@ modules. Each row lists one device's wires so you can also try it alone.
   them. The gearbox's exact steps per revolution varies. Measure it if angle
   accuracy matters.
 
+## QMI8658C motion sensor
+
+**KitImu** automatically probes `0x6A` and `0x6B`. The default setup is ±2 g,
+±256 degrees/second and a nominal 112 Hz sample rate. `imu.read(sample)`
+returns `1` for new data, `0` while waiting, or a negative status on error.
+Use `sample.accel_g`, `sample.gyro_dps` and `sample.temperature_c` for scaled
+values, or `readRaw` for signed sensor counts. `begin(address, &config)`
+selects ranges, rate and low-pass filters. The I²C read locks the sample until
+the last gyro byte. `end()` stops both sensors. The chip temperature is its
+die temperature. [QST QMI8658C datasheet](https://www.qstcorp.com/upload/pdf/202210/13-52-27%20QMI8658C%20Datasheet%20Rev%20A%20(1).pdf)
+
+## Four-digit display
+
+**KitSevenSegment** uses the common-cathode 5461AS. Connect 74HC595 Q0–Q7 to
+A–G and DP through individual segment resistors. Keep OE low and SRCLR high.
+Use the board's display pin diagram to identify the segment and digit leads.
+Connect each digit common to the collector of an NPN low-side switch, the
+emitter to ground and the base to one of D2–D5 through a base resistor. The
+example assumes a high signal turns its transistor on. Choose the resistors
+for the display and the shift register's current limits.
+
+`setNumber(123, 2)` shows `1.23`. The signed value is the integer with the
+decimal point removed. `setText("Ab.C-")` uses the supported letters and can
+attach a decimal point to a glyph. `setSegments` sets the raw patterns;
+bit 0 is A, bit 6 is G and bit 7 is DP. `brightness(0..100)` sets the duty
+cycle. Call `refresh()` frequently without blocking. The driver blanks the
+previous digit before changing segments. For a single 5161AS, use the same
+segment mapping and `crisp_seven_segment_glyph` with a 74HC595 and one common
+cathode. [SevSeg display and polarity reference](https://github.com/DeanIsMe/SevSeg)
+
 ## Python boards
 
 On MicroPython, copy [`uno_kit.py`](../../../bindings/micropython/uno_kit.py)
@@ -80,6 +112,12 @@ On CircuitPython, copy `uno_kit.py` to `CIRCUITPY/lib` and
 [`circuitpython_clock.py`](circuitpython_clock.py) to `code.py` for just the
 clock example. The other included Python drivers use MicroPython's `machine`.
 
+Run [`python_imu.py`](python_imu.py) on a Pico with MicroPython or CircuitPython
+for the QMI8658C on GP0/GP1. Run
+[`micropython_seven_segment.py`](micropython_seven_segment.py) on MicroPython
+for the 5461AS with the same numbered GPIOs as the Uno sketch. With a 3.3 V
+board, power a 74HC595 on 3.3 V if the LED wiring permits, or use level shifting.
+
 With a 3.3 V board, level-shift the 5 V HC-SR04 echo and use bidirectional I²C
 level shifting for DS1307 modules with 5 V pull-ups. A 74HC595 powered at 5 V
 needs input level shifting from a 3.3 V board. A circuit with separate supplies
@@ -89,3 +127,9 @@ The Python clock returns `(year, month, day, hour, minute, second, weekday)` and
 raises `OSError` on bus errors or `ValueError` on invalid fields. The MicroPython
 sonar returns `None` when no distance is available. The included DHT11 sketch
 uses MicroPython's standard `dht` module.
+
+## Pascal and CrispBASIC
+
+The [native Uno kit guide](../../../docs/uno-kit-native.md) has build commands,
+function names, and complete clock, IMU and display programs. It also labels
+which routes need a connected kit device.

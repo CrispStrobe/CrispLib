@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "functions": {
+    "FNCircuitKitWait": "i",
+    "FNCircuitQmi8658cBegin": "i",
+    "FNCircuitQmi8658cConfigure": "iiiiii",
+    "FNCircuitQmi8658cSample": "",
+    "FNCircuitQmi8658cByte": "ii",
+    "FNCircuitQmi8658cEnd": "",
+    "FNCircuitDs1307Read": "",
+    "FNCircuitDs1307Field": "i",
+    "FNCircuitDs1307Set": "iiiiii",
+    "FNCircuitDs1307Running": "",
+    "FNCircuitDs1307RamRead": "i",
+    "FNCircuitDs1307RamWrite": "ii",
+    "FNCircuitDs1307SquareWave": "i",
+    "FNCircuitShift595Begin": "",
+    "FNCircuitShift595Write": "i",
+    "FNCircuitSevenSegmentBegin": "ii",
+    "FNCircuitSevenSegmentNumber": "iii",
+    "FNCircuitSevenSegmentPattern": "ii",
+    "FNCircuitSevenSegmentBrightness": "i",
+    "FNCircuitSevenSegmentRefresh": "",
+    "FNCircuitSevenSegmentClear": ""
+  }
+}

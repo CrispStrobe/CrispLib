@@ -1,244 +1,81 @@
 # CrispLib
 
-**A portable, permissively licensed library SDK for multiple programming languages — from retrocomputers and microcontrollers to desktop and WebAssembly.**
+CrispLib provides reusable code for **circuits and peripherals**, **math and data**, and **checksums and encoding**. Run it in an Arduino sketch, in Brickwright’s wired simulator, or in native firmware and retrocomputer programs.
 
-CrispLib combines two complementary stacks in one project:
+## Start here
 
-- **C libraries:** a strict C89-compatible core, richer C99/C11 providers, and a stable, C89-compatible public API with target-specific ABI adapters.
-- **Pascal libraries:** genuine native procedural Pascal algorithms and modules, initially targeting classical Pascal and ACK, with optional C bindings and a path toward richer Pascal dialects.
-
-The goal is to share mathematics, data structures, checksums, text and data formats, graphics, I/O and hardware drivers across C, Pascal, Cowgol, BBC BASIC, Logo, Modula-2 and other compatible languages. Small modules, explicit resource budgets and optional providers keep the SDK useful on memory-constrained machines without limiting larger applications.
-
-CrispLib is designed to work with [ACK](https://github.com/CrispStrobe/ack), [Cowgol](https://github.com/CrispStrobe/cowgol), [CrispBASIC](https://github.com/CrispStrobe/crispbasic), [CrispLogo](https://github.com/CrispStrobe/CrispLogo) and [Brickwright](https://github.com/CrispStrobe/brickwright). Intended routes include native applications, ACK EM, application Wasm, embedded firmware and simulated devices. Compatibility will be qualified separately for each language, target, ABI and runtime.
-
-## Status
-
-The modules in the [SDK catalog](abi/modules) cover C, Pascal, Modula-2, ACK BASIC, Cowgol, CrispBASIC, CrispLogo and Brickwright’s JavaScript and Python consoles.
-
-| Module | Example | Where to start |
-| --- | --- | --- |
-| CRC-16/CCITT-FALSE | The ASCII bytes of `123456789` produce `0x29b1`. The C API supports both streaming and bounded buffers. | [CRC-16 API](docs/crc16.md) |
-| Signed 16-bit lower-bound search | In `[-9, -2, -2, 7]`, searching for `-2` returns position 1 and a hit. Searching for `3` returns position 3 and a miss. Positions start at zero. | [Search API and frontend examples](docs/search.md) |
-| Signed 16-bit range sort | Sorting indices `[1, 5)` in `[90, 4, -2, 4, 1, -90]` gives `[90, -2, 1, 4, 4, -90]`. | [Sort API and resource costs](docs/sort.md) |
-| Explicit-state pseudorandom generator | Starting at 1 yields 171, 29241, 5826 and 27638. The caller can save and restore any position in the 30,268-state cycle. | [PRNG API and all nine language calls](docs/prng.md) |
-| Gregorian month length and date validation | For civil years 1–9999, get a month’s length or check a date. The predicate returns 0 for 1900-02-29 and 1 for 2000-02-29. | [Calendar API in all nine consumers](docs/calendar.md) |
-| Hexadecimal byte decoding | Decode `00aFff` into three bytes (0, 175 and 255) in caller-owned storage. Malformed text or insufficient capacity preserves the destination. | [Hex API and calls in all nine consumers](docs/hex.md) |
-| Integer ceiling division | A 32,767-byte payload needs 256 blocks of 128 bytes, which fill 16 batches of 16. | [Calls in all nine consumers](docs/ceildiv.md) · [Execution and size measurements](reports/2026-12-05/ceildiv.md) |
-| Integer square root | 32,760 gives 180. The next integer, 32,761, gives 181. | [All nine calls](docs/isqrt.md) · [Executed routes and size measurements](reports/2026-12-05/isqrt.md) |
-| Greatest common divisor | `gcd(84,30)` gives 6. `gcd(0,32767)` gives 32767. | [GCD calls in all nine consumers](docs/gcd.md) |
-| Lowercase hexadecimal encoding | Encode the bytes 0, 128 and 255 as `0080ff`, including in place. | [Encoder and language calls](docs/hex_encode.md) · [Target measurements](reports/2026-12-05/hex_encode.md) |
-| Bounded JSON tokenization (jsmn) | In `{"names":["Ada"]}`, token 3 covers bytes 11 through 13. Slicing the source at offsets 11 and 14 yields `Ada`. | [Contract, all nine APIs and memory limits](docs/json.md) |
-| Bounded INI lookup (inih) | Read `color` from section `ui` in `[ui]\ncolor=blue`. An exact four-byte destination receives `blue`. | [API, limits and all nine language calls](docs/ini.md) |
-| Signed Q8.8 multiplication | Multiply raw 384 (1.5) by −512 (−2) to get −768 (−3). Half steps round away from zero and overflow saturates. | [Q8.8 API, examples and language calls](docs/q8.md) |
-| Streaming CRC-8/SMBUS | Start at 0 and feed the bytes of `123456789` to get 244 (`0xf4`). | [Byte-step API in all nine languages](docs/crc8.md) |
-| 16-bit population count | The octets 41 and 177 of CRC-16 `0x29b1` contain seven set bits. The two-octet API works with signed 16-bit integers. | [API and all nine calls](docs/popcount16.md) · [Execution and size measurements](reports/2026-12-05/popcount16.md) |
-| Strict Base64 decoding | Decode `AP+A` into the bytes 0, 255 and 128. A noncanonical tail such as `Zh==` leaves the destination untouched. | [Base64 API and consumer limits](docs/base64.md) |
-| Canonical Base64 encoding | Encode the bytes 0 and 255 into `AP8=`. Applications can expand a buffer in place and link the encoder independently. | [Encoder, language calls and limits](docs/base64_encode.md) |
-| Packed BCD byte decoding | The clock bytes `0x23` and `0x59` decode to 23 and 59. Either invalid digit or an out-of-range input returns −1. | [All nine calls](docs/bcd_decode.md) · [Executed targets and costs](reports/2026-12-05/bcd_decode.md) |
-
-The C providers compile as C89. Every module except JSON and INI has an independent Pascal implementation, including Q8.8 multiplication on 16-bit targets. For JSON and INI, Pascal calls the same C provider as the other frontends. The opt-in BASIC browser packages link the selected Base64, Q8.8, JSON and INI providers into the interpreter. Brickwright’s JavaScript and Skulpt workers load the C providers as freestanding Wasm and run offline.
-
-| Consumer | CRC-16 | Signed search | Signed sort |
-| --- | --- | --- | --- |
-| ACK Pascal, Modula-2 and BASIC | [Programs and target matrix](docs/ack-crc16.md) | [Calling conventions and measured images](docs/ack-search.md) | [Writable arrays and standalone Pascal](docs/sort-ack-cowgol.md) |
-| Cowgol | [Cgen and EM bindings](docs/cowgol.md) | [Array and slice examples](docs/search-cowgol.md) | [Mutable buffers and slices](docs/sort-ack-cowgol.md#cowgol) |
-| CrispBASIC and CrispLogo | [Compiler and interpreter adapters](docs/basic-logo.md) | [Array and reader interfaces, CP/M limits](docs/search-basic-logo.md) | [Array and list routines](docs/sort-basic-logo.md) |
-| Brickwright JavaScript and Python | [Offline worker SDK](docs/brickwright.md) | [Arguments, results and memory budget](docs/search.md#browser-memory-and-cost) | [Sorting in place](docs/brickwright.md#sorting-in-place) |
-
-The [catalog](abi/modules) identifies one executable fixture and replay per module and consumer. CI compares their source hashes with records written by the replays. The JSON and INI records fingerprint the upstream source, notice, portability edit, vectors and frontend adapters. The [INI qualification report](reports/2026-12-05/ini.md) records execution routes, downstream revisions, linked image costs and measured application stack. The [Q8.8 qualification report](reports/2026-12-05/q8.md) includes the exhaustive C oracle, the independent Pascal checks and the eight-module consumer replays. The [Base64 qualification report](reports/2026-12-05/base64.md) covers all nine consumers, canonical padding and the measured cost on retro targets. The [encoder report](reports/2026-12-05/base64_encode.md) gives the ten-module results, host oracle, 16-bit overflow check and archive measurements. The [CRC-8 report](reports/2026-12-05/crc8.md) records exhaustive C and Pascal results, all nine consumer replays and retro target costs. The [calendar report](reports/2026-12-05/calendar.md) records the civil-year contract, nine consumer replays and measured link costs. The [GCD report](reports/2026-12-05/gcd.md) records the consumer revisions and linked size measurements. The [development plan](PLAN.md) tracks the next increment.
-
-## Technic controllers
-
-[Technic controller examples](examples/circuit/technic/README.md) cover
-the ESP32 UART bridge and direct isolated handset contacts. The portable
-C provider and the nine-language frame examples share the bridge's wire
-format. The MicroPython driver can advertise directly to an MK 4.0 box.
+| I want to… | Start here |
+| --- | --- |
+| Use an **Arduino Uno R3** and a starter-kit part | [Install CrispLib in Arduino IDE](bindings/arduino/README.md), then open **File → Examples → CrispLib**. [Wiring and first programs](examples/circuit/elegoo-uno-kit/README.md) |
+| Use **the Uno kit from Pascal or CrispBASIC** | [Native bindings and complete clock, IMU and display programs](docs/uno-kit-native.md) |
+| Try a **wired circuit in Brickwright** | Open **Circuit → Examples**, search for a device, choose the board and language, and run it. [Circuit setup and language calls](docs/circuit-api/README.md) |
+| Build **native firmware or a retrocomputer program** | Pick a board in the table below. Its guide gives the pin map, sources and build commands. |
+| Use **MicroPython or CircuitPython** | [Pico and CircuitPython starter-kit examples](examples/circuit/elegoo-uno-kit/README.md#python-boards) and [MicroPython Technic examples](examples/circuit/technic/README.md) |
+| Call **math, checksum or text routines** | Pick a module in the [software library table](#software-libraries) or start with [CRC-16](docs/crc16.md). |
 
 ## Circuit peripheral libraries
 
-Choose **Circuit → Examples** in Brickwright, search for your part, and
-choose a board and language. The device pages below describe the named
-functions, arguments, values, and examples for ACK EM BASIC, CrispBASIC,
-CrispLogo, Cowgol, and ACK Pascal. They also link to the available native
-firmware. Start with the [Circuit API setup guide](docs/circuit-api/README.md).
-It covers exporting editable CrispBASIC firmware projects from Brickwright
-and using the same named functions in board firmware.
+### Arduino sketches
 
-| Library | Qualified behavior |
+Generate the Arduino IDE ZIP from a CrispLib checkout, then choose **Sketch → Include Library → Add .ZIP Library**.
+
+```sh
+python3 tools/package-arduino.py CrispLib-uno.zip
+```
+
+| Sketch | What it shows |
 | --- | --- |
-| [Button and GPIO](docs/circuit-api/gpio.md) | Digital input and output, active-low button debounce, measured LED current |
-| [LED PWM](docs/circuit-api/led-pwm.md) | Finite pulse trains with whole-millisecond timing, including 0% and 100% duty |
-| [L293D motor channel](docs/circuit-api/l293d.md) | Forward, reverse, coast, and brake, with enable low during direction changes |
-| [PCF8574 GPIO expander](docs/circuit-api/pcf8574.md) | Port latch writes, pin reads, and address straps |
-| [HD44780 character LCD](docs/circuit-api/hd44780.md) | Initialize, clear, position the cursor, and write whole strings to 16×2 and native 20×4 displays |
-| [DS3231 real-time clock](docs/circuit-api/ds3231.md) | Read a time snapshot, adjust fields, inspect oscillator status, and read signed temperature |
-| [MCP4725 DAC](docs/circuit-api/mcp4725.md) | Write and read back a volatile 12-bit code and measure the analog output |
-| [AT24C02 EEPROM](docs/circuit-api/at24c02.md) | Random byte reads, byte writes across the address range, and hardware write protect |
-| [MAX7219 LED matrix](docs/circuit-api/max7219.md) | Set intensity and scan range, write all eight rows, and select shutdown or display test |
-| [MCP3008 ADC](docs/circuit-api/mcp3008.md) | Read single-ended and pseudo-differential inputs as 10-bit codes |
-| [BH1750 ambient light sensor](docs/circuit-api/bh1750.md) | Continuous high-resolution sampling, address strap, whole-lux conversion |
-| [AS5600 angle sensor](docs/circuit-api/as5600.md) | Raw and filtered angle registers, magnet status, AGC, and magnitude |
-| [SSD1306 OLED](docs/circuit-api/ssd1306.md) | Initialize a 128×64 I²C display and write bounded page spans or draw and show a buffered frame |
-| [SH1106 OLED](docs/circuit-api/sh1106.md) | Native STM32 buffered text and a configurable visible column offset |
-| [BMP280 environmental sensor](docs/circuit-api/bmp280.md) | Trim-based temperature and pressure compensation, including subzero temperature |
-| [RC servo](docs/circuit-api/servo.md) | Bounded 20 ms frames, measured 1 ms and 2 ms high times, and simulated shaft travel |
-| [TCS34725 color sensor](docs/circuit-api/tcs34725.md) | Clear, red, green, and blue counts from one burst |
-| [INA219 shunt and bus monitor](docs/circuit-api/ina219.md) | Signed shunt voltage code and bus-voltage register |
-| [MPU6050 motion sensor](docs/circuit-api/mpu6050.md) | A single burst for acceleration, temperature, and gyro |
-| [VEML7700 ambient light sensor](docs/circuit-api/veml7700.md) | ALS and white counts at fixed gain and integration |
-| [SGP30 raw gas signals](docs/circuit-api/sgp30.md) | Timed raw acquisition and both CRC checks |
+| **KitClock** · **KitImu** | DS1307 clock over I²C. Read QMI8658C accelerometer, gyro and die temperature. |
+| **KitInputs** | Read a membrane keypad and count rotary-encoder detents. |
+| **KitLCD** · **KitSevenSegment** | Print on a parallel LCD1602 or refresh a four-digit display through a 74HC595. |
+| **KitMotion** | Read DHT11 and HC-SR04, step a 28BYJ-48 through ULN2003, and drive 74HC595 and MAX7219 outputs. |
+| **RadioLink** | Send a byte from one Uno with nRF24L01+ and read it on another. [Portable C motor-control example](examples/circuit/nrf24/README.md) |
 
-The wired simulator checks GPIO levels, I²C transactions, SPI frames,
-and connected component behavior. The [platform coverage guide](docs/circuit-platforms.md)
-lists the supported compiler and board combinations.
+[Arduino API and examples](bindings/arduino/README.md) · [ELEGOO kit coverage and remaining gaps](docs/elegoo-uno-starter-kit.md)
 
-The [Arduino Uno library ZIP and sketches](bindings/arduino/README.md) expose
-pin-based APIs for starter-kit peripherals. See the [ELEGOO UNO R3 device
-and library comparison](docs/elegoo-uno-starter-kit.md) for kit coverage and
-[UNO and Python wiring examples](examples/circuit/elegoo-uno-kit/README.md).
+### Brickwright and native targets
 
-The [nRF24L01+ C driver and two-Uno motor example](examples/circuit/nrf24/README.md)
-use the same SPI bus interface for addressed 2.4 GHz packets.
+The native circuit examples use **ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol and ACK Pascal**. The board table refers to firmware exercised in wired simulation. The Arduino sketches use the separate Arduino C++ API above.
 
-The named L293D operations run on the wired Z80/CP/M latch and 65C02
-W65C22 boards in all five languages. Search for **Z80 L293D motor
-control** or **65C02 L293D motor control** in Brickwright
-**Circuit → Examples**. The device reference links to complete
-programs, native build instructions, and supported board pin maps.
-All five languages also run natively on Uno R3 and classic Nano through
-Brickwright's **AVR L293D motor control** cards. All five pass the native
-micro:bit V2 GPIO and motor replays as well.
-[L293D functions and examples](docs/circuit-api/l293d.md) · [micro:bit V2 wiring and builds](docs/microbit-v2-circuit.md)
+| Board | Peripherals and wiring |
+| --- | --- |
+| **Uno R3 / classic Nano (ATmega328P)** | [GPIO, debounce, LED PWM and L293D](docs/circuit-platforms.md#named-l293d-on-uno-r3-and-classic-nano), [I²C controls](docs/atmega328p-i2c-peripherals.md), [SPI and I²C sensors](docs/atmega328p-spi-sensors.md), [sensor snapshots](docs/atmega328p-sensor-snapshots.md) |
+| **Raspberry Pi Pico (RP2040)** | [GPIO, PWM and L293D](docs/pico-gpio-motor.md), [I²C controls](docs/pico-i2c.md), [SPI and I²C sensors](docs/pico-spi-sensors.md), [sensor snapshots](docs/i2c-sensor-snapshots.md), [20×4 LCD](docs/pico-lcd20.md), [BMP280 and servo](docs/pico-bmp-servo.md) |
+| **micro:bit V2** | [GPIO, debounce, LED and L293D](docs/microbit-v2-circuit.md), [I²C controls](docs/microbit-v2-i2c-peripherals.md), [SPI and I²C sensors](docs/microbit-v2-spi-sensors.md), [sensor snapshots](docs/microbit-v2-sensor-snapshots.md) |
+| **STM32F030F4 / STM32G030C6** | [GPIO, PWM, L293D and servo](docs/stm32f030-gpio-motor.md), [I²C controls](docs/stm32-i2c-peripherals.md), [SPI and I²C sensors](docs/stm32f030-spi-sensors.md), [sensor snapshots](docs/i2c-sensor-snapshots.md#native-stm32-sensor-firmware), [20×4 LCD](docs/stm32-lcd20.md), [SSD1306 OLED](docs/stm32-ssd1306.md) and [SH1106 OLED](docs/stm32-sh1106.md). [G030 board guide](docs/stm32g030-circuit.md) |
+| **STC89C52RC (8051)** | [GPIO, debounce, LED and L293D](docs/stc89-circuit.md) |
+| **Z80 / CP/M with wired latch** | [L293D](docs/circuit-platforms.md#all-five-languages-on-z80cpm), [I²C controls](docs/z80-i2c-peripherals.md), [SPI and I²C sensors](docs/z80-spi-sensors.md), [sensor snapshots](docs/z80-sensor-snapshots.md) |
+| **Eater / G-Pascal 65C02 with W65C22** | [GPIO, PWM and L293D](docs/w65c22-gpio-motor.md), [I²C controls](docs/w65c22-i2c.md), [SPI and I²C sensors](docs/w65c22-spi-sensors.md), [sensor snapshots](docs/i2c-sensor-snapshots.md#native-w65c22-sensor-roms) |
 
-ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal pass native STC89C52RC
-GPIO, button, LED, and L293D replays. [STC89 wiring, builds, and memory use](docs/stc89-circuit.md)
+### Find your part
 
-The native Pico I²C examples drive the PCF8574, HD44780, DS3231,
-MCP4725, and AT24C02 in a wired simulation. ACK EM BASIC, CrispBASIC,
-CrispLogo, Cowgol, and ACK Pascal all compile to Pico UF2 and pass the
-same replay. [Pico wiring, API, and firmware builds](docs/pico-i2c.md)
-The same five devices run as native ATmega328P firmware on Uno R3 and
-classic Nano in all five languages. [AVR I²C wiring, sources, and replay](docs/atmega328p-i2c-peripherals.md)
+| Device group | Named Circuit APIs |
+| --- | --- |
+| **Pins, LEDs and motors** | [GPIO and button debounce](docs/circuit-api/gpio.md), [LED PWM](docs/circuit-api/led-pwm.md), [L293D](docs/circuit-api/l293d.md), [servo](docs/circuit-api/servo.md) |
+| **I²C controls** | [PCF8574 expander](docs/circuit-api/pcf8574.md), [HD44780 LCD via backpack](docs/circuit-api/hd44780.md), [DS3231 clock](docs/circuit-api/ds3231.md), [MCP4725 DAC](docs/circuit-api/mcp4725.md), [AT24C02 EEPROM](docs/circuit-api/at24c02.md) |
+| **SPI and I²C sensors** | [MAX7219 matrix](docs/circuit-api/max7219.md), [MCP3008 ADC](docs/circuit-api/mcp3008.md), [BH1750 light](docs/circuit-api/bh1750.md), [AS5600 angle](docs/circuit-api/as5600.md), [SSD1306 OLED](docs/circuit-api/ssd1306.md) |
+| **Sensor snapshots** | [TCS34725 color](docs/circuit-api/tcs34725.md), [INA219 shunt and voltage](docs/circuit-api/ina219.md), [MPU6050 motion](docs/circuit-api/mpu6050.md), [VEML7700 light](docs/circuit-api/veml7700.md), [SGP30 raw gas signals](docs/circuit-api/sgp30.md) |
+| **Other displays and sensors** | [SH1106 OLED](docs/circuit-api/sh1106.md), [BMP280 temperature and pressure](docs/circuit-api/bmp280.md) |
+| **Technic controllers** | [ESP32 UART bridge, isolated handset contacts and direct MicroPython control of Mould King 4.0](examples/circuit/technic/README.md) |
 
-A second native Pico example adds MAX7219, MCP3008, BH1750, AS5600,
-and SSD1306. The same five firmware consumers pass the wired replay.
-[Pico SPI and sensor wiring, API, and examples](docs/pico-spi-sensors.md)
+[Copyable Circuit calls by language](docs/circuit-api-examples.md) · [Board adapters and verification](docs/circuit-platforms.md) · [Device qualification matrix](PLAN.md#circuit-peripherals-for-the-five-language-consumers)
 
-Native Pico GPIO, button debounce, LED PWM, and L293D motor control run
-as UF2 firmware in the wired RP2040 simulator in all five languages.
-[Build commands, wiring, APIs, and source](docs/pico-gpio-motor.md)
-The Pico also has dedicated L293D examples with named operations.
-[Pico L293D wiring, API, and examples](docs/pico-l293d.md)
+## Software libraries
 
-The 1 MHz W65C02 and W65C22 replay qualifies native GPIO, push-button
-debounce, a digital LED, LED PWM, and L293D motor control in all five
-languages across the Eater and G-Pascal memory maps.
-[65C02 wiring, API, source, and ROM builds](docs/w65c22-gpio-motor.md)
+Start with the individual module page for a runnable example. The [SDK catalog](abi/modules) lists the available targets and replays for each module.
 
-The W65C22 I²C provider adds native access to PCF8574, HD44780,
-DS3231, MCP4725, and AT24C02. The guide links the five language
-examples and the Brickwright wire-level replay.
-[65C02 I²C wiring, APIs, source, and ROM builds](docs/w65c22-i2c.md)
+| Task | Modules and examples |
+| --- | --- |
+| **Checksums and bits** | [CRC-16/CCITT-FALSE](docs/crc16.md), [CRC-8/SMBUS](docs/crc8.md), [population count](docs/popcount16.md) |
+| **Byte and text encoding** | [Hex decode](docs/hex.md), [hex encode](docs/hex_encode.md), [Base64 decode](docs/base64.md), [Base64 encode](docs/base64_encode.md), [packed BCD decode](docs/bcd_decode.md) |
+| **Read data formats** | [JSON tokens](docs/json.md), [INI lookup](docs/ini.md) |
+| **Integer and fixed-point math** | [Ceiling division](docs/ceildiv.md), [integer square root](docs/isqrt.md), [greatest common divisor](docs/gcd.md), [Q8.8 multiply](docs/q8.md) |
+| **Arrays, randomness and dates** | [Lower-bound search](docs/search.md), [range sort](docs/sort.md), [seeded random numbers](docs/prng.md), [Gregorian calendar](docs/calendar.md) |
 
-The TCS34725, INA219, MPU6050, VEML7700, and SGP30 expose raw sensor
-snapshots to all five consumers. Their guide includes the native Pico
-firmware, Uno Circuit examples, field units, and source locations.
-Native W65C22 transfers meet the VEML7700's 10 kHz minimum in the
-wired Brickwright simulator on both the Eater and G-Pascal maps.
-[Raw I²C sensor snapshots](docs/i2c-sensor-snapshots.md) ·
-[Native W65C22 sensor ROMs](docs/i2c-sensor-snapshots.md#native-w65c22-sensor-roms)
+The core providers compile as C89. Pascal has independent implementations for the software routines except JSON and INI, which use the C providers. See the [ACK](docs/ack-crc16.md), [Cowgol](docs/cowgol.md), [CrispBASIC and CrispLogo](docs/basic-logo.md), and [offline Brickwright JavaScript and Python](docs/brickwright.md) guides for setup and calls.
 
-Native W65C22 ROMs drive MAX7219 and MCP3008 over SPI alongside
-BH1750, AS5600, and SSD1306 over I²C in all five languages.
-[W65C22 SPI and I²C wiring, APIs, source, and ROM builds](docs/w65c22-spi-sensors.md)
-
-Uno R3 and classic Nano also run these five devices as native ATmega328P
-firmware in all five consumers.
-[Uno and Nano wiring, source, and builds](docs/atmega328p-spi-sensors.md) ·
-[Board-by-board support](docs/circuit-platforms.md#where-max7219-mcp3008-bh1750-as5600-and-ssd1306-run)
-
-The Z80/CP/M port runs the same five SPI and I²C peripherals in native
-programs from all five languages. Open **Circuit → Examples** and search
-for **CrispLib Z80**.
-[Z80 port wiring, sources, and simulator replay](docs/z80-spi-sensors.md)
-
-The Z80/CP/M latch board also runs PCF8574 GPIO, HD44780 16×2 text,
-DS3231 clock, MCP4725 DAC, and AT24C02 EEPROM in all five languages.
-[Z80 5 V I²C wiring, named APIs, and build commands](docs/z80-i2c-peripherals.md)
-
-STM32F030F4 runs the five devices as native Cortex-M0 firmware from all five
-languages in the wired simulator. Search **CrispLib STM32** in **Circuit → Examples**.
-[STM32F030 wiring, source, API, and firmware builds](docs/stm32f030-spi-sensors.md)
-
-The STM32F030 GPIO bench also runs native button debounce, a digital LED
-and LED PWM, L293D motor control, and servo pulses in all five languages.
-[STM32F030 GPIO, motor, and servo guide](docs/stm32f030-gpio-motor.md)
-
-The STM32F030 and STM32G030 have dedicated L293D examples with a handle-based
-API in all five languages.
-[STM32 L293D wiring, named API, and examples](docs/stm32-l293d.md)
-
-The STM32G030C6 profile also runs both SPI and GPIO benches from all five consumers.
-[STM32G030 wiring, language examples, and firmware builds](docs/stm32g030-circuit.md)
-
-The STM32F030 and STM32G030 I²C benches run the HD44780, PCF8574, DS3231,
-MCP4725, and AT24C02 in all five native languages.
-[STM32 I²C wiring, LCD API, and language examples](docs/stm32-i2c-peripherals.md)
-
-The native 20×4 LCD examples use begin, clear, cursor positioning, and
-whole-string output on STM32F030 and STM32G030 in all five languages.
-[20×4 LCD setup, API, and examples](docs/stm32-lcd20.md)
-The same 20×4 interface runs on Pico with an I²C level shifter.
-[Pico 20×4 wiring, builds, and programs](docs/pico-lcd20.md)
-
-The STM32 SSD1306 examples use buffered fill, positioned text, and show in
-all five languages.
-[SSD1306 OLED setup, API, and examples](docs/stm32-ssd1306.md)
-
-The STM32 SH1106 examples use the same drawing operations with a configurable
-RAM column offset.
-[SH1106 OLED setup, API, and examples](docs/stm32-sh1106.md)
-
-The STM32F030 and STM32G030 also have native examples in all five
-languages for TCS34725, INA219, MPU6050, VEML7700, and SGP30.
-[STM32 sensor wiring, API, and example sources](docs/i2c-sensor-snapshots.md#native-stm32-sensor-firmware)
-The same five sensors run in native simulator firmware on Uno R3 and classic Nano
-in all five languages. [AVR sensor wiring, named APIs, and examples](docs/atmega328p-sensor-snapshots.md)
-The micro:bit V2 sensor fixture has passed simulator qualification with the
-published LabWired engine and GPIO bridge now pinned on Brickwright main.
-[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263)
-[micro:bit V2 wiring, named APIs, and firmware](docs/microbit-v2-sensor-snapshots.md)
-
-The micro:bit V2 also runs the PCF8574, HD44780, DS3231, MCP4725,
-and AT24C02 in all five languages through a bidirectional 3.3 V to
-5 V level shifter in the wired simulator.
-[Wiring, device APIs, and qualification](docs/microbit-v2-i2c-peripherals.md)
-
-The micro:bit V2 mixed-bus example runs the MAX7219, MCP3008, BH1750,
-AS5600, and SSD1306 in all five firmware languages. It uses the edge
-connector’s SPI pins and a separate 3.3 V I²C bus.
-[Wiring, named device APIs, and firmware](docs/microbit-v2-spi-sensors.md)
-
-The Z80/CP/M latch board also runs these five sensors as native programs in
-all five languages. [Z80 sensor wiring, named APIs, and builds](docs/z80-sensor-snapshots.md)
-
-The native Pico BMP280 and servo example uses fixed-point sensor
-compensation and timed GPIO pulses in all five firmware consumers.
-[Pico BMP280 and servo wiring, API, and examples](docs/pico-bmp-servo.md)
-
-[Named peripheral APIs and the TCS34725 quick start](docs/peripheral-apis.md) ·
-[API examples for every peripheral](docs/circuit-api-examples.md) ·
-[Platform and hardware-adapter coverage](docs/circuit-platforms.md) ·
-[Qualification matrix and remaining device work](PLAN.md#circuit-peripherals-for-the-five-language-consumers)
-
-### Editable Pascal checksum on ACK EM44
-
-Build the [standalone Pascal package](reports/2026-12-05/pascal-em44-package.md) with `python3 tools/build-pascal-crc.py standalone.zip`, or build the [C89 provider package](reports/2026-12-05/pascal-em44-c89-package.md) with `python3 tools/build-pascal-crc.py --provider c89 linked.zip`. Both archives include an editable `checksum.p` and a map back to the supplier sources. The second archive also contains the C implementation, Pascal calling adapter and compiler request. Both print `10673` for `123456789` and `14736` after changing the final digit to `8`. Brickwright's [standalone editor integration](https://github.com/CrispStrobe/brickwright/pull/2318) uses the first package. The [C89 editor integration](https://github.com/CrispStrobe/brickwright/pull/2322) uses the second package when the installed ACK compiler advertises EM44 Pascal C provider v1.
-
-List the qualified Pascal routes in stable ID order with `python3 tools/pascal_routes.py`. The [supplier index](abi/pascal-routes.json) identifies the native compiler, both execution hosts and the expected image for each provider. Verify a fresh native build against the index and replay it on both interpreters with `python3 tests/pascal/test-em44-package.py --ack "$ACKDIR" --em-package "$CRISP_EM_PACKAGE"`.
+For an editable Pascal program, `python3 tools/build-pascal-crc.py standalone.zip` builds the [ACK EM44 checksum example](reports/2026-12-05/pascal-em44-package.md). The [C89-linked version](reports/2026-12-05/pascal-em44-c89-package.md) adds `--provider c89`.
 
 ## Licensing
 
-Original CrispLib code is [MIT-licensed](LICENSE). The [CrispBASIC patch](bindings/basic/LICENSE.frontend) retains its BSD-3-Clause notice and the [CrispLogo patch](bindings/logo/LICENSE.frontend) retains its MIT notice. The JSON provider includes jsmn under its upstream MIT license. The INI provider includes inih r63 under BSD-3-Clause. The [source inventory](licenses/README.md) records the original and shipped hashes and the required notice. No copyleft or non-commercial dependencies in production distributions; external development/reference tools are assessed separately. See the licensing and provenance policy in the plan.
-
-This is the new CrispLib project, separate from the former repository now named [CrispLibCat](https://github.com/CrispStrobe/CrispLibCat).
+Original CrispLib code uses the [MIT license](LICENSE). See the [source inventory and third-party notices](licenses/README.md) for bundled providers and frontend bindings. The former repository is [CrispLibCat](https://github.com/CrispStrobe/CrispLibCat).

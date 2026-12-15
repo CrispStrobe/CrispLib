@@ -1,0 +1,24 @@
+{ SPDX-License-Identifier: MIT }
+function ClKitWait(milliseconds: integer): integer; extern;
+function ClKitPut(octet: integer): integer; extern;
+function ClKitPrint(value: integer): integer; extern;
+function ClQmi8658cBegin(address: integer): integer; extern;
+function ClQmi8658cConfigure(address, accelrange, gyrorange, rate, accelfilter, gyrofilter: integer): integer; extern;
+function ClQmi8658cSample: integer; extern;
+function ClQmi8658cByte(field, highbyte: integer): integer; extern;
+function ClQmi8658cEnd: integer; extern;
+function ClDs1307Read: integer; extern;
+function ClDs1307Field(field: integer): integer; extern;
+function ClDs1307Set(year, month, day, hour, minute, second: integer): integer; extern;
+function ClDs1307Running: integer; extern;
+function ClDs1307RamRead(offset: integer): integer; extern;
+function ClDs1307RamWrite(offset, value: integer): integer; extern;
+function ClDs1307SquareWave(mode: integer): integer; extern;
+function ClShift595Begin: integer; extern;
+function ClShift595Write(value: integer): integer; extern;
+function ClSevenSegmentBegin(commonanode, digitactivehigh: integer): integer; extern;
+function ClSevenSegmentNumber(value, decimals, leadingzeroes: integer): integer; extern;
+function ClSevenSegmentPattern(digit, pattern: integer): integer; extern;
+function ClSevenSegmentBrightness(percent: integer): integer; extern;
+function ClSevenSegmentRefresh: integer; extern;
+function ClSevenSegmentClear: integer; extern;

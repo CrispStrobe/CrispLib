@@ -26,6 +26,8 @@ nor bus callbacks. [Arduino library installation](https://support.arduino.cc/hc/
 | Membrane keypad | `KitInputs` | `Crisp::Keypad4x4 keypad(rows, columns);`, `keypad.begin()`, `keypad.update()`, `keypad.firstPressed()` |
 | Rotary encoder | `KitInputs` | `Crisp::RotaryEncoder encoder(10, 11);`, `encoder.begin()`, `encoder.update()`, `encoder.position()` |
 | 28BYJ-48 with ULN2003 | `KitMotion` | `Crisp::Stepper28BYJ48 motor(4, 5, 6, 7);`, `motor.begin()`, `motor.moveTo(512)`, call `motor.run()` repeatedly |
+| QMI8658C | `KitImu` | `Crisp::QMI8658C imu;`, `imu.begin()`, `imu.read(sample)` |
+| 5461AS and 74HC595 | `KitSevenSegment` | `Crisp::SevenSegment4 display(segments, digitPins);`, `display.begin()`, `display.setNumber(123, 2)`, `display.refresh()` in each loop |
 | nRF24L01+ | `RadioLink` | `Crisp::RF24 radio(9, 10);`, `radio.begin(76, address)`, `radio.send(uint8_t(14))` or `radio.listen()` and `radio.readByte()` |
 
 See the [device wiring and API notes](../../examples/circuit/elegoo-uno-kit/README.md)

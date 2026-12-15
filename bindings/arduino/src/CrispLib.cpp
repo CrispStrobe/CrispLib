@@ -4,7 +4,7 @@
 
 namespace Crisp {
 
-int DS1307::exchange(void *context, int address, const unsigned char *tx, int txSize,
+static int wireExchange(void *context, int address, const unsigned char *tx, int txSize,
                     unsigned char *rx, int rxSize) {
     auto &wire = *static_cast<TwoWire *>(context);
     wire.beginTransmission(address);
@@ -16,6 +16,13 @@ int DS1307::exchange(void *context, int address, const unsigned char *tx, int tx
     for (int i = 0; i < rxSize; ++i) rx[i] = wire.read();
     return 0;
 }
+
+static int wireDelay(void *, int milliseconds) {
+    delay(milliseconds);
+    return 0;
+}
+
+crisp_i2c_bus DS1307::bus() { return {&wire_, wireExchange, wireDelay}; }
 
 bool DS1307::begin() {
     wire_.begin();
@@ -68,6 +75,18 @@ bool DS1307::writeRam(uint8_t offset, const uint8_t *bytes, uint8_t size) {
     if (size <= 30) return crisp_ds1307_ram_write(&transport, offset, bytes, size) == 0;
     return writeRam(offset, bytes, 30) && writeRam(offset + 30, bytes + 30, size - 30);
 }
+
+bool QMI8658C::begin(uint8_t address, const crisp_qmi8658c_config *config) {
+    wire_.begin();
+    bus_ = {&wire_, wireExchange, wireDelay};
+    if (address) return crisp_qmi8658c_begin(&imu_, &bus_, address, config) == 0;
+    return crisp_qmi8658c_begin(&imu_, &bus_, CRISP_QMI8658C_ADDRESS_HIGH, config) == 0 ||
+           crisp_qmi8658c_begin(&imu_, &bus_, CRISP_QMI8658C_ADDRESS_LOW, config) == 0;
+}
+
+int QMI8658C::read(crisp_qmi8658c_sample &sample) { return crisp_qmi8658c_read(&imu_, &sample); }
+int QMI8658C::readRaw(crisp_qmi8658c_raw &sample) { return crisp_qmi8658c_read_raw(&imu_, &sample); }
+bool QMI8658C::end() { return crisp_qmi8658c_end(&imu_) == 0; }
 
 void HC_SR04::begin() {
     digitalWrite(trigger_, LOW);
@@ -324,6 +343,72 @@ bool ShiftRegister595::writePin(uint8_t pin, bool value) {
     const uint8_t mask = 1u << pin;
     write(value ? (output_ | mask) : (output_ & ~mask));
     return true;
+}
+
+static constexpr unsigned long DigitSlotUs = 2500;
+
+SevenSegment4::SevenSegment4(ShiftRegister595 &segments, const uint8_t (&digitPins)[4],
+                             bool commonAnode, bool digitActiveHigh)
+    : segments_(segments), pins_{digitPins[0], digitPins[1], digitPins[2], digitPins[3]},
+      commonAnode_(commonAnode), activeHigh_(digitActiveHigh) {}
+
+void SevenSegment4::begin() {
+    for (auto pin : pins_) {
+        digitalWrite(pin, !activeHigh_);
+        pinMode(pin, OUTPUT);
+    }
+    segments_.begin();
+    segments_.write(commonAnode_ ? 255 : 0);
+    showing_ = false;
+    digit_ = 3;
+    started_ = micros() - DigitSlotUs;
+}
+
+bool SevenSegment4::setNumber(long value, uint8_t decimals, bool leadingZeroes) {
+    return crisp_seven_segment_number(patterns_, 4, value, decimals, leadingZeroes) == 0;
+}
+
+bool SevenSegment4::setText(const char *text) {
+    return crisp_seven_segment_text(patterns_, 4, text) == 0;
+}
+
+void SevenSegment4::setSegments(const uint8_t (&patterns)[4]) {
+    for (uint8_t i = 0; i < 4; ++i) patterns_[i] = patterns[i];
+}
+
+void SevenSegment4::blankDigit() {
+    if (!showing_) return;
+    digitalWrite(pins_[digit_], !activeHigh_);
+    showing_ = false;
+}
+
+void SevenSegment4::clear() {
+    for (auto &pattern : patterns_) pattern = 0;
+    blankDigit();
+}
+
+bool SevenSegment4::brightness(uint8_t percent) {
+    if (percent > 100) return false;
+    duty_ = percent;
+    if (!duty_) blankDigit();
+    return true;
+}
+
+void SevenSegment4::refresh() {
+    const unsigned long now = micros();
+    const unsigned long elapsed = now - started_;
+    if (elapsed < DigitSlotUs) {
+        if (elapsed >= DigitSlotUs * duty_ / 100) blankDigit();
+        return;
+    }
+    blankDigit();
+    digit_ = (digit_ + 1) & 3;
+    started_ = now;
+    const uint8_t pattern = patterns_[digit_];
+    segments_.write(commonAnode_ ? static_cast<uint8_t>(~pattern) : pattern);
+    if (!duty_ || !pattern) return;
+    digitalWrite(pins_[digit_], activeHigh_);
+    showing_ = true;
 }
 
 bool RotaryEncoder::begin(uint8_t edgesPerDetent) {

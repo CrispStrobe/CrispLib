@@ -11,6 +11,8 @@ extern "C" {
 #include "crisp/nrf24.h"
 #include "crisp/hd44780_gpio.h"
 #include "crisp/uno_kit.h"
+#include "crisp/qmi8658c.h"
+#include "crisp/seven_segment.h"
 }
 
 namespace Crisp {
@@ -33,8 +35,23 @@ public:
     bool writeRam(uint8_t offset, const uint8_t *bytes, uint8_t size);
 private:
     TwoWire &wire_;
-    crisp_i2c_bus bus() { return {&wire_, exchange, nullptr}; }
-    static int exchange(void *, int, const unsigned char *, int, unsigned char *, int);
+    crisp_i2c_bus bus();
+};
+
+class QMI8658C {
+public:
+    explicit QMI8658C(TwoWire &wire = Wire) : wire_(wire) {}
+    QMI8658C(const QMI8658C &) = delete;
+    QMI8658C &operator=(const QMI8658C &) = delete;
+    // Omit address to probe both possible I2C addresses.
+    bool begin(uint8_t address = 0, const crisp_qmi8658c_config *config = nullptr);
+    int read(crisp_qmi8658c_sample &sample);
+    int readRaw(crisp_qmi8658c_raw &sample);
+    bool end();
+private:
+    TwoWire &wire_;
+    crisp_i2c_bus bus_ = {};
+    crisp_qmi8658c imu_ = {};
 };
 
 class HC_SR04 {
@@ -121,6 +138,25 @@ public:
     void writeChain(const uint8_t *bytes, size_t count);
 private:
     uint8_t data_, clock_, latch_, output_;
+};
+
+class SevenSegment4 {
+public:
+    SevenSegment4(ShiftRegister595 &segments, const uint8_t (&digitPins)[4],
+                  bool commonAnode = false, bool digitActiveHigh = true);
+    void begin();
+    bool setNumber(long scaledValue, uint8_t decimals = 0, bool leadingZeroes = false);
+    bool setText(const char *text);
+    void setSegments(const uint8_t (&patterns)[4]);
+    void clear();
+    bool brightness(uint8_t percent);
+    void refresh();
+private:
+    ShiftRegister595 &segments_;
+    uint8_t pins_[4], patterns_[4] = {}, digit_ = 3, duty_ = 100;
+    bool commonAnode_, activeHigh_, showing_ = false;
+    unsigned long started_ = 0;
+    void blankDigit();
 };
 
 class RotaryEncoder {
