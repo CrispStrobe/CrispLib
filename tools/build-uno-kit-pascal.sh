@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 set -eu
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 PROGRAM.p OUTPUT_DIRECTORY [core|infrared|rfid]" >&2
+    echo "Usage: $0 PROGRAM.p OUTPUT_DIRECTORY [core|controls|sensing|infrared|rfid|nrf24]" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -32,11 +32,24 @@ compile() {
     "$assembler" -u -o "$stem.o" "$stem.s"
 }
 
-set -- "${3:-core}"
-case "$1" in
+profile=${3:-core}
+case "$profile" in
     core)
         define=-DCRISP_QMI8658C_RAW_ONLY
         set -- "$root/c/core/ds1307.c" "$root/c/core/qmi8658c.c" "$root/c/core/seven_segment.c"
+        ;;
+    controls)
+        define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        set -- "$root/c/ports/atmega328p/uno-kit-controls.c" "$root/c/core/hd44780_gpio.c" \
+            "$root/c/core/uno_kit.c" "$root/examples/circuit/atmega328p/ack-pascal-array.c"
+        ;;
+    sensing)
+        define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        set -- "$root/c/ports/atmega328p/uno-kit-sensing.c" "$root/c/core/uno_kit.c"
+        ;;
+    nrf24)
+        define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        set -- "$root/c/ports/atmega328p/uno-kit-nrf24.c" "$root/c/core/nrf24.c"
         ;;
     infrared)
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
@@ -46,14 +59,27 @@ case "$1" in
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
         set -- "$root/c/ports/atmega328p/uno-kit-rfid.c" "$root/c/core/mfrc522.c"
         ;;
-    *) echo "Unknown Uno kit provider: $1" >&2; exit 2 ;;
+    *) echo "Unknown Uno kit provider: $profile" >&2; exit 2 ;;
 esac
 for unit in "$root/c/ports/atmega328p/uno-kit-circuit.c" "$root/c/core/i2c_gpio.c" "$@"; do
     compile "$unit" -ansi "$define" -DCRISP_I2C_GPIO_CPU_PACES_PINS \
         -DF_CPU=16000000UL -DPC4=4 -DPC5=5 -I"$root/include" -I"$platform/probe-include"
 done
 compile "$program" -Rpc-B1
-"$assembler" -u -o boot.o "$platform/boot.s"
+if [ "$profile" = controls ]; then
+    cp "$platform/boot.s" boot.s
+    cat >> boot.s <<'ASM'
+.define crisp_avr_rom_start
+.sect .rom
+crisp_avr_rom_start:
+ASM
+    "$assembler" -u -o boot.o boot.s
+    "$assembler" -u -o ack-array.o "$root/examples/circuit/atmega328p/ack-uno-kit-array.s"
+    set -- ack-array.o
+else
+    "$assembler" -u -o boot.o "$platform/boot.s"
+    set --
+fi
 "$assembler" -u -o probe-begin.o "$platform/probe-begin.s"
 "$assembler" -u -o probe-end.o "$platform/probe-end.s"
 "$assembler" -u -o console.o "$platform/console-probe-runtime.s"
@@ -61,5 +87,12 @@ compile "$program" -Rpc-B1
 "$assembler" -u -o libem.o "$source_tree/mach/avr/libem/libem.s"
 "$ACKDIR/lib/ack/em_led" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 -o "$name.out" \
     boot.o probe-begin.o "$name.p.o" kit-runtime.o console.o \
-    ./*.c.o libem.o probe-end.o
+    ./*.c.o "$@" libem.o probe-end.o
+if [ "$profile" = controls ]; then
+    rom_start=$("$ACKDIR/bin/anm" -n "$name.out" | awk '$NF == "crisp_avr_rom_start" { print $1 }')
+    if [ -z "$rom_start" ] || [ "$((0x$rom_start))" -lt "$((0x900))" ]; then
+        echo "The Pascal string reader requires program literals above SRAM addresses" >&2
+        exit 1
+    fi
+fi
 "$ACKDIR/bin/aout2hex" -b 0 -r "$name.out" "$out/$name.hex"

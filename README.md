@@ -7,7 +7,7 @@ CrispLib provides reusable code for **circuits and peripherals**, **math and dat
 | I want to… | Start here |
 | --- | --- |
 | Use an **Arduino Uno R3** and a starter-kit part | [Install CrispLib in Arduino IDE](bindings/arduino/README.md), then open **File → Examples → CrispLib**. [Wiring and first programs](examples/circuit/elegoo-uno-kit/README.md) |
-| Use **the Uno kit from Pascal or CrispBASIC** | [Native bindings and complete clock, IMU and display programs](docs/uno-kit-native.md) |
+| Use **the Uno kit from Pascal or CrispBASIC** | [Native bindings and examples for displays, inputs, motors, sensors and radios](docs/uno-kit-native.md) |
 | Try a **wired circuit in Brickwright** | Open **Circuit → Examples**, search for a device, choose the board and language, and run it. [Circuit setup and language calls](docs/circuit-api/README.md) |
 | Build **native firmware or a retrocomputer program** | Pick a board in the table below. Its guide gives the pin map, sources and build commands. |
 | Use **MicroPython or CircuitPython** | [Pico and CircuitPython starter-kit examples](examples/circuit/elegoo-uno-kit/README.md#python-boards) and [MicroPython Technic examples](examples/circuit/technic/README.md) |

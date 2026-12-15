@@ -34,6 +34,8 @@ def main():
             "../../docs/uno-kit-native.md": ("docs/UNO-kit-native.md", {
                 "../examples/circuit/elegoo-uno-kit/README.md": "UNO-kit.md",
                 "../examples/circuit/elegoo-uno-kit/mfrc522.md": "MFRC522.md",
+                "../examples/circuit/nrf24/README.md": "nRF24L01.md",
+                "(circuit-api/ir-nec.md)": "(IR-NEC.md)",
                 "../examples/circuit/atmega328p/": "native/",
                 "../bindings/circuit/": "native/",
                 "../tools/": "https://github.com/CrispStrobe/CrispLib/tree/main/tools/",
@@ -75,7 +77,9 @@ def main():
 
         for relative in ("uno-kit-native.json", "uno-kit-native.p.inc"):
             archive.write(root / "bindings" / "circuit" / relative, f"CrispLib/docs/native/{relative}")
-        for name in ("uno-kit", "uno-kit-clock", "uno-kit-imu", "uno-kit-infrared", "uno-kit-rfid"):
+        for name in ("uno-kit", "uno-kit-clock", "uno-kit-imu", "uno-kit-infrared", "uno-kit-rfid",
+                     "uno-kit-lcd", "uno-kit-stepper", "uno-kit-inputs", "uno-kit-sensing",
+                     "uno-kit-nrf24-send", "uno-kit-nrf24-receive"):
             for ext in ("bas", "p"):
                 filename = f"{name}.{ext}"
                 archive.write(root / "examples" / "circuit" / "atmega328p" / filename,
