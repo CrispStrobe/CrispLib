@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
 set -eu
-if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 PROGRAM.bas OUTPUT_DIRECTORY" >&2
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+    echo "Usage: $0 PROGRAM.bas OUTPUT_DIRECTORY [encoder]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -12,6 +12,12 @@ out=$2
 name=$(basename -- "$program" .bas)
 cc=${AVR_CC:-avr-gcc}
 objcopy=${AVR_OBJCOPY:-avr-objcopy}
+capture_define=
+case "${3:-default}" in
+    default) ;;
+    encoder) capture_define=-DCRISP_UNO_ENCODER_CAPTURE ;;
+    *) echo "Unknown Uno kit CrispBASIC profile: $3" >&2; exit 2 ;;
+esac
 mkdir -p "$out"
 "$CRISPBASIC" compile "$program" --target native --numeric-profile portable-integer \
     --allow-crisplib-circuit --crisplib-circuit-api "$root/bindings/circuit/uno-kit-native.json" \
@@ -25,6 +31,7 @@ mkdir -p "$out"
     -include crisp/uno_kit_sound.h -include crisp/uno_kit_max7219.h \
     -c "$out/$name.c" -o "$out/$name.o"
 "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections -Wl,--gc-sections \
+    ${capture_define:+"$capture_define"} \
     -I"$root/include" "$out/$name.o" "$root/examples/circuit/atmega328p/main.c" \
     "$root/c/ports/atmega328p/uno-kit-circuit.c" "$root/c/core/i2c_gpio.c" \
     "$root/c/core/ds1307.c" "$root/c/core/qmi8658c.c" "$root/c/core/seven_segment.c" \

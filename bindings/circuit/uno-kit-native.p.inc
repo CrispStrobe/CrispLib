@@ -68,6 +68,7 @@ function ClKeypadScan: integer; extern;
 function ClKeypadState(keyindex: integer): integer; extern;
 function ClKeypadChar(keyindex: integer): integer; extern;
 function ClEncoderBegin(edges: integer): integer; extern;
+function ClEncoderCapture(enabled: integer): integer; extern;
 function ClEncoderPoll: integer; extern;
 function ClEncoderPosition: integer; extern;
 function ClEncoderReset(position: integer): integer; extern;

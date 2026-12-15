@@ -30,9 +30,12 @@ def main():
                 "../../../bindings/micropython/keypad4x4.py": "python/keypad4x4.py",
                 "(python_lcd_entry.py)": "(python/python_lcd_entry.py)",
                 "(python_matrix_chain.py)": "(python/python_matrix_chain.py)",
+                "(python_encoder_capture.py)": "(python/python_encoder_capture.py)",
                 "../../../bindings/micropython/lcd1602.py": "python/lcd1602.py",
                 "../../../bindings/micropython/max7219.py": "python/max7219.py",
+                "../../../bindings/micropython/rotary_encoder.py": "python/rotary_encoder.py",
                 "(max7219-chain-native.md)": "(MAX7219-native.md)",
+                "rotary-encoder.md": "Rotary-encoder.md",
                 "(python_imu.py)": "(python/python_imu.py)",
                 "(micropython_seven_segment.py)": "(python/micropython_seven_segment.py)",
                 "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
@@ -52,6 +55,7 @@ def main():
                 "../examples/circuit/elegoo-uno-kit/servo-sg90-native.md": "SG90-native.md",
                 "../examples/circuit/elegoo-uno-kit/eeprom-block.md": "EEPROM-block.md",
                 "../examples/circuit/elegoo-uno-kit/max7219-chain-native.md": "MAX7219-native.md",
+                "../examples/circuit/elegoo-uno-kit/rotary-encoder.md": "Rotary-encoder.md",
                 "../examples/circuit/nrf24/README.md": "nRF24L01.md",
                 "(circuit-api/ir-nec.md)": "(IR-NEC.md)",
                 "../examples/circuit/atmega328p/": "native/",
@@ -64,6 +68,7 @@ def main():
                 "../tests/uno-kit-signals-native.c": "replay/uno-kit-signals-native.c",
                 "../tests/replay-uno-kit-eeprom.mjs": "replay/replay-uno-kit-eeprom.mjs",
                 "../tests/replay-uno-kit-max7219-chain.mjs": "replay/replay-uno-kit-max7219-chain.mjs",
+                "../tests/replay-uno-kit-encoder-irq.mjs": "replay/replay-uno-kit-encoder-irq.mjs",
                 "../tests/replay-uno-kit-servo.mjs": "replay/replay-uno-kit-servo.mjs",
                 "../tools/": "https://github.com/CrispStrobe/CrispLib/tree/main/tools/",
                 "../tests/": "https://github.com/CrispStrobe/CrispLib/tree/main/tests/",
@@ -103,6 +108,13 @@ def main():
                 "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
                 "../../../bindings/arduino/examples/": "../examples/",
                 "../../../tests/replay-uno-kit-max7219-chain.mjs": "replay/replay-uno-kit-max7219-chain.mjs",
+                "../atmega328p/": "native/",
+            }),
+            "../../examples/circuit/elegoo-uno-kit/rotary-encoder.md": ("docs/Rotary-encoder.md", {
+                "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
+                "../../../bindings/arduino/examples/": "../examples/",
+                "../../../bindings/micropython/rotary_encoder.py": "python/rotary_encoder.py",
+                "(python_encoder_capture.py)": "(python/python_encoder_capture.py)",
                 "../atmega328p/": "native/",
             }),
             "../../docs/circuit-api/rgb-led.md": ("docs/RGB-LED.md", {
@@ -162,6 +174,7 @@ def main():
                 "../examples/circuit/elegoo-uno-kit/servo-sg90.md": "SG90.md",
                 "../examples/circuit/elegoo-uno-kit/eeprom-block.md": "EEPROM-block.md",
                 "../examples/circuit/elegoo-uno-kit/max7219-chain-native.md": "MAX7219-native.md",
+                "../examples/circuit/elegoo-uno-kit/rotary-encoder.md": "Rotary-encoder.md",
                 "../examples/circuit/elegoo-uno-kit/README.md": "UNO-kit.md",
             }),
             "../../examples/circuit/nrf24/README.md": ("docs/nRF24L01.md", {
@@ -181,10 +194,12 @@ def main():
                          "bindings/micropython/keypad4x4.py",
                          "bindings/micropython/lcd1602.py",
                          "bindings/micropython/max7219.py",
+                         "bindings/micropython/rotary_encoder.py",
                          "examples/circuit/elegoo-uno-kit/circuitpython_dht11.py",
                          "examples/circuit/elegoo-uno-kit/python_keypad.py",
                          "examples/circuit/elegoo-uno-kit/python_lcd_entry.py",
                          "examples/circuit/elegoo-uno-kit/python_matrix_chain.py",
+                         "examples/circuit/elegoo-uno-kit/python_encoder_capture.py",
                          "examples/circuit/elegoo-uno-kit/micropython_pico.py",
                          "examples/circuit/elegoo-uno-kit/circuitpython_clock.py",
                          "examples/circuit/elegoo-uno-kit/python_imu.py",
@@ -212,6 +227,8 @@ def main():
                          "tests/uno-kit-pir-native.c", "tests/uno-kit-sound-native.c",
                          "tests/uno-kit-signals-native.c", "tests/replay-uno-kit-eeprom.mjs",
                          "tests/replay-uno-kit-max7219-chain.mjs",
+                         "tests/replay-uno-kit-encoder-irq.mjs", "tests/uno-kit-encoder-irq.c",
+                         "tests/replay-arduino-uno-encoder.mjs",
                          "tests/replay-arduino-uno-servo.mjs", "tests/replay-uno-kit-servo.mjs",
                          "tests/fixtures/arduino/uno-sg90-smoke/uno-sg90-smoke.ino"):
             path = root / relative
@@ -222,7 +239,7 @@ def main():
                      "uno-kit-signals", "uno-kit-eeprom", "uno-kit-rgb", "uno-kit-pir", "uno-kit-servo",
                      "uno-kit-calibration", "uno-kit-sound",
                      "uno-kit-cooperative-signals", "uno-kit-eeprom-block",
-                     "uno-kit-lcd-entry", "uno-kit-max7219-chain"):
+                     "uno-kit-lcd-entry", "uno-kit-max7219-chain", "uno-kit-encoder-capture"):
             for ext in ("bas", "p"):
                 filename = f"{name}.{ext}"
                 archive.write(root / "examples" / "circuit" / "atmega328p" / filename,
@@ -230,7 +247,9 @@ def main():
         for filename in ("uno-kit-servo.c", "uno-kit-eeprom-block.c",
                          "uno-kit-inputs-hold.c", "uno-kit-inputs-hold.lgo",
                          "uno-kit-lcd-entry.c", "uno-kit-lcd-entry.lgo",
-                         "uno-kit-max7219-chain.c", "uno-kit-max7219-chain.lgo"):
+                         "uno-kit-max7219-chain.c", "uno-kit-max7219-chain.lgo",
+                         "uno-kit-encoder-capture.c", "uno-kit-encoder-capture.lgo",
+                         "ack-uno-kit-encoder-irq.s"):
             archive.write(root / "examples/circuit/atmega328p" / filename,
                           f"CrispLib/docs/native/{filename}")
 

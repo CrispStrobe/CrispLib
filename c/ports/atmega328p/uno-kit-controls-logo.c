@@ -3,7 +3,7 @@
 #include <crisp/uno_kit_controls.h>
 #include <crisp/uno_kit_language.h>
 
-/* This standalone Uno kit link owns services 100 through 117 only. */
+/* This standalone Uno kit link owns services 100 through 120 only. */
 int clcircuit(int service, int a, int b, int c, int d)
 {
     if (c != 0 || d != 0 || (service != 109 && service != 111 && b != 0))
@@ -20,7 +20,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     case 107: return a == 0 ? clencoderposition() : -1;
     case 108: return a == 0 ? clencoderbutton() : -1;
     case 109:
-        if (a != 'K' && a != 'H' && a != 'E' && a != 'S')
+        if (a != 'K' && a != 'H' && a != 'E' && a != 'S' && a != 'R')
             return -1;
         clkitput(a);
         clkitput(' ');
@@ -34,6 +34,9 @@ int clcircuit(int service, int a, int b, int c, int d)
     case 115: return a == 0 ? clparallellcdlefttoright() : -1;
     case 116: return a == 0 ? clparallellcdrighttoleft() : -1;
     case 117: return clparallellcdautoscroll(a);
+    case 118: return clencodercapture(a);
+    case 119: return clencoderreset(a);
+    case 120: return clkitwait(a);
     default:
         return -1;
     }

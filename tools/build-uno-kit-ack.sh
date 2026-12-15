@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 set -eu
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 PROGRAM.p|PROGRAM.c OUTPUT_DIRECTORY [core|controls|sensing|analog|sound|signals|eeprom|rgb|pir|servo|infrared|rfid|nrf24|max7219]" >&2
+    echo "Usage: $0 PROGRAM.p|PROGRAM.c OUTPUT_DIRECTORY [core|controls|encoder|sensing|analog|sound|signals|eeprom|rgb|pir|servo|infrared|rfid|nrf24|max7219]" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -37,6 +37,7 @@ compile() {
 }
 
 profile=${3:-core}
+capture_define=
 case "$profile" in
     core)
         define=-DCRISP_QMI8658C_RAW_ONLY
@@ -53,6 +54,12 @@ case "$profile" in
     sensing)
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
         set -- "$root/c/ports/atmega328p/uno-kit-sensing.c" "$root/c/core/uno_kit.c"
+        ;;
+    encoder)
+        define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        capture_define=-DCRISP_UNO_ENCODER_CAPTURE
+        set -- "$root/c/ports/atmega328p/uno-kit-controls.c" "$root/c/core/hd44780_gpio.c" \
+            "$root/c/core/uno_kit.c"
         ;;
     analog)
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
@@ -102,7 +109,7 @@ case "$profile" in
     *) echo "Unknown Uno kit provider: $profile" >&2; exit 2 ;;
 esac
 for unit in "$root/c/ports/atmega328p/uno-kit-circuit.c" "$root/c/core/i2c_gpio.c" "$@"; do
-    compile "$unit" -ansi "$define" -DCRISP_I2C_GPIO_CPU_PACES_PINS \
+    compile "$unit" -ansi "$define" ${capture_define:+"$capture_define"} -DCRISP_I2C_GPIO_CPU_PACES_PINS \
         -DF_CPU=16000000UL -DPC4=4 -DPC5=5 -I"$root/include" -I"$platform/probe-include"
 done
 if [ "$language" = p ]; then
@@ -137,8 +144,13 @@ fi
 "$assembler" -u -o console.o "$platform/console-probe-runtime.s"
 "$assembler" -u -o kit-runtime.o "$runtime"
 "$assembler" -u -o libem.o "$source_tree/mach/avr/libem/libem.s"
+vectors=
+if [ "$profile" = encoder ]; then
+    vectors=encoder-irq.o
+    "$assembler" -u -o "$vectors" "$root/examples/circuit/atmega328p/ack-uno-kit-encoder-irq.s"
+fi
 "$ACKDIR/lib/ack/em_led" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 -o "$name.out" \
-    boot.o probe-begin.o program-entry.o kit-runtime.o console.o \
+    ${vectors:+"$vectors"} boot.o probe-begin.o program-entry.o kit-runtime.o console.o \
     ./*.c.o "$@" libem.o probe-end.o
 if [ "$profile" = controls ] && [ "$language" = p ]; then
     rom_start=$("$ACKDIR/bin/anm" -n "$name.out" | awk '$NF == "crisp_avr_rom_start" { print $1 }')

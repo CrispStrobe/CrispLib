@@ -466,5 +466,49 @@ class ParallelDisplayTests(unittest.TestCase):
         self.assertEqual(transactions[-2], bytes.fromhex("00000140"))
 
 
+class RotaryEncoderTests(unittest.TestCase):
+    def test_detents_bounce_reversal_and_limits(self):
+        encoder_type = runpy.run_path(str(PYTHON / "rotary_encoder.py"))["QuadratureEncoder"]
+        for divisor in (1, 2, 4):
+            state = [3]
+            encoder = encoder_type(lambda: state[0], divisor)
+
+            def edges(*samples):
+                for sample in samples:
+                    state[0] = sample
+                    encoder.capture()
+
+            edges(2, 3)
+            self.assertEqual(encoder.position, 0)
+            edges(2, 0, 1, 3)
+            self.assertEqual(encoder.position, 4 // divisor)
+            edges(1, 0, 2, 3)
+            self.assertEqual(encoder.position, 0)
+            edges(0)
+            self.assertEqual(encoder.position, 0)
+            encoder.reset(32767)
+            edges(1, 3, 2, 0)
+            self.assertEqual(encoder.position, 32767)
+            edges(2, 3, 1, 0)
+            self.assertEqual(encoder.position, 32767 - 4 // divisor)
+
+    def test_switch_ignores_bounce_and_survives_clock_wrap(self):
+        switch_type = runpy.run_path(str(PYTHON / "rotary_encoder.py"))["DebouncedSwitch"]
+        tick, level = [250], [1]
+        switch = switch_type(lambda: level[0], lambda: tick[0], lambda now, then: (now - then) & 255)
+        level[0] = 0
+        self.assertFalse(switch.update())
+        level[0], tick[0] = 1, 253
+        self.assertFalse(switch.update())
+        level[0], tick[0] = 0, 254
+        self.assertFalse(switch.update())
+        tick[0] = 17
+        self.assertFalse(switch.update())
+        tick[0] = 18
+        self.assertTrue(switch.update())
+        self.assertTrue(switch.pressed)
+        self.assertFalse(switch.update())
+
+
 if __name__ == "__main__":
     unittest.main()

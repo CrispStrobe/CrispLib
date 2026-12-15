@@ -68,6 +68,7 @@
     "FNCircuitKeypadState": "i",
     "FNCircuitKeypadChar": "i",
     "FNCircuitEncoderBegin": "i",
+    "FNCircuitEncoderCapture": "i",
     "FNCircuitEncoderPoll": "",
     "FNCircuitEncoderPosition": "",
     "FNCircuitEncoderReset": "i",

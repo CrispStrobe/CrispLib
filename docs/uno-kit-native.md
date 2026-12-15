@@ -16,6 +16,7 @@ Use the pin map for your example, since the devices reuse pins.
 | **MAX7219 matrix chain** | [Select and update two panels](../examples/circuit/atmega328p/uno-kit-max7219-chain.bas) | [Select and update two panels](../examples/circuit/atmega328p/uno-kit-max7219-chain.p) | `max7219` |
 | **28BYJ-48 + ULN2003** | [Move forward and reverse](../examples/circuit/atmega328p/uno-kit-stepper.bas) | [Move forward and reverse](../examples/circuit/atmega328p/uno-kit-stepper.p) | `controls` |
 | **4×4 keypad and rotary encoder** | [Read keys, hold events, turns and switch](../examples/circuit/atmega328p/uno-kit-inputs.bas) | [Read keys, hold events, turns and switch](../examples/circuit/atmega328p/uno-kit-inputs.p) | `controls` |
+| **Rotary encoder edge capture** | [Count edges during foreground waits](../examples/circuit/atmega328p/uno-kit-encoder-capture.bas) | [Count edges during foreground waits](../examples/circuit/atmega328p/uno-kit-encoder-capture.p) | `encoder` |
 | **DHT11 and HC-SR04** | [Read temperature, humidity and range](../examples/circuit/atmega328p/uno-kit-sensing.bas) | [Read temperature, humidity and range](../examples/circuit/atmega328p/uno-kit-sensing.p) | `sensing` |
 | **Analog kit** | [Read joystick, thermistor and switch](../examples/circuit/atmega328p/uno-kit-analog.bas) | [Read joystick, thermistor and switch](../examples/circuit/atmega328p/uno-kit-analog.p) | `analog` |
 | **Photoresistor and water probe** | [Read raw and calibrated values](../examples/circuit/atmega328p/uno-kit-calibration.bas) | [Read raw and calibrated values](../examples/circuit/atmega328p/uno-kit-calibration.p) | `analog` |
@@ -63,6 +64,10 @@ ACK_AVR_OBJ=/path/to/ack-build ACK_AVR_SOURCE=/path/to/ack \
   tools/build-uno-kit-pascal.sh examples/circuit/atmega328p/uno-kit-rfid.p /tmp/crisp-rfid-pascal rfid
 ```
 
+For CrispBASIC edge capture, pass `encoder` as the third argument to
+`build-uno-kit-basic.sh`. This selects the PCINT0 handler. Ordinary kit
+builds keep the foreground-only encoder API.
+
 Upload the HEX using the Uno or classic Nano board profile. The sensor, input,
 IR and radio programs report over USB serial at **9600 baud**. The LCD and
 stepper examples are standalone.
@@ -80,6 +85,7 @@ with the Circuit-enabled compact C89 compiler and avr-gcc.
 | LCD1602 entry modes | [C source](../examples/circuit/atmega328p/uno-kit-lcd-entry.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-lcd-entry.lgo) | `controls` |
 | MAX7219 chain | [C source](../examples/circuit/atmega328p/uno-kit-max7219-chain.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-max7219-chain.lgo) | `max7219` |
 | Keypad hold events | [C source](../examples/circuit/atmega328p/uno-kit-inputs-hold.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-inputs-hold.lgo) | `controls` |
+| Rotary encoder edge capture | [C source](../examples/circuit/atmega328p/uno-kit-encoder-capture.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-encoder-capture.lgo) | `encoder` |
 
 ## Wire the circuit
 
@@ -89,6 +95,7 @@ with the Circuit-enabled compact C89 compiler and avr-gcc.
 | MAX7219 chain | DIN D11, CLK D13, LOAD D10. DOUT of the first matrix connects to DIN of the next. Share 5 V and ground. |
 | 28BYJ-48 stepper | ULN2003 IN1 through IN4 go to D4–D7 in order. Power the motor through ULN2003 with a shared ground. |
 | Keypad and encoder | Rows D2–D5, columns D6–D9. Encoder CLK D10, DT D11 and active-low switch D12. The serial output gives the key's ASCII value, signed detent position, and switch `1` pressed or `0` released. |
+| Rotary encoder edge capture | Uses the same D10/D11/D12 pins. [Pin-change capture and calls](../examples/circuit/elegoo-uno-kit/rotary-encoder.md) |
 | DHT11 and HC-SR04 | DHT11 data D7 with a pull-up to its supply. HC-SR04 TRIG D2 and ECHO D3. Leave at least two seconds between DHT11 reads and 60 ms between pings. |
 | Joystick and thermistor | VRx A0, VRy A1, switch D2. The thermistor goes from 5 V to A2, with a 10k resistor from A2 to ground. See the [analog guide](circuit-api/analog-kit.md). |
 | Photoresistor and water probe | LDR divider on A0 and water signal on A1. [Wiring and calibration](circuit-api/analog-kit.md#estimate-light-in-lux-or-water-depth-in-millimeters) |
@@ -159,6 +166,7 @@ loops to keep the display steady.
 | **LCD entry modes** | All four native routes agree on right-to-left addressing, autoscroll shifts in both directions, clearing, and restoring the viewport with Home. Pass `lcd-entry` to the GPIO replay. |
 | **MAX7219 chain** | The SPI replay checks the order of two chips on one LOAD pulse, NO-OP words, separate row state, pixel and column updates, and per-device brightness and shutdown. [Chain replay](../tests/replay-uno-kit-max7219-chain.mjs) |
 | **Keypad hold** | Pascal, ACK C, CrispBASIC and CrispLogo replay one hold per press across bounce, timer wrap and ambiguous key patterns. Pass `inputs-hold` to the GPIO replay. |
+| **Rotary encoder edge capture** | The [IRQ replay](../tests/replay-uno-kit-encoder-irq.mjs) checks edges during foreground work, switch bounce, a reset with a pending edge, and an atomic position read across a byte boundary. Pass `demo` for the four example images. |
 | **DHT11 and HC-SR04** | Both builds read scripted sensor pulses and report timeout, checksum and range failures. |
 | **nRF24L01+** | Both sender and receiver builds configure a scripted SPI radio. Separate replays check transmission and reception of fixture data. The replay checks address, length, CE and interrupt clearing. |
 

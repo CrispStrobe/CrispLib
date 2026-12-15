@@ -1,5 +1,15 @@
 # CrispLib history
 
+## 15 December 2026 — rotary encoder edge capture
+
+The Uno kit added optional interrupt capture for rotary position while
+foreground code runs, plus a debounced switch read. Native programs use
+D10–D12, and the standalone Arduino sketch uses the kit lesson's D2–D4
+pin map. Pico examples use MicroPython GPIO interrupts or CircuitPython
+`rotaryio`. The native replay checks direction, detent divisors, polling
+compatibility, switch bounce and the atomic position read across a byte
+boundary. [Wiring and API](examples/circuit/elegoo-uno-kit/rotary-encoder.md) · [Verification](notes/circuit-qualification.md#december-2026-uno-kit-encoder-capture)
+
 ## 15 December 2026 — display controls and keypad hold
 
 The Uno kit added MAX7219 chaining and parallel LCD1602 direction and

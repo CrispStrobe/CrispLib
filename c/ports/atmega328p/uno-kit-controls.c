@@ -4,9 +4,8 @@
 #include <crisp/uno_kit.h>
 #include <crisp/uno_kit_controls.h>
 
-#if defined(__GNUC__) && defined(__AVR__)
+#if defined(CRISP_UNO_ENCODER_CAPTURE) && defined(__GNUC__) && defined(__AVR__)
 #include <avr/interrupt.h>
-#define CRISP_UNO_ENCODER_CAPTURE 1
 #endif
 
 #if F_CPU != 16000000UL

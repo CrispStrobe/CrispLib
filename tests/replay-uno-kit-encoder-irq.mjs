@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
-// Usage: node tests/replay-uno-kit-encoder-irq.mjs /path/to/avr8js fixture.hex
+// Usage: node tests/replay-uno-kit-encoder-irq.mjs /path/to/avr8js firmware.hex [demo]
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
-const [modulePath, hexPath] = process.argv.slice(2);
-assert(modulePath && hexPath, 'Provide avr8js path and the Uno encoder IRQ fixture HEX');
+const [modulePath, hexPath, profile = 'fixture'] = process.argv.slice(2);
+assert(modulePath && hexPath && ['fixture', 'demo'].includes(profile),
+    'Provide avr8js path, Uno encoder HEX and optional demo profile');
 const {CPU, avrInstruction, AVRIOPort, portBConfig, portCConfig, portDConfig,
     AVRTimer, timer1Config, AVRUSART, usart0Config} = createRequire(import.meta.url)(resolve(modulePath));
 
@@ -59,6 +60,42 @@ function quadrature(level) {
 
 quadrature(3);
 pins.setPin(4, true);
+
+function replayDemo() {
+    const events = [];
+    for (const [at, levels] of [[42, forward], [42.4, forward], [85, reverse]]) {
+        levels.forEach((level, index) => {
+            events.push([(at + index * 0.1) * 16000, () => quadrature(level)]);
+        });
+    }
+    for (const [at, level] of [[100, false], [106, true], [120, false], [160, true]]) {
+        events.push([at * 16000, () => pins.setPin(4, level)]);
+    }
+    let output = '';
+    let applied = 0;
+    let interrupts = 0;
+    uart.onByteTransmit = byte => { output += String.fromCharCode(byte); };
+    while (cpu.cycles < 210 * 16000) {
+        if (applied < events.length && cpu.cycles >= events[applied][0]) events[applied++][1]();
+        if (cpu.pc === pcint0) interrupts++;
+        avrInstruction(cpu);
+        cpu.tick();
+    }
+    const lines = output.trim().split(/\r?\n/).map(line => line.trim());
+    assert.match(lines[0], /^(R\s+0|Turn the encoder and press its switch)$/);
+    const positions = lines.filter(line => /^(E|ENC)\s/.test(line)).map(line => Number(line.split(/\s+/).at(-1)));
+    const states = lines.filter(line => /^(S|SW)\s/.test(line)).map(line => Number(line.split(/\s+/).at(-1)));
+    assert.deepEqual(positions.slice(-2), [2, 1], output);
+    assert.deepEqual(states, [1, 0], output);
+    assert.equal(interrupts, 12);
+    console.log('Uno encoder demo captured 12 pin changes across forward and reverse turns.');
+}
+
+if (profile === 'demo') {
+    replayDemo();
+    process.exit(0);
+}
+
 pins.addListener((value, old) => {
     if (window === 19 && ((value ^ old) & snapshotMarker)) snapshotOpen = Boolean(value & snapshotMarker);
 });

@@ -39,6 +39,7 @@ For `KitServo`, install **Servo** by Arduino (1.2.2 or newer) from **Library Man
 | MAX7219 chain | `KitMatrixChain` | Provide eight row bytes per extra panel and pass its zero-based index to `row`, `pixel`, `brightness` or `sleep`. |
 | Membrane keypad | `KitInputs` | `Crisp::Keypad4x4 keypad(rows, columns);`, `keypad.begin()`, `keypad.update()`, `keypad.firstPressed()` |
 | Rotary encoder | `KitInputs` | `Crisp::RotaryEncoder encoder(10, 11);`, `encoder.begin()`, `encoder.update()`, `encoder.position()` |
+| Rotary encoder edge capture | `KitEncoderCapture` | `Crisp::InterruptEncoder encoder(2, 3);`, `encoder.begin(4)`, `encoder.position()`. [Wiring and interrupt ownership](../../examples/circuit/elegoo-uno-kit/rotary-encoder.md) |
 | 28BYJ-48 with ULN2003 | `KitMotion` | `Crisp::Stepper28BYJ48 motor(4, 5, 6, 7);`, `motor.begin()`, `motor.moveTo(512)`, call `motor.run()` repeatedly |
 | QMI8658C | `KitImu` | `Crisp::QMI8658C imu;`, `imu.begin()`, `imu.read(sample)` |
 | 5461AS and 74HC595 | `KitSevenSegment` | `Crisp::SevenSegment4 display(segments, digitPins);`, `display.begin()`, `display.setNumber(123, 2)`, `display.refresh()` in each loop |

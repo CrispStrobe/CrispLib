@@ -2,6 +2,27 @@
 
 [Open circuit tasks](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) · [Device APIs](../docs/circuit-api/README.md) · [Board profiles and build commands](../docs/circuit-platforms.md) · [Transport ABI](../docs/circuit-peripherals.md)
 
+## December 2026 Uno kit encoder capture
+
+The 16 MHz Uno/ATmega328P replays used native D10/D11 on PCINT0 and
+D12 for the switch. The AVR8js `0.21.1-bw.1` conformance fixture drove
+real pin changes at 200 µs intervals while AVR-GCC and ACK C firmware
+performed foreground keypad work. It verified 1/2/4 transitions per detent,
+both directions, reversal, switch debounce, ownership of the PCINT group
+and return to polling. A pin change between the two position-byte loads
+left the current read at 255 and moved the next read to 256.
+[Fixture and replay](../tests/replay-uno-kit-encoder-irq.mjs)
+
+The ACK C and Pascal demo images occupied 26,284 and 26,540 bytes.
+The CrispBASIC and CrispLogo examples used 4,502 and 13,662 bytes of flash.
+All four used the compiler pins recorded below and passed the demo replay.
+The packaged Arduino AVR core 1.8.6 example used D2/D3 external
+interrupts, counted both directions during foreground delays, and
+ignored the short switch pulse on D4. Python tests exercised quadrature
+counting and debounce with synthetic levels. The waveforms establish no
+physical maximum edge rate, and the Pico still needs a wired replay.
+[Native and Arduino wiring](../examples/circuit/elegoo-uno-kit/rotary-encoder.md)
+
 ## December 2026 Uno kit display controls
 
 The integrated AVR8js `0.21.1-bw.1` runs used the ACK AVR backend at

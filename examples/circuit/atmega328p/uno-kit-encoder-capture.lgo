@@ -1,0 +1,28 @@
+; SPDX-License-Identifier: MIT
+; Encoder CLK D10, DT D11, switch D12, shared ground.
+to report :kind :value
+  localmake "sent (clcircuit 109 :kind :value 0 0)
+end
+
+to kit.encoder
+  localmake "status (clcircuit 105 4 0 0 0)
+  if equalp :status 0 [make "status (clcircuit 118 1 0 0 0)]
+  report 82 :status
+  if notequalp :status 0 [stop]
+  localmake "previous (clcircuit 108 0 0 0 0)
+  localmake "button :previous
+  localmake "ignored 0
+  repeat 32767 [
+    repeat 32767 [
+      make "ignored (clcircuit 120 10 0 0 0)
+      if notequalp (clcircuit 106 0 0 0 0) 0 [report 69 (clcircuit 107 0 0 0 0)]
+      make "button (clcircuit 108 0 0 0 0)
+      if notequalp :button :previous [
+        report 83 :button
+        make "previous :button
+      ]
+    ]
+  ]
+end
+
+kit.encoder
