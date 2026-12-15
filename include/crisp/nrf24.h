@@ -12,6 +12,7 @@ struct crisp_nrf24 {
     void (*delay_us)(void *context, unsigned int us);
     unsigned char payload_size;
     unsigned char listening;
+    unsigned char dynamic_payloads;
 };
 
 /* Fixed-width payloads, a 5-byte address, 1 Mbps, 16-bit CRC and no auto-ACK.
@@ -23,14 +24,23 @@ int crisp_nrf24_init(struct crisp_nrf24 *, int channel,
  * Retries are 0..15 and delay_us is 250..4000 in steps of 250. A failed
  * write or readback requires reinitializing the radio. */
 int crisp_nrf24_set_auto_ack(struct crisp_nrf24 *, int enabled, int retries, int delay_us);
+/* Configure both peers in standby after enabling auto-ACK. Changing mode
+ * clears both FIFOs. A failed configuration requires reinitializing. */
+int crisp_nrf24_set_dynamic_payloads(struct crisp_nrf24 *, int enabled);
 int crisp_nrf24_listen(struct crisp_nrf24 *, int enabled);
 
 /* Returns 0 once TX_DS is set, -3 on timeout, or -4 on MAX_RT.
  * With auto-ACK enabled, success confirms the peer radio acknowledged the
- * packet. With auto-ACK disabled, success confirms local transmission. */
+ * packet. With auto-ACK disabled, success confirms local transmission.
+ * The length is 1..32 in dynamic mode, or the configured length in fixed mode. */
 int crisp_nrf24_send(struct crisp_nrf24 *, const unsigned char *payload, int size);
 
-/* Returns 1 when a payload was read, 0 for an empty RX FIFO, or an error. */
+/* Fixed mode. Returns 1 when a payload was read or 0 for an empty RX FIFO. */
 int crisp_nrf24_receive(struct crisp_nrf24 *, unsigned char *payload, int size);
+/* Dynamic mode. Returns the length (1..32) or 0 for an empty RX FIFO.
+ * -5 means the buffer is too small and the packet remains queued.
+ * -6 means a corrupt length; the RX FIFO is flushed. On any nonpositive
+ * result the output buffer is unchanged. Capacity must be positive. */
+int crisp_nrf24_receive_dynamic(struct crisp_nrf24 *, unsigned char *payload, int capacity);
 
 #endif

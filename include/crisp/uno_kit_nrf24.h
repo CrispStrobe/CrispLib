@@ -16,6 +16,8 @@ int clnrf24addressbyte(int index, int value);
 int clnrf24configure(int channel, int size);
 /* Configure optional pipe-0 ACK before entering RX. */
 int clnrf24autoack(int enabled, int retries, int delay_us);
+/* Enable (1) or disable (0) variable lengths in standby, after enabling ACK. */
+int clnrf24dynamic(int enabled);
 /* Set RX (1) or return to standby/TX (0). */
 int clnrf24listen(int enabled);
 /* One-byte convenience sends directly, independent of the staging buffer. */
@@ -23,15 +25,20 @@ int clnrf24send(int value);
 /* Set one byte in the TX staging buffer and send the configured length. */
 int clnrf24write(int index, int value);
 int clnrf24transmit(void);
+/* Send an explicit 1..32-byte prefix of the staging buffer in dynamic mode. */
+int clnrf24transmitbytes(int size);
 /* Poll returns 1 for a packet, 0 for an empty FIFO, or a negative status.
  * Read the last successful poll with byte(index). A later poll invalidates
  * that result even if the FIFO is then empty. Byte indices start at zero. */
 int clnrf24poll(void);
+/* Length of the last successful poll, or 0 if no packet is staged. */
+int clnrf24length(void);
 int clnrf24byte(int index);
 
 /* Operations other than poll/byte return 0 on success. Negative results:
  * -1 for invalid arguments or mode, -2 for transport/readback failure,
- * -3 for TX timeout, -4 for MAX_RT. TX success reports local transmission
+ * -3 for TX timeout, -4 for MAX_RT, -6 for corrupt dynamic length.
+ * TX success reports local transmission
  * with ACK off, or a peer's radio acknowledgement with ACK on. */
 
 #endif

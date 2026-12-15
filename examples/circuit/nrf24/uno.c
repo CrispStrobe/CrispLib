@@ -63,7 +63,7 @@ static void motor(int direction)
 
 int main(void)
 {
-    struct crisp_nrf24 radio = {{0, transfer}, ce, delay_us, 0, 0};
+    struct crisp_nrf24 radio = {{0, transfer}, ce, delay_us, 0, 0, 0};
     const unsigned char address[5] = {0xa1, 0xb2, 0xc3, 0xd4, 0xe5};
     unsigned char value;
 #if RF24_RECEIVER

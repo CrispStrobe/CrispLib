@@ -588,9 +588,17 @@ bool RF24::setAutoAck(bool enabled, uint8_t retries, uint16_t retryDelayUs) {
 
 bool RF24::listen(bool enabled) { return crisp_nrf24_listen(&radio_, enabled) == 0; }
 
+bool RF24::setDynamicPayloads(bool enabled) {
+    return crisp_nrf24_set_dynamic_payloads(&radio_, enabled) == 0;
+}
+
 bool RF24::send(const uint8_t *bytes, uint8_t size) { return crisp_nrf24_send(&radio_, bytes, size) == 0; }
 
 int RF24::receive(uint8_t *bytes, uint8_t size) { return crisp_nrf24_receive(&radio_, bytes, size); }
+
+int RF24::receivePacket(uint8_t *bytes, uint8_t capacity) {
+    return crisp_nrf24_receive_dynamic(&radio_, bytes, capacity);
+}
 
 int RF24::readByte() {
     uint8_t byte;

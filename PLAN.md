@@ -7,7 +7,7 @@
 - [ ] Run the [native kit examples](docs/uno-kit-native.md) on a physical Uno R3 and classic Nano. Start with supply and pin checks, then record UART output, oscilloscope traces for timed devices, and flash/stack margins with exact module and board variants.
 - [ ] Qualify and publish the bw-board and Circuit Designer updates, then replay the Uno kit cards in the packaged Brickwright editor. Cover the MAX7219 cascade, DS1307, QMI8658C, MFRC522 and water probe. [Current results](notes/circuit-qualification.md#december-2026-wired-bw-board-checks-for-the-uno-kit)
 - [ ] Extend ACK C and CrispLogo to the remaining Uno kit devices. Replay the [Python kit examples](examples/circuit/elegoo-uno-kit/README.md#python-boards) on a wired Pico and link each qualified route from its device page.
-- [ ] Add nRF24L01+ dynamic payloads and qualify fixed-payload ACK and retries on two physical radios. Add a measured NEC transmit route with explicit carrier and timing. [Technology and language coverage](docs/elegoo-uno-starter-kit.md)
+- [ ] Qualify nRF24L01+ fixed and dynamic packets, acknowledgements and retries on two physical radios. Add a measured NEC transmit route with explicit carrier and timing. [Technology and language coverage](docs/elegoo-uno-starter-kit.md)
 
 ## Circuit peripherals for the five language consumers
 

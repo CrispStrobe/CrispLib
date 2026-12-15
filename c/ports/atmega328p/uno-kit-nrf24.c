@@ -42,7 +42,7 @@ int clnrf24configure(int channel, int size)
     radio.ce = set_ce;
     radio.delay_us = uno_kit_spi_delay_us;
     received = 0;
-    for (i = 0; i < size; ++i) tx[i] = 0;
+    for (i = 0; i < PAYLOAD_MAX; ++i) tx[i] = 0;
     return crisp_nrf24_init(&radio, channel, address, size);
 }
 
@@ -54,6 +54,13 @@ int clnrf24begin(int channel)
 int clnrf24autoack(int enabled, int retries, int delay_us)
 {
     return crisp_nrf24_set_auto_ack(&radio, enabled, retries, delay_us);
+}
+
+int clnrf24dynamic(int enabled)
+{
+    int status = crisp_nrf24_set_dynamic_payloads(&radio, enabled);
+    if (status != -1) received = 0;
+    return status;
 }
 
 int clnrf24listen(int enabled)
@@ -72,7 +79,9 @@ int clnrf24send(int value)
 
 int clnrf24write(int index, int value)
 {
-    if (index < 0 || index >= radio.payload_size || !is_byte(value)) return -1;
+    if (!radio.payload_size || index < 0 ||
+            index >= (radio.dynamic_payloads ? PAYLOAD_MAX : radio.payload_size) || !is_byte(value))
+        return -1;
     tx[index] = (unsigned char)value;
     return 0;
 }
@@ -82,15 +91,36 @@ int clnrf24transmit(void)
     return crisp_nrf24_send(&radio, tx, radio.payload_size);
 }
 
+int clnrf24transmitbytes(int size)
+{
+    if (!radio.dynamic_payloads) return -1;
+    return crisp_nrf24_send(&radio, tx, size);
+}
+
 int clnrf24poll(void)
 {
-    int status = crisp_nrf24_receive(&radio, rx, radio.payload_size);
-    received = status == 1;
+    int status;
+    received = 0;
+    if (radio.dynamic_payloads) {
+        status = crisp_nrf24_receive_dynamic(&radio, rx, PAYLOAD_MAX);
+        if (status > 0) {
+            received = status;
+            return 1;
+        }
+        return status;
+    }
+    status = crisp_nrf24_receive(&radio, rx, radio.payload_size);
+    if (status == 1) received = radio.payload_size;
     return status;
+}
+
+int clnrf24length(void)
+{
+    return received;
 }
 
 int clnrf24byte(int index)
 {
-    if (!received || index < 0 || index >= radio.payload_size) return -1;
+    if (index < 0 || index >= received) return -1;
     return rx[index];
 }

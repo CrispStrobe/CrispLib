@@ -1,5 +1,12 @@
 # CrispLib history
 
+## 15 December 2026 — variable-length nRF24L01+ packets
+
+The paired Uno replay sends one-byte and 32-byte packets without changing
+the radio configuration between packets. The portable receiver reports the
+actual length and leaves an oversized packet queued so it can be read with
+a larger buffer. [Radio guide](examples/circuit/nrf24/README.md#send-variable-length-packets)
+
 ## 15 December 2026 — nRF24L01+ acknowledgements and retries
 
 C, Arduino, ACK Pascal and CrispBASIC can enable automatic acknowledgement

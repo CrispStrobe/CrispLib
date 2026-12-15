@@ -194,7 +194,9 @@ def main():
             "../../examples/circuit/nrf24/README.md": ("docs/nRF24L01.md", {
                 "../../../include/crisp/nrf24.h": "../src/crisp/nrf24.h",
                 "../../../bindings/arduino/examples/RadioLink/RadioLink.ino": "../examples/RadioLink/RadioLink.ino",
+                "../../../bindings/arduino/examples/RadioPackets/RadioPackets.ino": "../examples/RadioPackets/RadioPackets.ino",
                 "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
+                "../atmega328p/": "native/",
                 "node tools/test-uno-kit-nrf24-paired.mjs": "node docs/replay/test-uno-kit-nrf24-paired.mjs",
                 "-I../../../include": "-I../src",
                 "../../../c/core/nrf24.c": "../src/nrf24.c",
@@ -277,6 +279,8 @@ def main():
                          "uno-kit-calibration.c", "uno-kit-calibration.lgo",
                          "uno-kit-sound.c", "uno-kit-sound.lgo",
                          "uno-kit-nrf24-send.c", "uno-kit-nrf24-receive.lgo",
+                         "uno-kit-nrf24-packets-send.c", "uno-kit-nrf24-packets-receive.lgo",
+                         "uno-kit-nrf24-packets-send.p", "uno-kit-nrf24-packets-receive.bas",
                          "ack-uno-kit-encoder-irq.s"):
             archive.write(root / "examples/circuit/atmega328p" / filename,
                           f"CrispLib/docs/native/{filename}")

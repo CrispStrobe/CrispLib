@@ -5,9 +5,9 @@ import {readFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const [packageDir, sendHex, receiveHex] = process.argv.slice(2);
-assert.ok(packageDir && sendHex && receiveHex,
-    'Usage: node tools/test-uno-kit-nrf24-paired.mjs BW_BOARD_PACKAGE_DIR SEND.hex RECEIVE.hex');
+const [packageDir, sendHex, receiveHex, mode = 'fixed'] = process.argv.slice(2);
+assert.ok(packageDir && sendHex && receiveHex && ['fixed', 'dynamic'].includes(mode),
+    'Usage: node tools/test-uno-kit-nrf24-paired.mjs BW_BOARD_PACKAGE_DIR SEND.hex RECEIVE.hex [fixed|dynamic]');
 
 const directory = resolve(packageDir);
 const {main} = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'));
@@ -65,12 +65,28 @@ const receiver = await uno(receiveHex);
 receiver.advance(130);
 assert.deepEqual(receiver.output(), []);
 assert.equal(receiver.state().regs[1], 1, 'matching receiver is ready to ACK pipe 0');
-runUntilReports(sender, 2, 200);
-runUntilReports(receiver, 1, 100);
 
-assert.match(sender.output().at(-1), /^(?:(?:Sent|Acknowledged)\s+)?14$/, 'the next send is acknowledged');
-assert.equal(receiver.output().length, 1);
-assert.match(receiver.output()[0], /^(?:Received\s+)?14$/);
+if (mode === 'dynamic') {
+    for (const {state} of [sender, receiver]) {
+        assert.equal(state().regs[0x1c], 1);
+        assert.equal(state().regs[0x1d], 4);
+    }
+    const packets = [[14], Array.from({length: 32}, (_, index) => 71 + index)];
+    for (const [index, bytes] of packets.entries()) {
+        runUntilReports(sender, index + 2, 200);
+        assert.equal(sender.output().at(-1), String(bytes.length));
+        assert.deepEqual(receiver.state().rxFifo.map(packet => packet.bytes), [bytes]);
+        runUntilReports(receiver, index + 1, 100);
+        assert.equal(receiver.output().at(-1).replace(/\s+/g, ' '),
+            `${bytes.length} ${bytes[0]} ${bytes.at(-1)}`);
+        assert.equal(receiver.state().rxFifo.length, 0);
+    }
+} else {
+    runUntilReports(sender, 2, 200);
+    runUntilReports(receiver, 1, 100);
+    assert.match(sender.output().at(-1), /^(?:(?:Sent|Acknowledged)\s+)?14$/, 'the next send is acknowledged');
+    assert.match(receiver.output()[0], /^(?:Received\s+)?14$/);
+}
 assert.equal(sender.state()._retries, 0);
 assert.equal(sender.state()._lost, 1);
-console.log(JSON.stringify({sender: sender.output(), receiver: receiver.output()}));
+console.log(JSON.stringify({mode, sender: sender.output(), receiver: receiver.output()}));

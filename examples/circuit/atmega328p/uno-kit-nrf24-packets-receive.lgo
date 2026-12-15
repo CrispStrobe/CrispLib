@@ -1,0 +1,27 @@
+; SPDX-License-Identifier: MIT
+to kit.radio.packets
+  localmake "status (clcircuit 135 76 0 0 0)
+  if equalp :status 0 [make "status (clcircuit 136 1 5 4000 0)]
+  if equalp :status 0 [make "status (clcircuit 142 1 0 0 0)]
+  if equalp :status 0 [make "status (clcircuit 137 1 0 0 0)]
+  localmake "ignored 0
+  if :status < 0 [
+    make "ignored (clcircuit 141 :status 0 0 0)
+    stop
+  ]
+  localmake "size 0
+  localmake "first 0
+  localmake "last 0
+  repeat 32767 [
+    make "status (clcircuit 138 0 0 0 0)
+    if equalp :status 1 [
+      make "size (clcircuit 143 0 0 0 0)
+      make "first (clcircuit 139 0 0 0 0)
+      make "last (clcircuit 139 (:size - 1) 0 0 0)
+      make "ignored (clcircuit 144 :size :first :last 0)
+    ]
+    if :status < 0 [make "ignored (clcircuit 141 :status 0 0 0)]
+    make "ignored (clcircuit 140 10 0 0 0)
+  ]
+end
+kit.radio.packets

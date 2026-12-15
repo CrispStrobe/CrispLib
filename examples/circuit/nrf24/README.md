@@ -2,9 +2,9 @@
 
 CrispLib's [nRF24L01+ driver](../../../include/crisp/nrf24.h) uses the existing
 CrispLib SPI bus contract and two additional callbacks for CE and delays.
-It uses fixed payloads, a five-byte address and 1 Mbps. Both nodes must use
-the same channel, address and payload size. Receive returns 1 for a packet
-and 0 for an empty FIFO.
+It starts in fixed-payload mode with a five-byte address and 1 Mbps. Both
+nodes must match channel, address and payload configuration. In fixed mode,
+receive returns 1 for a packet and 0 for an empty FIFO.
 
 Automatic acknowledgement is off after initialization. For an acknowledged
 link, call `crisp_nrf24_set_auto_ack(&radio, 1, 5, 4000)` after init on both
@@ -36,6 +36,35 @@ avr-objcopy -O ihex -R .eeprom receiver.elf receiver.hex
 This example matches the channel and one-byte packet format in Brickwright’s
 **Two Arduinos and an RF24 motor link** Circuit lesson and uses ACK off.
 
+## Send variable-length packets
+
+Enable ACK on both peers. Then call
+`crisp_nrf24_set_dynamic_payloads(&radio, 1)` on each while in standby.
+The same `crisp_nrf24_send` accepts a payload of 1–32 bytes for each call.
+The receiver calls `crisp_nrf24_receive_dynamic(&radio, buffer, capacity)`.
+
+| Result | Meaning |
+| --- | --- |
+| 1–32 | Packet length in bytes |
+| 0 | Receive FIFO is empty |
+| −5 | Buffer is too small. The head packet stays queued. |
+| −6 | Invalid width reported by the radio. The receive FIFO was flushed. |
+
+Switching modes clears both FIFOs. Disable dynamic mode in standby before
+turning ACK off.
+
+- **Arduino.** `radio.setAutoAck()`, then `radio.setDynamicPayloads()`.
+  Use `send(bytes, size)` and `receivePacket(bytes, capacity)`. The
+  [RadioPackets sketch](../../../bindings/arduino/examples/RadioPackets/RadioPackets.ino)
+  alternates between 1 and 32 bytes.
+- **ACK Pascal and CrispBASIC.** Enable `Nrf24Dynamic(1)` after ACK, using
+  the language's usual prefix. Stage bytes with `Nrf24Write` and send
+  them with `Nrf24TransmitBytes(length)`. After `Nrf24Poll` returns 1,
+  use `Nrf24Length` and `Nrf24Byte(index)` before the next poll.
+  [ACK Pascal sender](../atmega328p/uno-kit-nrf24-packets-send.p) · [CrispBASIC receiver](../atmega328p/uno-kit-nrf24-packets-receive.bas)
+- **ACK C and CrispLogo.** Both examples use the native Uno `nrf24`
+  build profile. [ACK C sender](../atmega328p/uno-kit-nrf24-packets-send.c) · [CrispLogo receiver](../atmega328p/uno-kit-nrf24-packets-receive.lgo)
+
 ## Verify the acknowledged link in bw-board
 
 Build the [native Uno sender and receiver](../../../docs/uno-kit-native.md) and
@@ -45,3 +74,6 @@ while the receiver is absent, then checks that the receiver reads byte 14.
 ```sh
 node tools/test-uno-kit-nrf24-paired.mjs /path/to/bw-board sender.hex receiver.hex
 ```
+
+For the variable-length examples, add `dynamic` after the receiver HEX.
+The replay checks that the receiver reports `1 14 14` and `32 71 102`.

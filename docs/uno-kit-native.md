@@ -31,6 +31,7 @@ Use the pin map for your example, since the devices reuse pins.
 | **NEC infrared receiver** | [Decode the kit handset](../examples/circuit/atmega328p/uno-kit-infrared.bas) | [Decode the kit handset](../examples/circuit/atmega328p/uno-kit-infrared.p) | `infrared` |
 | **MFRC522** | [Print kit tag IDs](../examples/circuit/atmega328p/uno-kit-rfid.bas) | [Print kit tag IDs](../examples/circuit/atmega328p/uno-kit-rfid.p) | `rfid` |
 | **nRF24L01+** | [Send](../examples/circuit/atmega328p/uno-kit-nrf24-send.bas) and [receive](../examples/circuit/atmega328p/uno-kit-nrf24-receive.bas) | [Send](../examples/circuit/atmega328p/uno-kit-nrf24-send.p) and [receive](../examples/circuit/atmega328p/uno-kit-nrf24-receive.p) | `nrf24` |
+| **nRF24L01+ variable lengths** | [Receive](../examples/circuit/atmega328p/uno-kit-nrf24-packets-receive.bas) | [Send](../examples/circuit/atmega328p/uno-kit-nrf24-packets-send.p) | `nrf24` |
 
 ## Build and run
 
@@ -88,6 +89,7 @@ with the Circuit-enabled compact C89 compiler and avr-gcc.
 | Rotary encoder edge capture | [C source](../examples/circuit/atmega328p/uno-kit-encoder-capture.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-encoder-capture.lgo) | `encoder` |
 | Light and water calibration | [C source](../examples/circuit/atmega328p/uno-kit-calibration.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-calibration.lgo) | `analog` |
 | nRF24L01+ acknowledged link | [C sender](../examples/circuit/atmega328p/uno-kit-nrf24-send.c) | [Logo receiver](../examples/circuit/atmega328p/uno-kit-nrf24-receive.lgo) | `nrf24` |
+| nRF24L01+ variable lengths | [C sender](../examples/circuit/atmega328p/uno-kit-nrf24-packets-send.c) | [Logo receiver](../examples/circuit/atmega328p/uno-kit-nrf24-packets-receive.lgo) | `nrf24` |
 | Sound module | [C source](../examples/circuit/atmega328p/uno-kit-sound.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-sound.lgo) | ACK C `sound`, CrispLogo `analog` |
 
 The Logo `analog` profile uses `clcircuit` services 120–134. For calibration,
@@ -209,6 +211,7 @@ loops to keep the display steady.
 | **Rotary encoder edge capture** | The [IRQ replay](../tests/replay-uno-kit-encoder-irq.mjs) checks edges during foreground work, switch bounce, a reset with a pending edge, and an atomic position read across a byte boundary. Pass `demo` for the six example images. |
 | **DHT11 and HC-SR04** | Both builds read scripted sensor pulses and report timeout, checksum and range failures. |
 | **nRF24L01+** | Paired Uno firmware gets MAX_RT after five retries with no listener, then sends byte 14 successfully after the receiver starts. [Paired replay](../tools/test-uno-kit-nrf24-paired.mjs) |
+| **nRF24L01+ variable lengths** | The same pair sends 1 and 32 bytes after enabling ACK and dynamic mode. The receiver reports the packet length and the first and last bytes. [Radio guide](../examples/circuit/nrf24/README.md#send-variable-length-packets) |
 
 ACK EM BASIC and Cowgol produced the same expected LCD viewport, matrix SPI
 frames, keypad events and encoder edges in the AVR8js replays. Static SRAM

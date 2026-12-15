@@ -32,6 +32,31 @@ counters, and suppression of a duplicate delivery. This is ideal-air
 simulation evidence. Physical retry timing and interference remain open.
 [Nordic product specification](https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/nRF24L01P_5F00_PS_5F00_v1.0.pdf)
 
+### nRF24L01+ variable-length packets
+
+The paired replay used bw-board `8f0446c24129635667ffe560d8c825f9d428d96c`
+and the same 16 MHz Uno target, 3.3 V radio wiring and pinned native
+toolchains as the ACK replay above. It compared all bytes of the packet
+at the receiving radio and checked UART output after the firmware drained
+the FIFO.
+
+| Firmware pair | Receiver UART |
+| --- | --- |
+| ACK Pascal sender, CrispBASIC receiver | `1 14 14`, then `32 71 102` |
+| ACK C sender lowered to AVR, CrispLogo receiver | `1 14 14`, then `32 71 102` |
+| Arduino RadioPackets sender and receiver | `1 14 14`, then `32 71 102` |
+
+The packaged Arduino AVR Boards 1.8.6 sender compiled for Uno and classic
+Nano at 5,218 bytes of flash and 391 bytes of globals. The Uno receiver
+used 5,418 bytes of flash and 379 bytes of globals. The dynamic ACK Pascal
+and ACK C sender images occupied 23,377 and 23,031 bytes respectively.
+The rebuilt fixed-mode ACK Pascal sender and CrispBASIC receiver also
+passed the original byte-14 replay. SPI model tests checked two queued
+widths and rejected an ACK across mismatched payload modes. Portable C
+tests checked buffer capacity, invalid width and recovery. Hardware tests
+remain open.
+[Variable-length examples and replay](../examples/circuit/nrf24/README.md#send-variable-length-packets)
+
 ### MAX7219 cascade fix and eight-image replay
 
 Both languages ran through the ATmega328P debug adapter and wired models

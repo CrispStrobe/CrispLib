@@ -7,6 +7,7 @@ enum {
     RF_CH = 0x05, RF_SETUP = 0x06, STATUS = 0x07, RX_ADDR_P0 = 0x0a,
     TX_ADDR = 0x10, RX_PW_P0 = 0x11, FIFO_STATUS = 0x17,
     DYNPD = 0x1c, FEATURE = 0x1d,
+    R_RX_PL_WID = 0x60, EN_DPL = 0x04,
     R_RX_PAYLOAD = 0x61, W_TX_PAYLOAD = 0xa0, FLUSH_TX = 0xe1, FLUSH_RX = 0xe2,
     NOP = 0xff, RX_DR = 0x40, TX_DS = 0x20, MAX_RT = 0x10,
     CRC16 = 0x0c, POWER_UP = 0x02, PRIM_RX = 0x01, LIMIT = 32
@@ -71,6 +72,7 @@ int crisp_nrf24_init(struct crisp_nrf24 *radio, int channel,
     if (!radio) return -1;
     radio->payload_size = 0;
     radio->listening = 0;
+    radio->dynamic_payloads = 0;
     if (!radio->spi.transfer || !radio->ce || !radio->delay_us || !address ||
             channel < 0 || channel > 125 || payload_size < 1 || payload_size > LIMIT)
         return -1;
@@ -106,6 +108,7 @@ int crisp_nrf24_set_auto_ack(struct crisp_nrf24 *radio, int enabled, int retries
     unsigned char actual;
     unsigned char setup;
     if (!ready(radio) || radio->listening || enabled < 0 || enabled > 1 ||
+            (!enabled && radio->dynamic_payloads) ||
             retries < 0 || retries > 15 || delay_us < 250 || delay_us > 4000 || delay_us % 250)
         return -1;
     setup = enabled ? (unsigned char)(((delay_us / 250 - 1) << 4) | retries) : 0;
@@ -115,6 +118,28 @@ int crisp_nrf24_set_auto_ack(struct crisp_nrf24 *radio, int enabled, int retries
         radio->payload_size = 0;
         return -2;
     }
+    return 0;
+}
+
+int crisp_nrf24_set_dynamic_payloads(struct crisp_nrf24 *radio, int enabled)
+{
+    unsigned char actual;
+    const unsigned char feature = enabled ? EN_DPL : 0;
+    if (!ready(radio) || radio->listening || enabled < 0 || enabled > 1) return -1;
+    if (enabled == radio->dynamic_payloads) return 0;
+    if (enabled) {
+        if (read_reg(radio, EN_AA, &actual)) return -2;
+        if (!(actual & 1)) return -1;
+    }
+    if (write_reg(radio, FEATURE, feature) || write_reg(radio, DYNPD, (unsigned char)enabled) ||
+            read_reg(radio, FEATURE, &actual) || actual != feature ||
+            read_reg(radio, DYNPD, &actual) || actual != enabled ||
+            command(radio, FLUSH_TX) || command(radio, FLUSH_RX) ||
+            write_reg(radio, STATUS, RX_DR | TX_DS | MAX_RT)) {
+        radio->payload_size = 0;
+        return -2;
+    }
+    radio->dynamic_payloads = (unsigned char)enabled;
     return 0;
 }
 
@@ -136,7 +161,8 @@ int crisp_nrf24_send(struct crisp_nrf24 *radio, const unsigned char *payload, in
 {
     unsigned char nop = NOP, flags, retry_setup;
     int i, polls;
-    if (!ready(radio) || radio->listening || !payload || size != radio->payload_size)
+    if (!ready(radio) || radio->listening || !payload || size < 1 || size > LIMIT ||
+            (!radio->dynamic_payloads && size != radio->payload_size))
         return -1;
     if (read_reg(radio, SETUP_RETR, &retry_setup) ||
             command(radio, FLUSH_TX) || write_reg(radio, STATUS, TX_DS | MAX_RT) ||
@@ -156,19 +182,40 @@ int crisp_nrf24_send(struct crisp_nrf24 *radio, const unsigned char *payload, in
     return command(radio, FLUSH_TX) ? -2 : -3;
 }
 
-int crisp_nrf24_receive(struct crisp_nrf24 *radio, unsigned char *payload, int size)
+static int read_payload(struct crisp_nrf24 *radio, unsigned char *payload, int size)
 {
-    unsigned char fifo[] = {FIFO_STATUS, NOP};
     unsigned char tx[LIMIT + 1], rx[LIMIT + 1];
     int i;
-    if (!ready(radio) || !radio->listening || !payload || size != radio->payload_size)
-        return -1;
-    if (xfer(radio, fifo, rx, 2)) return -2;
-    if (rx[1] & 1) return 0;
     tx[0] = R_RX_PAYLOAD;
     for (i = 1; i <= size; ++i) tx[i] = NOP;
     if (xfer(radio, tx, rx, size + 1) || write_reg(radio, STATUS, RX_DR))
         return -2;
     for (i = 0; i < size; ++i) payload[i] = rx[i + 1];
     return 1;
+}
+
+int crisp_nrf24_receive(struct crisp_nrf24 *radio, unsigned char *payload, int size)
+{
+    unsigned char fifo;
+    if (!ready(radio) || !radio->listening || radio->dynamic_payloads ||
+            !payload || size != radio->payload_size)
+        return -1;
+    if (read_reg(radio, FIFO_STATUS, &fifo)) return -2;
+    return (fifo & 1) ? 0 : read_payload(radio, payload, size);
+}
+
+int crisp_nrf24_receive_dynamic(struct crisp_nrf24 *radio, unsigned char *payload, int capacity)
+{
+    unsigned char fifo, width;
+    if (!ready(radio) || !radio->listening || !radio->dynamic_payloads || !payload || capacity < 1)
+        return -1;
+    if (read_reg(radio, FIFO_STATUS, &fifo)) return -2;
+    if (fifo & 1) return 0;
+    if (read_reg(radio, R_RX_PL_WID, &width)) return -2;
+    if (!width || width > LIMIT) {
+        if (command(radio, FLUSH_RX) || write_reg(radio, STATUS, RX_DR)) return -2;
+        return -6;
+    }
+    if (width > capacity) return -5;
+    return read_payload(radio, payload, width) == 1 ? width : -2;
 }
