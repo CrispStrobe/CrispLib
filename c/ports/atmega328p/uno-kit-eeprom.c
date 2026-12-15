@@ -107,3 +107,96 @@ int clunoeepromupdate(int address, int value)
     if (result < 0) return result;
     return result == value ? CRISP_UNO_EEPROM_CHANGED : CRISP_UNO_EEPROM_VERIFY;
 }
+
+static int valid_block(int address, int count)
+{
+    return address >= 0 && address <= EEPROM_CAPACITY && count >= 0 &&
+        count <= EEPROM_CAPACITY - address;
+}
+
+int crisp_uno_eeprom_read_block(int address, unsigned char *bytes, int count, int *completed)
+{
+    int i, result = CRISP_UNO_EEPROM_UNCHANGED;
+    if (completed) *completed = 0;
+    if (!valid_block(address, count) || (count && !bytes)) return CRISP_UNO_EEPROM_INVALID;
+    for (i = 0; i < count; ++i) {
+        result = clunoeepromread(address + i);
+        if (result < 0) break;
+        bytes[i] = (unsigned char)result;
+    }
+    if (completed) *completed = i;
+    return i == count ? CRISP_UNO_EEPROM_UNCHANGED : result;
+}
+
+int crisp_uno_eeprom_update_block(int address, const unsigned char *bytes, int count, int *completed)
+{
+    int i, result = CRISP_UNO_EEPROM_UNCHANGED, changed = 0;
+    if (completed) *completed = 0;
+    if (!valid_block(address, count) || (count && !bytes)) return CRISP_UNO_EEPROM_INVALID;
+    for (i = 0; i < count; ++i) {
+        result = clunoeepromupdate(address + i, bytes[i]);
+        if (result < 0) break;
+        changed += result;
+    }
+    if (completed) *completed = i;
+    return i == count ? changed : result;
+}
+
+#define BLOCK_CAPACITY 32
+static unsigned char block[BLOCK_CAPACITY];
+static unsigned char staged[BLOCK_CAPACITY / 8];
+static int block_progress;
+
+static int valid_index(int index)
+{
+    return index >= 0 && index < BLOCK_CAPACITY;
+}
+
+static int has_byte(int index)
+{
+    return (staged[index / 8] & (1u << (index % 8))) != 0;
+}
+
+static void mark_byte(int index)
+{
+    staged[index / 8] |= (unsigned char)(1u << (index % 8));
+}
+
+int clunoeepromblockcapacity(void) { return BLOCK_CAPACITY; }
+int clunoeepromblockprogress(void) { return block_progress; }
+
+int clunoeepromblockput(int index, int value)
+{
+    if (!valid_index(index) || value < 0 || value > 255) return CRISP_UNO_EEPROM_INVALID;
+    block[index] = (unsigned char)value;
+    mark_byte(index);
+    return CRISP_UNO_EEPROM_UNCHANGED;
+}
+
+int clunoeepromblockget(int index)
+{
+    if (!valid_index(index) || !has_byte(index)) return CRISP_UNO_EEPROM_INVALID;
+    return block[index];
+}
+
+int clunoeepromblockread(int address, int count)
+{
+    int i, result;
+    block_progress = 0;
+    if (count > BLOCK_CAPACITY || !valid_block(address, count)) return CRISP_UNO_EEPROM_INVALID;
+    if (!count) return CRISP_UNO_EEPROM_UNCHANGED;
+    for (i = 0; i < (int)sizeof staged; ++i) staged[i] = 0;
+    result = crisp_uno_eeprom_read_block(address, block, count, &block_progress);
+    for (i = 0; i < block_progress; ++i) mark_byte(i);
+    return result;
+}
+
+int clunoeepromblockupdate(int address, int count)
+{
+    int i;
+    block_progress = 0;
+    if (count > BLOCK_CAPACITY || !valid_block(address, count)) return CRISP_UNO_EEPROM_INVALID;
+    for (i = 0; i < count; ++i)
+        if (!has_byte(i)) return CRISP_UNO_EEPROM_INVALID;
+    return crisp_uno_eeprom_update_block(address, block, count, &block_progress);
+}
