@@ -20,6 +20,7 @@ mkdir -p "$out"
     -Dmain=crisp_avr_program -Werror=implicit-function-declaration -I"$root/include" \
     -include crisp/uno_kit_language.h -include crisp/uno_kit_rfid.h -include crisp/uno_kit_infrared.h \
     -include crisp/uno_kit_controls.h -include crisp/uno_kit_sensing.h -include crisp/uno_kit_nrf24.h \
+    -include crisp/uno_kit_analog.h -include crisp/uno_kit_signals.h -include crisp/uno_kit_eeprom.h \
     -c "$out/$name.c" -o "$out/$name.o"
 "$cc" -mmcu=atmega328p -DF_CPU=16000000UL -Os -ffunction-sections -fdata-sections -Wl,--gc-sections \
     -I"$root/include" "$out/$name.o" "$root/examples/circuit/atmega328p/main.c" \
@@ -30,5 +31,7 @@ mkdir -p "$out"
     "$root/c/ports/atmega328p/uno-kit-controls.c" "$root/c/core/hd44780_gpio.c" "$root/c/core/uno_kit.c" \
     "$root/c/ports/atmega328p/uno-kit-sensing.c" \
     "$root/c/ports/atmega328p/uno-kit-nrf24.c" "$root/c/core/nrf24.c" \
+    "$root/c/ports/atmega328p/uno-kit-analog.c" "$root/c/core/analog_kit.c" \
+    "$root/c/ports/atmega328p/uno-kit-signals.c" "$root/c/ports/atmega328p/uno-kit-eeprom.c" \
     -o "$out/$name.elf"
 "$objcopy" -O ihex -R .eeprom "$out/$name.elf" "$out/$name.hex"

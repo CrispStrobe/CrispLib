@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 set -eu
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 PROGRAM.p OUTPUT_DIRECTORY [core|controls|sensing|infrared|rfid|nrf24]" >&2
+    echo "Usage: $0 PROGRAM.p OUTPUT_DIRECTORY [core|controls|sensing|analog|signals|eeprom|infrared|rfid|nrf24]" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -47,6 +47,18 @@ case "$profile" in
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
         set -- "$root/c/ports/atmega328p/uno-kit-sensing.c" "$root/c/core/uno_kit.c"
         ;;
+    analog)
+        define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        set -- "$root/c/ports/atmega328p/uno-kit-analog.c" "$root/c/core/analog_kit.c"
+        ;;
+    signals)
+        define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        set -- "$root/c/ports/atmega328p/uno-kit-signals.c"
+        ;;
+    eeprom)
+        define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        set -- "$root/c/ports/atmega328p/uno-kit-eeprom.c"
+        ;;
     nrf24)
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
         set -- "$root/c/ports/atmega328p/uno-kit-nrf24.c" "$root/c/core/nrf24.c"
@@ -76,6 +88,10 @@ ASM
     "$assembler" -u -o boot.o boot.s
     "$assembler" -u -o ack-array.o "$root/examples/circuit/atmega328p/ack-uno-kit-array.s"
     set -- ack-array.o
+elif [ "$profile" = eeprom ]; then
+    "$assembler" -u -o boot.o "$platform/boot.s"
+    "$assembler" -u -o eeprom-strobe.o "$root/c/ports/atmega328p/uno-kit-eeprom-ack.s"
+    set -- eeprom-strobe.o
 else
     "$assembler" -u -o boot.o "$platform/boot.s"
     set --

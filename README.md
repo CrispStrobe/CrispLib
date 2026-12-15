@@ -26,6 +26,8 @@ python3 tools/package-arduino.py CrispLib-uno.zip
 | Sketch | What it shows |
 | --- | --- |
 | **KitClock** · **KitImu** | DS1307 clock over I²C. Read QMI8658C accelerometer, gyro and die temperature. |
+| **KitAnalog** | Read and calibrate a joystick and the kit thermistor. [Analog guide](docs/circuit-api/analog-kit.md) |
+| **KitOutputs** · **KitEeprom** | Sound a buzzer, pulse a relay driver or save an EEPROM byte. [Outputs and EEPROM guide](docs/circuit-api/uno-kit-io.md) |
 | **KitInputs** · **KitInfrared** | Read a membrane keypad, count rotary-encoder detents, or decode the supplied NEC remote. |
 | **KitLCD** · **KitSevenSegment** | Print on a parallel LCD1602 or refresh a four-digit display through a 74HC595. |
 | **KitMotion** | Read DHT11 and HC-SR04, step a 28BYJ-48 through ULN2003, and drive 74HC595 and MAX7219 outputs. |
@@ -58,7 +60,7 @@ The native circuit examples use **ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol an
 | **Other displays and sensors** | [SH1106 OLED](docs/circuit-api/sh1106.md), [BMP280 temperature and pressure](docs/circuit-api/bmp280.md) |
 | **Technic controllers** | [ESP32 UART bridge, isolated handset contacts and direct MicroPython control of Mould King 4.0](examples/circuit/technic/README.md) |
 
-[Copyable Circuit calls by language](docs/circuit-api-examples.md) · [Board adapters and verification](docs/circuit-platforms.md) · [Device qualification matrix](PLAN.md#circuit-peripherals-for-the-five-language-consumers)
+[Copyable Circuit calls by language](docs/circuit-api-examples.md) · [Board adapters and verification](docs/circuit-platforms.md) · [Device qualification matrix](abi/circuit-coverage.json)
 
 ## Software libraries
 
@@ -75,6 +77,10 @@ Start with the individual module page for a runnable example. The [SDK catalog](
 The core providers compile as C89. Pascal has independent implementations for the software routines except JSON and INI, which use the C providers. See the [ACK](docs/ack-crc16.md), [Cowgol](docs/cowgol.md), [CrispBASIC and CrispLogo](docs/basic-logo.md), and [offline Brickwright JavaScript and Python](docs/brickwright.md) guides for setup and calls.
 
 For an editable Pascal program, `python3 tools/build-pascal-crc.py standalone.zip` builds the [ACK EM44 checksum example](reports/2026-12-05/pascal-em44-package.md). The [C89-linked version](reports/2026-12-05/pascal-em44-c89-package.md) adds `--provider c89`.
+
+## Project status
+
+[Open work](PLAN.md) · [Completed milestones](HISTORY.md)
 
 ## Licensing
 

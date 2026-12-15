@@ -6,7 +6,7 @@ qualification result names all three.
 
 | Route | Firmware or runtime | Measured peripheral support |
 | --- | --- | --- |
-| Brickwright **Run in Circuit**, wired Uno | CrispBASIC browser interpreter, plus ACK EM BASIC, CrispLogo, Cowgol and ACK Pascal programs compiled to EM44 | The [Circuit qualification matrix](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) covers all five consumers. Device, wire and clock behavior are simulated. |
+| Brickwright **Run in Circuit**, wired Uno | CrispBASIC browser interpreter, plus ACK EM BASIC, CrispLogo, Cowgol and ACK Pascal programs compiled to EM44 | The [Circuit qualification matrix](../abi/circuit-coverage.json) covers all five consumers. Device, wire and clock behavior are simulated. |
 | CrispBASIC named board target | Host WebAssembly with target-specific logical GPIO | Useful for checking pin names and scripts. Electrical circuits use Brickwright's Circuit host or a board simulator. [Named board targets](https://github.com/CrispStrobe/crispbasic/blob/main/BOARD-TARGETS.md) |
 | Pico/RP2040 firmware | CrispBASIC and ACK Pascal as flash UF2, and Cowgol as a native SRAM image. | All three L293D examples passed at 3.3 V GPIO logic. All five consumers also passed the [native Pico SPI and I²C device replays](#native-pico-i2c-and-spi). |
 | Uno R3 and classic Nano firmware | Native 16 MHz ATmega328P images for all five languages | All five pass named L293D control and [native SPI and I²C](atmega328p-spi-sensors.md). |

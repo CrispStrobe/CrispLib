@@ -29,6 +29,8 @@ def main():
                 "(micropython_seven_segment.py)": "(python/micropython_seven_segment.py)",
                 "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
                 "../../../docs/circuit-api/ir-nec.md": "IR-NEC.md",
+                "../../../docs/circuit-api/analog-kit.md": "Analog-kit.md",
+                "../../../docs/circuit-api/uno-kit-io.md": "Uno-kit-io.md",
                 "(mfrc522.md)": "(MFRC522.md)",
             }),
             "../../docs/uno-kit-native.md": ("docs/UNO-kit-native.md", {
@@ -40,7 +42,18 @@ def main():
                 "../bindings/circuit/": "native/",
                 "../tools/": "https://github.com/CrispStrobe/CrispLib/tree/main/tools/",
                 "../tests/": "https://github.com/CrispStrobe/CrispLib/tree/main/tests/",
+                "(circuit-api/analog-kit.md)": "(Analog-kit.md)",
+                "circuit-api/uno-kit-io.md": "Uno-kit-io.md",
                 "(atmega328p-sensor-snapshots.md)": "(https://github.com/CrispStrobe/CrispLib/blob/main/docs/atmega328p-sensor-snapshots.md)",
+            }),
+            "../../docs/circuit-api/analog-kit.md": ("docs/Analog-kit.md", {
+                "../../bindings/arduino/examples/": "../examples/",
+                "(../uno-kit-native.md)": "(UNO-kit-native.md)",
+                "../../examples/circuit/elegoo-uno-kit/python_analog.py": "python/python_analog.py",
+            }),
+            "../../docs/circuit-api/uno-kit-io.md": ("docs/Uno-kit-io.md", {
+                "../../bindings/arduino/examples/": "../examples/",
+                "(../uno-kit-native.md)": "(UNO-kit-native.md)",
             }),
             "../../docs/circuit-api/ir-nec.md": ("docs/IR-NEC.md", {
                 "../../bindings/arduino/README.md": "../README.md",
@@ -52,6 +65,8 @@ def main():
             "../../docs/elegoo-uno-starter-kit.md": ("docs/UNO-kit-coverage.md", {
                 "../bindings/arduino/README.md": "../README.md",
                 "(uno-kit-native.md)": "(UNO-kit-native.md)",
+                "(circuit-api/analog-kit.md)": "(Analog-kit.md)",
+                "circuit-api/uno-kit-io.md": "Uno-kit-io.md",
                 "../examples/circuit/elegoo-uno-kit/README.md": "UNO-kit.md",
             }),
             "../../examples/circuit/nrf24/README.md": ("docs/nRF24L01.md", {
@@ -71,7 +86,9 @@ def main():
                          "examples/circuit/elegoo-uno-kit/micropython_pico.py",
                          "examples/circuit/elegoo-uno-kit/circuitpython_clock.py",
                          "examples/circuit/elegoo-uno-kit/python_imu.py",
-                         "examples/circuit/elegoo-uno-kit/micropython_seven_segment.py"):
+                         "examples/circuit/elegoo-uno-kit/micropython_seven_segment.py",
+                         "examples/circuit/elegoo-uno-kit/python_analog.py",
+                         "bindings/micropython/analog_kit.py"):
             path = root / relative
             archive.write(path, f"CrispLib/docs/python/{path.name}")
 
@@ -79,15 +96,15 @@ def main():
             archive.write(root / "bindings" / "circuit" / relative, f"CrispLib/docs/native/{relative}")
         for name in ("uno-kit", "uno-kit-clock", "uno-kit-imu", "uno-kit-infrared", "uno-kit-rfid",
                      "uno-kit-lcd", "uno-kit-stepper", "uno-kit-inputs", "uno-kit-sensing",
-                     "uno-kit-nrf24-send", "uno-kit-nrf24-receive"):
+                     "uno-kit-nrf24-send", "uno-kit-nrf24-receive", "uno-kit-analog", "uno-kit-signals", "uno-kit-eeprom"):
             for ext in ("bas", "p"):
                 filename = f"{name}.{ext}"
                 archive.write(root / "examples" / "circuit" / "atmega328p" / filename,
                               f"CrispLib/docs/native/{filename}")
 
-        for name in ("ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24", "qmi8658c", "seven_segment", "spi_peripherals", "uno_kit"):
+        for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24", "qmi8658c", "seven_segment", "spi_peripherals", "uno_kit"):
             archive.write(root / "c" / "core" / f"{name}.c", f"CrispLib/src/{name}.c")
-        for name in ("ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24", "qmi8658c", "seven_segment", "spi_peripherals", "i2c_peripherals", "uno_kit"):
+        for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24", "qmi8658c", "seven_segment", "spi_peripherals", "i2c_peripherals", "uno_kit"):
             archive.write(root / "include" / "crisp" / f"{name}.h", f"CrispLib/src/crisp/{name}.h")
         archive.write(root / "examples/circuit/nrf24/uno.c", "CrispLib/docs/uno.c")
         archive.write(root / "LICENSE", "CrispLib/LICENSE")

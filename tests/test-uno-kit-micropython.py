@@ -137,5 +137,16 @@ class DisplayTests(unittest.TestCase):
             text("A..")
 
 
+class AnalogTests(unittest.TestCase):
+    def test_scale_and_temperature(self):
+        analog = runpy.run_path(str(DRIVER.with_name("analog_kit.py")))
+        self.assertEqual(analog["analog_scale"](512, 0, 1023), 500)
+        self.assertEqual(analog["joystick_axis"](768), 481)
+        self.assertEqual(analog["joystick_axis"](246), -500)
+        self.assertEqual(analog["ntc_temperature"](512), 250)
+        self.assertEqual(analog["ntc_temperature"](935, False), -200)
+        self.assertIsNone(analog["ntc_temperature"](1023))
+
+
 if __name__ == "__main__":
     unittest.main()

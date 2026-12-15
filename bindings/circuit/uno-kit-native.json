@@ -73,6 +73,23 @@
     "FNCircuitNrf24Write": "ii",
     "FNCircuitNrf24Transmit": "",
     "FNCircuitNrf24Poll": "",
-    "FNCircuitNrf24Byte": "i"
+    "FNCircuitNrf24Byte": "i",
+    "FNCircuitAnalogBegin": "",
+    "FNCircuitAnalogRead": "i",
+    "FNCircuitAnalogScale": "iii",
+    "FNCircuitAnalogAxis": "iiiii",
+    "FNCircuitAnalogTemperature": "ii",
+    "FNCircuitAnalogSwitchBegin": "ii",
+    "FNCircuitAnalogSwitchLevel": "",
+    "FNCircuitBuzzerBegin": "ii",
+    "FNCircuitBuzzerSet": "i",
+    "FNCircuitBuzzerTone": "ii",
+    "FNCircuitBuzzerSilence": "",
+    "FNCircuitRelayBegin": "ii",
+    "FNCircuitRelaySet": "i",
+    "FNCircuitRelayPulse": "i",
+    "FNCircuitUnoEepromLength": "",
+    "FNCircuitUnoEepromRead": "i",
+    "FNCircuitUnoEepromUpdate": "ii"
   }
 }

@@ -11,11 +11,20 @@ extern "C" {
 #include "crisp/nrf24.h"
 #include "crisp/hd44780_gpio.h"
 #include "crisp/uno_kit.h"
+#include "crisp/analog_kit.h"
 #include "crisp/qmi8658c.h"
 #include "crisp/seven_segment.h"
 }
 
 namespace Crisp {
+
+inline int analogScale(int raw, int zero, int full) { return crisp_analog_scale(raw, zero, full); }
+inline int joystickAxis(int raw, int low, int center, int high, int deadZone) {
+    return crisp_joystick_axis(raw, low, center, high, deadZone);
+}
+inline int ntcTemperature(int raw, bool highSide = true) {
+    return crisp_ntc3950_temperature(raw, highSide);
+}
 
 struct DateTime {
     unsigned int year;

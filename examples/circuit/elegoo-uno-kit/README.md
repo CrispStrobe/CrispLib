@@ -18,6 +18,12 @@ modules. Each row lists one device's wires so you can also try it alone.
 | 5461AS with 74HC595 | SER D8, SHCP D10, STCP D9. D2–D5 drive the digit switches left to right. | Use one resistor per segment and four low-side transistors for the common cathodes. See the [multiplex wiring](#four-digit-display). |
 | ULN2003 / 28BYJ-48 | IN1 D4 through IN4 D7, in order | Plug the stepper into the ULN2003. Use a regulated supply matched to the motor marking and join its ground to the Uno ground. |
 
+## Analog inputs
+
+[KitAnalog](../../../docs/circuit-api/analog-kit.md) reads the joystick and
+thermistor. The guide also gives wiring and calibration examples for the
+potentiometer, water-level probe, photoresistor and sound module.
+
 ## Read and control
 
 - **Clock.** `begin()` checks I²C communication. `now(value)` fills a
@@ -71,6 +77,12 @@ modules. Each row lists one device's wires so you can also try it alone.
   current position with the coils energized, while `release` de-energizes
   them. The gearbox's exact steps per revolution varies. Measure it if angle
   accuracy matters.
+
+## Buzzers, relay, and EEPROM
+
+[KitOutputs and KitEeprom](../../../docs/circuit-api/uno-kit-io.md) cover
+the active and passive buzzers, the transistor-driven relay, and storage
+that survives resetting the Uno.
 
 ## Remote and tag reader
 

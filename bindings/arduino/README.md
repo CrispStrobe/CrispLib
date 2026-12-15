@@ -17,6 +17,9 @@ nor bus callbacks. [Arduino library installation](https://support.arduino.cc/hc/
 
 | Device | Sketch | Setup and first read/write |
 | --- | --- | --- |
+| Joystick and NTC thermistor | `KitAnalog` | `Crisp::joystickAxis(analogRead(A0), 0, 512, 1023, 20)` and `Crisp::ntcTemperature(analogRead(A2))`. [Analog wiring](../../docs/circuit-api/analog-kit.md) |
+| Buzzers and relay | `KitOutputs` | Active buzzer `digitalWrite`, passive buzzer `tone`, and a timed relay-driver pulse. [Output wiring](../../docs/circuit-api/uno-kit-io.md) |
+| Internal EEPROM | `KitEeprom` | Use `EEPROM.read(address)` and `EEPROM.update(address, value)` on the Uno. [EEPROM example](../../docs/circuit-api/uno-kit-io.md#internal-eeprom) |
 | DS1307 | `KitClock` | `Crisp::DS1307 rtc;`, `rtc.begin()`, `rtc.now(value)` |
 | HC-SR04 | `KitMotion` | `Crisp::HC_SR04 sonar(2, 3);`, `sonar.begin()`, `sonar.distanceCm()` |
 | DHT11 | `KitMotion` | `Crisp::DHT11 weather(A0);`, `weather.begin()`, `weather.read(celsius, percent)` |
