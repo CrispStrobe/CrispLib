@@ -5,9 +5,10 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
-const [hexPath, avr8jsManifest] = process.argv.slice(2);
-assert.ok(hexPath && avr8jsManifest,
-    'Usage: node tools/test-uno-kit-analog-avr.mjs FIRMWARE.hex /path/to/avr8js/package.json');
+const [hexPath, avr8jsManifest, fixture = 'kit'] = process.argv.slice(2);
+assert.ok(hexPath && avr8jsManifest && ['kit', 'calibration'].includes(fixture),
+    'Usage: node tools/test-uno-kit-analog-avr.mjs FIRMWARE.hex /path/to/avr8js/package.json [kit|calibration]');
+const calibration = fixture === 'calibration';
 
 const {CPU, avrInstruction, AVRADC, adcConfig, AVRIOPort, portDConfig, AVRUSART, usart0Config, AVRTimer, timer1Config} =
     createRequire(resolve(avr8jsManifest))(resolve(avr8jsManifest, '..'));
@@ -37,7 +38,10 @@ const portD = new AVRIOPort(cpu, portDConfig);
 const uart = new AVRUSART(cpu, usart0Config, 16_000_000);
 new AVRTimer(cpu, timer1Config);
 
-const inputCodes = [512, 768, 512];
+const inputCodes = calibration ? [400, 270] : [512, 768, 512];
+// Light is one quarter of the way from (300, 100) to (700, 1100).
+// Water is 60/230 of the way from (210, 20) to (440, 40), rounded to whole mm.
+const cookedValues = calibration ? [350, 25] : [0, 481, 250, 0];
 for (const [channel, count] of inputCodes.entries()) {
     // Put the voltage inside the desired ADC bin. AVR8js floors 1024 * V / AVCC.
     adc.channelValues[channel] = (count + 0.25) * adc.avcc / 1024;
@@ -48,7 +52,7 @@ adc.onADCRead = input => {
     if (channels.at(-1) !== input.channel) channels.push(input.channel);
     convert(input);
 };
-portD.setPin(2, false); // Active-low joystick switch.
+if (!calibration) portD.setPin(2, false); // Active-low joystick switch.
 
 const lines = [];
 let line = '';
@@ -67,7 +71,11 @@ for (let instruction = 0; lines.length < 2 && instruction < 1_000_000; instructi
     cpu.tick();
 }
 
-assert.deepEqual(channels.slice(0, 3), [0, 1, 2], 'Expected ADC conversions for A0, A1 and A2 in order');
-assert.deepEqual(lines, [inputCodes, [0, 481, 250, 0]],
-    'Expected raw ADC values, normalized joystick X/Y, thermistor in tenths of a degree C, and switch level');
-console.log('ADC A0/A1/A2 read 512, 768 and 512. Joystick was 0/481, thermistor 25.0 °C, and D2 low.');
+assert.deepEqual(channels.slice(0, inputCodes.length), inputCodes.map((_, channel) => channel),
+    'Expected the fixture ADC channels in order');
+assert.deepEqual(lines, [inputCodes, cookedValues],
+    calibration ? 'Expected raw ADC, calibrated lux and calibrated water level in mm' :
+        'Expected raw ADC, normalized joystick X/Y, thermistor in tenths of a degree C, and switch level');
+console.log(calibration ?
+    'ADC A0/A1 read 400 and 270. The calibration tables returned 350 lx and 25 mm.' :
+    'ADC A0/A1/A2 read 512, 768 and 512. Joystick was 0/481, thermistor 25.0 °C, and D2 low.');
