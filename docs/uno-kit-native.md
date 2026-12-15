@@ -190,7 +190,7 @@ loops to keep the display steady.
 | **DS1307** | ACK Pascal and CrispBASIC read `12:34:56` and `12:34:57` over A4/A5 in the wired simulator replay. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/ds1307-uno.json) |
 | **QMI8658C** | ACK Pascal and CrispBASIC read the locked sample and report X acceleration bytes `52 / 18` on both I²C addresses. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/qmi8658c-uno.json) |
 | **NEC infrared** | Both builds decode a standard button, its hold repeat, and an extended frame, and reject a corrupt frame and stale repeat in simavr. |
-| **MFRC522** | Both builds send the expected SPI commands and print a fixture UID and SAK. |
+| **MFRC522** | ACK Pascal and CrispBASIC print the synthetic tag's UID and SAK once per presentation in bw-board. [Circuit Designer bench](../examples/circuit/elegoo-uno-kit/mfrc522-uno.json) |
 | **Analog kit** | Both builds select A0/A1/A2, report the raw readings, apply the joystick dead zone, convert the thermistor to 25.0 °C and read the active-low D2 switch. |
 | **Photoresistor and water probe** | ACK C, ACK Pascal, CrispBASIC and CrispLogo report fixture counts 400 and 270 and interpolate to 350 lx and 25 mm. Pass `calibration` as the last argument to the analog ADC replay. |
 | **Sound module** | ACK C, ACK Pascal, CrispBASIC and CrispLogo read four scripted A0 windows and separate D3 levels. The alarm starts at the trigger threshold, holds in the hysteresis band, and ends at the lower release threshold. |

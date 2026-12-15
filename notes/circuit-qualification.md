@@ -46,10 +46,15 @@ gallery replay. It checks all 24 UART reports and both matrices' row
 data, brightness and shutdown state. The fresh root install also passed
 the pinned package byte checks and the single-engine resolution check.
 The packaged editor built at `571b247` passed all ten Chromium gallery
-replays, including selection, firmware attachment to the chosen board
-and the exact lit pixels on both panels. The Brickwright release gate
-still needs a successful upstream CI run for `67fe8f37`.
-[Upstream release qualification](https://github.com/CrispStrobe/bw-board/actions/runs/49634412937)
+replays, including selection, firmware attachment and the exact lit
+pixels. The original qualification passed the vector and corpus jobs
+and failed 11 source checks that parsed quoted workflow conditions.
+bw-board `af6f28ca` applies the correction from PR #890. All 29 tests in
+the three affected suites passed locally. The engine sources and its
+package manifest match the previously tested revision. Brickwright
+candidate `eefb4a0b22` pins the refreshed revision and still needs its
+successful upstream qualification.
+[Original CI](https://github.com/CrispStrobe/bw-board/actions/runs/49634412937) · [Qualification rerun](https://github.com/CrispStrobe/bw-board/actions/runs/49651546652)
 
 ### DS1307 Uno bench
 
@@ -75,6 +80,18 @@ acceleration X bytes `52 / 18` on `0x6A` and `0x6B`. The two images also
 passed through the imported Uno circuit at `0x6A`. The model uses ideal
 samples. SPI, FIFO, interrupts and the motion co-processor remain open.
 [Uno circuit](../examples/circuit/elegoo-uno-kit/qmi8658c-uno.json) · [QMI8658C datasheet](https://www.qstcorp.com/upload/pdf/202210/13-52-27%20QMI8658C%20Datasheet%20Rev%20A%20%281%29.pdf)
+
+### MFRC522 Uno bench
+
+bw-board `e2e6fb54` models SPI register access, the FIFO, CRC-A and the
+discovery and halt sequence for a synthetic Type A tag. It has a timed
+quiet-field response. The Circuit Designer part is in `72939107`.
+Board tests cover the three cascade levels of a ten-byte UID and a tag
+leaving during the reply. The ACK Pascal and CrispBASIC Uno images each
+printed UID `33 50 67 84` and SAK `8` once per presentation, including
+after removal and a second presentation. Both also ran through the
+imported circuit. Tag memory, authentication and IRQ signaling remain open.
+[Uno circuit](../examples/circuit/elegoo-uno-kit/mfrc522-uno.json) · [MFRC522 datasheet](https://www.nxp.com/docs/en/data-sheet/MFRC522.pdf)
 
 ### Installed-package baseline
 

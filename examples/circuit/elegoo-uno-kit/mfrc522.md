@@ -59,6 +59,14 @@ The host test replays SPI transactions for the three UID lengths, a quiet field,
 a collision, a lost tag, timing failure and bad replies. Hardware verification
 requires an actual kit reader and tag.
 
+## Run the simulated Uno bench
+
+Open the [Circuit Designer bench](mfrc522-uno.json) with the MFRC522 model
+installed and load either native Uno example. The bench starts with one
+synthetic tag present. Turn **Tag present** off and on to present it again.
+The simulated signal wires represent the level-translated connections in
+the physical wiring table.
+
 The native Uno CrispBASIC and ACK Pascal examples use the same wiring. The
 optional AVR replay models RC522 replies over SPI and checks the firmware's
 actual UART output. Pass an installed AVR8js module path and a native Uno HEX

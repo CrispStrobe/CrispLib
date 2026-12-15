@@ -1,0 +1,21 @@
+{
+  "vcc": 5,
+  "parts": [
+    {"id": "uno", "kind": "arduino_uno", "x": 180, "y": 190, "terminals": ["5v", "gnd2", "d9", "d10", "d11", "d12", "d13"], "params": {}},
+    {"id": "reader", "kind": "mfrc522", "x": 420, "y": 175, "terminals": ["cs", "sck", "mosi", "miso", "irq", "gnd", "rst", "vcc"], "params": {"uid": "21324354", "tagPresent": true}},
+    {"id": "VCC", "kind": "vcc", "x": 105, "y": 55, "terminals": ["vcc"], "params": {}},
+    {"id": "V3V3", "kind": "vcc", "x": 410, "y": 70, "terminals": ["vcc"], "params": {"volts": 3.3}},
+    {"id": "GND", "kind": "gnd", "x": 305, "y": 275, "terminals": ["gnd"], "params": {}}
+  ],
+  "wires": [
+    {"id": "uno-5v", "from": {"part": "VCC", "terminal": "vcc"}, "to": {"part": "uno", "terminal": "5v"}},
+    {"id": "uno-ground", "from": {"part": "GND", "terminal": "gnd"}, "to": {"part": "uno", "terminal": "gnd2"}},
+    {"id": "reader-3v3", "from": {"part": "V3V3", "terminal": "vcc"}, "to": {"part": "reader", "terminal": "vcc"}},
+    {"id": "reader-ground", "from": {"part": "GND", "terminal": "gnd"}, "to": {"part": "reader", "terminal": "gnd"}},
+    {"id": "reader-rst", "from": {"part": "uno", "terminal": "d9"}, "to": {"part": "reader", "terminal": "rst"}},
+    {"id": "reader-cs", "from": {"part": "uno", "terminal": "d10"}, "to": {"part": "reader", "terminal": "cs"}},
+    {"id": "reader-mosi", "from": {"part": "uno", "terminal": "d11"}, "to": {"part": "reader", "terminal": "mosi"}},
+    {"id": "reader-miso", "from": {"part": "uno", "terminal": "d12"}, "to": {"part": "reader", "terminal": "miso"}},
+    {"id": "reader-sck", "from": {"part": "uno", "terminal": "d13"}, "to": {"part": "reader", "terminal": "sck"}}
+  ]
+}

@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 
 const [packageDir, fixture, hexPath] = process.argv.slice(2);
 const profiles = ['lcd', 'lcd-entry', 'max7219-chain', 'keypad-hold', 'encoder-capture',
-    'ds1307', 'qmi8658c', 'qmi8658c-low'];
+    'ds1307', 'qmi8658c', 'qmi8658c-low', 'mfrc522'];
 assert.ok(packageDir && hexPath && profiles.includes(fixture),
     `Usage: node tools/test-uno-kit-bw-board.mjs BW_BOARD_PACKAGE_DIR ${profiles.join('|')} FIRMWARE.hex`);
 
@@ -94,6 +94,17 @@ function imuBoard() {
         : i2cBoard(imu, 3.3, ['imu.sa0']);
 }
 
+function rfidBoard() {
+    const pins = ['D9', 'D10', 'D11', 'D12', 'D13'];
+    const reader = part('reader', 'mfrc522', ['vcc', 'gnd', 'cs', 'sck', 'mosi', 'miso', 'rst', 'irq'], {
+        uid: '21324354', tagPresent: true,
+    });
+    return connectBoard(pins, [reader], [
+        ['supply.vcc', 'reader.vcc'], ['ground.gnd', 'reader.gnd'],
+        ...wirePins(pins, 'reader', ['rst', 'cs', 'mosi', 'miso', 'sck']),
+    ], 3.3);
+}
+
 function inputBoard() {
     const pins = ['D10', 'D11', 'D12'];
     const peripherals = [part('rotary', 'ky040', ['vcc', 'gnd', 'clk', 'dt', 'sw'],
@@ -115,7 +126,8 @@ function inputBoard() {
 const board = fixture.startsWith('lcd') ? lcdBoard()
     : fixture === 'max7219-chain' ? matrixBoard()
         : fixture === 'ds1307' ? clockBoard()
-            : fixture.startsWith('qmi8658c') ? imuBoard() : inputBoard();
+            : fixture.startsWith('qmi8658c') ? imuBoard()
+                : fixture === 'mfrc522' ? rfidBoard() : inputBoard();
 const {adapter} = await createDebugTarget('avr8js', {
     board, chip: 'atmega328p', clockHz: 16_000_000, hex: await readFile(hexPath, 'utf8'),
 });
@@ -160,6 +172,20 @@ if (fixture.startsWith('lcd')) {
     assert.equal(imu.clockGated, false);
     assert.deepEqual(Array.from(imu.sample), [6272, 4660, 16384, -16384, 128, -128, -32768]);
     console.log(JSON.stringify({fixture, reports}));
+} else if (fixture === 'mfrc522') {
+    const tag = /^(?:UID\s+)?33\s+50\s+67\s+84\s+(?:SAK\s+)?8$/;
+    const reports = () => lines().filter(line => tag.test(line));
+    advance(250);
+    assert.equal(reports().length, 1, serial);
+    advance(250);
+    assert.equal(reports().length, 1, serial);
+    board.setPartParam('reader', 'tagPresent', false);
+    advance(250);
+    board.setPartParam('reader', 'tagPresent', true);
+    advance(250);
+    assert.equal(reports().length, 2, serial);
+    assert.ok(lines().every(line => line.includes('classroom tag') || tag.test(line)), serial);
+    console.log(JSON.stringify({fixture, reports: reports()}));
 } else if (fixture === 'keypad-hold') {
     advance(20);
     board.setPartParam('keypad', 'pressed', 5);
