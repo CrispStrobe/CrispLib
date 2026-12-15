@@ -2,6 +2,34 @@
 
 [Open circuit tasks](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) · [Device APIs](../docs/circuit-api/README.md) · [Board profiles and build commands](../docs/circuit-platforms.md) · [Transport ABI](../docs/circuit-peripherals.md)
 
+## December 2026 Uno kit language routes
+
+- **ACK EM BASIC.** The `891e676b8a97a133aae49a0d0fa030cb2c0bb7a4`
+  `em_bem` frontend emitted EM22. The
+  `133377403cb63bae6b4adc21b988fb3e95ce3311` AVR backend lowered it to
+  native firmware with the kit's console startup and number reporting.
+  The four builds used 20,932–27,720 bytes of flash and 178–292 bytes of
+  static SRAM.
+- **Cowgol.** Cgen at `c69bbcdffc776fb4924b1376be0db63954630ae0` emitted
+  embedded-console C with a 512-byte arena. AVR GCC 9.5.0 linked all four
+  images. They used 4,248–5,742 bytes of flash and 654–783 bytes of static
+  SRAM, including the arena.
+- **ACK C and CrispLogo ADC programs.** AVR8js `0.21.1-bw.1` supplied
+  fixture codes 400 and 270 and both programs reported 350 lx and 25 mm.
+  simavr 1.7 replayed the sound alarm's threshold/hysteresis and independent
+  D3 comparator signal. ACK C flash was 16,126 bytes for calibration and
+  18,786 for sound. CrispLogo at `dec2508e6e8c3096f70c847ed3d27351fb697e4a`
+  and AVR GCC used 12,842 and 11,344 bytes respectively.
+
+The eight ACK BASIC and Cowgol display/input images used the existing
+AVR8js LCD, MAX7219, keypad and encoder waveform fixtures. The measured
+images fit the stock bootloader layouts. Stack use and physical results
+remain open. The ACK C calibration example sequences its calls and keeps
+samples in memory to work around an observed ACK AVR value-clobber issue.
+The ACK build also names the program object independently of provider
+objects so the two `uno-kit-sound.c` files both reach the linker.
+[Sources, build commands and sizes](../docs/uno-kit-native.md) · [Arduino AVR board definitions](https://github.com/arduino/ArduinoCore-avr/blob/1.8.6/boards.txt)
+
 ## December 2026 Uno kit encoder capture
 
 The 16 MHz Uno/ATmega328P replays used native D10/D11 on PCINT0 and

@@ -35,6 +35,7 @@ def main():
                 "../../../bindings/micropython/max7219.py": "python/max7219.py",
                 "../../../bindings/micropython/rotary_encoder.py": "python/rotary_encoder.py",
                 "(max7219-chain-native.md)": "(MAX7219-native.md)",
+                "(cowgol-native.md)": "(Cowgol-native.md)",
                 "rotary-encoder.md": "Rotary-encoder.md",
                 "(python_imu.py)": "(python/python_imu.py)",
                 "(micropython_seven_segment.py)": "(python/micropython_seven_segment.py)",
@@ -55,6 +56,7 @@ def main():
                 "../examples/circuit/elegoo-uno-kit/servo-sg90-native.md": "SG90-native.md",
                 "../examples/circuit/elegoo-uno-kit/eeprom-block.md": "EEPROM-block.md",
                 "../examples/circuit/elegoo-uno-kit/max7219-chain-native.md": "MAX7219-native.md",
+                "../examples/circuit/elegoo-uno-kit/cowgol-native.md": "Cowgol-native.md",
                 "../examples/circuit/elegoo-uno-kit/rotary-encoder.md": "Rotary-encoder.md",
                 "../examples/circuit/nrf24/README.md": "nRF24L01.md",
                 "(circuit-api/ir-nec.md)": "(IR-NEC.md)",
@@ -108,6 +110,11 @@ def main():
                 "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
                 "../../../bindings/arduino/examples/": "../examples/",
                 "../../../tests/replay-uno-kit-max7219-chain.mjs": "replay/replay-uno-kit-max7219-chain.mjs",
+                "../atmega328p/": "native/",
+            }),
+            "../../examples/circuit/elegoo-uno-kit/cowgol-native.md": ("docs/Cowgol-native.md", {
+                "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
+                "(max7219-chain-native.md)": "(MAX7219-native.md)",
                 "../atmega328p/": "native/",
             }),
             "../../examples/circuit/elegoo-uno-kit/rotary-encoder.md": ("docs/Rotary-encoder.md", {
@@ -222,6 +229,12 @@ def main():
 
         for relative in ("uno-kit-native.json", "uno-kit-native.p.inc"):
             archive.write(root / "bindings" / "circuit" / relative, f"CrispLib/docs/native/{relative}")
+        for relative in ("bindings/ack/uno_kit_basic.c",
+                         "bindings/cowgol/cgen/uno-kit-console.coh",
+                         "bindings/cowgol/cgen/uno-kit-controls.coh",
+                         "bindings/cowgol/cgen/uno-kit-max7219.coh"):
+            path = root / relative
+            archive.write(path, f"CrispLib/docs/native/{path.name}")
         for relative in ("tools/test-uno-kit-rgb-avr.mjs", "tools/test-uno-kit-analog-avr.mjs",
                          "tools/test-uno-kit-gpio-avr.mjs",
                          "tests/uno-kit-pir-native.c", "tests/uno-kit-sound-native.c",
@@ -249,9 +262,18 @@ def main():
                          "uno-kit-lcd-entry.c", "uno-kit-lcd-entry.lgo",
                          "uno-kit-max7219-chain.c", "uno-kit-max7219-chain.lgo",
                          "uno-kit-encoder-capture.c", "uno-kit-encoder-capture.lgo",
+                         "uno-kit-calibration.c", "uno-kit-calibration.lgo",
+                         "uno-kit-sound.c", "uno-kit-sound.lgo",
                          "ack-uno-kit-encoder-irq.s"):
             archive.write(root / "examples/circuit/atmega328p" / filename,
                           f"CrispLib/docs/native/{filename}")
+        for name in ("uno-kit-lcd-entry", "uno-kit-max7219-chain",
+                     "uno-kit-inputs-hold", "uno-kit-encoder-capture"):
+            for filename in (f"{name}-ack.bas", f"{name}.cow"):
+                archive.write(root / "examples/circuit/atmega328p" / filename,
+                              f"CrispLib/docs/native/{filename}")
+        archive.write(root / "examples/circuit/atmega328p/ack-uno-kit-basic-runtime.s",
+                      "CrispLib/docs/native/ack-uno-kit-basic-runtime.s")
 
         for name in ("analog_kit", "ds1307", "hd44780_gpio", "ir_nec", "mfrc522", "nrf24",
                      "pir", "qmi8658c", "rgb_led", "seven_segment", "sound", "spi_peripherals", "uno_kit"):

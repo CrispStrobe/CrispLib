@@ -86,6 +86,45 @@ with the Circuit-enabled compact C89 compiler and avr-gcc.
 | MAX7219 chain | [C source](../examples/circuit/atmega328p/uno-kit-max7219-chain.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-max7219-chain.lgo) | `max7219` |
 | Keypad hold events | [C source](../examples/circuit/atmega328p/uno-kit-inputs-hold.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-inputs-hold.lgo) | `controls` |
 | Rotary encoder edge capture | [C source](../examples/circuit/atmega328p/uno-kit-encoder-capture.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-encoder-capture.lgo) | `encoder` |
+| Light and water calibration | [C source](../examples/circuit/atmega328p/uno-kit-calibration.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-calibration.lgo) | `analog` |
+| Sound module | [C source](../examples/circuit/atmega328p/uno-kit-sound.c) | [Logo source](../examples/circuit/atmega328p/uno-kit-sound.lgo) | ACK C `sound`, CrispLogo `analog` |
+
+The Logo `analog` profile uses `clcircuit` services 120–134. For calibration,
+set the first two ADC/reference pairs with service 124, then provide the
+sensor selector (0 light, 1 water), third ADC count and third reference
+value to service 125. Services 126 and 127 apply the stored curves. For sound,
+services 129 and 130 set the inputs and thresholds. Services 131–134 read
+the event, peak, alarm and digital comparator. The examples show the calls
+and serial output sequence.
+
+### ACK EM BASIC and Cowgol
+
+| Workflow | ACK EM BASIC | ACK profile | Cowgol | Cowgol profile |
+| --- | --- | --- | --- | --- |
+| LCD1602 direction and autoscroll | [BASIC source](../examples/circuit/atmega328p/uno-kit-lcd-entry-ack.bas) | `lcd` | [Cowgol source](../examples/circuit/atmega328p/uno-kit-lcd-entry.cow) | `controls` |
+| MAX7219 matrix chain | [BASIC source](../examples/circuit/atmega328p/uno-kit-max7219-chain-ack.bas) | `max7219` | [Cowgol source](../examples/circuit/atmega328p/uno-kit-max7219-chain.cow) | `max7219` |
+| Keypad hold events | [BASIC source](../examples/circuit/atmega328p/uno-kit-inputs-hold-ack.bas) | `keypad` | [Cowgol source](../examples/circuit/atmega328p/uno-kit-inputs-hold.cow) | `controls` |
+| Rotary encoder edge capture | [BASIC source](../examples/circuit/atmega328p/uno-kit-encoder-capture-ack.bas) | `encoder` | [Cowgol source](../examples/circuit/atmega328p/uno-kit-encoder-capture.cow) | `encoder` |
+
+Use the same pinned ACK staging as Pascal, including the `em_bem` BASIC
+frontend. The `-ack.bas` files use integer variables passed by reference
+through `CALL`. The Cowgol examples use the embedded-console C generator and
+AVR GCC. Set `COWGOL_SOURCE` to the companion Cowgol checkout.
+
+```sh
+tools/build-uno-kit-ack-basic.sh examples/circuit/atmega328p/uno-kit-lcd-entry-ack.bas out/lcd-ack-basic lcd
+tools/build-uno-kit-cowgol.sh examples/circuit/atmega328p/uno-kit-lcd-entry.cow out/lcd-cowgol controls
+```
+
+The ACK BASIC images use a small console startup and kit UART reporting.
+The [verification section](#verify-on-a-development-machine) records the
+image sizes. The [Cowgol guide](../examples/circuit/elegoo-uno-kit/cowgol-native.md)
+shows the binding imports and tool cache setup.
+
+ACK BASIC calls take integer variables and put the result in the final
+variable. For example, assign `EDGES%=4`, then use
+`CALL clbencoderbegin(EDGES%,RESULT%)`. The examples use
+`clbkitreport(KIND%,VALUE%,RESULT%)` for integer text over the kit UART.
 
 ## Wire the circuit
 
@@ -153,8 +192,8 @@ loops to keep the display steady.
 | **NEC infrared** | Both builds decode a standard button, its hold repeat, and an extended frame, and reject a corrupt frame and stale repeat in simavr. |
 | **MFRC522** | Both builds send the expected SPI commands and print a fixture UID and SAK. |
 | **Analog kit** | Both builds select A0/A1/A2, report the raw readings, apply the joystick dead zone, convert the thermistor to 25.0 °C and read the active-low D2 switch. |
-| **Photoresistor and water probe** | Both builds select A0/A1, report fixture counts 400 and 270, and interpolate to 350 lx and 25 mm. Pass `calibration` as the last argument to the analog ADC replay. |
-| **Sound module** | Both builds read four scripted A0 windows and separate D3 levels. The software alarm starts above the trigger threshold, holds in the hysteresis band, and ends below the release threshold. |
+| **Photoresistor and water probe** | ACK C, ACK Pascal, CrispBASIC and CrispLogo report fixture counts 400 and 270 and interpolate to 350 lx and 25 mm. Pass `calibration` as the last argument to the analog ADC replay. |
+| **Sound module** | ACK C, ACK Pascal, CrispBASIC and CrispLogo read four scripted A0 windows and separate D3 levels. The alarm starts at the trigger threshold, holds in the hysteresis band, and ends at the lower release threshold. |
 | **RGB LED** | Both builds drive D6/D5/D3 at about 490 Hz. Replays check 25%, 50%, and 100% logical duty, half brightness and off for both LED polarities. |
 | **HC-SR501 PIR** | Both builds ignore startup pulses, adopt an initial high level without a start event, and report end, start, end on later D7 transitions. The short fixture uses a one-second warm-up. |
 | **SG90 servo** | Both builds produce 1500, 1300 and 1700 µs pulses in 20 ms frames, then drive the signal low and restore the kit timer. The replay covers D9 and D10. |
@@ -163,12 +202,24 @@ loops to keep the display steady.
 | **Internal EEPROM** | Both builds preserve data across reboot, skip repeat programming and return distinct timeout and readback errors. |
 | **Internal EEPROM block** | Both builds check the address range before writing, skip unchanged bytes, verify changed bytes and report the completed prefix on failure. Pass `block` to the EEPROM replay. |
 | **LCD, stepper, keypad and encoder** | Both builds show the two expected LCD lines, produce eight half-steps in each direction and release the coils. Input replay checks contact bounce, keypad ghost rejection, both directions and the switch. |
-| **LCD entry modes** | All four native routes agree on right-to-left addressing, autoscroll shifts in both directions, clearing, and restoring the viewport with Home. Pass `lcd-entry` to the GPIO replay. |
+| **LCD entry modes** | All six native routes agree on right-to-left addressing, autoscroll shifts in both directions, clearing, and restoring the viewport with Home. Pass `lcd-entry` to the GPIO replay. |
 | **MAX7219 chain** | The SPI replay checks the order of two chips on one LOAD pulse, NO-OP words, separate row state, pixel and column updates, and per-device brightness and shutdown. [Chain replay](../tests/replay-uno-kit-max7219-chain.mjs) |
-| **Keypad hold** | Pascal, ACK C, CrispBASIC and CrispLogo replay one hold per press across bounce, timer wrap and ambiguous key patterns. Pass `inputs-hold` to the GPIO replay. |
-| **Rotary encoder edge capture** | The [IRQ replay](../tests/replay-uno-kit-encoder-irq.mjs) checks edges during foreground work, switch bounce, a reset with a pending edge, and an atomic position read across a byte boundary. Pass `demo` for the four example images. |
+| **Keypad hold** | All six native routes replay one hold per press across bounce, timer wrap and ambiguous key patterns. Pass `inputs-hold` to the GPIO replay. |
+| **Rotary encoder edge capture** | The [IRQ replay](../tests/replay-uno-kit-encoder-irq.mjs) checks edges during foreground work, switch bounce, a reset with a pending edge, and an atomic position read across a byte boundary. Pass `demo` for the six example images. |
 | **DHT11 and HC-SR04** | Both builds read scripted sensor pulses and report timeout, checksum and range failures. |
 | **nRF24L01+** | Both sender and receiver builds configure a scripted SPI radio. Separate replays check transmission and reception of fixture data. The replay checks address, length, CE and interrupt clearing. |
+
+ACK EM BASIC and Cowgol produced the same expected LCD viewport, matrix SPI
+frames, keypad events and encoder edges in the AVR8js replays. Static SRAM
+includes initialized data and BSS, including the Cowgol arena. Stack use
+and physical boards remain open.
+
+| Workflow | ACK EM BASIC flash / static SRAM | Cowgol flash / static SRAM |
+| --- | ---: | ---: |
+| LCD1602 entry modes | 27,380 / 292 B | 4,518 / 654 B |
+| MAX7219 chain | 20,932 / 178 B | 5,648 / 752 B |
+| Keypad hold | 27,060 / 292 B | 5,742 / 783 B |
+| Encoder capture | 27,720 / 274 B | 4,248 / 665 B |
 
 The repository has replay tools for [display output](../tools/test-uno-kit-display-avr.mjs),
 [I²C traffic](../tools/test-uno-kit-i2c-avr.mjs), [IR receive](../tests/uno-kit-infrared-native.c),

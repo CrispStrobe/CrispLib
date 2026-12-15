@@ -1,0 +1,28 @@
+; SPDX-License-Identifier: MIT
+; A0 is the photoresistor and A1 is the water-depth signal.
+to kit.calibration
+  localmake "status (clcircuit 122 0 0 0 0)
+  if equalp :status 0 [make "status (clcircuit 124 100 0 300 100)]
+  if equalp :status 0 [make "status (clcircuit 125 0 700 1100 0)]
+  if equalp :status 0 [make "status (clcircuit 124 80 0 210 20)]
+  if equalp :status 0 [make "status (clcircuit 125 1 440 40 0)]
+  localmake "ignored 0
+  localmake "light 0
+  localmake "water 0
+  repeat 32767 [
+    if notequalp :status 0 [
+      make "ignored (clcircuit 120 -1 :status 0 0)
+      stop
+    ]
+    make "light (clcircuit 123 0 0 0 0)
+    make "water (clcircuit 123 1 0 0 0)
+    if :light < 0 [make "status :light]
+    if :water < 0 [make "status :water]
+    if equalp :status 0 [
+      make "ignored (clcircuit 120 :light :water 0 0)
+      make "ignored (clcircuit 120 (clcircuit 126 :light 0 0 0) (clcircuit 127 :water 0 0 0) 0 0)
+      make "status (clcircuit 128 500 0 0 0)
+    ]
+  ]
+end
+kit.calibration

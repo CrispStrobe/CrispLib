@@ -28,7 +28,10 @@ The module wired directly to D11 is device `0`; the next is device `1`.
 The example is available in [C](../atmega328p/uno-kit-max7219-chain.c),
 [CrispBASIC](../atmega328p/uno-kit-max7219-chain.bas),
 [ACK Pascal](../atmega328p/uno-kit-max7219-chain.p), and
-[CrispLogo](../atmega328p/uno-kit-max7219-chain.lgo).
+[CrispLogo](../atmega328p/uno-kit-max7219-chain.lgo). The
+[ACK EM BASIC](../atmega328p/uno-kit-max7219-chain-ack.bas) and
+[Cowgol](../atmega328p/uno-kit-max7219-chain.cow) examples use the same
+`max7219` profile and wiring.
 Set `CRISPBASIC` or `LOGOC` to the corresponding compiler. Set `ACK_AVR_OBJ`
 and `ACK_AVR_SOURCE` for an ACK C or Pascal build.
 

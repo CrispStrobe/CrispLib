@@ -6,7 +6,7 @@ foreground reads and debounce the switch in the main loop.
 
 | Route | CLK | DT | SW | Example |
 | --- | --- | --- | --- | --- |
-| Native Uno R3 or classic Nano | D10 | D11 | D12 | [C](../atmega328p/uno-kit-encoder-capture.c), [Pascal](../atmega328p/uno-kit-encoder-capture.p), [CrispBASIC](../atmega328p/uno-kit-encoder-capture.bas), [CrispLogo](../atmega328p/uno-kit-encoder-capture.lgo) |
+| Native Uno R3 or classic Nano | D10 | D11 | D12 | [C](../atmega328p/uno-kit-encoder-capture.c), [Pascal](../atmega328p/uno-kit-encoder-capture.p), [CrispBASIC](../atmega328p/uno-kit-encoder-capture.bas), [CrispLogo](../atmega328p/uno-kit-encoder-capture.lgo), [ACK BASIC](../atmega328p/uno-kit-encoder-capture-ack.bas), [Cowgol](../atmega328p/uno-kit-encoder-capture.cow) |
 | Arduino IDE on Uno R3 | D2 | D3 | D4 | [KitEncoderCapture](../../../bindings/arduino/examples/KitEncoderCapture/KitEncoderCapture.ino) |
 | MicroPython or CircuitPython on Pico | GP10 | GP11 | GP12 | [python_encoder_capture.py](python_encoder_capture.py) with [rotary_encoder.py](../../../bindings/micropython/rotary_encoder.py) |
 
@@ -20,7 +20,7 @@ on the Uno, so use the examples' separate pin maps when moving between them.
 ## Native Uno and classic Nano
 
 Use the [native kit build commands](../../../docs/uno-kit-native.md) with
-profile `encoder` for C, Pascal, CrispBASIC and CrispLogo. This profile
+profile `encoder` for all six languages. This profile
 links the PCINT0 vector and handler. Open the serial monitor at 9600 baud,
 turn the dial and press its switch.
 

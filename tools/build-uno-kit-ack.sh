@@ -28,9 +28,9 @@ trap 'find "$work" -type f -delete; rmdir "$work"' EXIT
 cd "$work"
 
 compile() {
-    unit=$1
-    stem=$(basename -- "$unit")
-    shift
+    stem=$1
+    unit=$2
+    shift 2
     "$ack" -mem22 -O "$@" -c "$unit" -o "$stem.em"
     "$mcg" "$stem.em" > "$stem.s"
     "$assembler" -u -o "$stem.o" "$stem.s"
@@ -109,18 +109,17 @@ case "$profile" in
     *) echo "Unknown Uno kit provider: $profile" >&2; exit 2 ;;
 esac
 for unit in "$root/c/ports/atmega328p/uno-kit-circuit.c" "$root/c/core/i2c_gpio.c" "$@"; do
-    compile "$unit" -ansi "$define" ${capture_define:+"$capture_define"} -DCRISP_I2C_GPIO_CPU_PACES_PINS \
+    compile "$(basename -- "$unit")" "$unit" -ansi "$define" ${capture_define:+"$capture_define"} -DCRISP_I2C_GPIO_CPU_PACES_PINS \
         -DF_CPU=16000000UL -DPC4=4 -DPC5=5 -I"$root/include" -I"$platform/probe-include"
 done
 if [ "$language" = p ]; then
-    compile "$program" -Rpc-B1
+    compile program-entry "$program" -Rpc-B1
     runtime=$root/examples/circuit/atmega328p/ack-uno-kit-runtime.s
 else
-    compile "$program" -ansi -Dmain=crisp_avr_program -I"$root/include"
+    compile program-entry "$program" -ansi -Dmain=crisp_avr_program -I"$root/include"
     sed 's/_m_a_i_n/crisp_avr_program/g' "$root/examples/circuit/atmega328p/ack-uno-kit-runtime.s" > kit-c-runtime.s
     runtime=kit-c-runtime.s
 fi
-mv "$name.$language.o" program-entry.o
 if [ "$profile" = controls ] && [ "$language" = p ]; then
     cp "$platform/boot.s" boot.s
     cat >> boot.s <<'ASM'

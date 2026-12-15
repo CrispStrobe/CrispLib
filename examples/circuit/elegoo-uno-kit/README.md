@@ -239,5 +239,6 @@ library. The Pico programs still need a replay with the wired kit modules.
 
 The [native Uno kit guide](../../../docs/uno-kit-native.md) has the build
 commands, pin maps and calls for each part. Find Pascal and CrispBASIC
-programs in the main table, and ACK C and CrispLogo for the display and
-keypad examples in the next table.
+programs in the main table. The other tables link ACK C, CrispLogo,
+ACK EM BASIC, and Cowgol programs for specific devices.
+[Cowgol setup](cowgol-native.md)

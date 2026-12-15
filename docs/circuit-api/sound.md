@@ -51,6 +51,10 @@ AO channels are 0 to 5. DO takes Uno pins D2 to D13. Pass `-1` for whichever rou
 
 [Native Pascal example, using the `sound` build profile](../../examples/circuit/atmega328p/uno-kit-sound.p) · [Native CrispBASIC example](../../examples/circuit/atmega328p/uno-kit-sound.bas) · [Build setup](../uno-kit-native.md)
 
+The [ACK C example](../../examples/circuit/atmega328p/uno-kit-sound.c)
+uses profile `sound`. The [CrispLogo example](../../examples/circuit/atmega328p/uno-kit-sound.lgo)
+uses profile `analog` with the same A0/D3 wiring and 16-sample window.
+
 The [simavr fixture](../../tests/uno-kit-sound-native.c) checks the ADC
 peaks, alarm hysteresis and independent comparator readback in both
 native examples. Build it with `simavr` and `libelf`, then pass the native

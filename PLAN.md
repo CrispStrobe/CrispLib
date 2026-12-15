@@ -5,7 +5,7 @@
 ## ELEGOO Uno R3 kit
 
 - [ ] Run the [native kit examples](docs/uno-kit-native.md) on a physical Uno R3 and classic Nano. Start with supply and pin checks, then record UART output, oscilloscope traces for timed devices, and flash/stack margins with exact module and board variants.
-- [ ] Add ACK EM BASIC and Cowgol routes for the kit displays, keypad hold, and encoder capture. Extend ACK C and CrispLogo to the remaining Uno devices. Replay the [Python kit examples](examples/circuit/elegoo-uno-kit/README.md#python-boards) on a wired Pico and link each qualified route from its device page.
+- [ ] Extend ACK C and CrispLogo to the remaining Uno kit devices. Replay the [Python kit examples](examples/circuit/elegoo-uno-kit/README.md#python-boards) on a wired Pico and link each qualified route from its device page.
 - [ ] Extend nRF24L01+ support with auto-ACK, retries and dynamic payloads and test with paired radios. Add a measured NEC transmit route with explicit carrier and timing. [Technology and language coverage](docs/elegoo-uno-starter-kit.md)
 
 ## Circuit peripherals for the five language consumers

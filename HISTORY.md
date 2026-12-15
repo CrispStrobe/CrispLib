@@ -1,5 +1,13 @@
 # CrispLib history
 
+## 15 December 2026 — ACK EM BASIC and Cowgol kit examples
+
+The Uno kit added native ACK EM BASIC and Cowgol examples for LCD1602
+entry modes, MAX7219 chaining, keypad holds and rotary encoder capture.
+AVR8js replay verified all eight firmware images. The light, water and
+sound examples also gained ACK C and CrispLogo builds with ADC, comparator
+and serial replay coverage. [Build commands](docs/uno-kit-native.md) · [Verification](notes/circuit-qualification.md#december-2026-uno-kit-language-routes)
+
 ## 15 December 2026 — rotary encoder edge capture
 
 The Uno kit added optional interrupt capture for rotary position while

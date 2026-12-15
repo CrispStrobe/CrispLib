@@ -1,0 +1,26 @@
+; SPDX-License-Identifier: MIT
+; Connect AO to A0 and DO to D3, with shared 5 V and ground.
+to kit.sound
+  localmake "status (clcircuit 129 0 3 1 0)
+  if equalp :status 0 [make "status (clcircuit 130 16 64 16 0)]
+  localmake "event 0
+  localmake "peak 0
+  localmake "active 0
+  localmake "digital 0
+  localmake "ignored 0
+  repeat 32767 [
+    if notequalp :status 0 [
+      make "ignored (clcircuit 120 -1 :status 0 0)
+      stop
+    ]
+    make "event (clcircuit 131 0 0 0 0)
+    if :event < 0 [make "status :event]
+    if :event > 0 [
+      make "peak (clcircuit 132 0 0 0 0)
+      make "active (clcircuit 133 0 0 0 0)
+      make "digital (clcircuit 134 0 0 0 0)
+      make "ignored (clcircuit 121 :event :peak :active :digital)
+    ]
+  ]
+end
+kit.sound

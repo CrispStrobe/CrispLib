@@ -30,7 +30,7 @@ For the thermistor, `Crisp::ntcTemperature(raw)` or `AnalogTemperature(raw, 1)` 
 | Route | Example |
 | --- | --- |
 | Arduino Uno | [KitCalibration](../../bindings/arduino/examples/KitCalibration/KitCalibration.ino), Serial Monitor at 9600 baud |
-| Native Uno and classic Nano | [CrispBASIC](../../examples/circuit/atmega328p/uno-kit-calibration.bas) or [ACK Pascal](../../examples/circuit/atmega328p/uno-kit-calibration.p), profile `analog` |
+| Native Uno and classic Nano | [CrispBASIC](../../examples/circuit/atmega328p/uno-kit-calibration.bas), [ACK Pascal](../../examples/circuit/atmega328p/uno-kit-calibration.p), [ACK C](../../examples/circuit/atmega328p/uno-kit-calibration.c), or [CrispLogo](../../examples/circuit/atmega328p/uno-kit-calibration.lgo), profile `analog` |
 | Pico with MicroPython or CircuitPython | [python_calibration.py](../../examples/circuit/elegoo-uno-kit/python_calibration.py) with [analog_kit.py](../../bindings/micropython/analog_kit.py) |
 
 Each example prints the raw light and water ADC counts, then the estimated
