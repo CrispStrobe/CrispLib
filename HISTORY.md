@@ -1,5 +1,14 @@
 # CrispLib history
 
+
+## 15 December 2026 — GPIO and motor workbench
+
+The combined button, LED PWM and L293D lesson gained Uno, classic Nano
+and 65C02 Circuit routes in all five languages. The wired simulator
+checked the normal run, a held button and two timer-stall cases.
+[Wiring and sources](docs/gpio-motor-workbench.md) ·
+[Qualification report](reports/gpio-motor-workbench-qualification.md)
+
 ## 5 December 2026 — ceiling division qualification
 
 All nine consumers counted 256 blocks of 128 bytes for a 32,767-byte payload. The host C oracle checked every valid pair, and native and browser Pascal-P5 reproduced the same P-code. The installed and injected Brickwright SDKs each passed 68 fresh offline worker sessions. The 17-module branch snapshot combines 86 fresh execution records and 67 matching earlier records. [Qualification report](reports/2026-12-05/ceildiv.md) · [Catalog snapshot](reports/2026-12-05/ceildiv-seventeen-modules.jsonl)

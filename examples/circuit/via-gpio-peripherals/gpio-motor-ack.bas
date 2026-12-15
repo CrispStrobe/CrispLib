@@ -1,0 +1,69 @@
+10 REM SPDX-License-Identifier MIT
+20 REM Button PB5, LED PB3, motor PB2/PB1/PB0
+30 STATE%=1: MOTOR%=-1
+40 CALL clbviainit(RESULT%)
+41 IF RESULT% <> 0 THEN 900
+50 A%=13: CALL clbgpioinput(A%, RESULT%)
+51 IF RESULT% <> 0 THEN 900
+60 A%=11: CALL clbgpiooutput(A%, RESULT%)
+61 IF RESULT% <> 0 THEN 900
+70 A%=12: CALL clbgpiooutput(A%, RESULT%)
+71 IF RESULT% <> 0 THEN 900
+80 A%=10: B%=9: C%=8: CALL clbmotorbegin(A%, B%, C%, MOTOR%)
+81 IF MOTOR% < 0 THEN 900
+90 A%=11: B%=1: CALL clbgpiowrite(A%, B%, RESULT%)
+91 IF RESULT% <> 0 THEN 900
+100 A%=20: CALL clbdelayms(A%, RESULT%)
+101 IF RESULT% <> 0 THEN 900
+110 A%=11: B%=0: CALL clbgpiowrite(A%, B%, RESULT%)
+111 IF RESULT% <> 0 THEN 900
+119 REM Press and release the button to start the PWM and motor sequence.
+120 PRINT "PRESS"
+130 A%=12: B%=1: CALL clbgpiowrite(A%, B%, RESULT%)
+131 IF RESULT% <> 0 THEN 900
+140 GOSUB 700
+150 IF STATE% <> 0 THEN 140
+160 PRINT "RELEASE"
+170 A%=12: B%=0: CALL clbgpiowrite(A%, B%, RESULT%)
+171 IF RESULT% <> 0 THEN 900
+180 GOSUB 700
+190 IF STATE% <> 1 THEN 180
+320 A%=11: B%=25: C%=80: D%=3: CALL clbledpulse(A%, B%, C%, D%, RESULT%)
+321 IF RESULT% <> 0 THEN 900
+330 A%=11: B%=0: C%=20: D%=1: CALL clbledpulse(A%, B%, C%, D%, RESULT%)
+331 IF RESULT% <> 0 THEN 900
+340 A%=11: B%=100: C%=20: D%=2: CALL clbledpulse(A%, B%, C%, D%, RESULT%)
+341 IF RESULT% <> 0 THEN 900
+350 CALL clbmotorforward(MOTOR%, RESULT%)
+351 IF RESULT% <> 0 THEN 900
+360 A%=200: CALL clbdelayms(A%, RESULT%)
+361 IF RESULT% <> 0 THEN 900
+370 CALL clbmotorcoast(MOTOR%, RESULT%)
+371 IF RESULT% <> 0 THEN 900
+380 A%=20: CALL clbdelayms(A%, RESULT%)
+381 IF RESULT% <> 0 THEN 900
+390 CALL clbmotorreverse(MOTOR%, RESULT%)
+391 IF RESULT% <> 0 THEN 900
+400 A%=220: CALL clbdelayms(A%, RESULT%)
+401 IF RESULT% <> 0 THEN 900
+410 CALL clbmotorbrake(MOTOR%, RESULT%)
+411 IF RESULT% <> 0 THEN 900
+420 A%=80: CALL clbdelayms(A%, RESULT%)
+421 IF RESULT% <> 0 THEN 900
+430 CALL clbmotorcoast(MOTOR%, RESULT%)
+431 IF RESULT% <> 0 THEN 900
+690 GOTO 800
+700 A%=20: CALL clbdelayms(A%, RESULT%)
+710 IF RESULT% <> 0 THEN 900
+720 A%=13: CALL clbgpioread(A%, LEVEL%)
+730 C%=3: CALL clbbuttondebounce(STATE%, LEVEL%, C%, UPDATED%)
+740 IF UPDATED% < 0 THEN 900
+750 STATE%=UPDATED%
+760 RETURN
+800 PRINT "VIA OK"
+810 END
+900 IF MOTOR% < 0 THEN 910
+901 CALL clbmotorcoast(MOTOR%, RESULT%)
+910 PRINT "VIA ERROR"
+920 END
+950 DATA 0

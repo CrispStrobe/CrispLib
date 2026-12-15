@@ -1,0 +1,50 @@
+; SPDX-License-Identifier: MIT
+to failed
+  if :motor < 0 [print "GPIO-ERROR stop]
+  make "released (clmotorcoast :motor)
+  print "GPIO-ERROR
+end
+
+to waitbutton :wanted
+  forever [
+    if notequalp (cldelayms 20) 0 [output -1]
+    make "state (clbuttondebounce :state (clgpioread 2) 3)
+    if :state < 0 [output -1]
+    if equalp :state :wanted [output 0]
+  ]
+end
+
+to demo
+  make "motor -1
+  make "state 1
+  if notequalp (clgpioinput 2) 0 [failed stop]
+  if notequalp (clgpiooutput 7) 0 [failed stop]
+  if notequalp (clgpiooutput 3) 0 [failed stop]
+  make "motor (clmotorbegin 9 4 5)
+  if :motor < 0 [failed stop]
+  if notequalp (clgpiowrite 7 1) 0 [failed stop]
+  if notequalp (cldelayms 20) 0 [failed stop]
+  if notequalp (clgpiowrite 7 0) 0 [failed stop]
+
+  print "PRESS
+  if notequalp (clgpiowrite 3 1) 0 [failed stop]
+  if notequalp (waitbutton 0) 0 [failed stop]
+  print "RELEASE
+  if notequalp (clgpiowrite 3 0) 0 [failed stop]
+  if notequalp (waitbutton 1) 0 [failed stop]
+  if notequalp (clledpulse 7 25 80 3) 0 [failed stop]
+  if notequalp (clledpulse 7 0 20 1) 0 [failed stop]
+  if notequalp (clledpulse 7 100 20 2) 0 [failed stop]
+  if notequalp (clmotorforward :motor) 0 [failed stop]
+  if notequalp (cldelayms 200) 0 [failed stop]
+  if notequalp (clmotorcoast :motor) 0 [failed stop]
+  if notequalp (cldelayms 20) 0 [failed stop]
+  if notequalp (clmotorreverse :motor) 0 [failed stop]
+  if notequalp (cldelayms 220) 0 [failed stop]
+  if notequalp (clmotorbrake :motor) 0 [failed stop]
+  if notequalp (cldelayms 80) 0 [failed stop]
+  if notequalp (clmotorcoast :motor) 0 [failed stop]
+  print "GPIO-OK
+end
+
+demo

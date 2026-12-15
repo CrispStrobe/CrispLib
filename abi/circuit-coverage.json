@@ -4451,6 +4451,59 @@
       ],
       "evidence": "../shift-registers-workbench.md",
       "scope": "Shared clock for the two shift registers. Checks the received bits, latched output and LED current, digit clear, and a wrong input strap."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "gpio",
+        "l293d"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../gpio-motor-workbench.md",
+      "scope": "Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "gpio",
+        "l293d"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../gpio-motor-workbench.md",
+      "scope": "Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "gpio",
+        "l293d"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../gpio-motor-workbench.md",
+      "scope": "Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults."
     }
   ]
 }

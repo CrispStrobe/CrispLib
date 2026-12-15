@@ -28,6 +28,9 @@ The example uses a button on D2 and an LED with a series resistor on D13. The in
 | Native simulator | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350), STM32F030F4, STM32G030C6, Z80/CP/M | All five | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
 | Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
 | Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
+| Native simulator | Arduino Uno R3, Arduino Nano (classic) | All five | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults. [Replay and setup](../gpio-motor-workbench.md) |
+| Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults. [Replay and setup](../gpio-motor-workbench.md) |
+| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults. [Replay and setup](../gpio-motor-workbench.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

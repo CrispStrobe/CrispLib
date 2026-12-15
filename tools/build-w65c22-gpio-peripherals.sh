@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
     exit 2
 fi
 : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
@@ -15,6 +15,10 @@ port=$lib/c/ports/w65c22
 core=$lib/c/core
 scenario=$2
 case "$scenario" in
+    gpio-motor)
+        names='gpio(input|output|read|write)|buttondebounce|ledpulse|delayms|motor(begin|forward|reverse|brake|coast)'
+        count=12
+        ;;
     gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led) names='gpio(input|output|read|write)|buttondebounce|ledpulse|delayms'; count=7 ;;
     gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36) names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'; count=7 ;;
     servo) source=$examples/retro-servo; names=servopulse; count=1 ;;
@@ -52,6 +56,9 @@ slice_bindings() {
 slice_bindings "$core/circuit_api.c"
 set -- -I"$lib/include" "$port/circuit.c" "$core/gpio.c"
 case "$scenario" in
+    gpio-motor)
+        set -- "$@" -DCRISP_W65C22_L293D -DCRISP_L293D_PIN_FIRST=8 -DCRISP_L293D_PIN_LAST=15 "$core/l293d_circuit.c"
+        ;;
     servo)
         set -- "$@" -DCRISP_W65C22_SERVO
         ;;

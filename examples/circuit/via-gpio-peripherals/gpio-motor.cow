@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+var motor: int16 := -1;
+var state: int16 := 1;
+
+sub Check(actual: int16, expected: int16) is
+    if actual != expected then
+        if motor >= 0 then var released := ClMotorCoast(motor); end if;
+        bw_print_text("VIA ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClGpioInput(13), 0);
+Check(ClGpioOutput(11), 0);
+Check(ClGpioOutput(12), 0);
+motor := ClMotorBegin(10, 9, 8);
+if motor < 0 then Check(motor, 0); end if;
+Check(ClGpioWrite(11, 1), 0);
+Check(ClDelayMs(20), 0);
+Check(ClGpioWrite(11, 0), 0);
+
+bw_print_text("PRESS");
+Check(ClGpioWrite(12, 1), 0);
+while state != 0 loop
+    Check(ClDelayMs(20), 0);
+    state := ClButtonDebounce(state, ClGpioRead(13), 3);
+    if state < 0 then Check(state, 0); end if;
+end loop;
+bw_print_text("RELEASE");
+Check(ClGpioWrite(12, 0), 0);
+while state != 1 loop
+    Check(ClDelayMs(20), 0);
+    state := ClButtonDebounce(state, ClGpioRead(13), 3);
+    if state < 0 then Check(state, 0); end if;
+end loop;
+Check(ClLedPulse(11, 25, 80, 3), 0);
+Check(ClLedPulse(11, 0, 20, 1), 0);
+Check(ClLedPulse(11, 100, 20, 2), 0);
+Check(ClMotorForward(motor), 0);
+Check(ClDelayMs(200), 0);
+Check(ClMotorCoast(motor), 0);
+Check(ClDelayMs(20), 0);
+Check(ClMotorReverse(motor), 0);
+Check(ClDelayMs(220), 0);
+Check(ClMotorBrake(motor), 0);
+Check(ClDelayMs(80), 0);
+Check(ClMotorCoast(motor), 0);
+bw_print_text("VIA OK");
