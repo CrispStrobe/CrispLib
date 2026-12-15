@@ -141,7 +141,7 @@ the listed Uno numbers as Pico GPIO numbers for ultrasonic, ULN2003 and
 74HC595. It uses GP0/GP1 for I²C and GP15 for a 3.3 V DHT11 data line.
 On CircuitPython, copy `uno_kit.py` to `CIRCUITPY/lib` and
 [`circuitpython_clock.py`](circuitpython_clock.py) to `code.py` for just the
-clock example. The other included Python drivers use MicroPython's `machine`.
+clock example.
 
 Run [`python_imu.py`](python_imu.py) on a Pico with MicroPython or CircuitPython
 for the QMI8658C on GP0/GP1. Run
@@ -166,6 +166,39 @@ The Python clock returns `(year, month, day, hour, minute, second, weekday)` and
 raises `OSError` on bus errors or `ValueError` on invalid fields. The MicroPython
 sonar returns `None` when no distance is available. The included DHT11 sketch
 uses MicroPython's standard `dht` module.
+
+### Membrane keypad on Pico
+
+Connect the four keypad rows to GP2–GP5 and the four columns to GP6–GP9.
+Check the ribbon order against the kit tutorial. The keypad is a passive
+matrix and the Pico supplies the column pull-ups. Copy
+[`keypad4x4.py`](../../../bindings/micropython/keypad4x4.py) alongside the
+[`python_keypad.py`](python_keypad.py) example on MicroPython. On
+CircuitPython, copy the driver to `CIRCUITPY/lib` and the example to
+`CIRCUITPY/code.py`.
+
+Tap `5` to see `press 5` and `release 5`. Hold it for half a second to see
+one `hold 5` between those events. The default debounce is 20 ms. The
+driver scans one low row at a time with the other rows in high impedance.
+If the diode-free switch pattern could contain a phantom key, it preserves
+the previous debounced state and emits no events. Poll `update()` frequently
+to receive the pressed, released and held masks. `labels(mask)` turns a
+mask into labels using the configured row-major layout.
+
+### DHT11 on CircuitPython
+
+Connect DATA to GP15, ground to GND, and use a DHT11 module rated for
+3.3 V operation with the Pico's 3V3 supply. Where the module requires an
+external data pull-up, connect it to 3V3. Install `adafruit_dht.mpy` from
+the [CircuitPython bundle](https://circuitpython.org/libraries) for the
+running firmware. Copy [`circuitpython_dht11.py`](circuitpython_dht11.py)
+to `CIRCUITPY/code.py`. The console prints Celsius and percent relative
+humidity. The program waits two seconds before the first read and between
+attempts, retries reported frame errors and releases the sensor when it
+exits. [CircuitPython DHT reference](https://docs.circuitpython.org/projects/dht/en/latest/api.html)
+
+The automated Python checks use a passive matrix model and a simulated DHT11
+library. The Pico programs still need a replay with the wired kit modules.
 
 ## Pascal and CrispBASIC
 

@@ -5,8 +5,8 @@
 ## ELEGOO Uno R3 kit
 
 - [ ] Run the [native kit examples](docs/uno-kit-native.md) on a physical Uno R3 and classic Nano. Start with supply and pin checks, then record UART output, oscilloscope traces for timed devices, and flash/stack margins with exact module and board variants.
-- [ ] Extend display and input APIs with MAX7219 chaining, LCD entry direction and autoscroll, keypad hold events, and encoder edge capture. Match the reference behaviors listed in the [kit inventory](docs/elegoo-uno-starter-kit.md#device-coverage-and-api-targets).
-- [ ] Extend the kit examples to the other language routes with the required transport. Start with CircuitPython DHT11 and Python keypad examples, then add ACK EM BASIC, CrispLogo and Cowgol for the native Uno examples. Link each qualified combination from its device page.
+- [ ] Extend display and input APIs with MAX7219 chaining, LCD entry direction and autoscroll, keypad hold events in native code, and encoder edge capture. Match the reference behaviors listed in the [kit inventory](docs/elegoo-uno-starter-kit.md#device-coverage-and-api-targets).
+- [ ] Extend the kit examples to the other language routes with the required transport. Replay the CircuitPython DHT11 and MicroPython/CircuitPython keypad examples on a wired Pico. Add ACK EM BASIC, CrispLogo and Cowgol for the native Uno examples. Link each qualified combination from its device page.
 - [ ] Extend nRF24L01+ support with auto-ACK, retries and dynamic payloads and test with paired radios. Add a measured NEC transmit route with explicit carrier and timing. [Technology and language coverage](docs/elegoo-uno-starter-kit.md)
 
 ## Circuit peripherals for the five language consumers

@@ -25,6 +25,9 @@ def main():
                 "../../../bindings/micropython/uno_kit.py": "python/uno_kit.py",
                 "(micropython_pico.py)": "(python/micropython_pico.py)",
                 "(circuitpython_clock.py)": "(python/circuitpython_clock.py)",
+                "(circuitpython_dht11.py)": "(python/circuitpython_dht11.py)",
+                "(python_keypad.py)": "(python/python_keypad.py)",
+                "../../../bindings/micropython/keypad4x4.py": "python/keypad4x4.py",
                 "(python_imu.py)": "(python/python_imu.py)",
                 "(micropython_seven_segment.py)": "(python/micropython_seven_segment.py)",
                 "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
@@ -160,6 +163,9 @@ def main():
             readme = readme.replace(source, target)
         archive.writestr("CrispLib/README.md", readme)
         for relative in ("bindings/micropython/uno_kit.py",
+                         "bindings/micropython/keypad4x4.py",
+                         "examples/circuit/elegoo-uno-kit/circuitpython_dht11.py",
+                         "examples/circuit/elegoo-uno-kit/python_keypad.py",
                          "examples/circuit/elegoo-uno-kit/micropython_pico.py",
                          "examples/circuit/elegoo-uno-kit/circuitpython_clock.py",
                          "examples/circuit/elegoo-uno-kit/python_imu.py",

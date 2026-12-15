@@ -1,10 +1,16 @@
-"""Exercise the shared DS1307 binding against MicroPython and CircuitPython bus APIs."""
+"""Exercise the shared ELEGOO drivers and Python board examples."""
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 import runpy
+import sys
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-DRIVER = Path(__file__).resolve().parents[1] / "bindings" / "micropython" / "uno_kit.py"
+ROOT = Path(__file__).resolve().parents[1]
+PYTHON = ROOT / "bindings" / "micropython"
+DRIVER = PYTHON / "uno_kit.py"
 driver = runpy.run_path(str(DRIVER))
 DS1307 = driver["DS1307"]
 QMI8658C = driver["QMI8658C"]
@@ -243,6 +249,145 @@ class TimedOutputTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 relay.pulse(0)
             self.assertEqual(levels[-1], True)
+
+
+class KeypadWiring:
+    """Passive matrix model, including electrical phantom paths."""
+
+    def __init__(self):
+        self.row = None
+        self.closed = set()
+        self.fail = False
+
+    def drive(self, row, active):
+        if active:
+            assert self.row is None
+            self.row = row
+        else:
+            assert self.row in (None, row)
+            self.row = None
+
+    def read(self, column):
+        assert self.row is not None
+        if self.fail:
+            raise OSError("GPIO fault")
+        low_rows = {self.row}
+        low_columns = set()
+        while True:
+            columns = {col for row, col in self.closed if row in low_rows}
+            if columns == low_columns:
+                return column not in columns
+            low_columns = columns
+            low_rows.update(row for row, col in self.closed if col in columns)
+
+
+class KeypadTests(unittest.TestCase):
+    def setUp(self):
+        module = runpy.run_path(str(PYTHON / "keypad4x4.py"))
+        self.clock = 1010
+        self.wiring = KeypadWiring()
+        self.keypad = module["Keypad4x4"](
+            [lambda active, row=row: self.wiring.drive(row, active) for row in range(4)],
+            [lambda column=column: self.wiring.read(column) for column in range(4)],
+            debounce_ms=20, hold_ms=75, clock_ms=lambda: self.clock,
+            elapsed_ms=lambda now, then: (now - then + 512) % 1024 - 512,
+        )
+
+    def update(self, milliseconds):
+        self.clock = (self.clock + milliseconds) % 1024
+        events = self.keypad.update()
+        self.assertIsNone(self.wiring.row)
+        return events
+
+    def test_press_hold_release_and_clock_wrap(self):
+        self.wiring.closed = {(0, 0), (3, 3)}
+        self.assertEqual(self.update(0), (0, 0, 0))
+        self.wiring.closed.clear()
+        self.assertEqual(self.update(7), (0, 0, 0))
+        self.wiring.closed = {(0, 0), (3, 3)}
+        self.assertEqual(self.update(1), (0, 0, 0))
+        self.assertEqual(self.update(19), (0, 0, 0))
+        keys = 1 | (1 << 15)
+        self.assertEqual(self.update(1), (keys, 0, 0))
+        self.assertEqual(self.keypad.labels(keys), ("1", "D"))
+        self.assertEqual(self.update(74), (0, 0, 0))
+        self.assertEqual(self.update(1), (0, 0, keys))
+        self.assertEqual(self.update(90), (0, 0, 0))
+        self.wiring.closed = {(3, 3)}
+        self.assertEqual(self.update(0), (0, 0, 0))
+        self.assertEqual(self.update(20), (0, 1, 0))
+        self.assertEqual(self.keypad.down, 1 << 15)
+        self.wiring.closed.add((0, 0))
+        self.assertEqual(self.update(0), (0, 0, 0))
+        self.assertEqual(self.update(20), (1, 0, 0))
+        self.assertEqual(self.update(75), (0, 0, 1))
+
+    def test_matrix_ghost_suppresses_events(self):
+        self.wiring.closed = {(0, 0)}
+        self.update(0)
+        self.assertEqual(self.update(20), (1, 0, 0))
+        self.wiring.closed.update({(0, 1), (1, 0)})
+        self.assertEqual(self.update(80), (0, 0, 0))
+        self.assertEqual(self.keypad.down, 1)
+        self.wiring.closed.remove((0, 1))
+        self.assertEqual(self.update(1), (0, 0, 0))
+        self.assertEqual(self.update(20), (16, 0, 0))
+        self.assertEqual(self.update(54), (0, 0, 1))
+        self.assertEqual(self.update(21), (0, 0, 16))
+
+    def test_scan_fault_releases_the_active_row(self):
+        self.wiring.fail = True
+        with self.assertRaises(OSError):
+            self.keypad.update()
+        self.assertIsNone(self.wiring.row)
+        self.wiring.fail = False
+        self.assertEqual(self.update(0), (0, 0, 0))
+
+
+class CircuitPythonDht11Tests(unittest.TestCase):
+    def test_example_retries_and_releases_sensor(self):
+        class Sensor:
+            def __init__(self, pin):
+                self.pin = pin
+                self.readings = 0
+                self.exited = False
+
+            @property
+            def temperature(self):
+                self.readings += 1
+                return 24
+
+            @property
+            def humidity(self):
+                if self.readings == 1:
+                    raise RuntimeError("checksum")
+                return 57
+
+            def exit(self):
+                self.exited = True
+
+        intervals = []
+
+        def sleep(seconds):
+            intervals.append(seconds)
+            if len(intervals) == 3:
+                raise KeyboardInterrupt
+
+        pin = object()
+        sensor = Sensor(pin)
+        dht_module = SimpleNamespace(DHT11=lambda gpio: sensor if gpio is pin else None)
+        modules = {"board": SimpleNamespace(GP15=pin), "adafruit_dht": dht_module,
+                   "time": SimpleNamespace(sleep=sleep)}
+        output = StringIO()
+        with patch.dict(sys.modules, modules), redirect_stdout(output):
+            with self.assertRaises(KeyboardInterrupt):
+                runpy.run_path(str(ROOT / "examples/circuit/elegoo-uno-kit/circuitpython_dht11.py"),
+                               run_name="__main__")
+
+        self.assertEqual(intervals, [2, 2, 2])
+        self.assertEqual(output.getvalue().splitlines(),
+                         ["DHT11 read failed: checksum", "Temperature: 24 C  Humidity: 57 %RH"])
+        self.assertTrue(sensor.exited)
 
 
 if __name__ == "__main__":
