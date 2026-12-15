@@ -3175,6 +3175,161 @@
       ],
       "evidence": "../w65c22-i2c-device-cards.md",
       "scope": "Checks byte 91 at offset 7, the write-cycle delay, repeated START, and address NACK."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "tcs34725"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../w65c22-i2c-sensor-cards.md",
+      "scope": "Read the four color channels after integration. Check the chip ID and a not-ready reply."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "tcs34725"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../w65c22-i2c-sensor-cards.md",
+      "scope": "Read the four color channels after integration. Check the chip ID and a not-ready reply."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "ina219"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../w65c22-i2c-sensor-cards.md",
+      "scope": "Read the signed shunt code and the 4 mV-step bus-voltage register."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "ina219"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../w65c22-i2c-sensor-cards.md",
+      "scope": "Read the signed shunt code and the 4 mV-step bus-voltage register."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "mpu6050"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../w65c22-i2c-sensor-cards.md",
+      "scope": "Read acceleration, temperature and gyro in one burst. Check the chip ID."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "mpu6050"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../w65c22-i2c-sensor-cards.md",
+      "scope": "Read acceleration, temperature and gyro in one burst. Check the chip ID."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "veml7700"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../w65c22-i2c-sensor-cards.md",
+      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 µs."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "veml7700"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../w65c22-i2c-sensor-cards.md",
+      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 µs."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Eater 6502 with W65C22"
+      ],
+      "devices": [
+        "sgp30"
+      ],
+      "languages": [
+        "basic",
+        "logo",
+        "cowgol"
+      ],
+      "evidence": "../w65c22-i2c-sensor-cards.md",
+      "scope": "Read raw hydrogen and ethanol signals after the measurement delay. Check both CRC bytes with independent corruptions."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "G-Pascal 65C02 with W65C22"
+      ],
+      "devices": [
+        "sgp30"
+      ],
+      "languages": [
+        "ack",
+        "pascal"
+      ],
+      "evidence": "../w65c22-i2c-sensor-cards.md",
+      "scope": "Read raw hydrogen and ethanol signals after the measurement delay. Check both CRC bytes with independent corruptions."
     }
   ]
 }

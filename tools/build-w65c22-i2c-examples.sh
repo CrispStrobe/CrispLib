@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -15,7 +15,7 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 else
     case "${2:-}" in
-        lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02) ;;
+        lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30) ;;
         *) echo "CrispBASIC source builds require a standalone W65C22 profile." >&2; exit 2 ;;
     esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
@@ -68,6 +68,10 @@ case "$program" in
     peripherals)
         set -- "$port/i2c-circuit.c" "$core/i2c_peripherals.c" "$core/pcf8574.c" "$core/hd44780.c"
         ;;
+    tcs34725|ina219|mpu6050|veml7700|sgp30)
+        standalone_names="${program}[a-z]+"
+        set -- "$port/i2c-sensor-circuit.c" "$core/i2c_sensors.c"
+        ;;
     sensor-snapshots)
         set -- "$port/i2c-sensor-circuit.c" "$core/i2c_sensors.c"
         ;;
@@ -114,17 +118,21 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
         ack_text=
         text_core=
         pascal_array=
+        sensor_report=
         if [ "$program" = hd44780 ]; then
             ack_text=lcd-text-basic.c
             text_core=$core/circuit_text.c
             pascal_array=$lib/examples/circuit/z80-spi/pascal-array.c
             sed '/^void clboledtext(/,$d' "$lib/bindings/ack/circuit_text_basic.c" > "$ack_text"
         fi
+        case "$program" in
+            tcs34725|ina219|mpu6050|veml7700|sgp30) sensor_report=$examples/sensor-console.c ;;
+        esac
         ack_via -.bas -DCRISP_W65C22_I2C -I"$lib/bindings/ack" "$examples/$program-ack.bas" \
             "$lib/examples/circuit/via-ack-basic-console.c" "$port/ack-basic.c" circuit_api.c circuit_basic.c \
             ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${ack_text:+"$ack_text"} "$@" -o "$out/ack-basic.rom"
         ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" circuit_api.c \
-            ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${pascal_array:+"$pascal_array"} "$@" -o "$out/pascal.rom"
+            ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${pascal_array:+"$pascal_array"} ${sensor_report:+"$sensor_report"} "$@" -o "$out/pascal.rom"
         awk -v names="$standalone_names" '
             $0 ~ ("^to cl(" names ")( |$)") { keep=1 }
             keep { print }
