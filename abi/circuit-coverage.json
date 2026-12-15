@@ -3955,6 +3955,44 @@
       ],
       "evidence": "../retro-gpio-device-cards.md",
       "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-basic-gpio-cards.md",
+      "scope": "Standalone raw input, digital LED, and debounced button lessons. Checks the active-low states and LED current."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "led-pwm"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../pico-basic-gpio-cards.md",
+      "scope": "Standalone PWM and PWM stop lessons. Checks duty cycles, current into the LED, and a low pin after the last pulse."
     }
   ]
 }

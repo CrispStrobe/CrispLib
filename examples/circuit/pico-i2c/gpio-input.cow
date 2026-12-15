@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+# Read an active-low button on GP2.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+sub Check(actual: int16, expected: int16) is
+    if actual != expected then
+        bw_print_text("GPIO ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+Check(ClGpioInputPullup(2), 0);
+bw_print_text("PRESS");
+while ClGpioRead(2) != 0 loop
+    Check(ClDelayMs(4), 0);
+end loop;
+bw_print_text("PRESSED");
+bw_print_text("RELEASE");
+while ClGpioRead(2) != 1 loop
+    Check(ClDelayMs(4), 0);
+end loop;
+bw_print_text("RELEASED");
+bw_print_text("GPIO OK");

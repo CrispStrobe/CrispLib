@@ -474,6 +474,7 @@ device combinations before advertising their native support.
 - [x] Add individual 74HC595, 74HC165, seven-segment digit, TMP36, and 4×4 keypad cards on Uno R3 and classic Nano. Verify 25 shared HEX images and 50 chip and language routes, 150 wired simulator cases, and ten edited CrispBASIC projects. [Uno and Nano GPIO devices](docs/avr-gpio-device-cards.md)
 - [x] Add individual 74HC595, 74HC165, seven-segment digit, and TMP36 cards for STM32F030, STM32G030, and micro:bit V2. Verify 60 firmware routes, 165 wired runs, and 12 edited CrispBASIC projects. Keep the existing standalone keypad cards on all three boards. [STM32 and micro:bit GPIO devices](docs/stm32-microbit-gpio-device-cards.md)
 - [x] Add individual 74HC595, 74HC165, seven-segment digit, and TMP36 cards for STC89, Z80/CP/M, and W65C22. Verify 55 new firmware images, rerun the five existing STC89 TMP36 images, check all 60 routes with 210 wired cases, and rebuild 12 edited CrispBASIC ZIPs. [Retro GPIO devices](docs/retro-gpio-device-cards.md)
+- [x] Add standalone button input, digital LED, debounce, LED PWM, and PWM stop cards for Pico and Pico 2. Verify 50 firmware routes, 150 wired simulator cases, and ten edited CrispBASIC ZIPs. Check actual LED current, PWM period and duty, and the low output after the final pulse. [Pico basic GPIO cards](docs/pico-basic-gpio-cards.md)
 - [ ] Confirm the cards on the combined hosted release and run a physical-board qualification.
 
 ### Firmware adapters and physical qualification

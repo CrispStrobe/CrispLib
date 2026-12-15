@@ -172,6 +172,10 @@ STM32G030, and micro:bit V2 in all five languages.
 The four cards also offer STC89C52RC, Z80/CP/M, and 65C02/W65C22 in all five
 languages. [Retro GPIO wiring, source, and replay commands](docs/retro-gpio-device-cards.md)
 
+Pico and Pico 2 also have standalone raw button, digital LED, debounced
+button, LED PWM, and PWM stop examples in all five languages.
+[Pico basic GPIO wiring, source, and replay commands](docs/pico-basic-gpio-cards.md)
+
 The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
 and classic Nano in all five languages.
 Each also has a standalone card and an editable CrispBASIC firmware profile

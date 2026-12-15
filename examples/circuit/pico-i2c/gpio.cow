@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+# Use the debounced button on GP2 to control the LED on GP13.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+sub Check(actual: int16, expected: int16) is
+    if actual != expected then
+        bw_print_text("GPIO ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+var state: int16 := 1;
+Check(ClGpioInputPullup(2), 0);
+Check(ClGpioOutput(13), 0);
+bw_print_text("PRESS");
+loop
+    state := ClButtonDebounce(state, ClGpioRead(2), 3);
+    if state < 0 then Check(state, 0); end if;
+    if state == 0 then break; end if;
+    Check(ClDelayMs(4), 0);
+end loop;
+Check(ClGpioWrite(13, 1), 0);
+bw_print_text("PRESSED");
+bw_print_text("RELEASE");
+loop
+    state := ClButtonDebounce(state, ClGpioRead(2), 3);
+    if state < 0 then Check(state, 0); end if;
+    if state == 1 then break; end if;
+    Check(ClDelayMs(4), 0);
+end loop;
+Check(ClGpioWrite(13, 0), 0);
+bw_print_text("RELEASED");
+bw_print_text("GPIO OK");
