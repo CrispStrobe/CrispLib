@@ -17,6 +17,7 @@ Connect an LED through a resistor. This example uses D13. Use a longer period wh
 | Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal |  [Replay and setup](../w65c22-gpio-motor.md) |
 | Native simulator | Raspberry Pi Pico 2 (RP2350) | All five | GP13 LED current, 25% duty in 20 ms frames, zero and full duty, and idle-low stop. [Replay and setup](../pico-gpio-motor.md) |
 | Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | Standalone PWM and PWM stop lessons. Checks duty cycles, current into the LED, and a low pin after the last pulse. [Replay and setup](../pico-basic-gpio-cards.md) |
+| Native simulator | STM32F030F4, STM32G030C6 | All five | Standalone PWM and PWM stop lessons. Checks duty cycles, current into the LED, and a low pin after the last pulse. [Replay and setup](../stm32-basic-gpio-cards.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

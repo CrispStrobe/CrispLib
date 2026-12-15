@@ -122,6 +122,8 @@ void clstep(int phase)
     case 3: uart_write("PWM\n"); break;
     case 4: uart_write("MOTOR\n"); break;
     case 5: uart_write("SERVO\n"); break;
+    case 6: uart_write("PRESSED\n"); break;
+    case 7: uart_write("RELEASED\n"); break;
     default: clreport(1);
     }
 }

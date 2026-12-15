@@ -176,6 +176,9 @@ Pico and Pico 2 also have standalone raw button, digital LED, debounced
 button, LED PWM, and PWM stop examples in all five languages.
 [Pico basic GPIO wiring, source, and replay commands](docs/pico-basic-gpio-cards.md)
 
+The five basic GPIO cards also offer STM32F030 and STM32G030.
+[STM32 basic GPIO wiring, source, and replay commands](docs/stm32-basic-gpio-cards.md)
+
 The same five 5 V I²C devices run as native ATmega328P firmware on Uno R3
 and classic Nano in all five languages.
 Each also has a standalone card and an editable CrispBASIC firmware profile

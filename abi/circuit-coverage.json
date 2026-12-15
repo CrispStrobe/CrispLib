@@ -3993,6 +3993,44 @@
       ],
       "evidence": "../pico-basic-gpio-cards.md",
       "scope": "Standalone PWM and PWM stop lessons. Checks duty cycles, current into the LED, and a low pin after the last pulse."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "gpio"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-basic-gpio-cards.md",
+      "scope": "Standalone raw input, digital LED, and debounced button lessons. Checks the active-low states and LED current."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "led-pwm"
+      ],
+      "languages": [
+        "basic",
+        "ack",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../stm32-basic-gpio-cards.md",
+      "scope": "Standalone PWM and PWM stop lessons. Checks duty cycles, current into the LED, and a low pin after the last pulse."
     }
   ]
 }

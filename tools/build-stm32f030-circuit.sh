@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -120,6 +120,11 @@ case "$scenario" in
     servo)
         example_define=-DCRISP_SERVO_EXAMPLE
         peripheral_names='servopulse'
+        set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/circuit_devices.c"
+        ;;
+    gpio-input|gpio-output|gpio|pwm|pwm-stop)
+        example_define=-DCRISP_GPIO_MOTOR_EXAMPLE
+        peripheral_names='gpio(inputpullup|read|output|write)|buttondebounce|ledpulse|delayms'
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/circuit_devices.c"
         ;;
     gpio-motor)
