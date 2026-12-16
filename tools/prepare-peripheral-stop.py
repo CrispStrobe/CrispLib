@@ -18,8 +18,9 @@ def replace_once(text, pattern, replacement):
 def repeat_lesson(source, suffix):
     if suffix.endswith(".bas"):
         # The next numbered statements are the separate fault handler.
-        success = r'^800 (?:PRINT ".+ OK"|R%=0(?:: CALL clbreport\(R%\))?)\n'
-        epilogue = r'(?:8\d0 (?:END|CALL clbreport\(R%\)|GOTO 940)\n)+'
+        report = r"CALL clb(?:i2c|bus)?report\(R%\)"
+        success = rf'^800 (?:PRINT ".+ OK"|R%=0(?:: {report})?)\n'
+        epilogue = rf'(?:8\d0 (?:END|{report}|GOTO 940)\n)+'
         return replace_once(source, success + epilogue, "800 GOTO 10\n")
     if suffix == ".p":
         source = replace_once(source, r"^label 900(?:, 999)?;", "label 1, 900;")

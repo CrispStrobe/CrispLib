@@ -1,6 +1,13 @@
 # CrispLib history
 
 
+## 16 December 2026 — native peripheral Stop on micro:bit V2
+
+The eight peripheral Stop lessons build for the micro:bit V2 breakout in
+all five languages. The continuous builds use existing named device APIs
+and preserve their fault exits.
+[Wiring, device APIs, and replay](docs/microbit-peripheral-stop.md)
+
 ## 16 December 2026 — native peripheral Stop on STM32F030 and STM32G030
 
 The eight peripheral Stop lessons build for both STM32 profiles in all five

@@ -6,6 +6,13 @@ lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 example=$lib/examples/circuit/microbit-v2
 mkdir -p -- "$1"
 scenario=${2:-gpio-motor}
+continuous=
+case "$scenario" in
+    pcf8574-stop|ds3231-stop|mcp3008-stop|bh1750-stop|as5600-stop|ssd1306-stop|bmp280-stop|servo-stop)
+        continuous=1
+        scenario=${scenario%-stop}
+        ;;
+esac
 programs="button-led l293d"
 sources=$example
 runtime_define=
@@ -83,9 +90,15 @@ case "$scenario" in
         ;;
     *)
         echo "Usage: $0 OUTPUT [gpio-motor|gpio-motor-workbench|gpio-input|gpio-output|gpio|pwm|pwm-stop|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|shift-registers|keypad|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36]" >&2
+        echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
         exit 2
         ;;
 esac
+if [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    prepared=$1/continuous-source
+    python3 "$lib/tools/prepare-peripheral-stop.py" "$sources" "$prepared" "$scenario"
+    sources=$prepared
+fi
 sources=$(CDPATH= cd -- "$sources" && pwd)
 port=$lib/c/ports/microbit-v2
 core=$lib/c/core
