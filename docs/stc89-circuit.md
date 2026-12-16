@@ -36,10 +36,12 @@ the source programs for each language.
 | --- | ---: | ---: | --- |
 | ACK EM BASIC | 6,490 B | 6,331 B | ACK `6db2abd2` |
 | CrispBASIC | 7,995 B | 8,153 B | CrispBASIC `ff47fbfb`, SDCC |
-| CrispLogo | 4,587 B | 4,656 B | [CrispLogo `c119fd5`](https://github.com/CrispStrobe/CrispLogo/commit/c119fd5), SDCC 4.2.0 |
+| CrispLogo | 5,240 B | 5,309 B | [CrispLogo `2a9b9cc`](https://github.com/CrispStrobe/CrispLogo/commit/2a9b9ccd0935401f4ec0e994d11b7b19f9901b03), SDCC 4.2.0 |
 | Cowgol | 7,434 B | 7,942 B | Cowgol `c69bbcdf`, SDCC |
 | ACK Pascal | 6,197 B | 6,084 B | ACK `6db2abd2` |
 
+CrispLogo uses two bytes of auxiliary RAM per image. The SDCC link
+report places its internal stack at `0x21`, with 223 bytes available.
 Cowgol uses 163 bytes of auxiliary RAM for the button and LED, and 171
 bytes for the motor. The SDCC link enforces 8 KiB flash and 256 bytes of
 auxiliary RAM on top of the 256-byte internal RAM. [STC89C52RC specifications](https://www.stcmicro.com/STC/STC89C52RC.html)
@@ -81,7 +83,18 @@ braking for requested intervals of 250, 260, and 120 ms. These timings
 include the overhead of rearming Timer 0 and calling the named functions.
 
 CrispLogo uses `logoc --target mcs51` with `LOGO_ENABLE_CIRCUIT=ON`.
-Its [MCS-51 language profile](https://github.com/CrispStrobe/CrispLogo/blob/c119fd5/docs/COMPACT-C89.md#mcs-51-firmware)
+Its [MCS-51 language profile](https://github.com/CrispStrobe/CrispLogo/blob/2a9b9cc/docs/COMPACT-C89.md#mcs-51-firmware)
 uses integer values and procedure-local variables. The [button example](../examples/circuit/stc89/named-button-led.lgo)
 and [L293D example](../examples/circuit/stc89/l293d.lgo) show how to call
 the named APIs, handle return values, and leave the outputs idle.
+
+The Brickwright command below runs the installed gallery schematic in
+the headless Circuit simulator. For the button card it checks contact
+bounce, the sustained press and LED current. For the motor card it
+checks the motor phases and final coast. Both checks passed in all
+five languages. [Build revisions and replay results](https://github.com/CrispStrobe/brickwright/blob/287b787266c9cc946630ac63c330c123f56c0538/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#standalone-gpio-display-and-sensor-rebuilds)
+
+```sh
+node scripts/verify-crisplib-stc89-standalone-gpio.mjs button-led /tmp/stc89-circuit/logo/named-button-led.ihx
+node scripts/verify-crisplib-stc89-standalone-gpio.mjs l293d /tmp/stc89-circuit/logo/l293d.ihx
+```
