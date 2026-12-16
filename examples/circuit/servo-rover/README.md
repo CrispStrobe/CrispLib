@@ -10,7 +10,8 @@ Mount two orange three-wire 360° servos on opposite sides of a brick chassis. M
 | ESP32 or ESP32-S3 | GPIO18 | GPIO21 | [MicroPython](rover.py) |
 | ESP8266 | GPIO4 | GPIO5 | [MicroPython](rover.py) |
 | STM32F030 | PA6 | PA7 | [Standalone C](rover-stm32f030.c) |
-| STC89C52RC, 22.1184 MHz crystal, 12T mode | P1.0 | P1.1 | [Standalone SDCC C](rover-stc89.c) |
+| STC89C52RC, 22.1184 MHz crystal, 12T mode | P1.0 | P1.1 | [ACK C](rover-ack.c), [ACK Pascal](rover-i51.p), [ACK BASIC](rover-i51.bas), [SDCC C](rover-stc89.c) |
+| STC12C5A60S2, 11.0592 MHz crystal | P1.0 | P1.1 | [ACK C](rover-ack.c), [ACK Pascal](rover-i51.p), [ACK BASIC](rover-i51.bas) |
 
 Start with the wheels raised. These examples use 1500 µs as the initial neutral and 50 Hz as the frame rate. Find the stop pulse separately for each servo by adjusting its neutral constant in small steps. The left wheel receives longer pulses for forward motion, and the mirrored right wheel receives shorter ones. If the wheels turn the wrong way for your mounting, invert the appropriate offsets. The timed pivot needs adjustment for the surface and chassis.
 
@@ -29,6 +30,22 @@ arm-none-eabi-gcc -mcpu=cortex-m0 -mthumb -Os -ffreestanding -nostdlib \
 arm-none-eabi-objcopy -O ihex rover.elf rover.hex
 ```
 
-**STC89C52RC C.** Run `sdcc -mmcs51 --model-small rover-stc89.c` from this example directory and flash the resulting `.ihx`. Set the board's clock mode to 12T for the example's 22.1184 MHz crystal. Timer 0 times both pulses in the same frame and Timer 1 is available for the UART. Trim `LEFT_STOP_US` and `RIGHT_STOP_US` separately. [STCmicro datasheet](https://stcmicro.com/datasheet/STC89C52RC_Features.pdf)
+**STC89 and STC12.** Build from this directory with ACK and flash the
+`.ihx` that matches your board. The STC89 must be set to 12T mode for the
+22.1184 MHz crystal. On the STC12 with an 11.0592 MHz crystal, the program
+selects the divided clock for Timer 0. Both versions use Timer 0 for the
+servos and leave Timer 1 available for the UART. Trim `LEFT_STOP_US` and
+`RIGHT_STOP_US` separately. [STC89 datasheet](https://stcmicro.com/datasheet/STC89C52RC_Features.pdf) · [STC12 datasheet](https://www.stcmicro.com/datasheet/STC12C5A60S2-en.pdf)
 
-The programs drive straight, pause, pivot and repeat four times. Each program sends neutral between segments and before it finishes. The AVR, STM32, and STC89 programs continue sending neutral until reset.
+```sh
+target=stc89  # Use stc12 for STC12C5A60S2.
+ack -m"$target" -O -o rover-c.ihx rover-ack.c
+ack -m"$target" -O -.p -DACK_ROVER_BINDINGS \
+  -o rover-pascal.ihx rover-i51.p rover-ack.c
+ack -m"$target" -O -.bas -DACK_ROVER_BINDINGS -DACK_ROVER_BASIC \
+  -o rover-basic.ihx rover-i51.bas rover-ack.c
+```
+
+For SDCC on the STC89, run `sdcc -mmcs51 --model-small rover-stc89.c` from the same directory.
+
+The programs drive straight, pause, pivot and repeat four times. Each program sends neutral between segments and before it finishes. The AVR, STM32, STC89, and STC12 programs continue sending neutral until reset.
