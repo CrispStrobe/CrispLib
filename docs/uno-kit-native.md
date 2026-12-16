@@ -32,6 +32,7 @@ Use the pin map for your example, since the devices reuse pins.
 | **NEC infrared sender** | [Send a command and repeat](../examples/circuit/atmega328p/uno-kit-infrared-send.bas) | [Send a command and repeat](../examples/circuit/atmega328p/uno-kit-infrared-send.p) | `infrared-tx` |
 | **MFRC522** | [Print kit tag IDs](../examples/circuit/atmega328p/uno-kit-rfid.bas) | [Print kit tag IDs](../examples/circuit/atmega328p/uno-kit-rfid.p) | `rfid` |
 | **nRF24L01+** | [Send](../examples/circuit/atmega328p/uno-kit-nrf24-send.bas) and [receive](../examples/circuit/atmega328p/uno-kit-nrf24-receive.bas) | [Send](../examples/circuit/atmega328p/uno-kit-nrf24-send.p) and [receive](../examples/circuit/atmega328p/uno-kit-nrf24-receive.p) | `nrf24` |
+| **nRF24L01+ network** | Use `Nrf24OpenPipe` and `Nrf24NetworkAck` to receive on several addresses, queue ACK data and send without ACK on individual packets. Select ACK profile `nrf24-network` for this example. [Programs and replay](../examples/circuit/nrf24/README.md#exchange-acknowledged-packets-across-native-uno-receive-pipes) |
 | **nRF24L01+ variable lengths** | [Receive](../examples/circuit/atmega328p/uno-kit-nrf24-packets-receive.bas) | [Send](../examples/circuit/atmega328p/uno-kit-nrf24-packets-send.p) | `nrf24` |
 
 ## Build and run

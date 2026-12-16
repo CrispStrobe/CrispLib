@@ -6,7 +6,8 @@
 struct fake {
     unsigned char reg[32];
     unsigned char flags;
-    unsigned char address[5];
+    unsigned char address[5], rx0[5], rx1[5];
+    unsigned char ack_pipe, rx_pipe, fifo_flags;
     unsigned char rx[32];
     unsigned char tx[32];
     int ce;
@@ -28,10 +29,14 @@ static int spi(void *context, const unsigned char *tx, unsigned char *rx, int n)
         f->flags |= f->tx_result;
         f->tx_done = 0;
     }
-    if (rx) rx[0] = f->flags;
+    if (rx) rx[0] = (unsigned char)(f->flags | ((f->rx_size ? f->rx_pipe : 7) << 1));
     if (op == 0xe1) f->tx_size = 0;
     else if (op == 0xe2) f->rx_size = 0;
-    else if (op == 0xa0) { memcpy(f->tx, tx + 1, (size_t)n - 1); f->tx_size = n - 1; }
+    else if (op == 0xa0 || op == 0xb0 || (op & 0xf8) == 0xa8) {
+        memcpy(f->tx, tx + 1, (size_t)n - 1);
+        f->tx_size = n - 1;
+        f->ack_pipe = op & 7;
+    }
     else if (op == 0x60) {
         assert(n == 2 && rx);
         rx[1] = (unsigned char)(f->width_override < 0 ? f->rx_size : f->width_override);
@@ -44,11 +49,12 @@ static int spi(void *context, const unsigned char *tx, unsigned char *rx, int n)
         assert(n == 1);
     } else if ((op & 0xe0) == 0x20) {
         if (reg == 7) f->flags &= (unsigned char)~tx[1];
-        else if (reg == 0x10) memcpy(f->address, tx + 1, 5);
-        else if (reg == 0x0a) assert(n == 6);
+        else if (reg == 0x10) memcpy(f->address, tx + 1, (size_t)n - 1);
+        else if (reg == 0x0a) memcpy(f->rx0, tx + 1, (size_t)n - 1);
+        else if (reg == 0x0b) memcpy(f->rx1, tx + 1, (size_t)n - 1);
         else f->reg[reg] = tx[1];
     } else if (reg == 0x17 && rx) {
-        rx[1] = f->rx_size ? 0 : 1;
+        rx[1] = (unsigned char)((f->rx_size ? 0 : 1) | f->fifo_flags);
     } else if ((op & 0xe0) == 0 && rx && n == 2) {
         rx[1] = f->disconnected ? 0xff : f->reg[reg];
     } else {
@@ -75,8 +81,11 @@ static void delay(void *context, unsigned int us)
 int main(void)
 {
     struct fake f;
-    struct crisp_nrf24 radio = {{0, spi}, ce, delay, 0, 0, 0};
+    struct crisp_nrf24 radio = {{0, spi}, ce, delay, 0, 0, 0, 0, 0, {0}, {0}};
     const unsigned char addr[] = {0xa1, 0xb2, 0xc3, 0xd4, 0xe5};
+    const unsigned char destination[] = {66, 2, 3, 4};
+    const unsigned char parent[] = {19, 2, 3, 4};
+    int pipe = -1;
     unsigned char value = 14;
     unsigned char packet[33];
     memset(&f, 0, sizeof f);
@@ -144,5 +153,24 @@ int main(void)
     assert(crisp_nrf24_set_dynamic_payloads(&radio, 0) == 0);
     assert(f.reg[0x1d] == 0 && f.reg[0x1c] == 0);
     assert(crisp_nrf24_send(&radio, packet, 32) == -1);
+    assert(crisp_nrf24_address_width(&radio, 4) == 0 && f.reg[3] == 2);
+    assert(crisp_nrf24_set_rf(&radio, 2000, 1, 16) == 0 && f.reg[6] == 10);
+    assert(crisp_nrf24_open_tx(&radio, destination) == 0);
+    assert(crisp_nrf24_open_rx(&radio, 0, parent) == 0);
+    assert(crisp_nrf24_open_rx(&radio, 1, parent) == 0 && f.rx1[0] == 19);
+    assert(crisp_nrf24_open_rx(&radio, 2, destination) == 0 && f.reg[0x0c] == 66);
+    assert(crisp_nrf24_network_ack(&radio, 1, 4, 1, 1) == -1);
+    assert(crisp_nrf24_network_ack(&radio, 7, 5, 1, 1) == 0 && f.reg[0x1d] == 7);
+    assert(crisp_nrf24_listen(&radio, 1) == 0 && f.reg[2] == 7 && f.rx0[0] == 19);
+    assert(crisp_nrf24_write_ack(&radio, 2, destination, 4) == 0 && f.ack_pipe == 2);
+    f.fifo_flags = 0x20;
+    assert(crisp_nrf24_write_ack(&radio, 2, destination, 4) == -7);
+    f.rx_size = 1; f.rx_pipe = 1; f.rx[0] = 15;
+    assert(crisp_nrf24_receive_from(&radio, packet, 32, &pipe) == 1 && pipe == 1 && packet[0] == 15);
+    f.rx_size = 2; f.rx_pipe = 2; f.rx[0] = 16; f.rx[1] = 17;
+    assert(crisp_nrf24_receive_from(&radio, packet, 1, &pipe) == -5 && pipe == 1 && packet[0] == 15);
+    assert(crisp_nrf24_receive_from(&radio, packet, 2, &pipe) == 2 && pipe == 2 && packet[1] == 17);
+    assert(crisp_nrf24_listen(&radio, 0) == 0 && f.rx0[0] == 66 && f.tx_size == 0);
+    assert(crisp_nrf24_send_no_ack(&radio, destination, 1) == 0);
     return 0;
 }

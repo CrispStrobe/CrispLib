@@ -202,6 +202,8 @@ def main():
             }),
             "../../examples/circuit/nrf24/README.md": ("docs/nRF24L01.md", {
                 "../../../include/crisp/nrf24.h": "../src/crisp/nrf24.h",
+                "../../../include/crisp/uno_kit_nrf24.h": "../src/crisp/uno_kit_nrf24.h",
+                "../../../c/ports/atmega328p/uno-kit-nrf24-logo.c": "native/uno-kit-nrf24-logo.c",
                 "../../../bindings/arduino/examples/RadioLink/RadioLink.ino": "../examples/RadioLink/RadioLink.ino",
                 "../../../bindings/arduino/examples/RadioPackets/RadioPackets.ino": "../examples/RadioPackets/RadioPackets.ino",
                 "../../../bindings/arduino/examples/RadioNetwork/RadioNetwork.ino": "../examples/RadioNetwork/RadioNetwork.ino",
@@ -305,6 +307,8 @@ def main():
                          "uno-kit-nrf24-send.c", "uno-kit-nrf24-receive.lgo",
                          "uno-kit-nrf24-packets-send.c", "uno-kit-nrf24-packets-receive.lgo",
                          "uno-kit-nrf24-packets-send.p", "uno-kit-nrf24-packets-receive.bas",
+                         "uno-kit-nrf24-network-send.p", "uno-kit-nrf24-network-receive.bas",
+                         "uno-kit-nrf24-network-send.c", "uno-kit-nrf24-network-receive.lgo",
                          "uno-kit-infrared-send.c", "uno-kit-infrared-send.lgo",
                          "ack-uno-kit-encoder-irq.s"):
             archive.write(root / "examples/circuit/atmega328p" / filename,
@@ -328,6 +332,8 @@ def main():
                      "pir", "qmi8658c", "rgb_led", "seven_segment", "sound", "spi_peripherals",
                      "i2c_peripherals", "uno_kit"):
             archive.write(root / "include" / "crisp" / f"{name}.h", f"CrispLib/src/crisp/{name}.h")
+        archive.write(root / "include/crisp/uno_kit_nrf24.h", "CrispLib/src/crisp/uno_kit_nrf24.h")
+        archive.write(root / "c/ports/atmega328p/uno-kit-nrf24-logo.c", "CrispLib/docs/native/uno-kit-nrf24-logo.c")
         archive.write(root / "include/crisp/uno_kit_infrared_tx.h", "CrispLib/src/crisp/uno_kit_infrared_tx.h")
         archive.write(root / "c/ports/atmega328p/uno-kit-infrared-tx.c", "CrispLib/src/uno-kit-infrared-tx.c")
         archive.write(root / "examples/circuit/nrf24/uno.c", "CrispLib/docs/uno.c")

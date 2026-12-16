@@ -4,6 +4,29 @@
 
 ## December 2026 wired bw-board checks for the Uno kit
 
+### Native Uno RF24 network bindings
+
+At bw-board `c0f56e330995e96d378b327377b2f59ee7092a35`, ACK Pascal sent
+to CrispBASIC and ACK C sent to CrispLogo. Each pair used two virtual
+16 MHz ATmega328P boards with separate 3.3 V nRF24L01+ supplies and
+D9–D13 wiring. On both runs, pipe 2 received byte 14 and returned
+`42 43 44`. It also received byte 15 using NO_ACK. After changing the TX
+address, the sender sent `16 17` to pipe 1. The receiver reported
+`2 14`, `2 15`, and `1 16 17`.
+
+The ACK AVR staging was `133377403cb63bae6b4adc21b988fb3e95ce3311`,
+CrispBASIC was `572d0992947e64df237e06d0179c4506b76ea345`, CrispLogo
+was `dec2508e6e8c3096f70c847ed3d27351fb697e4a`, and AVR-GCC was 9.5.0.
+The new ACK network profile uses 30,637 flash bytes for Pascal and
+30,471 for C. The classic Nano's 30,720-byte limit leaves 83 and 249
+bytes respectively. CrispBASIC used 8,070 bytes of flash and CrispLogo
+20,288. Physical radio tests remain open.
+
+The original pipe-0 Pascal-to-CrispBASIC replay confirmed the absent-peer
+retry limit and delivered 1- and 32-byte packets. The re-packaged
+Arduino RadioNetwork sketch also compiled for the classic Nano.
+[Wiring, profiles and replay](../examples/circuit/nrf24/README.md#exchange-acknowledged-packets-across-native-uno-receive-pipes)
+
 ### RF24 1.4.8 network interoperability
 
 The Arduino ZIP's RadioNetwork sketch compiled for the Uno R3 and the

@@ -9,7 +9,7 @@
 /* Start one-byte TX with the staged address, initially A1 B2 C3 D4 E5. */
 int clnrf24begin(int channel);
 /* Stage one address octet (index 0..4, in SPI register order). The change
- * takes effect only at the next successful begin or configure. */
+ * takes effect at the next successful begin, configure, OpenTx or OpenPipe. */
 int clnrf24addressbyte(int index, int value);
 /* Apply the staged address, channel (0..125), and fixed payload size (1..32).
  * After success the radio is in standby/TX and the TX buffer is zero-filled. */
@@ -34,6 +34,23 @@ int clnrf24poll(void);
 /* Length of the last successful poll, or 0 if no packet is staged. */
 int clnrf24length(void);
 int clnrf24byte(int index);
+
+/* Configure in standby. OpenTx/OpenPipe use the staged address. Clear
+ * unused RX pipes before listening. Address width is in bytes (3..5). */
+int clnrf24addresswidth(int width);
+int clnrf24opentx(void);
+int clnrf24openpipe(int pipe);
+int clnrf24closepipe(int pipe);
+int clnrf24radio(int rate, int power, int crc);
+/* ACK masks use bits 0..5. Set retries through autoack before applying
+ * these masks. ack_payload/no_ack are 0 or 1. */
+int clnrf24networkack(int ack_mask, int dynamic_mask, int ack_payload, int no_ack);
+/* Queue the staged bytes as a reply on pipe. -7 means the TX FIFO is full. */
+int clnrf24writeack(int pipe, int size);
+int clnrf24transmitnoack(int size);
+/* Pipe of the last successful poll (0..5), or -1 if no packet is staged.
+ * With ACK payloads enabled, poll also reads a reply while in TX mode. */
+int clnrf24pipe(void);
 
 /* Operations other than poll/byte return 0 on success. Negative results:
  * -1 for invalid arguments or mode, -2 for transport/readback failure,

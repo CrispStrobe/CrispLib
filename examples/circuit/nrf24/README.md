@@ -151,8 +151,8 @@ short 2 Mbps ACK.
 `Crisp::RF24::begin()` starts at channel 76 with a 32-byte fixed payload and
 auto-ACK enabled. The explicit `begin(channel, address, payloadSize)` keeps
 the CrispLib single-peer defaults. The RF24 1.4.8 pretty-print and encoded
-diagnostic layouts remain specific to that library. The Uno/ACK Pascal/
-CrispBASIC flat bindings retain the single-pipe API.
+diagnostic layouts remain specific to that library. The native Uno bindings
+provide the blocking network calls below.
 
 The `network` replay accepts the sender and receiver HEX files from
 `RadioNetwork`. The external [RF24 peer fixture](../../../tests/fixtures/arduino/rf24-upstream-peer/rf24-upstream-peer.ino)
@@ -166,3 +166,43 @@ node tools/test-uno-kit-nrf24-paired.mjs /path/to/bw-board sender.hex receiver.h
 The sender reports `ACK 42 43 44`, `NO_ACK 15` and `FIFO 16 17`. The
 receiver reports all three packets on pipe 2. Physical RF range,
 interference and carrier measurements need a hardware bench.
+
+
+## Exchange acknowledged packets across native Uno receive pipes
+
+The same D9–D13 wiring works with a classic Nano. The two addresses use
+four bytes and share bytes 1–3. This follows the radio's rule for pipes
+2–5. The bench uses channel 42, 2 Mbps and 16-bit CRC.
+
+| Role | Example |
+| --- | --- |
+| Sender | [ACK Pascal](../atmega328p/uno-kit-nrf24-network-send.p) · [ACK C](../atmega328p/uno-kit-nrf24-network-send.c) |
+| Receiver | [CrispBASIC](../atmega328p/uno-kit-nrf24-network-receive.bas) · [CrispLogo](../atmega328p/uno-kit-nrf24-network-receive.lgo) |
+
+Use the [native Uno build commands](../../../docs/uno-kit-native.md) and
+select the `nrf24-network` ACK profile for Pascal or C, and the `nrf24`
+profile for CrispLogo. The ordinary CrispBASIC command includes the driver.
+
+| To | Call |
+| --- | --- |
+| Set the address width and RF settings | `Nrf24AddressWidth(4)` and `Nrf24Radio(2000, 1, 16)` select the width, kbps, PA level and CRC bits. |
+| Apply a staged address | Set address bytes with `Nrf24AddressByte(index, byte)`. Use `Nrf24OpenTx` for the sender or `Nrf24OpenPipe(pipe)` for the receiver. |
+| Configure acknowledgements | Set retry count and delay with `Nrf24AutoAck` first. Use `Nrf24NetworkAck(ackMask, dynamicMask, ackPayload, noAck)` to set the final pipe masks and features. The receiver uses `(6, 6, 1, 1)` for pipes 1 and 2. |
+| Queue a reply | Stage bytes with `Nrf24Write` and call `Nrf24WriteAck(pipe, length)`. Queue a replacement for each packet that needs reply data. |
+| Receive a packet or reply | After `Nrf24Poll` returns 1, use `Nrf24Pipe`, `Nrf24Length` and `Nrf24Byte(index)`. The sender's ACK payload arrives on pipe 0. |
+| Send one packet without requiring an ACK | Stage bytes, then call `Nrf24TransmitNoAck(length)`. |
+
+The ACK network profile uses `Nrf24NetworkAck` for dynamic payload
+configuration. The `nrf24` ACK profile keeps `Nrf24Dynamic` and the
+original pipe-0 interface. See the [flat declarations](../../../include/crisp/uno_kit_nrf24.h)
+for statuses and the [Logo dispatcher](../../../c/ports/atmega328p/uno-kit-nrf24-logo.c)
+for service numbers.
+
+```sh
+node tools/test-uno-kit-nrf24-paired.mjs /path/to/bw-board sender.hex receiver.hex native-network
+```
+
+The sender prints the ACK bytes `42 43 44`, then `15` and `2`. The
+receiver prints `2 14`, `2 15` and `1 16 17`. The replay checks the
+radio masks, channel, data rate and FIFO pipe numbers as well as serial
+output.

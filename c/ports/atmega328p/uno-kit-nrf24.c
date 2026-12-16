@@ -10,6 +10,9 @@ static unsigned char address[5] = {0xa1, 0xb2, 0xc3, 0xd4, 0xe5};
 static unsigned char tx[PAYLOAD_MAX];
 static unsigned char rx[PAYLOAD_MAX];
 static int received;
+#ifndef CRISP_NRF24_ACK_LEGACY
+static int received_pipe, ack_payloads;
+#endif
 
 static int set_ce(void *context, int level)
 {
@@ -42,6 +45,9 @@ int clnrf24configure(int channel, int size)
     radio.ce = set_ce;
     radio.delay_us = uno_kit_spi_delay_us;
     received = 0;
+#ifndef CRISP_NRF24_ACK_LEGACY
+    ack_payloads = 0;
+#endif
     for (i = 0; i < PAYLOAD_MAX; ++i) tx[i] = 0;
     return crisp_nrf24_init(&radio, channel, address, size);
 }
@@ -56,12 +62,18 @@ int clnrf24autoack(int enabled, int retries, int delay_us)
     return crisp_nrf24_set_auto_ack(&radio, enabled, retries, delay_us);
 }
 
+#ifndef CRISP_NRF24_ACK_NETWORK
 int clnrf24dynamic(int enabled)
 {
     int status = crisp_nrf24_set_dynamic_payloads(&radio, enabled);
     if (status != -1) received = 0;
+#ifndef CRISP_NRF24_ACK_LEGACY
+    if (status == 0 && !enabled) ack_payloads = 0;
+#endif
     return status;
 }
+
+#endif
 
 int clnrf24listen(int enabled)
 {
@@ -79,8 +91,11 @@ int clnrf24send(int value)
 
 int clnrf24write(int index, int value)
 {
-    if (!radio.payload_size || index < 0 ||
-            index >= (radio.dynamic_payloads ? PAYLOAD_MAX : radio.payload_size) || !is_byte(value))
+    int limit = radio.dynamic_payloads ? PAYLOAD_MAX : radio.payload_size;
+#ifndef CRISP_NRF24_ACK_LEGACY
+    if (ack_payloads) limit = PAYLOAD_MAX;
+#endif
+    if (!radio.payload_size || index < 0 || index >= limit || !is_byte(value))
         return -1;
     tx[index] = (unsigned char)value;
     return 0;
@@ -101,17 +116,20 @@ int clnrf24poll(void)
 {
     int status;
     received = 0;
-    if (radio.dynamic_payloads) {
+#ifdef CRISP_NRF24_ACK_LEGACY
+    if (radio.dynamic_payloads)
         status = crisp_nrf24_receive_dynamic(&radio, rx, PAYLOAD_MAX);
-        if (status > 0) {
-            received = status;
-            return 1;
-        }
-        return status;
+    else {
+        status = crisp_nrf24_receive(&radio, rx, radio.payload_size);
+        if (status == 1) status = radio.payload_size;
     }
-    status = crisp_nrf24_receive(&radio, rx, radio.payload_size);
-    if (status == 1) received = radio.payload_size;
-    return status;
+#else
+    if (!radio.listening && !ack_payloads) return -1;
+    status = crisp_nrf24_receive_from(&radio, rx, PAYLOAD_MAX, &received_pipe);
+#endif
+    if (status <= 0) return status;
+    received = status;
+    return 1;
 }
 
 int clnrf24length(void)
@@ -124,3 +142,53 @@ int clnrf24byte(int index)
     if (index < 0 || index >= received) return -1;
     return rx[index];
 }
+
+#ifndef CRISP_NRF24_ACK_LEGACY
+int clnrf24addresswidth(int width)
+{
+    return crisp_nrf24_address_width(&radio, width);
+}
+
+int clnrf24opentx(void)
+{
+    return crisp_nrf24_open_tx(&radio, address);
+}
+
+int clnrf24openpipe(int pipe)
+{
+    return crisp_nrf24_open_rx(&radio, pipe, address);
+}
+
+int clnrf24closepipe(int pipe)
+{
+    return crisp_nrf24_close_rx(&radio, pipe);
+}
+
+int clnrf24radio(int rate, int power, int crc)
+{
+    return crisp_nrf24_set_rf(&radio, rate, power, crc);
+}
+
+int clnrf24networkack(int ack_mask, int dynamic_mask, int ack_payload, int no_ack)
+{
+    int status = crisp_nrf24_network_ack(&radio, ack_mask, dynamic_mask, ack_payload, no_ack);
+    if (status != -1) received = 0;
+    if (status == 0) ack_payloads = ack_payload;
+    return status;
+}
+
+int clnrf24writeack(int pipe, int size)
+{
+    return crisp_nrf24_write_ack(&radio, pipe, tx, size);
+}
+
+int clnrf24transmitnoack(int size)
+{
+    return crisp_nrf24_send_no_ack(&radio, tx, size);
+}
+
+int clnrf24pipe(void)
+{
+    return received ? received_pipe : -1;
+}
+#endif

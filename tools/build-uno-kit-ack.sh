@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 set -eu
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 PROGRAM.p|PROGRAM.c OUTPUT_DIRECTORY [core|controls|encoder|sensing|analog|sound|signals|eeprom|rgb|pir|servo|infrared|infrared-tx|rfid|nrf24|max7219]" >&2
+    echo "Usage: $0 PROGRAM.p|PROGRAM.c OUTPUT_DIRECTORY [core|controls|encoder|sensing|analog|sound|signals|eeprom|rgb|pir|servo|infrared|infrared-tx|rfid|nrf24|nrf24-network|max7219]" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -90,8 +90,12 @@ case "$profile" in
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
         set -- "$root/c/ports/atmega328p/uno-kit-servo.c"
         ;;
-    nrf24)
+    nrf24|nrf24-network)
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
+        # The ACK linker keeps whole objects. Avoid linking both flat and
+        # network-only entry points into a 32 KiB radio image.
+        capture_define=-DCRISP_NRF24_ACK_LEGACY
+        if [ "$profile" = nrf24-network ]; then capture_define=-DCRISP_NRF24_ACK_NETWORK; fi
         set -- "$root/c/ports/atmega328p/uno-kit-nrf24.c" "$root/c/core/nrf24.c"
         ;;
     max7219)

@@ -72,7 +72,7 @@ installed groups represent distinct follow-up hardware or services:
 - Temperature and radio: DallasTemperature/OneWire (DS18B20), RF24
   (nRF24L01+), and TEA5767 FM. The CrispLib nRF24L01+ driver supports fixed and
   variable lengths, auto-ACK and configurable retries through Arduino,
-  ACK Pascal, CrispBASIC and MicroPython. Arduino and MicroPython also
+  ACK C, ACK Pascal, CrispBASIC, CrispLogo and MicroPython. These drivers also
   expose six receive pipes, per-packet NO_ACK, ACK payloads and radio settings.
   [RF24 comparison](../examples/circuit/nrf24/README.md#rf24-148-compatibility)
 - Audio and location: DFPlayer Mini, TinyGPSPlus, arduino-audio-tools,

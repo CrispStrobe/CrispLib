@@ -13,6 +13,9 @@ struct crisp_nrf24 {
     unsigned char payload_size;
     unsigned char listening;
     unsigned char dynamic_payloads;
+    unsigned char address_width;
+    unsigned char reading_pipes;
+    unsigned char tx_address[5], rx0_address[5];
 };
 
 /* Fixed-width payloads, a 5-byte address, 1 Mbps, 16-bit CRC and no auto-ACK.
@@ -27,6 +30,22 @@ int crisp_nrf24_set_auto_ack(struct crisp_nrf24 *, int enabled, int retries, int
 /* Configure both peers in standby after enabling auto-ACK. Changing mode
  * clears both FIFOs. A failed configuration requires reinitializing. */
 int crisp_nrf24_set_dynamic_payloads(struct crisp_nrf24 *, int enabled);
+/* The network configuration calls run in standby. Address bytes follow SPI
+ * order. Pipes 2..5 use address[0] and share pipe 1's remaining bytes. */
+int crisp_nrf24_address_width(struct crisp_nrf24 *, int width);
+int crisp_nrf24_open_tx(struct crisp_nrf24 *, const unsigned char *address);
+int crisp_nrf24_open_rx(struct crisp_nrf24 *, int pipe, const unsigned char *address);
+int crisp_nrf24_close_rx(struct crisp_nrf24 *, int pipe);
+/* Rate is 250, 1000 or 2000 kbps. PA level is 0..3. CRC is 0, 8 or 16 bits.
+ * With auto-ACK enabled the radio enforces CRC. */
+int crisp_nrf24_set_rf(struct crisp_nrf24 *, int rate, int power, int crc);
+/* ACK mask covers pipes 0..5. Keep bit 0 set to use dynamic lengths in PTX.
+ * Fixed and dynamic pipes can coexist. Selective NO_ACK uses send_no_ack.
+ * Changing these settings clears both FIFOs. */
+int crisp_nrf24_network_ack(struct crisp_nrf24 *, int ack_mask, int dynamic_mask,
+                            int ack_payload, int no_ack);
+int crisp_nrf24_write_ack(struct crisp_nrf24 *, int pipe, const unsigned char *payload, int size);
+
 int crisp_nrf24_listen(struct crisp_nrf24 *, int enabled);
 
 /* Returns 0 once TX_DS is set, -3 on timeout, or -4 on MAX_RT.
@@ -44,5 +63,11 @@ int crisp_nrf24_receive(struct crisp_nrf24 *, unsigned char *payload, int size);
  * -6 means a corrupt length; the RX FIFO is flushed. On any nonpositive
  * result the output buffer is unchanged. Capacity must be positive. */
 int crisp_nrf24_receive_dynamic(struct crisp_nrf24 *, unsigned char *payload, int capacity);
+
+/* Read a packet while listening or an ACK payload in PTX. Returns the length
+ * and writes the pipe on success (PTX ACK on pipe 0). Same buffer and error
+ * contract as receive_dynamic. */
+int crisp_nrf24_receive_from(struct crisp_nrf24 *, unsigned char *payload,
+                            int capacity, int *pipe);
 
 #endif

@@ -6,7 +6,11 @@
 /* Standalone radio profile for the compact Logo runtime. */
 int clcircuit(int service, int a, int b, int c, int d)
 {
-    if (d || (service != 136 && service != 144 && (b || c))) return -1;
+    if (service == 154) return clnrf24networkack(a, b, c, d);
+    if (d || (c && service != 136 && service != 144 && service != 153) ||
+            (b && service != 136 && service != 144 && service != 150 &&
+                  service != 153 && service != 155 && service != 157 && service != 161))
+        return -1;
     switch (service) {
     case 135: return clnrf24begin(a);
     case 136: return clnrf24autoack(a, b, c);
@@ -25,6 +29,22 @@ int clcircuit(int service, int a, int b, int c, int d)
         clkitprint(b);
         clkitput(' ');
         clkitprint(c);
+        return clkitput('\n');
+    case 149: return clnrf24addresswidth(a);
+    case 150: return clnrf24addressbyte(a, b);
+    case 151: return clnrf24openpipe(a);
+    case 152: return clnrf24closepipe(a);
+    case 153: return clnrf24radio(a, b, c);
+    case 155: return clnrf24writeack(a, b);
+    case 156: return a ? -1 : clnrf24pipe();
+    case 157: return clnrf24write(a, b);
+    case 158: return clnrf24transmitnoack(a);
+    case 159: return a ? -1 : clnrf24opentx();
+    case 160: return clnrf24transmitbytes(a);
+    case 161:
+        clkitprint(a);
+        clkitput(' ');
+        clkitprint(b);
         return clkitput('\n');
     default: return -1;
     }

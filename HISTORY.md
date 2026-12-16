@@ -1,5 +1,13 @@
 # CrispLib history
 
+## 16 December 2026 — native Uno RF24 network bindings
+
+ACK C, ACK Pascal, CrispBASIC and CrispLogo can use multiple nRF24L01+
+address pipes, ACK data, selective NO_ACK and radio settings. Wired
+bw-board replays exchanged packets on pipes 1 and 2, including three
+bytes of reply data on pipe 2.
+[Programs and build profiles](examples/circuit/nrf24/README.md#exchange-acknowledged-packets-across-native-uno-receive-pipes)
+
 ## 16 December 2026 — Arduino RF24 network operation
 
 CrispLib Arduino and MicroPython configure six receive pipes, per-packet

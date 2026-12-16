@@ -320,7 +320,7 @@ private:
     uint8_t ce_, csn_;
     SPIClass &spi_;
     uint32_t spiHz_ = 4000000;
-    crisp_nrf24 radio_ = {{this, transfer}, enable, waitUs, 0, 0, 0};
+    crisp_nrf24 radio_ = {{this, transfer}, enable, waitUs, 0, 0, 0, 0, 0, {0}, {0}};
     uint8_t addressWidth_ = 5, readingMask_ = 0, config_ = 0x0e;
     uint8_t txAddress_[5] = {}, rx0Address_[5] = {};
     bool standby() const { return radio_.payload_size && !radio_.listening; }
