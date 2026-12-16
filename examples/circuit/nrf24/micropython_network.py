@@ -75,22 +75,28 @@ def receive_batch(radio, sleep_ms):
     raise OSError("receiver timed out waiting for the two packets")
 
 
-def main():
-    from binascii import hexlify
-    from time import sleep_ms
+def packet_hex(payload):
+    return "".join("%02X" % byte for byte in payload)
 
-    radio = open_radio(BOARD)
+
+def run(radio, receiver, sleep_ms):
     try:
-        configure(radio, RECEIVER)
-        if RECEIVER:
+        configure(radio, receiver)
+        if receiver:
             print("Ready on pipe 2")
             for pipe, payload in receive_batch(radio, sleep_ms):
-                print("RX", pipe, hexlify(payload).decode().upper())
+                print("RX", pipe, packet_hex(payload))
         else:
             _, reply = send_batch(radio)
-            print("ACK", hexlify(reply).decode().upper())
+            print("ACK", packet_hex(reply))
     finally:
         radio.power_down()
+
+
+def main():
+    from time import sleep_ms
+
+    run(open_radio(BOARD), RECEIVER, sleep_ms)
 
 
 if __name__ == "__main__":

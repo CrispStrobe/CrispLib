@@ -1,5 +1,13 @@
 # CrispLib history
 
+## 16 December 2026 — CircuitPython RF24 packet queue
+
+A CircuitPython Pico example shares the RF24 Gallery packet protocol
+with MicroPython. The adapter locks SPI for each command and releases
+it after completion or a transfer error. Both transport roles exchanged
+packets with a MicroPython peer in the bw-board `6704486e` replay.
+[Installation and API](examples/circuit/nrf24/README.md#run-the-packet-queue-on-circuitpython)
+
 ## 16 December 2026 — MicroPython RF24 Gallery packet queue
 
 A single MicroPython example uses the Pico and ESP32 wiring from the

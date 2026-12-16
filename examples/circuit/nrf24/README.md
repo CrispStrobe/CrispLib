@@ -160,6 +160,29 @@ CrispLib driver.
 node tools/test-nrf24-python-bw-board.mjs /path/to/bw-board
 ```
 
+## Run the packet queue on CircuitPython
+
+Use a Raspberry Pi Pico with the Pico wiring in the preceding table.
+Copy [`nrf24.py`](../../../bindings/micropython/nrf24.py),
+[`nrf24_circuitpython.py`](../../../bindings/circuitpython/nrf24_circuitpython.py),
+and [`micropython_network.py`](micropython_network.py) to `CIRCUITPY/lib`.
+Copy [`circuitpython_network.py`](circuitpython_network.py) to
+`CIRCUITPY/code.py`. Use the same receiver-first setup and expected
+serial output above. Either end can use MicroPython or CircuitPython.
+
+For your own application, pass an existing `busio.SPI` and two
+`digitalio.DigitalInOut` objects to
+`nrf24_circuitpython.open_radio(spi, csn, ce, channel=76, auto_ack=True)`.
+The returned `NRF24` supports the same packet calls as MicroPython.
+The adapter releases SPI after every command, including after a transfer
+error. Bus contention raises `OSError`. Your application owns the bus
+and pins and closes them after calling `radio.power_down()`.
+[CircuitPython SPI](https://docs.circuitpython.org/en/latest/shared-bindings/busio/index.html#busio.SPI) · [CircuitPython DigitalInOut](https://docs.circuitpython.org/en/latest/shared-bindings/digitalio/index.html#digitalio.DigitalInOut)
+
+The wired replay runs each CircuitPython transport role against a
+MicroPython peer and checks SPI lock and chip-select cleanup after a
+transfer failure.
+
 ## RF24 1.4.8 compatibility
 
 The comparison uses the RF24 1.4.8 Arduino library and the nRF24L01+

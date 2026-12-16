@@ -128,7 +128,7 @@ try {
     const [exitCode] = await completion;
     assert.equal(exitCode, 0);
     assert.ok(done, 'Python did not complete the radio checks');
-    console.log(`Python fixed, variable and queued packet links passed${native ? ' in both directions with Uno firmware' : ''}`);
+    console.log(`Python fixed, variable and queued packet links passed, including CircuitPython SPI${native ? ' in both directions with Uno firmware' : ''}`);
 } finally {
     child.stdin.end();
     if (child.exitCode === null) child.kill();
