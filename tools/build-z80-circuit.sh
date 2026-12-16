@@ -8,32 +8,33 @@ if [ "$#" -ne 2 ]; then
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
-# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
-mode=all
+# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
+    0:0) mode=all ;;
+    1:0) mode=logo ;;
+    0:1) mode=cowgol ;;
+    *)
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        exit 2
+        ;;
+esac
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
-    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+    if [ "$mode" != all ]; then
+        echo 'CRISPBASIC_PROGRAM can only be used with the CrispBASIC compiler.' >&2
         exit 2
     fi
     mode=crispbasic
-elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-    mode=logo
-fi
-if [ "$mode" != logo ]; then
-    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-fi
-if [ "$mode" != crispbasic ]; then
-    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-fi
-if [ "$mode" = all ]; then
-    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-elif [ "$mode" = crispbasic ]; then
-    case "$1" in
-        gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
-        *) echo "CrispBASIC source builds require a standalone Z80 firmware profile." >&2; exit 2 ;;
-    esac
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
+case "$mode" in
+    all|crispbasic) : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}" ;;
+esac
+case "$mode" in
+    all|logo) : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}" ;;
+esac
+case "$mode" in
+    all|cowgol) : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}" ;;
+esac
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 examples=$lib/examples/circuit/z80-spi
 port=$lib/c/ports/z80-latch
@@ -206,10 +207,10 @@ if [ "$scenario" != spi-sensors ]; then
     slice_bindings "$core/circuit_api.c"
 fi
 
-if [ "$scenario" != spi-sensors ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
-    if [ "$mode" = all ] && [ -z "$display_binding" ]; then
-        slice_bindings "$lib/bindings/ack/circuit_basic.c"
-    fi
+if [ "$scenario" != spi-sensors ] && [ "$mode" = all ] && [ -z "$display_binding" ]; then
+    slice_bindings "$lib/bindings/ack/circuit_basic.c"
+fi
+if [ "$scenario" != spi-sensors ] && { [ "$mode" = all ] || [ "$mode" = logo ]; }; then
     # Retain exactly the public Logo procedures this CP/M lesson calls.
     awk '
         NR == FNR {
@@ -294,10 +295,12 @@ if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
     exit 0
 fi
 
-if [ "$scenario" = spi-sensors ]; then
-    cp "$sources/$scenario.lgo" logo.lgo
+if [ "$mode" = all ] || [ "$mode" = logo ]; then
+    if [ "$scenario" = spi-sensors ]; then
+        cp "$sources/$scenario.lgo" logo.lgo
+    fi
+    "$LOGOC" --target c89 logo.lgo -o logo.c
 fi
-"$LOGOC" --target c89 logo.lgo -o logo.c
 
 if [ "$mode" = all ]; then
     if [ "$scenario" != spi-sensors ]; then
@@ -331,7 +334,7 @@ fi
 mkdir provider
 cd provider
 cpm_circuit -c
-if [ "$mode" = all ]; then
+if [ "$mode" = all ] || [ "$mode" = cowgol ]; then
     cowgol_program=$sources/$scenario.cow
     if [ -n "$display_binding" ]; then cowgol_program=$work/display.cow; fi
     if [ "$scenario" = servo ] || [ "$scenario" = bmp280 ]; then cowgol_program=$work/$scenario.cow; fi
@@ -341,10 +344,12 @@ if [ "$mode" = all ]; then
     done
     python3 "$COWGOL_SOURCE/scripts/build-em.py" --model em22 --target cpm --ack "$ACK" -O \
         -I "$lib/bindings/cowgol/em22" -I "$lib/bindings/circuit" "$@" -o "$out/cowgol.com" "$cowgol_program"
-    consumers="crispbasic logo"
-else
-    consumers=logo
 fi
+case "$mode" in
+    all) consumers="crispbasic logo" ;;
+    logo) consumers=logo ;;
+    cowgol) exit 0 ;;
+esac
 
 cd "$work"
 for consumer in $consumers; do

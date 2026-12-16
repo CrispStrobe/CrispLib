@@ -167,6 +167,11 @@ selected chip and an ELF for inspecting the memory layout. For
 Pico and Pico 2, set `PICO_SDK_PATH` and supply `picotool` on your
 PATH or through `PICOTOOL`. Use `cowgol.uf2` for Pico and
 `cowgol.elf` for Pico 2 in the wired simulator.
+The micro:bit V2 recipe uses Arm GNU GCC and writes an Intel HEX
+under `cowgol/`. Z80 CP/M uses the Cowgol EM22 compiler with a
+CP/M-capable ACK installation. Its `cowgol.com` loads at `$0100`.
+Use the board-specific circuit with the output latch at port `$40`
+and an input buffer at port `$41` when the example requires one.
 
 ```sh
 CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol \
@@ -186,6 +191,12 @@ CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol PICO_SDK_PATH=/path/to/pico
 
 CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol PICO_SDK_PATH=/path/to/pico-sdk \
   sh tools/build-pico-circuit.sh hd44780 build/pico2 pico2
+
+COWGOL_SOURCE=/path/to/cowgol \
+  sh tools/build-microbit-v2-circuit.sh build/microbit hd44780
+
+CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol ACKDIR=/path/to/ack \
+  ACK=/path/to/ack/bin/ack sh tools/build-z80-circuit.sh hd44780 build/z80
 ```
 
 Open the matching HD44780 schematic in Circuit → Examples, select the

@@ -7,28 +7,33 @@ if [ "$#" -ne 1 ]; then
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
-# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
-mode=all
+# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
+    0:0) mode=all ;;
+    1:0) mode=logo ;;
+    0:1) mode=cowgol ;;
+    *)
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        exit 2
+        ;;
+esac
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
-    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+    if [ "$mode" != all ]; then
+        echo 'CRISPBASIC_PROGRAM can only be used with the CrispBASIC compiler.' >&2
         exit 2
     fi
     mode=crispbasic
-elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-    mode=logo
-fi
-if [ "$mode" != logo ]; then
-    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-fi
-if [ "$mode" != crispbasic ]; then
-    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-fi
-if [ "$mode" = all ]; then
-    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-elif [ "$mode" = crispbasic ]; then
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
+case "$mode" in
+    all|crispbasic) : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}" ;;
+esac
+case "$mode" in
+    all|logo) : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}" ;;
+esac
+case "$mode" in
+    all|cowgol) : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}" ;;
+esac
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 examples=$lib/examples/circuit/z80-l293d
 port=$lib/c/ports/z80-latch
@@ -37,6 +42,7 @@ mkdir -p "$1"
 cd "$1"
 out=$(pwd)
 work=$(mktemp -d "$out/z80-l293d-build.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 cpm_circuit() {
@@ -52,8 +58,10 @@ if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
     exit 0
 fi
 
-cp "$examples/motor.lgo" motor.lgo
-"$LOGOC" --target c89 motor.lgo -o logo.c
+if [ "$mode" = all ] || [ "$mode" = logo ]; then
+    cp "$examples/motor.lgo" motor.lgo
+    "$LOGOC" --target c89 motor.lgo -o logo.c
+fi
 if [ "$mode" = all ]; then
     cpm_circuit -.bas "$examples/motor-ack.bas" "$lib/bindings/ack/l293d_basic.c" -o "$out/ack-basic.com"
     cpm_circuit -.p "$examples/motor.p" -o "$out/pascal.com"
@@ -63,17 +71,19 @@ fi
 mkdir provider
 cd provider
 cpm_circuit -c
-if [ "$mode" = all ]; then
+if [ "$mode" = all ] || [ "$mode" = cowgol ]; then
     set --
     for file in ./*.o; do
         set -- "$@" --link "$file"
     done
     python3 "$COWGOL_SOURCE/scripts/build-em.py" --model em22 --target cpm --ack "$ACK" -O \
         -I "$lib/bindings/cowgol/em22" "$@" -o "$out/cowgol.com" "$examples/motor.cow"
-    consumers="crispbasic logo"
-else
-    consumers=logo
 fi
+case "$mode" in
+    all) consumers="crispbasic logo" ;;
+    logo) consumers=logo ;;
+    cowgol) exit 0 ;;
+esac
 
 cd "$work"
 for consumer in $consumers; do
