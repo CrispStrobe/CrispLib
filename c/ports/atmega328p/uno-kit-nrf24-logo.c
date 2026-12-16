@@ -9,7 +9,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     if (service == 154) return clnrf24networkack(a, b, c, d);
     if (d || (c && service != 136 && service != 144 && service != 153) ||
             (b && service != 136 && service != 144 && service != 150 &&
-                  service != 153 && service != 155 && service != 157 && service != 161))
+                  service != 153 && service != 155 && service != 157 && service != 161 && service != 162))
         return -1;
     switch (service) {
     case 135: return clnrf24begin(a);
@@ -46,6 +46,10 @@ int clcircuit(int service, int a, int b, int c, int d)
         clkitput(' ');
         clkitprint(b);
         return clkitput('\n');
+    case 162: return clnrf24queue(a, b);
+    case 163: return a ? -1 : clnrf24starttx();
+    case 164: return a ? -1 : clnrf24txstatus();
+    case 165: return a ? -1 : clnrf24aborttx();
     default: return -1;
     }
 }

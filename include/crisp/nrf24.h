@@ -56,6 +56,18 @@ int crisp_nrf24_send(struct crisp_nrf24 *, const unsigned char *payload, int siz
 /* FEATURE.EN_DYN_ACK must be enabled before sending a single NO_ACK packet. */
 int crisp_nrf24_send_no_ack(struct crisp_nrf24 *, const unsigned char *payload, int size);
 
+/* Queue one hardware FIFO entry without starting transmission. Returns 0
+ * on success, or -7 if all three slots are occupied. NO_ACK requires EN_DYN_ACK.
+ * Call start_tx once per drain, or again to retry the FIFO head after MAX_RT.
+ * While draining, poll tx_status: 0 queued/in progress, 1 drained, -4 MAX_RT.
+ * Polling stops CE on completion or MAX_RT and retains failed entries.
+ * Use abort_tx to drop the remaining entries. Keep the radio in PTX until
+ * drain or abort. Blocking send replaces any staged queue. */
+int crisp_nrf24_queue(struct crisp_nrf24 *, const unsigned char *payload, int size, int no_ack);
+int crisp_nrf24_start_tx(struct crisp_nrf24 *);
+int crisp_nrf24_tx_status(struct crisp_nrf24 *);
+int crisp_nrf24_abort_tx(struct crisp_nrf24 *);
+
 /* Fixed mode. Returns 1 when a payload was read or 0 for an empty RX FIFO. */
 int crisp_nrf24_receive(struct crisp_nrf24 *, unsigned char *payload, int size);
 /* Dynamic mode. Returns the length (1..32) or 0 for an empty RX FIFO.

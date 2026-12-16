@@ -172,5 +172,21 @@ int main(void)
     assert(crisp_nrf24_receive_from(&radio, packet, 2, &pipe) == 2 && pipe == 2 && packet[1] == 17);
     assert(crisp_nrf24_listen(&radio, 0) == 0 && f.rx0[0] == 66 && f.tx_size == 0);
     assert(crisp_nrf24_send_no_ack(&radio, destination, 1) == 0);
+    f.flags |= 0x40;
+    assert(crisp_nrf24_abort_tx(&radio) == 0 && !f.ce && f.tx_size == 0);
+    assert(f.flags == 0x40);
+    f.fifo_flags = 0x10;
+    assert(crisp_nrf24_start_tx(&radio) == 0 && !f.ce);
+    assert(crisp_nrf24_tx_status(&radio) == 1);
+    f.fifo_flags = 0x20;
+    assert(crisp_nrf24_queue(&radio, destination, 1, 0) == -7);
+    f.fifo_flags = 0;
+    assert(crisp_nrf24_queue(&radio, destination, 1, 1) == 0 && f.tx_size == 1 && !f.ce);
+    assert(crisp_nrf24_start_tx(&radio) == 0 && f.ce);
+    assert(crisp_nrf24_tx_status(&radio) == 0 && f.ce);
+    f.flags |= 0x10;
+    assert(crisp_nrf24_tx_status(&radio) == -4 && !f.ce && f.tx_size == 1);
+    assert(crisp_nrf24_start_tx(&radio) == 0 && f.ce && !(f.flags & 0x10));
+    assert(crisp_nrf24_abort_tx(&radio) == 0 && !f.ce && !f.tx_size);
     return 0;
 }

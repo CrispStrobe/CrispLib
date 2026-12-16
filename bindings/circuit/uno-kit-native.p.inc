@@ -103,6 +103,10 @@ function ClNrf24NetworkAck(ackMask, dynamicMask, ackPayload, noAck: integer): in
 function ClNrf24WriteAck(pipe, size: integer): integer; extern;
 function ClNrf24TransmitNoAck(size: integer): integer; extern;
 function ClNrf24Pipe: integer; extern;
+function ClNrf24Queue(size, noAck: integer): integer; extern;
+function ClNrf24StartTx: integer; extern;
+function ClNrf24TxStatus: integer; extern;
+function ClNrf24AbortTx: integer; extern;
 function ClAnalogBegin: integer; extern;
 function ClAnalogRead(channel: integer): integer; extern;
 function ClAnalogScale(raw, zero, full: integer): integer; extern;

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""CrispLib nRF24L01+ pipe-0 packet link, with fixed or variable lengths."""
+"""CrispLib nRF24L01+ packet links with fixed or variable lengths."""
 
 DEFAULT_ADDRESS = b"\xa1\xb2\xc3\xd4\xe5"
 _DUMMY = b"\xff" * 32
@@ -46,6 +46,7 @@ class NRF24:
         self._pipe_mask = 1
         self._config = _CRC16 | _POWER_UP
         self._listening = False
+        self._tx_running = False
         self._ready = False
         self._csn(1)
         self._ce(0)
@@ -128,8 +129,12 @@ class NRF24:
 
     def _check_standby(self):
         self._check_ready()
-        if self._listening:
-            raise ValueError("stop listening before changing the radio or sending")
+        if self._listening or self._tx_running:
+            raise ValueError("stop listening or finish queued transmission before changing the radio")
+
+    def _stop_tx(self):
+        self._ce(0)
+        self._tx_running = False
 
     def set_auto_ack(self, enabled=True, *, retries=3, retry_delay_us=750):
         """Set pipe-0 ACK and retry timing in standby."""
@@ -268,7 +273,7 @@ class NRF24:
         self._check_ready()
         if self._listening:
             self.listen(False)
-        self._ce(0)
+        self._stop_tx()
         self._set_config(self._config & ~_POWER_UP)
 
     def power_up(self):
@@ -287,6 +292,8 @@ class NRF24:
 
     def flush_tx(self):
         self._check_ready()
+        if not self._listening:
+            self._stop_tx()
         self._exchange(_FLUSH_TX)
 
     def flush_rx(self):
@@ -304,6 +311,8 @@ class NRF24:
         self._check_ready()
         self._exchange(_NOP)
         flags = self._rx[0]
+        if self._tx_running and flags & _MAX_RT:
+            self._stop_tx()
         self._write(_STATUS, _TX_DS | _MAX_RT | _RX_DR)
         return bool(flags & _TX_DS), bool(flags & _MAX_RT), bool(flags & _RX_DR)
 
@@ -317,7 +326,7 @@ class NRF24:
         if not self._config & _POWER_UP:
             raise ValueError("power up before listening")
         self._ready = False
-        self._ce(0)
+        self._stop_tx()
         if not enabled and self._listening and self._read(_FEATURE) & 2:
             self._exchange(_FLUSH_TX)
         address = self._rx0 if enabled else self._tx_address
@@ -330,23 +339,94 @@ class NRF24:
         self._listening = bool(enabled)
         self._ready = True
 
-    def send(self, payload, *, no_ack=False):
-        """Return True on TX success, False after MAX_RT, or raise on timeout."""
-        self._check_standby()
-        if not self._config & _POWER_UP:
-            raise ValueError("power up before sending")
+    def _check_transmit(self):
+        self._check_ready()
+        if self._listening or not self._config & _POWER_UP:
+            raise ValueError("power up and stop listening before sending")
+
+    def _payload_command(self, payload, no_ack):
         if not isinstance(payload, (bytes, bytearray)) or not 1 <= len(payload) <= 32:
             raise ValueError("payload must be 1..32 bytes")
         if not self._dynamic and len(payload) != self._fixed_size:
             raise ValueError("payload does not match the fixed size")
         if no_ack and not (self._read(_FEATURE) & 1):
             raise ValueError("enable dynamic ACK before sending NO_ACK")
+        return _TX_NO_ACK if no_ack else _TX_PAYLOAD
+
+    def queue(self, payload, *, no_ack=False):
+        """Stage a packet for start_tx. Return False if the three slots are full."""
+        self._check_transmit()
+        command = self._payload_command(payload, no_ack)
+        if self._read(_FIFO_STATUS) & 0x20:
+            return False
+        self._exchange(command, payload)
+        return True
+
+    def start_tx(self):
+        """Start the drain, or retry a failed head entry after MAX_RT."""
+        self._check_transmit()
+        if self._tx_running:
+            return
+        empty = self._read(_FIFO_STATUS) & 0x10
+        self._write(_STATUS, _TX_DS | _MAX_RT)
+        if not empty:
+            self._ce(1)
+            self._tx_running = True
+
+    def tx_status(self):
+        """Return True when drained, False on MAX_RT, or None while queued."""
+        self._check_transmit()
+        try:
+            self._exchange(_NOP)
+            failed = self._rx[0] & _MAX_RT
+            empty = self._read(_FIFO_STATUS) & 0x10
+        except OSError:
+            self._stop_tx()
+            raise
+        if failed or empty:
+            self._stop_tx()
+            return not failed
+        return None
+
+    def tx_standby(self, timeout_us=100000):
+        """Wait for a started drain, retaining queued packets on failure.
+
+        Timeout counts 250 µs sleep intervals. The caller can restart the
+        drain or discard the remaining packets with abort_tx.
+        """
+        self._check_transmit()
+        if not isinstance(timeout_us, int) or timeout_us < 0:
+            raise ValueError("timeout must be a nonnegative number of microseconds")
+        try:
+            while True:
+                result = self.tx_status()
+                if result is not None:
+                    return result
+                if timeout_us == 0:
+                    raise OSError("nRF24L01+ TX queue did not drain before timeout")
+                step = min(250, timeout_us)
+                self._sleep(step)
+                timeout_us -= step
+        finally:
+            if self._tx_running:
+                self._stop_tx()
+
+    def abort_tx(self):
+        """Stop the drain and discard queued packets and TX flags."""
+        self._check_transmit()
+        self.flush_tx()
+        self._write(_STATUS, _TX_DS | _MAX_RT)
+
+    def send(self, payload, *, no_ack=False):
+        """Replace the TX queue and wait for one packet to finish."""
+        self._check_transmit()
+        command = self._payload_command(payload, no_ack)
         polls = 20 if no_ack else self._polls
         if not no_ack and self._read(_RF_SETUP) & 0x20:
             polls += 6 * self._retries
-        self._exchange(_FLUSH_TX)
+        self.flush_tx()
         self._write(_STATUS, _TX_DS | _MAX_RT)
-        self._exchange(_TX_NO_ACK if no_ack else _TX_PAYLOAD, payload)
+        self._exchange(command, payload)
         try:
             self._ce(1)
             self._sleep(15)

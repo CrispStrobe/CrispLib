@@ -9,6 +9,7 @@ from nrf24 import NRF24
 BOARD = "pico"       # "pico" or "esp32"
 RECEIVER = False     # True on the other board
 DYNAMIC = True       # False on both boards to use fixed one-byte packets
+QUEUED = False       # True on the sender to send a batch of three
 
 
 def open_radio():
@@ -38,6 +39,19 @@ def main():
                 if packet is not None:
                     print(len(packet), packet[0], packet[-1])
                 sleep_ms(10)
+            elif QUEUED:
+                for offset in range(3):
+                    packet = packets[(index + offset) % len(packets)]
+                    if not radio.queue(packet):
+                        raise RuntimeError("TX queue was unexpectedly full")
+                radio.start_tx()
+                if radio.tx_standby():
+                    print("Acknowledged 3 queued packets")
+                    index = (index + 3) % len(packets)
+                else:
+                    radio.abort_tx()
+                    print("Batch acknowledgement failed")
+                sleep_ms(100)
             else:
                 packet = packets[index]
                 if radio.send(packet):
@@ -47,6 +61,8 @@ def main():
                     print("No acknowledgement")
                 sleep_ms(100)
     finally:
+        if not RECEIVER and QUEUED:
+            radio.abort_tx()
         radio.listen(False)
 
 

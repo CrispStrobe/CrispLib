@@ -138,7 +138,7 @@ and NO_ACK sends. The example uses D9–D13 with the wiring above.
 | ACK payloads | `setAckPayloads`, `writeAckPayload`, `receiveFrom` | `set_ack_payloads`, `write_ack_payload`, `receive_from` |
 | Channel, 250 kbps/1 Mbps/2 Mbps, transmit power, CRC | `setChannel`, `setDataRate`, `setPALevel`, `setCRCLength` | `set_channel`, `set_data_rate`, `set_pa_level`, `set_crc_length` |
 | Power, FIFO, IRQ, retry count and RPD | `powerUp`, `powerDown`, `fifoStatus`, `flushTx`, `flushRx`, `maskIRQ`, `whatHappened`, `getARC`, `testRPD` | `power_up`, `power_down`, `fifo_status`, `flush_tx`, `flush_rx`, `mask_irq`, `interrupt_status`, `retry_count`, `test_rpd` |
-| Queued TX, nonblocking start, retry and standby | `startWrite`, `startFastWrite`, `writeFast`, `writeBlocking`, `reUseTX`, `txStandBy` | Blocking `send` available. Queued TX remains open. |
+| Queued TX, nonblocking start, retry and standby | `startWrite`, `startFastWrite`, `writeFast`, `writeBlocking`, `reUseTX`, `txStandBy` | `queue`, `start_tx`, `tx_status`, `tx_standby`, `abort_tx` |
 | Constant carrier and device query | `startConstCarrier`, `stopConstCarrier`, `isChipConnected`, `isPVariant`, `printDetails` | Constant carrier and register dump remain open. |
 
 Set the address width before opening the pipes. Pipes 2–5 each supply the
@@ -206,3 +206,41 @@ The sender prints the ACK bytes `42 43 44`, then `15` and `2`. The
 receiver prints `2 14`, `2 15` and `1 16 17`. The replay checks the
 radio masks, channel, data rate and FIFO pipe numbers as well as serial
 output.
+
+
+## Queue and retry a batch
+
+Each radio has three hardware TX slots. The queue retains packet order
+when automatic retries run out. Start the drain again when the peer is
+ready, or abort to discard the remaining packets. Keep the same TX
+configuration while the batch is pending.
+
+| Operation | MicroPython | Native Uno |
+| --- | --- | --- |
+| Stage one packet | `queue(payload, no_ack=False)` returns `False` when full. | Use `Nrf24Write` and `Nrf24Queue(size, noAck)`. Status −7 means full. |
+| Start or retry the drain | `start_tx()` | `Nrf24StartTx` |
+| Poll completion | `tx_status()` returns `None` while pending, `True` when drained or `False` after MAX_RT. | `Nrf24TxStatus` returns 0 while pending, 1 when drained or −4 after MAX_RT. |
+| Wait or discard | `tx_standby(timeout_us)` waits with a timeout. `abort_tx()` clears the queue. | Poll with an application deadline and call `Nrf24AbortTx` to discard the queue. |
+
+On Pico or ESP32, set `QUEUED = True` on the sender in
+[the MicroPython example](micropython_packets.py). The receiver uses its
+ordinary polling loop. `send()` replaces any queued packets.
+
+For a pair of Unos or classic Nanos, use the D9–D13 wiring above. Build
+an [ACK Pascal](../atmega328p/uno-kit-nrf24-queue-send.p),
+[ACK C](../atmega328p/uno-kit-nrf24-queue-send.c),
+[CrispBASIC](../atmega328p/uno-kit-nrf24-queue-send.bas) or
+[CrispLogo](../atmega328p/uno-kit-nrf24-queue-send.lgo) sender. Use the
+`nrf24-queue` ACK profile, the regular CrispBASIC command or the `nrf24`
+CrispLogo profile. Run the fixed-packet [CrispBASIC receiver](../atmega328p/uno-kit-nrf24-receive.bas)
+or [CrispLogo receiver](../atmega328p/uno-kit-nrf24-receive.lgo).
+
+The ACK queue profile uses the pipe-0 setup and hardware ACK. The full
+CrispBASIC and CrispLogo builds also support selective NO_ACK when
+enabled with `Nrf24NetworkAck`. The examples fill all three entries,
+report −7 on a fourth enqueue, then retry after −4 and print 1 when the
+batch drains. The receiver reports 14, 15, and 16 in order.
+
+```sh
+node tools/test-uno-kit-nrf24-paired.mjs /path/to/bw-board sender.hex receiver.hex native-queue
+```

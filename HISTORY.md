@@ -1,5 +1,13 @@
 # CrispLib history
 
+## 16 December 2026 — queued nRF24L01+ transmission
+
+MicroPython and the native Uno bindings can stage three hardware FIFO
+entries, poll a drain, and retry after MAX_RT. ACK C, ACK Pascal,
+CrispBASIC and CrispLogo sent ordered batches in bw-board. The Python
+driver also exchanged queued packets with Uno firmware.
+[Queue API and examples](examples/circuit/nrf24/README.md#queue-and-retry-a-batch)
+
 ## 16 December 2026 — native Uno RF24 network bindings
 
 ACK C, ACK Pascal, CrispBASIC and CrispLogo can use multiple nRF24L01+

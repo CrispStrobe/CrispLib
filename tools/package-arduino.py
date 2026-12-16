@@ -309,6 +309,8 @@ def main():
                          "uno-kit-nrf24-packets-send.p", "uno-kit-nrf24-packets-receive.bas",
                          "uno-kit-nrf24-network-send.p", "uno-kit-nrf24-network-receive.bas",
                          "uno-kit-nrf24-network-send.c", "uno-kit-nrf24-network-receive.lgo",
+                         "uno-kit-nrf24-queue-send.p", "uno-kit-nrf24-queue-send.bas",
+                         "uno-kit-nrf24-queue-send.c", "uno-kit-nrf24-queue-send.lgo",
                          "uno-kit-infrared-send.c", "uno-kit-infrared-send.lgo",
                          "ack-uno-kit-encoder-irq.s"):
             archive.write(root / "examples/circuit/atmega328p" / filename,

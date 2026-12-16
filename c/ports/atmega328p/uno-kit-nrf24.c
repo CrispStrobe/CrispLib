@@ -2,6 +2,9 @@
 #include <crisp/nrf24.h>
 #include <crisp/uno_kit_nrf24.h>
 #include "uno-kit-spi.h"
+#ifdef CRISP_NRF24_ACK_QUEUE
+#define CRISP_NRF24_ACK_LEGACY
+#endif
 
 #define PAYLOAD_MAX 32
 
@@ -190,5 +193,27 @@ int clnrf24transmitnoack(int size)
 int clnrf24pipe(void)
 {
     return received ? received_pipe : -1;
+}
+#endif
+
+#if !defined(CRISP_NRF24_ACK_NETWORK) && (!defined(CRISP_NRF24_ACK_LEGACY) || defined(CRISP_NRF24_ACK_QUEUE))
+int clnrf24queue(int size, int no_ack)
+{
+    return crisp_nrf24_queue(&radio, tx, size, no_ack);
+}
+
+int clnrf24starttx(void)
+{
+    return crisp_nrf24_start_tx(&radio);
+}
+
+int clnrf24txstatus(void)
+{
+    return crisp_nrf24_tx_status(&radio);
+}
+
+int clnrf24aborttx(void)
+{
+    return crisp_nrf24_abort_tx(&radio);
 }
 #endif

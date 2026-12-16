@@ -1,5 +1,12 @@
 /* SPDX-License-Identifier: MIT */
 #include "crisp/nrf24.h"
+#ifdef CRISP_NRF24_ACK_QUEUE
+#define CRISP_NRF24_ACK_LEGACY
+#endif
+
+#if !defined(CRISP_NRF24_ACK_NETWORK) && (!defined(CRISP_NRF24_ACK_LEGACY) || defined(CRISP_NRF24_ACK_QUEUE))
+#define CRISP_NRF24_HAS_QUEUE
+#endif
 
 enum {
     CONFIG = 0x00, EN_AA = 0x01, EN_RXADDR = 0x02, SETUP_AW = 0x03,
@@ -274,6 +281,59 @@ int crisp_nrf24_listen(struct crisp_nrf24 *radio, int enabled)
     return 0;
 }
 
+#ifdef CRISP_NRF24_HAS_QUEUE
+int crisp_nrf24_queue(struct crisp_nrf24 *radio, const unsigned char *payload, int size, int no_ack)
+{
+    unsigned char fifo;
+    if (!ready(radio) || radio->listening || !payload || size < 1 || size > LIMIT ||
+            (!radio->dynamic_payloads && size != radio->payload_size) || no_ack < 0 || no_ack > 1)
+        return -1;
+    if (no_ack) {
+        if (read_reg(radio, FEATURE, &fifo)) return -2;
+        if (!(fifo & EN_DYN_ACK)) return -1;
+    }
+    if (read_reg(radio, FIFO_STATUS, &fifo)) return -2;
+    if (fifo & 0x20) return -7;
+    return write_bytes(radio, no_ack ? W_TX_NO_ACK : W_TX_PAYLOAD, payload, size);
+}
+
+int crisp_nrf24_start_tx(struct crisp_nrf24 *radio)
+{
+    unsigned char fifo;
+    if (!ready(radio) || radio->listening) return -1;
+    if (read_reg(radio, FIFO_STATUS, &fifo)) return -2;
+    if (select_ce(radio, 0) || write_reg(radio, STATUS, TX_DS | MAX_RT) ||
+            (!(fifo & 0x10) && select_ce(radio, 1)))
+        return -2;
+    return 0;
+}
+
+int crisp_nrf24_tx_status(struct crisp_nrf24 *radio)
+{
+    unsigned char nop = NOP, flags, fifo;
+    if (!ready(radio) || radio->listening) return -1;
+    if (xfer(radio, &nop, &flags, 1) || read_reg(radio, FIFO_STATUS, &fifo)) {
+        select_ce(radio, 0);
+        return -2;
+    }
+    if ((flags & MAX_RT) || (fifo & 0x10)) {
+        if (select_ce(radio, 0)) return -2;
+        if (flags & MAX_RT) return -4;
+        return 1;
+    }
+    return 0;
+}
+
+int crisp_nrf24_abort_tx(struct crisp_nrf24 *radio)
+{
+    if (!ready(radio) || radio->listening) return -1;
+    if (select_ce(radio, 0) || command(radio, FLUSH_TX) ||
+            write_reg(radio, STATUS, TX_DS | MAX_RT))
+        return -2;
+    return 0;
+}
+#endif
+
 static int send_payload(struct crisp_nrf24 *radio, const unsigned char *payload, int size, int opcode)
 {
     unsigned char nop = NOP, flags, retry_setup, rf_setup;
@@ -287,6 +347,9 @@ static int send_payload(struct crisp_nrf24 *radio, const unsigned char *payload,
         if (!(flags & 1)) return -1;
     } else if (read_reg(radio, SETUP_RETR, &retry_setup)) return -2;
     if (read_reg(radio, RF_SETUP, &rf_setup)) return -2;
+#ifdef CRISP_NRF24_HAS_QUEUE
+    if (select_ce(radio, 0)) return -2;
+#endif
     if (command(radio, FLUSH_TX) || write_reg(radio, STATUS, TX_DS | MAX_RT) ||
             write_bytes(radio, opcode, payload, size) || select_ce(radio, 1))
         return -2;

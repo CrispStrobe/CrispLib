@@ -8,7 +8,7 @@
 - [ ] Integrate the [qualified MAX7219 gallery candidate](https://github.com/CrispStrobe/brickwright/pull/2814), then replay it in the packaged Brickwright editor. Qualify and publish the newer bw-board and Circuit Designer pins for DS1307, QMI8658C, MFRC522, water probe and nRF24L01+. [Current results](notes/circuit-qualification.md#december-2026-wired-bw-board-checks-for-the-uno-kit)
 - [ ] Extend ACK C and CrispLogo to the remaining Uno kit devices. Replay the [Python kit examples](examples/circuit/elegoo-uno-kit/README.md#python-boards) on a wired Pico and link each qualified route from its device page.
 - [ ] Qualify nRF24L01+ fixed and dynamic packets, acknowledgements and retries on two physical radios. Capture the Uno NEC sender's carrier and frame timing on a physical board and verify reception on the kit's AX-1838HS module. [Technology and language coverage](docs/elegoo-uno-starter-kit.md)
-- [ ] Replay RF24 network interoperability on physical radios. Extend queued TX to MicroPython and the native flat bindings. [RF24 coverage](examples/circuit/nrf24/README.md#rf24-148-compatibility)
+- [ ] Replay RF24 network interoperability and queued TX on physical radios. Fit the combined ACK network and queue APIs in one ATmega328P build profile. [RF24 coverage](examples/circuit/nrf24/README.md#rf24-148-compatibility)
 
 ## Circuit peripherals for the five language consumers
 

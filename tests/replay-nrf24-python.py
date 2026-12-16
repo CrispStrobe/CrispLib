@@ -131,12 +131,58 @@ sender.power_down()
 raises(ValueError, sender.send, short)
 sender.power_up()
 
+# Keep the entire batch after MAX_RT, then retry with a listening peer.
+sender.set_auto_ack(retries=2)
+batch = (short, long, b"last")
+for payload in batch:
+    assert sender.queue(payload)
+assert not sender.queue(b"full")
+assert sender.tx_status() is None
+sender.start_tx()
+assert sender.tx_standby() is False
+assert sender.retry_count() == 2
+assert not sender.queue(b"still full")
+assert request("level", 0, "ce") is False
+receiver.listen()
+assert receiver.write_ack_payload(2, b"retry")
+sender.start_tx()
+assert sender.tx_standby() is True
+assert sender.receive_from() == (0, b"retry")
+assert [receiver.receive_from() for _ in batch] == [(2, payload) for payload in batch]
+
+# A queued NO_ACK packet leaves the peer's ACK data for the next entry.
+assert receiver.write_ack_payload(2, b"queue")
+assert sender.queue(short, no_ack=True)
+assert sender.queue(long)
+sender.start_tx()
+assert sender.tx_standby() is True
+assert sender.receive_from() == (0, b"queue")
+assert sender.receive_from() is None
+assert receiver.receive_from() == (2, short)
+assert receiver.receive_from() == (2, long)
+
+# A timeout and a bus failure both leave CE low. Abort discards the batch.
+assert sender.queue(short)
+raises(OSError, sender.tx_standby, 0)
+assert sender.fifo_status() & 0x10 == 0
+receiver.listen(False)
+sender.start_tx()
+assert request("level", 0, "ce") is True
+send_spi.fail_next = True
+raises(OSError, sender.tx_status)
+assert request("level", 0, "ce") is False
+sender.abort_tx()
+assert sender.tx_status() is True
+receiver.listen(False)
+
 if len(sys.argv) > 1:
     sender = make_radio(send_spi, auto_ack=True, dynamic_payloads=True)
     receiver = make_radio(receive_spi, auto_ack=True, dynamic_payloads=True)
     request("avr-arm-receiver")
-    assert sender.send(short)
-    assert sender.send(long)
+    assert sender.queue(short)
+    assert sender.queue(long)
+    sender.start_tx()
+    assert sender.tx_standby() is True
     assert request("avr-reports", "receiver", 2) == ["1 14 14", "32 71 102"]
     request("avr-disarm-receiver")
     receiver.listen()

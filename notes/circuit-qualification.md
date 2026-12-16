@@ -4,6 +4,24 @@
 
 ## December 2026 wired bw-board checks for the Uno kit
 
+### Queued nRF24L01+ transmission
+
+At bw-board `c0f56e330995e96d378b327377b2f59ee7092a35`, the native Uno
+senders in ACK Pascal, ACK C, CrispBASIC and CrispLogo queued 14, 15 and
+16. Each sender rejected a fourth packet with −7 and retained the entire
+FIFO after five retries with no peer. After the receiver started, the
+same FIFO drained in order and CE returned low. The Pico/ESP32
+MicroPython driver replay also checked a mixed NO_ACK and ACK batch,
+retention on timeout, and recovery after a simulated SPI failure. Python
+sent queued 1- and 32-byte packets to native Uno firmware and received
+the same lengths from an ACK Pascal sender.
+
+The native sender images used 27,915 flash bytes in ACK Pascal, 27,495
+in ACK C, 6,866 in CrispBASIC and 17,128 in CrispLogo. The toolchain
+revisions match the network replay below. Physical radios remain an
+open qualification step.
+[Programs and replay](../examples/circuit/nrf24/README.md#queue-and-retry-a-batch)
+
 ### Native Uno RF24 network bindings
 
 At bw-board `c0f56e330995e96d378b327377b2f59ee7092a35`, ACK Pascal sent

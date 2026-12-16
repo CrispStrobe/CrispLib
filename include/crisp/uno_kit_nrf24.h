@@ -52,6 +52,14 @@ int clnrf24transmitnoack(int size);
  * With ACK payloads enabled, poll also reads a reply while in TX mode. */
 int clnrf24pipe(void);
 
+/* Queue a staged packet (0 for ACK, 1 for NO_ACK); -7 means full.
+ * Use starttx to launch or retry, and txstatus to poll (0 pending,
+ * 1 drained, -4 retries exhausted). Abort discards the remaining TX queue. */
+int clnrf24queue(int size, int no_ack);
+int clnrf24starttx(void);
+int clnrf24txstatus(void);
+int clnrf24aborttx(void);
+
 /* Operations other than poll/byte return 0 on success. Negative results:
  * -1 for invalid arguments or mode, -2 for transport/readback failure,
  * -3 for TX timeout, -4 for MAX_RT, -6 for corrupt dynamic length.
