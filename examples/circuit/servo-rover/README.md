@@ -10,6 +10,7 @@ Mount two orange three-wire 360° servos on opposite sides of a brick chassis. M
 | ESP32 or ESP32-S3 | GPIO18 | GPIO21 | [MicroPython](rover.py) |
 | ESP8266 | GPIO4 | GPIO5 | [MicroPython](rover.py) |
 | STM32F030 | PA6 | PA7 | [Standalone C](rover-stm32f030.c) |
+| STC89C52RC, 22.1184 MHz crystal, 12T mode | P1.0 | P1.1 | [Standalone SDCC C](rover-stc89.c) |
 
 Start with the wheels raised. These examples use 1500 µs as the initial neutral and 50 Hz as the frame rate. Find the stop pulse separately for each servo by adjusting its neutral constant in small steps. The left wheel receives longer pulses for forward motion, and the mirrored right wheel receives shorter ones. If the wheels turn the wrong way for your mounting, invert the appropriate offsets. The timed pivot needs adjustment for the surface and chassis.
 
@@ -28,4 +29,6 @@ arm-none-eabi-gcc -mcpu=cortex-m0 -mthumb -Os -ffreestanding -nostdlib \
 arm-none-eabi-objcopy -O ihex rover.elf rover.hex
 ```
 
-The programs drive straight, pause, pivot and repeat four times. Each program sends neutral between segments and before it finishes. The AVR and STM32 programs continue sending neutral until reset.
+**STC89C52RC C.** Run `sdcc -mmcs51 --model-small rover-stc89.c` from this example directory and flash the resulting `.ihx`. Set the board's clock mode to 12T for the example's 22.1184 MHz crystal. Timer 0 times both pulses in the same frame and Timer 1 is available for the UART. Trim `LEFT_STOP_US` and `RIGHT_STOP_US` separately. [STCmicro datasheet](https://stcmicro.com/datasheet/STC89C52RC_Features.pdf)
+
+The programs drive straight, pause, pivot and repeat four times. Each program sends neutral between segments and before it finishes. The AVR, STM32, and STC89 programs continue sending neutral until reset.
