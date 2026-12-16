@@ -1,6 +1,12 @@
 # CrispLib history
 
 
+## 16 December 2026 — native peripheral Stop on STM32F030 and STM32G030
+
+The eight peripheral Stop lessons build for both STM32 profiles in all five
+languages. The continuous builds use the existing device APIs and preserve
+their fault exits. [Wiring, device APIs, and replay](docs/stm32-peripheral-stop.md)
+
 ## 16 December 2026 — native peripheral Stop on Pico and Pico 2
 
 The eight peripheral Stop lessons build for the RP2040 Pico and RP2350 Pico 2

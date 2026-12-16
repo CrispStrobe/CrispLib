@@ -4,6 +4,7 @@ set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
     echo "Usage: $0 spi-sensors|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|shift-registers|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -21,6 +22,13 @@ examples=$lib/examples/circuit/stm32f030
 port=$lib/c/ports/stm32f030
 core=$lib/c/core
 scenario=$1
+continuous=
+case "$scenario" in
+    pcf8574-stop|ds3231-stop|mcp3008-stop|bh1750-stop|as5600-stop|ssd1306-stop|bmp280-stop|servo-stop)
+        continuous=1
+        scenario=${scenario%-stop}
+        ;;
+esac
 device=${3:-stm32f030}
 case "$device" in
     stm32f030)
@@ -141,6 +149,9 @@ lesson_source=$examples
 if [ "$scenario" = button-led ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     lesson_source=$work/continuous
     python3 "$lib/tools/prepare-continuous-button.py" "$examples" "$lesson_source"
+elif [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    lesson_source=$work/continuous
+    python3 "$lib/tools/prepare-peripheral-stop.py" "$examples" "$lesson_source" "$scenario"
 fi
 languages=crispbasic
 "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \

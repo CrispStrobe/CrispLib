@@ -69,6 +69,7 @@ a program you can try in the simulator.
 - [Practice I²C bus recovery with PCF8574 on ten boards](docs/i2c-bus-recovery.md)
 - [Stop an active peripheral on Uno or Nano](docs/avr-peripheral-stop.md)
 - [Stop an active peripheral on Pico or Pico 2](docs/pico-peripheral-stop.md)
+- [Stop an active peripheral on STM32F030 or STM32G030](docs/stm32-peripheral-stop.md)
 - [Try the combined shift-register, display, and TMP36 example on STC89](docs/stc89-gpio-peripherals.md#combined-digital-and-analog-workbench)
 - [Export, rebuild, and reload CrispBASIC firmware](docs/circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
