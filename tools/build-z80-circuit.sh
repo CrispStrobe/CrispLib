@@ -8,13 +8,14 @@ if [ "$#" -ne 2 ]; then
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
-# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
-case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
-    0:0) mode=all ;;
-    1:0) mode=logo ;;
-    0:1) mode=cowgol ;;
+# Select the toolchain for the requested firmware.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}:${CRISPLIB_ACK_ONLY:-0}" in
+    0:0:0) mode=all ;;
+    1:0:0) mode=logo ;;
+    0:1:0) mode=cowgol ;;
+    0:0:1) mode=ack ;;
     *)
-        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1, CRISPLIB_COWGOL_ONLY=1, and CRISPLIB_ACK_ONLY=1.' >&2
         exit 2
         ;;
 esac
@@ -207,7 +208,8 @@ if [ "$scenario" != spi-sensors ]; then
     slice_bindings "$core/circuit_api.c"
 fi
 
-if [ "$scenario" != spi-sensors ] && [ "$mode" = all ] && [ -z "$display_binding" ]; then
+if [ "$scenario" != spi-sensors ] && { [ "$mode" = all ] || [ "$mode" = ack ]; } &&
+    [ -z "$display_binding" ]; then
     slice_bindings "$lib/bindings/ack/circuit_basic.c"
 fi
 if [ "$scenario" != spi-sensors ] && { [ "$mode" = all ] || [ "$mode" = logo ]; }; then
@@ -302,12 +304,12 @@ if [ "$mode" = all ] || [ "$mode" = logo ]; then
     "$LOGOC" --target c89 logo.lgo -o logo.c
 fi
 
-if [ "$mode" = all ]; then
+if [ "$mode" = all ] || [ "$mode" = ack ]; then
+    # ACK names temporary objects after their source basename and includes
+    # the Pascal source name in diagnostics. Use fixed, local filenames.
+    cp "$sources/$scenario-ack.bas" lesson.bas
+    cp "$sources/$scenario.p" lesson.p
     if [ "$scenario" != spi-sensors ]; then
-        # ACK names temporary objects after their source basename. Keep lessons
-        # with a device name separate from the C provider files of that name.
-        cp "$sources/$scenario-ack.bas" lesson.bas
-        cp "$sources/$scenario.p" lesson.p
         set --
         if [ -f "$work/circuit_text_basic.c" ]; then
             set -- "$work/circuit_text_basic.c" -I"$lib/bindings/ack"
@@ -322,11 +324,17 @@ if [ "$mode" = all ]; then
             set -- "$examples/pascal-array.c"
         fi
         cpm_circuit -.p lesson.p ${report:+"$report"} "$@" -o "$out/pascal.com"
+    else
+        cpm_circuit -.bas lesson.bas -o "$out/ack-basic.com"
+        cpm_circuit -.p lesson.p -o "$out/pascal.com"
+    fi
+fi
+[ "$mode" != ack ] || exit 0
+if [ "$mode" = all ]; then
+    if [ "$scenario" != spi-sensors ]; then
         "$CRISPBASIC" compile "$sources/$scenario.bas" --target cpm8080 --allow-crisplib-circuit \
             --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
     else
-        cpm_circuit -.bas "$sources/$scenario-ack.bas" -o "$out/ack-basic.com"
-        cpm_circuit -.p "$sources/$scenario.p" -o "$out/pascal.com"
         "$CRISPBASIC" compile "$sources/$scenario.bas" --target cpm8080 --allow-crisplib-circuit --emit-c -o crispbasic.c
     fi
 fi

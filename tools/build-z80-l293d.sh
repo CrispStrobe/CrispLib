@@ -7,13 +7,14 @@ if [ "$#" -ne 1 ]; then
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
-# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
-case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
-    0:0) mode=all ;;
-    1:0) mode=logo ;;
-    0:1) mode=cowgol ;;
+# Select the toolchain for the requested firmware.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}:${CRISPLIB_ACK_ONLY:-0}" in
+    0:0:0) mode=all ;;
+    1:0:0) mode=logo ;;
+    0:1:0) mode=cowgol ;;
+    0:0:1) mode=ack ;;
     *)
-        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1, CRISPLIB_COWGOL_ONLY=1, and CRISPLIB_ACK_ONLY=1.' >&2
         exit 2
         ;;
 esac
@@ -62,9 +63,15 @@ if [ "$mode" = all ] || [ "$mode" = logo ]; then
     cp "$examples/motor.lgo" motor.lgo
     "$LOGOC" --target c89 motor.lgo -o logo.c
 fi
+if [ "$mode" = all ] || [ "$mode" = ack ]; then
+    cp "$examples/motor-ack.bas" lesson.bas
+    # ACK embeds this source name in its Pascal diagnostics.
+    cp "$examples/motor.p" lesson.p
+    cpm_circuit -.bas lesson.bas "$lib/bindings/ack/l293d_basic.c" -o "$out/ack-basic.com"
+    cpm_circuit -.p lesson.p -o "$out/pascal.com"
+fi
+[ "$mode" != ack ] || exit 0
 if [ "$mode" = all ]; then
-    cpm_circuit -.bas "$examples/motor-ack.bas" "$lib/bindings/ack/l293d_basic.c" -o "$out/ack-basic.com"
-    cpm_circuit -.p "$examples/motor.p" -o "$out/pascal.com"
     "$CRISPBASIC" compile "$examples/motor.bas" --target cpm8080 \
         --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
 fi

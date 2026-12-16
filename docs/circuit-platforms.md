@@ -251,6 +251,26 @@ Open the matching Circuit → Examples card and choose ACK EM BASIC or
 ACK Pascal. The card selects the G-Pascal map for these ROMs.
 [HD44780 functions and five language examples](circuit-api/hd44780.md)
 
+### Build native ACK EM BASIC and ACK Pascal examples for Z80 CP/M
+
+Build ACK for the `cpm` target. Set `ACKDIR` to its staging or
+installed directory. The recipe writes `ack-basic.com` and
+`pascal.com`. Both load at `$0100` and use the Z80 reference board
+with the output latch at port `$40` and the input buffer at port
+`$41` for fixtures that read inputs.
+
+```sh
+ACKDIR=/path/to/ack CRISPLIB_ACK_ONLY=1 \
+  ACK=/path/to/ack/bin/ack sh tools/build-z80-circuit.sh hd44780 build/z80
+
+ACKDIR=/path/to/ack CRISPLIB_ACK_ONLY=1 \
+  ACK=/path/to/ack/bin/ack sh tools/build-z80-l293d.sh build/z80-motor
+```
+
+Open the matching Z80 Circuit → Examples card and select ACK EM BASIC
+or ACK Pascal to run on the wired CP/M simulator.
+[L293D functions and five language examples](circuit-api/l293d.md)
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the
