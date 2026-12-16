@@ -76,7 +76,7 @@ motor control**. Choose Arduino Uno R3 or classic Nano in the Chip
 picker. The two boards run the same 16 MHz ATmega328P HEX image.
 All five languages have published native cards. The ACK EM BASIC and ACK Pascal
 images use the ACK qualification runtime and named CrispLib calls.
-[ACK source and reproducible HEX builds](https://github.com/CrispStrobe/ack/tree/5f3747592/plat/atmega328p#wired-l293d-motor-probe)
+[ACK source and reproducible HEX builds](https://github.com/CrispStrobe/ack/tree/9d377c85326fb50e0194d81d3a62c42b79a94cb2/plat/atmega328p#wired-l293d-motor-probe)
 
 Connect D9 to EN1 with a 10 kΩ pull-down. Connect D4 and D5 to IN1
 and IN2, and the motor to OUT1 and OUT2. Use a common ground with the
@@ -98,10 +98,8 @@ tools/build-atmega328p-circuit.sh /tmp/avr-l293d l293d
 In the Brickwright checkout, replay the file with the board name.
 The replay checks two cold boots, shaft direction, phase timing,
 enable low during direction changes, and Coast on timer failure.
-With pinned bw-board `c35b7c38`, the ACK images measured 250.27–250.29 ms
-forward, 260.27–260.29 ms reverse, and 120.27–120.29 ms braking. The timer
-fault released enable after 8.21 ms in ACK Pascal and 8.22 ms in ACK EM
-BASIC. Physical testing is pending.
+The latest ACK timings and build revisions are listed below.
+Physical testing is pending.
 
 ```sh
 node scripts/verify-crisplib-avr-l293d.mjs uno /tmp/avr-l293d/logo.hex
@@ -110,20 +108,22 @@ node scripts/verify-crisplib-avr-l293d.mjs nano /tmp/avr-l293d/logo.hex
 
 #### ACK AVR compiler intake
 
-The AVR draft was combined with ACK main in review revision `c481aa9d`.
-The two UART probe programs assembled, linked, and ran in avr8js.
-The named L293D firmware then passed two cold boots and a stuck Timer 1
-fault on both the Uno R3 and the classic Nano.
+The Uno R3 and classic Nano gallery images were rebuilt with ACK
+`9d377c8` and CrispLib `69265e3`. Both L293D programs passed two cold
+boots and a stuck Timer 1 fault on both boards with bw-board `fd54331`.
+The same ACK build also passed both languages on the eight Stop examples
+on Uno and Nano.
 
 | Consumer | Flash | Static SRAM | Forward / reverse / brake | Enable release after Timer 1 fault |
 | --- | ---: | ---: | ---: | ---: |
-| ACK EM BASIC | 10,371 B | 60 B | 250.288 / 260.288 / 120.288 ms | 8.483 ms |
-| ACK Pascal | 9,601 B | 54 B | 250.275 / 260.277 / 120.275 ms | 8.467 ms |
+| ACK EM BASIC | 11,579 B | 60 B | 250.291 / 260.293 / 120.290 ms | 8.484 ms |
+| ACK Pascal | 10,827 B | 54 B | 250.274 / 260.276 / 120.274 ms | 8.468 ms |
 
-These numbers apply to the probe firmware with its fixture runtime.
-General BASIC and Pascal AVR application support remains a separate
-qualification task. [ACK review revision](https://github.com/CrispStrobe/ack/commit/c481aa9ddc2d330aeac7e207c2e578bcbe14fe36) ·
-[Open AVR draft](https://github.com/CrispStrobe/ack/pull/324)
+These gallery examples use the ACK fixture runtime. General BASIC and
+Pascal applications still need ATmega328P registration in the ACK driver
+and qualified language runtimes.
+[ACK motor probe recipe](https://github.com/CrispStrobe/ack/tree/9d377c85326fb50e0194d81d3a62c42b79a94cb2/plat/atmega328p#wired-l293d-motor-probe) ·
+[Wired replay and firmware build records](https://github.com/CrispStrobe/brickwright/blob/6cebc7ed47b2130de7eebb29b0e854acc7df11a7/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-compiler-rebuilds-for-stop-and-motor-examples)
 
 ### CrispBASIC on Pico and Uno
 

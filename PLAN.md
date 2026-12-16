@@ -98,12 +98,11 @@ CrispBASIC, CrispLogo, and Cowgol passed the same test on both boards.
 - [x] Publish the qualified Circuit gallery cards and verify the package against the checked HEX images and board profiles. [Brickwright release #2688](https://github.com/CrispStrobe/brickwright/pull/2688)
 - [ ] Register the ATmega328P target in the ACK driver and qualify its ordinary BASIC and Pascal runtimes. Add an independent GPIO input/readback program, record the stack budget in both runtimes, and document the board bootloader limits for physical uploads.
 
-[ACK PR #324](https://github.com/CrispStrobe/ack/pull/324) owns the AVR
-assembler, relocation, and firmware probe changes. Its console and L293D
-probes use small fixture runtimes. The draft merged cleanly with ACK main
-in the review checkout. Both frontends compiled and ran the UART fixture,
-and both L293D images passed on Uno and Nano. The ordinary runtime task
-remains open. [Review revision and replay results](docs/circuit-platforms.md#ack-avr-compiler-intake)
+[ACK PR #324](https://github.com/CrispStrobe/ack/pull/324) merged.
+ACK `9d377c8` rebuilt the L293D and eight native Stop examples in both
+ACK languages. All 36 wired replays passed on Uno and Nano. The ACK
+fixture builds and the ordinary runtime qualification have separate
+acceptance tasks. [Build revisions and replay results](https://github.com/CrispStrobe/brickwright/blob/6cebc7ed47b2130de7eebb29b0e854acc7df11a7/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-compiler-rebuilds-for-stop-and-motor-examples)
 
 #### Extend native Uno and Nano bus firmware to both ACK consumers
 
@@ -289,7 +288,8 @@ CrispBASIC, CrispLogo, and Cowgol. The ACK Pascal gallery cards are published.
 
 - [x] Build and run native ACK Pascal, ACK EM BASIC, CrispBASIC, and Cowgol firmware within the STC89C52RC flash budget. [Compiler and memory measurements](docs/stc89-circuit.md)
 - [x] Compile CrispLogo with the MCS-51 integer profile and pass both named Circuit replays within the STC89C52RC flash and RAM budgets.
-- [ ] Adopt the merged MCS-51 compiler from [CrispLogo PR #88](https://github.com/CrispStrobe/CrispLogo/pull/88). Its 21 host compiler tests pass. Rebuild and replay the existing STC89 GPIO and motor firmware with the published compiler and verify flash, RAM and the same wired signals.
+- [x] Rebuild the STC89 combined GPIO and motor workbench and eight Stop cards with the merged MCS-51 compiler from [CrispLogo PR #88](https://github.com/CrispStrobe/CrispLogo/pull/88). All nine images reproduced the shipped bytes and passed the wired test. [Build revisions and replay results](https://github.com/CrispStrobe/brickwright/blob/6cebc7ed47b2130de7eebb29b0e854acc7df11a7/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-compiler-rebuilds-for-stop-and-motor-examples)
+- [ ] Rebuild the standalone STC89 GPIO, button/LED, and L293D cards with the merged MCS-51 compiler. Record the image hashes and flash and SRAM budgets and pass the card-specific wired checks.
 - [x] For all five consumers, measure button readback, LED current, L293D forward and reverse, coast and brake, enable ordering, and enable falling when simulated power is removed.
 - [ ] The installed Circuit gallery offers the qualified language choices and runs the same images. Update the device pages with the native coverage and any remaining compiler or provider gaps. Keep I²C and SPI as follow-up work after GPIO and timing pass.
 
