@@ -79,14 +79,15 @@ and the PCF8574 recovery schematic.
 
 ### Build a native CrispLogo example
 
-Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The current
-Uno/Nano and Eater gallery qualification uses `a99d452`, which
-supports `forever` in the compact C89 profile used by the continuous
-lessons. [CrispLogo compiler revision](https://github.com/CrispStrobe/CrispLogo/commit/a99d45209d19061ae7804a2566294b3a3226340c)
+Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
+lessons use `forever`, available on CrispLogo main from `c45a2d4`. The
+Uno/Nano and Eater gallery was built from the earlier qualification
+branch at `a99d452`. [CrispLogo main compiler revision](https://github.com/CrispStrobe/CrispLogo/commit/c45a2d43ab83d72253cf8f5320d7563746b0631e)
 
 Set `CRISPLIB_LOGO_ONLY=1` to build the stock Logo program with
 `LOGOC` and the target linker. The Uno and Nano share the AVR
-HEX file. The Eater builders produce a 32 KiB ROM.
+HEX file. The Eater builders produce a 32 KiB ROM. The STM32 builder uses the
+Arm GNU toolchain and produces a raw flash image for the selected chip.
 
 ```sh
 CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc \
@@ -94,6 +95,9 @@ CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc \
 
 CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc MOS_EATER_CLANG=/path/to/mos-eater-clang \
   sh tools/build-w65c22-i2c-examples.sh build/eater pcf8574
+
+CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc \
+  sh tools/build-stm32f030-circuit.sh spi-sensors build/stm32 stm32f030
 ```
 
 The Eater GPIO and motor recipes take the same environment variables.

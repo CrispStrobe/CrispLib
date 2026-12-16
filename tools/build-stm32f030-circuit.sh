@@ -7,11 +7,26 @@ if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
-: "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
+mode=all
+if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+        exit 2
+    fi
+    mode=crispbasic
+elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+    mode=logo
+fi
+if [ "$mode" != logo ]; then
+    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+fi
+if [ "$mode" != crispbasic ]; then
     : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+fi
+if [ "$mode" = all ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-else
+elif [ "$mode" = crispbasic ]; then
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
 cc=${ARM_CC:-arm-none-eabi-gcc}
@@ -153,12 +168,16 @@ elif [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     lesson_source=$work/continuous
     python3 "$lib/tools/prepare-peripheral-stop.py" "$examples" "$lesson_source" "$scenario"
 fi
-languages=crispbasic
-"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \
-    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
-if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
-    languages="crispbasic logo cowgol"
-    logo_source=$lesson_source/$scenario.lgo
+case "$mode" in
+    all) languages="crispbasic logo cowgol" ;;
+    *) languages=$mode ;;
+esac
+if [ "$mode" != logo ]; then
+    "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \
+        --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
+fi
+if [ "$mode" != crispbasic ]; then
+    logo_source=$scenario.lgo
     if [ -n "$peripheral_names" ]; then
         # Keep checks for operands that the Logo wrapper transforms before
         # the provider sees them, such as a row number turned into a register.
@@ -170,10 +189,14 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
             keep && ($1 != "if" || $2 == ":digit" || check) { print }
             /^end$/ { keep=0 }
         ' "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
-        cat "$logo_source" >> logo.lgo
-        logo_source=$PWD/logo.lgo
+        cat "$lesson_source/$scenario.lgo" >> logo.lgo
+        logo_source=logo.lgo
+    else
+        cp "$lesson_source/$scenario.lgo" "$logo_source"
     fi
     "$LOGOC" --target c89 "$logo_source" -o logo.c
+fi
+if [ "$mode" = all ]; then
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$lesson_source/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
         --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o cowgol.c
@@ -200,7 +223,7 @@ for language in $languages; do
     "$objcopy" -O binary "$out/$language.elf" "$out/$language.bin"
 done
 
-[ -z "${CRISPBASIC_PROGRAM:-}" ] || exit 0
+[ "$mode" = all ] || exit 0
 
 # Use the installed ACK Thumb toolchain. The STM32 boots at its vector
 # table, with a small console runtime and no RP2040 boot block.
