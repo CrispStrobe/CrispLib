@@ -300,13 +300,9 @@ if [ -n "${ACK:-}" ]; then
         if [ -n "$ack_text" ]; then basic_text=lcd-basic.o; fi
         "$ack" -m./microbit.descr -c.out -o ack-basic.out "$sources/$program-ack.bas" \
             basic-runtime.o circuit-basic.o circuit-api.o ack-provider.o ${ack_text:+"$ack_text"} ${basic_text:+"$basic_text"} $ack_device $ack_basic_device
-        pascal_source=$sources/$program.p
-        if [ "$scenario" != gpio-motor ]; then
-            # The ACK image records the Pascal source name for diagnostics.
-            cp "$pascal_source" "$program.p"
-            pascal_source=$program.p
-        fi
-        "$ack" -m./microbit.descr -c.out -o pascal.out "$pascal_source" \
+        # ACK records this source name in its Pascal diagnostics.
+        cp "$sources/$program.p" "$program.p"
+        "$ack" -m./microbit.descr -c.out -o pascal.out "$program.p" \
             pascal-runtime.o circuit-api.o ack-provider.o ${ack_text:+"$ack_text"} $ack_device
         for language in ack-basic pascal; do
             if [ "$scenario" != gpio-motor ]; then

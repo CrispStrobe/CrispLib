@@ -277,6 +277,24 @@ Open the matching Z80 Circuit → Examples card and select ACK EM BASIC
 or ACK Pascal to run on the wired CP/M simulator.
 [L293D functions and five language examples](circuit-api/l293d.md)
 
+### Build native ACK EM BASIC and ACK Pascal examples for micro:bit V2
+
+Build ACK with its `rp2040` target to obtain the Thumb compiler and
+descriptor. The micro:bit recipe uses that compiler with its own
+nRF52833 startup and peripheral provider. Use the Arm GNU toolchain
+for the provider build. Set `ACKDIR` to the ACK installation and
+`ACK` to its driver.
+
+```sh
+ACKDIR=/path/to/ack ACK=/path/to/ack/bin/ack \
+  sh tools/build-microbit-v2-circuit.sh build/microbit hd44780
+```
+
+Open the matching micro:bit V2 Circuit → Examples card and choose
+ACK EM BASIC or ACK Pascal. The recipe produces `ack-basic/hd44780.hex`
+and `pascal/hd44780.hex` under the output directory.
+[HD44780 functions and five language examples](circuit-api/hd44780.md)
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the
