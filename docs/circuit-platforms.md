@@ -109,6 +109,12 @@ records include the flash and SRAM measurements, reset vectors, and
 initial stack addresses for both chips.
 [STM32 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/522131ce54f94de065addef05d072320cb1b1f83/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-stm32f030-and-stm32g030)
 
+Pico and Pico 2 each have 46 rebuilt Cowgol images and 47 wired
+simulator routes, including Stop and PCF8574 recovery. Pico uses a
+checksummed RP2040 UF2. Pico 2 uses an RP2350 Arm ELF validated
+against its flash and SRAM maps.
+[Pico and Pico 2 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/7f4020abd60d5d2aaeb94a4b636aff80c6dd3f8b/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-pico-and-pico-2)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
