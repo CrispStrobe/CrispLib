@@ -84,7 +84,7 @@ a program you can try in the simulator.
 - [Run the combined I²C and SPI workbenches on the 65C02](docs/w65c22-i2c-workbenches.md)
 - [Run the combined I²C and SPI workbenches on STC89](docs/stc89-i2c-workbenches.md)
 - [Practice I²C bus recovery with PCF8574 on ten boards](docs/i2c-bus-recovery.md)
-- [Find native gallery build records and simulator results, including CrispBASIC on ten boards and CrispLogo on Uno, Nano, Eater, STC89, and STM32](docs/circuit-platforms.md#native-gallery-build-records)
+- [Find native gallery build records and simulator results, including the Pico and Pico 2 CrispLogo rebuilds](docs/circuit-platforms.md#native-gallery-build-records)
 - [Stop an active peripheral on any of the ten native board profiles](docs/circuit-platforms.md#stop-and-restart-a-running-peripheral)
 - [Try the combined shift-register, display, and TMP36 example on STC89](docs/stc89-gpio-peripherals.md#combined-digital-and-analog-workbench)
 - [Export, rebuild, and reload CrispBASIC firmware](docs/circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)

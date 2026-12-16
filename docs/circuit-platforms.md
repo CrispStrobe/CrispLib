@@ -84,6 +84,12 @@ The qualification records include reset vectors, flash and static RAM
 usage, and the stack reserved by the linker.
 [STM32 CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/7bcec82b6f684ec98abeef958e37b7b8d6e0de6e/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-stm32)
 
+Pico and Pico 2 each have 46 rebuilt CrispLogo images and 47 wired
+simulator routes. Pico uses a checksummed RP2040 UF2, and Pico 2
+uses an RP2350 ELF validated against its flash layout and ARM entry.
+Both sets cover continuous Stop and PCF8574 recovery.
+[Pico and Pico 2 CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/fd6ed360648b03c95ccc16193ac061ab1d0d06bc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-pico-and-pico-2)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
