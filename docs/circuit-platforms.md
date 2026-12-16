@@ -133,6 +133,12 @@ language. The ROMs run with the W65C22 at `$7FF0`, including Stop
 and PCF8574 recovery.
 [G-Pascal ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/c8ca150ea15695b4042b1a545c9d3833a2e941cc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-g-pascal-65c02)
 
+Z80 CP/M has 46 rebuilt ACK EM BASIC COM images and 46 rebuilt
+ACK Pascal COM images, with 47 wired simulator routes in each
+language. The COM and BSS bounds are below BDOS. The circuit uses
+the latch at `$40` and the input buffer at `$41` when needed.
+[Z80 CP/M ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/f9e8fc871ce87056e8cdfb4ffab38eaf54bd1dbc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-z80-cpm)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
