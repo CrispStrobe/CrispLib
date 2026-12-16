@@ -49,6 +49,13 @@ motor, and servo, plus the combined workbenches, Stop cards, and
 PCF8574 recovery.
 [Build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/a8555b5b57b0de6efa280d02c3fa8f66316206bd/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-pico-and-microbit)
 
+The same compiler pin rebuilt all 46 native CrispBASIC images on each
+of STM32F030F4 and STM32G030C6. Each board has 47 verified simulator
+routes, including the shared PCF8574 recovery schematic. The
+qualification notes record the checks for each board's flash limit,
+reset vector, and initial stack pointer.
+[STM32 build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/8fb6b7dfeb4186e8920bac2b6e2dbe611c38346a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-stm32)
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the
