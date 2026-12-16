@@ -115,6 +115,12 @@ checksummed RP2040 UF2. Pico 2 uses an RP2350 Arm ELF validated
 against its flash and SRAM maps.
 [Pico and Pico 2 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/7f4020abd60d5d2aaeb94a4b636aff80c6dd3f8b/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-pico-and-pico-2)
 
+micro:bit V2 and Z80 CP/M each have 46 rebuilt Cowgol images and
+47 wired simulator routes, including Stop and PCF8574 recovery.
+The build records include the nRF52833 reset vector and the Z80
+COM load bounds and latch port map.
+[micro:bit V2 and Z80 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/d0aa7324c3e9edb8c2d219d496bcae0cd0221f0a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-microbit-v2-and-z80)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
@@ -169,7 +175,9 @@ PATH or through `PICOTOOL`. Use `cowgol.uf2` for Pico and
 `cowgol.elf` for Pico 2 in the wired simulator.
 The micro:bit V2 recipe uses Arm GNU GCC and writes an Intel HEX
 under `cowgol/`. Z80 CP/M uses the Cowgol EM22 compiler with a
-CP/M-capable ACK installation. Its `cowgol.com` loads at `$0100`.
+CP/M-capable ACK installation. Build the Cowgol host EM22 stages
+before using the recipe. Its `cowgol.com` loads at `$0100`.
+[Cowgol EM22 host build instructions](https://github.com/CrispStrobe/cowgol/blob/master/doc/ack-em22-backend.md)
 Use the board-specific circuit with the output latch at port `$40`
 and an input buffer at port `$41` when the example requires one.
 
