@@ -6,13 +6,14 @@ if [ "$#" -ne 1 ]; then
     echo "Usage: $0 OUTPUT_DIRECTORY" >&2
     exit 2
 fi
-# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
-case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
-    0:0) mode=all ;;
-    1:0) mode=logo ;;
-    0:1) mode=cowgol ;;
+# Select the toolchain for the requested firmware.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}:${CRISPLIB_ACK_ONLY:-0}" in
+    0:0:0) mode=all ;;
+    1:0:0) mode=logo ;;
+    0:1:0) mode=cowgol ;;
+    0:0:1) mode=ack ;;
     *)
-        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1, CRISPLIB_COWGOL_ONLY=1, and CRISPLIB_ACK_ONLY=1.' >&2
         exit 2
         ;;
 esac
@@ -33,7 +34,9 @@ esac
 case "$mode" in
     all|cowgol) : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}" ;;
 esac
-: "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
+if [ "$mode" != ack ]; then
+    : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
+fi
 
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 examples=$lib/examples/circuit
@@ -61,12 +64,15 @@ if [ "$mode" = all ] || [ "$mode" = crispbasic ]; then
     "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$source/motor.bas}" --target eater6502 \
         --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
 fi
-if [ "$mode" = all ]; then
+if [ "$mode" = all ] || [ "$mode" = ack ]; then
     : "${ACK:?Set ACK to the eater65c02-capable ACK executable}"
     ack_via "$@" -.bas "$source/motor-ack.bas" "$port/ack-basic.c" \
         "$examples/via-ack-basic-console.c" "$lib/bindings/ack/l293d_basic.c" -o "$out/ack-basic.rom"
-    ack_via "$@" -.p "$source/motor.p" -o "$out/pascal.rom"
+    # ACK embeds this source name in its Pascal diagnostics.
+    cp "$source/motor.p" fixture.p
+    ack_via "$@" -.p fixture.p -o "$out/pascal.rom"
 fi
+[ "$mode" != ack ] || exit 0
 if [ "$mode" = all ] || [ "$mode" = cowgol ]; then
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$source/motor.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \

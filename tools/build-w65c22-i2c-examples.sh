@@ -7,13 +7,14 @@ if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo 'Add -stop to a supported standalone Stop device name for a continuous lesson.' >&2
     exit 2
 fi
-# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
-case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
-    0:0) mode=all ;;
-    1:0) mode=logo ;;
-    0:1) mode=cowgol ;;
+# Select the toolchain for the requested firmware.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}:${CRISPLIB_ACK_ONLY:-0}" in
+    0:0:0) mode=all ;;
+    1:0:0) mode=logo ;;
+    0:1:0) mode=cowgol ;;
+    0:0:1) mode=ack ;;
     *)
-        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1, CRISPLIB_COWGOL_ONLY=1, and CRISPLIB_ACK_ONLY=1.' >&2
         exit 2
         ;;
 esac
@@ -38,8 +39,10 @@ esac
 case "$mode" in
     all|cowgol) : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}" ;;
 esac
-: "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
-if [ "$mode" = all ]; then
+if [ "$mode" != ack ]; then
+    : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
+fi
+if [ "$mode" = all ] || [ "$mode" = ack ]; then
     : "${ACK:?Set ACK to the eater65c02-capable ACK executable}"
     : "${ACK_EATER_DESCR:?Set ACK_EATER_DESCR to the installed ACK eater65c02 descriptor}"
 fi
@@ -146,7 +149,7 @@ case "$mode" in
 esac
 basic_api=
 if [ -n "$display_binding$standalone_names" ]; then basic_api=$lib/bindings/circuit/basic-native.json; fi
-if [ "$mode" = all ]; then
+if [ "$mode" = all ] || [ "$mode" = ack ]; then
     # Place initialized RAM after the larger I²C program in the ACK ROM.
     sed 's/-b7:0xF000/-b7:0xFC00/' "$ACK_EATER_DESCR" > via65c02
     "$cowgol_host_cc" -E -P -x assembler-with-cpp -DCRISP_VIA_ACK_T2 -DCRISP_VIA_BASE=0x7ff0 \
@@ -160,6 +163,11 @@ if [ "$mode" = all ]; then
     # Older ACK BASIC lexers end a REM statement at a colon.
     sed 's/^\([0-9][0-9]* REM SPDX-License-Identifier\): MIT$/\1 MIT/' \
         "$lesson_source/$program-ack.bas" > fixture.bas
+    pascal_source=$examples/$program.p
+    if [ -n "$standalone_names" ]; then
+        pascal_source=$lesson_source/$program.p
+    fi
+    cp "$pascal_source" fixture.p
     # The named LCD calls use the device binding instead of the generic CALL.
     if [ -n "$standalone_names" ]; then
         for binding in "$core/circuit_api.c" "$lib/bindings/ack/circuit_basic.c"; do
@@ -191,19 +199,20 @@ if [ "$mode" = all ]; then
         ack_via -.bas -DCRISP_W65C22_I2C -I"$lib/bindings/ack" fixture.bas \
             "$lib/examples/circuit/via-ack-basic-console.c" "$port/ack-basic.c" circuit_api.c circuit_basic.c \
             ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${ack_text:+"$ack_text"} "$@" -o "$out/ack-basic.rom"
-        ack_via -.p "$lesson_source/$program.p" "$examples/pascal-console.c" circuit_api.c \
+        ack_via -.p fixture.p "$examples/pascal-console.c" circuit_api.c \
             ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${pascal_array:+"$pascal_array"} ${pascal_report:+"$pascal_report"} "$@" -o "$out/pascal.rom"
     elif [ -n "$display_binding" ]; then
         ack_via -.bas fixture.bas "$lib/examples/circuit/via-ack-basic-console.c" \
             "$display_binding" "$@" -o "$out/ack-basic.rom"
-        ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" \
+        ack_via -.p fixture.p "$examples/pascal-console.c" \
             "$lib/examples/circuit/z80-spi/pascal-array.c" "$@" -o "$out/pascal.rom"
     else
         ack_via -.bas -DCRISP_W65C22_I2C fixture.bas \
             "$lib/examples/circuit/via-ack-basic-console.c" "$port/ack-basic.c" "$@" -o "$out/ack-basic.rom"
-        ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" "$@" -o "$out/pascal.rom"
+        ack_via -.p fixture.p "$examples/pascal-console.c" "$@" -o "$out/pascal.rom"
     fi
 fi
+[ "$mode" != ack ] || exit 0
 if [ "$mode" = all ] || [ "$mode" = logo ]; then
     if [ -n "$standalone_names" ]; then
         awk -v names="$standalone_names" -v program="$program" '

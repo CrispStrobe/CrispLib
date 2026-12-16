@@ -227,6 +227,24 @@ The example writes `CRISP` on the first row and `OK` on the second row
 starting at column 2, using zero-based columns.
 [HD44780 functions and five language examples](circuit-api/hd44780.md)
 
+### Build native ACK EM BASIC and ACK Pascal examples for 65C02
+
+Build ACK for the `eater65c02` target. Set `ACKDIR` to its staging or
+installed directory. The W65C22 recipe uses its descriptor and writes
+`ack-basic.rom` and `pascal.rom`. The basic, motor, and display
+examples use the G-Pascal address map with the W65C22 at `$7FF0`.
+
+```sh
+ACKDIR=/path/to/ack CRISPLIB_ACK_ONLY=1 \
+  ACK=/path/to/ack/bin/ack \
+  ACK_EATER_DESCR=/path/to/ack/share/ack/descr/eater65c02 \
+  sh tools/build-w65c22-i2c-examples.sh build/gpascal hd44780
+```
+
+Open the matching Circuit → Examples card and choose ACK EM BASIC or
+ACK Pascal. The card selects the G-Pascal map for these ROMs.
+[HD44780 functions and five language examples](circuit-api/hd44780.md)
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the

@@ -7,14 +7,14 @@ if [ "$#" -ne 2 ]; then
     echo 'Add -stop to a supported standalone Stop device name for a continuous lesson.' >&2
     exit 2
 fi
-: "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
-# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
-case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
-    0:0) mode=all ;;
-    1:0) mode=logo ;;
-    0:1) mode=cowgol ;;
+# Select the toolchain for the requested firmware.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}:${CRISPLIB_ACK_ONLY:-0}" in
+    0:0:0) mode=all ;;
+    1:0:0) mode=logo ;;
+    0:1:0) mode=cowgol ;;
+    0:0:1) mode=ack ;;
     *)
-        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1, CRISPLIB_COWGOL_ONLY=1, and CRISPLIB_ACK_ONLY=1.' >&2
         exit 2
         ;;
 esac
@@ -35,6 +35,9 @@ esac
 case "$mode" in
     all|cowgol) : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}" ;;
 esac
+if [ "$mode" != ack ]; then
+    : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
+fi
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 examples=$lib/examples/circuit
 source=$examples/via-gpio-peripherals
@@ -59,7 +62,7 @@ case "$scenario" in
     keypad) names='keypad4scan|delayms'; count=2 ;;
     *) echo "Unknown W65C22 peripheral fixture: $scenario" >&2; exit 2 ;;
 esac
-if [ "$mode" = all ]; then
+if [ "$mode" = all ] || [ "$mode" = ack ]; then
     : "${ACK:?Set ACK to the eater65c02-capable ACK executable}"
     : "${ACK_EATER_DESCR:?Set ACK_EATER_DESCR to the installed ACK eater65c02 descriptor}"
 fi
@@ -113,7 +116,7 @@ case "$mode" in
     all) languages="crispbasic logo cowgol" ;;
     *) languages=$mode ;;
 esac
-if [ "$mode" = all ]; then
+if [ "$mode" = all ] || [ "$mode" = ack ]; then
     # Keep ACK's ROM copy of initialized RAM clear of the BASIC runtime.
     sed 's/-b7:0xF000/-b7:0xFC00/' "$ACK_EATER_DESCR" > via65c02
     slice_bindings "$lib/bindings/ack/circuit_basic.c"
@@ -122,8 +125,10 @@ if [ "$mode" = all ]; then
         "$source/$scenario-ack.bas" > fixture.bas
     ack_via "$@" -.bas fixture.bas "$port/ack-basic.c" \
         "$examples/via-ack-basic-console.c" circuit_api.c circuit_basic.c -o "$out/ack-basic.rom"
-    ack_via "$@" -.p "$source/$scenario.p" circuit_api.c -o "$out/pascal.rom"
+    cp "$source/$scenario.p" fixture.p
+    ack_via "$@" -.p fixture.p circuit_api.c -o "$out/pascal.rom"
 fi
+[ "$mode" != ack ] || exit 0
 if [ "$mode" = all ] || [ "$mode" = cowgol ]; then
     host_cc=${COWGOL_HOST_CC:-cc}
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$source/$scenario.cow" \
