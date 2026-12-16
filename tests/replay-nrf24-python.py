@@ -100,9 +100,40 @@ sender.set_dynamic_payloads(False)
 sender.set_auto_ack(False)
 assert sender.send(short)
 
+sender = make_radio(send_spi, auto_ack=True)
+receiver = make_radio(receive_spi, auto_ack=True)
+parent = b"\x13\x33\x44\x55"
+target = b"\x42\x33\x44\x55"
+for radio in (sender, receiver):
+    radio.set_address_width(4)
+    radio.set_channel(42)
+    radio.set_data_rate(2000000)
+    radio.set_pa_level(-12)
+    radio.set_ack_payloads()
+sender.open_writing_pipe(target)
+sender.set_dynamic_ack()
+receiver.open_reading_pipe(1, parent)
+receiver.open_reading_pipe(2, target)
+receiver.close_reading_pipe(0)
+receiver.set_pipe_auto_ack(2)
+receiver.listen()
+assert receiver.write_ack_payload(2, b"ack")
+assert sender.send(short, no_ack=True)
+assert sender.receive() is None
+assert receiver.receive_from() == (2, short)
+assert sender.send(long)
+assert sender.receive_from() == (0, b"ack")
+assert receiver.receive_from() == (2, long)
+assert receiver.test_rpd()
+assert sender.retry_count() == 0
+receiver.listen(False)
+sender.power_down()
+raises(ValueError, sender.send, short)
+sender.power_up()
+
 if len(sys.argv) > 1:
-    sender.set_auto_ack()
-    sender.set_dynamic_payloads()
+    sender = make_radio(send_spi, auto_ack=True, dynamic_payloads=True)
+    receiver = make_radio(receive_spi, auto_ack=True, dynamic_payloads=True)
     request("avr-arm-receiver")
     assert sender.send(short)
     assert sender.send(long)

@@ -34,6 +34,8 @@ int crisp_nrf24_listen(struct crisp_nrf24 *, int enabled);
  * packet. With auto-ACK disabled, success confirms local transmission.
  * The length is 1..32 in dynamic mode, or the configured length in fixed mode. */
 int crisp_nrf24_send(struct crisp_nrf24 *, const unsigned char *payload, int size);
+/* FEATURE.EN_DYN_ACK must be enabled before sending a single NO_ACK packet. */
+int crisp_nrf24_send_no_ack(struct crisp_nrf24 *, const unsigned char *payload, int size);
 
 /* Fixed mode. Returns 1 when a payload was read or 0 for an empty RX FIFO. */
 int crisp_nrf24_receive(struct crisp_nrf24 *, unsigned char *payload, int size);

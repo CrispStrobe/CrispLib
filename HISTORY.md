@@ -1,5 +1,13 @@
 # CrispLib history
 
+## 16 December 2026 — Arduino RF24 network operation
+
+CrispLib Arduino and MicroPython configure six receive pipes, per-packet
+NO_ACK, ACK payloads, and radio settings. The Arduino wrapper also adds
+queued transmission and RF diagnostics. The RadioNetwork sketch exercises
+a shared-address pipe, its ACK payload, and queued transmission.
+[Driver comparison and example](examples/circuit/nrf24/README.md#rf24-148-compatibility)
+
 ## 16 December 2026 — MicroPython nRF24L01+ packets
 
 The MicroPython nRF24L01+ binding uses the same fixed and variable packet

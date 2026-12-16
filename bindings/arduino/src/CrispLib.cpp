@@ -578,37 +578,18 @@ bool RF24::begin(uint8_t channel, const uint8_t (&address)[5], uint8_t payloadSi
     pinMode(ce_, OUTPUT);
     pinMode(csn_, OUTPUT);
     spi_.begin();
-    return crisp_nrf24_init(&radio_, channel, address, payloadSize) == 0;
-}
-
-bool RF24::setAutoAck(bool enabled, uint8_t retries, uint16_t retryDelayUs) {
-    if (retryDelayUs > 4000) return false;
-    return crisp_nrf24_set_auto_ack(&radio_, enabled, retries, retryDelayUs) == 0;
-}
-
-bool RF24::listen(bool enabled) { return crisp_nrf24_listen(&radio_, enabled) == 0; }
-
-bool RF24::setDynamicPayloads(bool enabled) {
-    return crisp_nrf24_set_dynamic_payloads(&radio_, enabled) == 0;
-}
-
-bool RF24::send(const uint8_t *bytes, uint8_t size) { return crisp_nrf24_send(&radio_, bytes, size) == 0; }
-
-int RF24::receive(uint8_t *bytes, uint8_t size) { return crisp_nrf24_receive(&radio_, bytes, size); }
-
-int RF24::receivePacket(uint8_t *bytes, uint8_t capacity) {
-    return crisp_nrf24_receive_dynamic(&radio_, bytes, capacity);
-}
-
-int RF24::readByte() {
-    uint8_t byte;
-    const int status = receive(&byte, 1);
-    return status > 0 ? byte : -1;
+    if (crisp_nrf24_init(&radio_, channel, address, payloadSize) != 0) return false;
+    memcpy(txAddress_, address, sizeof(txAddress_));
+    memcpy(rx0Address_, address, sizeof(rx0Address_));
+    readingMask_ = 1;
+    addressWidth_ = 5;
+    config_ = 0x0e;
+    return true;
 }
 
 int RF24::transfer(void *context, const unsigned char *tx, unsigned char *rx, int size) {
     auto &radio = *static_cast<RF24 *>(context);
-    radio.spi_.beginTransaction(SPISettings(4000000, MSBFIRST, SPI_MODE0));
+    radio.spi_.beginTransaction(SPISettings(radio.spiHz_, MSBFIRST, SPI_MODE0));
     digitalWrite(radio.csn_, LOW);
     for (int i = 0; i < size; ++i) {
         const uint8_t answer = radio.spi_.transfer(tx[i]);

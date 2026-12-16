@@ -236,22 +236,107 @@ private:
 
 class RF24 {
 public:
+    enum DataRate : uint8_t { Rate1Mbps, Rate2Mbps, Rate250Kbps };
+    enum CrcLength : uint8_t { CrcOff, Crc8, Crc16 };
+
     RF24(uint8_t ce, uint8_t csn, SPIClass &spi = SPI) : ce_(ce), csn_(csn), spi_(spi) {}
+    RF24(uint8_t ce, uint8_t csn, uint32_t spiHz, SPIClass &spi = SPI)
+        : ce_(ce), csn_(csn), spi_(spi), spiHz_(spiHz > 10000000 ? 10000000 : spiHz) {}
     RF24(const RF24 &) = delete;
     RF24 &operator=(const RF24 &) = delete;
     bool begin(uint8_t channel, const uint8_t (&address)[5], uint8_t payloadSize = 1);
+    bool begin();
     bool setAutoAck(bool enabled = true, uint8_t retries = 3, uint16_t retryDelayUs = 750);
+    bool setPipeAutoAck(uint8_t pipe, bool enabled);
+    bool setAutoAckAll(bool enabled = true);
+    bool setRetries(uint8_t delay, uint8_t count);
     bool setDynamicPayloads(bool enabled = true);
+    bool setDynamicAck(bool enabled = true);
+    bool setAckPayloads(bool enabled = true);
+    bool enableDynamicPayloads() { return setDynamicPayloads(); }
+    bool disableDynamicPayloads() { return setDynamicPayloads(false); }
+    bool enableDynamicAck() { return setDynamicAck(); }
+    bool enableAckPayload() { return setAckPayloads(); }
+    bool disableAckPayload() { return setAckPayloads(false); }
+    bool writeAckPayload(uint8_t pipe, const uint8_t *bytes, uint8_t size);
     bool listen(bool enabled = true);
+    bool startListening() { return listen(); }
+    bool stopListening() { return listen(false); }
+    bool openWritingPipe(const uint8_t *address);
+    bool openWritingPipe(uint64_t address);
+    bool openReadingPipe(uint8_t pipe, const uint8_t *address);
+    bool openReadingPipe(uint8_t pipe, uint64_t address);
+    bool closeReadingPipe(uint8_t pipe);
+    bool toggleAllPipes(bool enabled);
+    bool available(uint8_t *pipe = nullptr);
     bool send(const uint8_t *bytes, uint8_t size);
     bool send(uint8_t byte) { return send(&byte, 1); }
+    bool sendNoAck(const uint8_t *bytes, uint8_t size);
+    bool write(const void *bytes, uint8_t size, bool noAck = false);
+    bool startWrite(const void *bytes, uint8_t size, bool noAck = false);
+    bool startFastWrite(const void *bytes, uint8_t size, bool noAck = false, bool startTx = true);
+    bool writeFast(const void *bytes, uint8_t size, bool noAck = false);
+    bool writeBlocking(const void *bytes, uint8_t size, uint32_t timeoutMs);
+    bool txStandBy(uint32_t timeoutMs = 100, bool startTx = false);
+    bool reUseTX();
     int receive(uint8_t *bytes, uint8_t size);
     int receivePacket(uint8_t *bytes, uint8_t capacity);
+    int receiveFrom(uint8_t *bytes, uint8_t capacity, uint8_t *pipe = nullptr);
+    int read(void *bytes, uint8_t capacity) { return receiveFrom(static_cast<uint8_t *>(bytes), capacity); }
+    bool isAckPayloadAvailable() { return !radio_.listening && available(); }
     int readByte();
+    bool setAddressWidth(uint8_t width);
+    bool setPayloadSize(uint8_t size);
+    uint8_t getPayloadSize() const { return radio_.payload_size; }
+    int getDynamicPayloadSize();
+    bool setChannel(uint8_t channel);
+    int getChannel();
+    bool setDataRate(DataRate rate);
+    int getDataRate();
+    bool setPALevel(uint8_t level, bool lnaEnable = true);
+    int getPALevel();
+    bool setCRCLength(CrcLength length);
+    int getCRCLength();
+    bool powerUp();
+    bool powerDown();
+    bool isChipConnected();
+    bool maskIRQ(bool txOk, bool txFail, bool rxReady);
+    bool whatHappened(bool &txOk, bool &txFail, bool &rxReady);
+    int getARC();
+    int fifoStatus();
+    bool flushTx();
+    bool flushRx();
+    bool testRPD();
+    bool testCarrier() { return testRPD(); }
+    bool rxFifoFull();
+    int isFifo(bool tx);
+    bool isFifo(bool tx, bool checkEmpty) { return isFifo(tx) == (checkEmpty ? 1 : 2); }
+    bool setRadiation(uint8_t level, DataRate rate, bool lnaEnable = true);
+    bool printDetails(Print &output = Serial);
+    bool isPVariant();
+    bool startConstCarrier(uint8_t level, uint8_t channel);
+    bool stopConstCarrier();
 private:
     uint8_t ce_, csn_;
     SPIClass &spi_;
+    uint32_t spiHz_ = 4000000;
     crisp_nrf24 radio_ = {{this, transfer}, enable, waitUs, 0, 0, 0};
+    uint8_t addressWidth_ = 5, readingMask_ = 0, config_ = 0x0e;
+    uint8_t txAddress_[5] = {}, rx0Address_[5] = {};
+    bool standby() const { return radio_.payload_size && !radio_.listening; }
+    bool command(uint8_t op);
+    bool writeRegister(uint8_t reg, uint8_t value);
+    bool writeFrame(uint8_t op, const uint8_t *bytes, uint8_t size);
+    bool readFrame(uint8_t op, uint8_t *bytes, uint8_t size);
+    int readRegister(uint8_t reg);
+    bool updateRegister(uint8_t reg, uint8_t mask, uint8_t bits);
+    int status();
+    int packetWidth(uint8_t pipe);
+    bool applyConfig(uint8_t config);
+    bool enableAckFeatures(bool dynamic, bool ackPayload);
+    bool queuePacket(const void *bytes, uint8_t size, bool noAck);
+    bool waitForTxSpace(uint32_t timeoutMs, bool retry);
+    bool resumeTx();
     static int transfer(void *, const unsigned char *, unsigned char *, int);
     static int enable(void *, int);
     static void waitUs(void *, unsigned int);

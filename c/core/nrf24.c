@@ -8,7 +8,7 @@ enum {
     TX_ADDR = 0x10, RX_PW_P0 = 0x11, FIFO_STATUS = 0x17,
     DYNPD = 0x1c, FEATURE = 0x1d,
     R_RX_PL_WID = 0x60, EN_DPL = 0x04,
-    R_RX_PAYLOAD = 0x61, W_TX_PAYLOAD = 0xa0, FLUSH_TX = 0xe1, FLUSH_RX = 0xe2,
+    R_RX_PAYLOAD = 0x61, W_TX_PAYLOAD = 0xa0, W_TX_NO_ACK = 0xb0, FLUSH_TX = 0xe1, FLUSH_RX = 0xe2,
     NOP = 0xff, RX_DR = 0x40, TX_DS = 0x20, MAX_RT = 0x10,
     CRC16 = 0x0c, POWER_UP = 0x02, PRIM_RX = 0x01, LIMIT = 32
 };
@@ -157,22 +157,28 @@ int crisp_nrf24_listen(struct crisp_nrf24 *radio, int enabled)
     return 0;
 }
 
-int crisp_nrf24_send(struct crisp_nrf24 *radio, const unsigned char *payload, int size)
+static int send_payload(struct crisp_nrf24 *radio, const unsigned char *payload, int size, int opcode)
 {
-    unsigned char nop = NOP, flags, retry_setup;
+    unsigned char nop = NOP, flags, retry_setup, rf_setup;
     int i, polls;
     if (!ready(radio) || radio->listening || !payload || size < 1 || size > LIMIT ||
             (!radio->dynamic_payloads && size != radio->payload_size))
         return -1;
-    if (read_reg(radio, SETUP_RETR, &retry_setup) ||
-            command(radio, FLUSH_TX) || write_reg(radio, STATUS, TX_DS | MAX_RT) ||
-            write_bytes(radio, W_TX_PAYLOAD, payload, size) || select_ce(radio, 1))
+    retry_setup = 0;
+    if (opcode == W_TX_NO_ACK) {
+        if (read_reg(radio, FEATURE, &flags)) return -2;
+        if (!(flags & 1)) return -1;
+    } else if (read_reg(radio, SETUP_RETR, &retry_setup)) return -2;
+    if (read_reg(radio, RF_SETUP, &rf_setup)) return -2;
+    if (command(radio, FLUSH_TX) || write_reg(radio, STATUS, TX_DS | MAX_RT) ||
+            write_bytes(radio, opcode, payload, size) || select_ce(radio, 1))
         return -2;
     wait_us(radio, 15);
     if (select_ce(radio, 0)) return -2;
     /* Each retry adds ARD and room for the packet and ACK turnaround.
      * Count 250 us polls to avoid overflowing a 16-bit microsecond total. */
     polls = 20 + (retry_setup & 15) * ((retry_setup >> 4) + 3);
+    if (rf_setup & 0x20) polls += 6 * (retry_setup & 15);
     for (i = 0; i < polls; ++i) {
         wait_us(radio, 250);
         if (xfer(radio, &nop, &flags, 1)) return -2;
@@ -180,6 +186,16 @@ int crisp_nrf24_send(struct crisp_nrf24 *radio, const unsigned char *payload, in
         if (flags & TX_DS) return write_reg(radio, STATUS, TX_DS);
     }
     return command(radio, FLUSH_TX) ? -2 : -3;
+}
+
+int crisp_nrf24_send(struct crisp_nrf24 *radio, const unsigned char *payload, int size)
+{
+    return send_payload(radio, payload, size, W_TX_PAYLOAD);
+}
+
+int crisp_nrf24_send_no_ack(struct crisp_nrf24 *radio, const unsigned char *payload, int size)
+{
+    return send_payload(radio, payload, size, W_TX_NO_ACK);
 }
 
 static int read_payload(struct crisp_nrf24 *radio, unsigned char *payload, int size)

@@ -6,8 +6,8 @@ import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const [packageDir, sendHex, receiveHex, mode = 'fixed'] = process.argv.slice(2);
-assert.ok(packageDir && sendHex && receiveHex && ['fixed', 'dynamic'].includes(mode),
-    'Usage: node tools/test-uno-kit-nrf24-paired.mjs BW_BOARD_PACKAGE_DIR SEND.hex RECEIVE.hex [fixed|dynamic]');
+assert.ok(packageDir && sendHex && receiveHex && ['fixed', 'dynamic', 'network'].includes(mode),
+    'Usage: node tools/test-uno-kit-nrf24-paired.mjs BW_BOARD_PACKAGE_DIR SEND.hex RECEIVE.hex [fixed|dynamic|network]');
 
 const directory = resolve(packageDir);
 const {main} = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'));
@@ -50,6 +50,21 @@ function runUntilReports(node, count, budgetMs) {
         node.advance(2);
     }
     assert.equal(node.output().length, count, JSON.stringify(node.output()));
+}
+
+if (mode === 'network') {
+    const receiver = await uno(receiveHex);
+    receiver.advance(150);
+    assert.deepEqual(receiver.output(), []);
+    assert.equal(receiver.state().regs[5], 42);
+    assert.equal(receiver.state().regs[3], 2);
+    assert.equal(receiver.state().regs[6] & 0x28, 8);
+    runUntilReports(sender, 3, 250);
+    assert.deepEqual(sender.output(), ['ACK 42 43 44', 'NO_ACK 15', 'FIFO 16 17']);
+    runUntilReports(receiver, 3, 200);
+    assert.deepEqual(receiver.output(), ['2 14', '2 15', '2 16 17']);
+    console.log(JSON.stringify({mode, sender: sender.output(), receiver: receiver.output()}));
+    process.exit(0);
 }
 
 runUntilReports(sender, 1, 200);

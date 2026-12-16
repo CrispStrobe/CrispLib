@@ -4,6 +4,26 @@
 
 ## December 2026 wired bw-board checks for the Uno kit
 
+### RF24 1.4.8 network interoperability
+
+The Arduino ZIP's RadioNetwork sketch compiled for the Uno R3 and the
+classic Nano with Arduino AVR Boards 1.8.6. Two simulated Unos exchanged
+packets with each driver in each role, using CrispLib and a separately
+built local RF24 1.4.8 library. The bw-board revision was
+`c0f56e330995e96d378b327377b2f59ee7092a35`.
+
+Both interoperability runs used 2 Mbps, channel 42 and four-byte
+addresses. Pipe 2 received byte 14 and returned ACK data 42, 43, 44.
+It received byte 15 without an ACK and then a queued packet containing
+bytes 16 and 17. Fifteen bw-board tests passed across the nRF24 and AVR SPI
+suites, including idle and active simulated carrier detection.
+
+The MicroPython driver replay covered the same network settings with
+two Python peers. Its fixed and variable packet replays also exchanged
+packets with ACK Pascal and CrispBASIC Uno firmware. A native Uno pair
+confirmed the absent-peer retry limit and delivery of 1- and 32-byte
+packets. [Wiring and replay](../examples/circuit/nrf24/README.md#rf24-148-compatibility)
+
 ### NEC infrared sender
 
 The 16 MHz Uno transmitter uses Timer 2 fast PWM on D3. The compiled ACK C,

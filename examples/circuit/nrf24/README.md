@@ -119,3 +119,50 @@ directions with Uno firmware.
 ```sh
 node tools/test-nrf24-python-bw-board.mjs /path/to/bw-board uno-sender.hex uno-receiver.hex
 ```
+
+## RF24 1.4.8 compatibility
+
+The comparison uses the RF24 1.4.8 Arduino library and the nRF24L01+
+register specification. CrispLib's original single-peer calls still work.
+Use [RadioNetwork](../../../bindings/arduino/examples/RadioNetwork/RadioNetwork.ino)
+for four-byte addressing, pipe 2, ACK payloads, and mixed acknowledged
+and NO_ACK sends. The example uses D9–D13 with the wiring above.
+[RF24 class reference](https://nrf24.github.io/RF24/classRF24.html) · [Nordic register and packet specification](https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/nRF24L01P_5F00_PS_5F00_v1.0.pdf)
+
+| RF24 capability | CrispLib Arduino | CrispLib MicroPython |
+| --- | --- | --- |
+| Six receive pipes and sender address | `openReadingPipe`, `openWritingPipe`, `receiveFrom` | `open_reading_pipe`, `open_writing_pipe`, `receive_from` |
+| 3-, 4- and 5-byte addressing | `setAddressWidth` | `set_address_width` |
+| Fixed and dynamic widths | `setPayloadSize`, `setDynamicPayloads`, `receivePacket` | `set_payload_size`, `set_dynamic_payloads`, `receive` |
+| Per-pipe auto-ACK, retries and selective NO_ACK | `setPipeAutoAck`, `setRetries`, `setDynamicAck`, `sendNoAck` | `set_pipe_auto_ack`, `set_auto_ack`, `set_dynamic_ack`, `send(no_ack=True)` |
+| ACK payloads | `setAckPayloads`, `writeAckPayload`, `receiveFrom` | `set_ack_payloads`, `write_ack_payload`, `receive_from` |
+| Channel, 250 kbps/1 Mbps/2 Mbps, transmit power, CRC | `setChannel`, `setDataRate`, `setPALevel`, `setCRCLength` | `set_channel`, `set_data_rate`, `set_pa_level`, `set_crc_length` |
+| Power, FIFO, IRQ, retry count and RPD | `powerUp`, `powerDown`, `fifoStatus`, `flushTx`, `flushRx`, `maskIRQ`, `whatHappened`, `getARC`, `testRPD` | `power_up`, `power_down`, `fifo_status`, `flush_tx`, `flush_rx`, `mask_irq`, `interrupt_status`, `retry_count`, `test_rpd` |
+| Queued TX, nonblocking start, retry and standby | `startWrite`, `startFastWrite`, `writeFast`, `writeBlocking`, `reUseTX`, `txStandBy` | Blocking `send` available. Queued TX remains open. |
+| Constant carrier and device query | `startConstCarrier`, `stopConstCarrier`, `isChipConnected`, `isPVariant`, `printDetails` | Constant carrier and register dump remain open. |
+
+Set the address width before opening the pipes. Pipes 2–5 each supply the
+first address byte and inherit the remaining bytes from pipe 1. Keep both
+peers on the same channel, rate and CRC. With dynamic lengths and ACK data,
+enable auto-ACK on the addressed pipe. Choose a retransmit delay that fits
+the packet size and rate. A 750 µs delay is appropriate for the example's
+short 2 Mbps ACK.
+
+`Crisp::RF24::begin()` starts at channel 76 with a 32-byte fixed payload and
+auto-ACK enabled. The explicit `begin(channel, address, payloadSize)` keeps
+the CrispLib single-peer defaults. The RF24 1.4.8 pretty-print and encoded
+diagnostic layouts remain specific to that library. The Uno/ACK Pascal/
+CrispBASIC flat bindings retain the single-pipe API.
+
+The `network` replay accepts the sender and receiver HEX files from
+`RadioNetwork`. The external [RF24 peer fixture](../../../tests/fixtures/arduino/rf24-upstream-peer/rf24-upstream-peer.ino)
+can replace either end when compiled with RF24 1.4.8 installed separately.
+Set the `receiver` constant to match the role in each sketch.
+
+```sh
+node tools/test-uno-kit-nrf24-paired.mjs /path/to/bw-board sender.hex receiver.hex network
+```
+
+The sender reports `ACK 42 43 44`, `NO_ACK 15` and `FIFO 16 17`. The
+receiver reports all three packets on pipe 2. Physical RF range,
+interference and carrier measurements need a hardware bench.

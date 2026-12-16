@@ -48,6 +48,7 @@ For `KitServo`, install **Servo** by Arduino (1.2.2 or newer) from **Library Man
 | MFRC522 RFID | `KitRfid` | `Crisp::MFRC522 reader(10, 9);`, `reader.begin()`, `reader.poll(tag)` |
 | nRF24L01+ | `RadioLink` | `Crisp::RF24 radio(9, 10);`, `radio.begin(76, address)`, `radio.setAutoAck()`, then `radio.send(uint8_t(14))` or `radio.listen()` and `radio.readByte()` |
 | nRF24L01+ variable lengths | `RadioPackets` | After `setAutoAck()`, call `setDynamicPayloads()`. Use `send(bytes, size)` and `receivePacket(bytes, capacity)`. |
+| nRF24L01+ multiple pipes and ACK data | `RadioNetwork` | Configure addresses, open the receiver's pipe, and queue a reply with `writeAckPayload`. See the [RF24 comparison](../../examples/circuit/nrf24/README.md#rf24-148-compatibility). |
 
 See the [device wiring and API notes](../../examples/circuit/elegoo-uno-kit/README.md)
 and the [kit coverage comparison](../../docs/elegoo-uno-starter-kit.md).

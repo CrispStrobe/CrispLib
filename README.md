@@ -12,6 +12,7 @@ the examples for Pascal, Cowgol, BASIC, Logo, and Brickwright.
 | **Use the ELEGOO kit in Arduino IDE** | Uno R3 sketches for LCD1602, chained MAX7219 displays, keypad, DHT11, and more | [Install the Arduino library](bindings/arduino/README.md) · [Wire a kit sketch](examples/circuit/elegoo-uno-kit/README.md) |
 | **Build native kit examples** | Uno R3 and classic Nano programs in Pascal, CrispBASIC, ACK C, ACK EM BASIC, CrispLogo and Cowgol | [Board, device and language builds](docs/uno-kit-native.md) |
 | **Run the kit from MicroPython or CircuitPython** | Raspberry Pi Pico examples for keypad, RGB LED, PIR, light, water, and sound | [Pico wiring and scripts](examples/circuit/elegoo-uno-kit/README.md#python-boards) |
+| **Exchange nRF24L01+ packets** | Arduino and MicroPython support multiple pipes, ACK data and radio settings. ACK Pascal and CrispBASIC support fixed and variable packets on pipe 0. | [Wiring, examples and RF24 comparison](examples/circuit/nrf24/README.md) |
 | **Build firmware for another board** | Pico, micro:bit V2, STM32, 8051, 65C02, and Z80/CP/M | [Board, peripheral, and language coverage](docs/circuit-platforms.md) · [Export CrispBASIC firmware](docs/circuit-api/README.md#export-a-crispbasic-firmware-project-from-brickwright) |
 | **Control a Technic kit** | ESP32 controller bridge, handset contacts, and Mould King 4.0 examples | [Controller routes and wiring](examples/circuit/technic/README.md) |
 
