@@ -1,6 +1,7 @@
 """Render Circuit reference pages from the named signatures."""
 # SPDX-License-Identifier: MIT
 import json
+import re
 from pathlib import Path
 
 LABELS = {'ack': 'ACK EM BASIC', 'basic': 'CrispBASIC', 'logo': 'CrispLogo',
@@ -290,7 +291,25 @@ def coverage_table(key, records):
     return lines
 
 
+def readme_device_reference(catalog):
+    root = Path(__file__).resolve().parents[1]
+    reference = (root / 'docs/circuit-api/README.md').read_text()
+    section = reference.split('## Device reference\n', 1)[1].split('\n## ', 1)[0]
+    table = '\n'.join(line for line in section.splitlines() if line.startswith('| '))
+    devices = set(re.findall(r'\(([a-z0-9-]+)\.md\)', table))
+    if devices != catalog.keys():
+        raise ValueError(f'Circuit device reference differs from the API catalog: {sorted(devices ^ catalog.keys())}')
+    table = re.sub(r'\(([a-z0-9-]+\.md)\)', r'(docs/circuit-api/\1)', table)
+    readme = (root / 'README.md').read_text()
+    start = '<!-- circuit-device-reference:start -->'
+    end = '<!-- circuit-device-reference:end -->'
+    before, generated = readme.split(start, 1)
+    _, after = generated.split(end, 1)
+    return before + start + '\n\n' + table + '\n\n' + end + after
+
+
 def render(catalog, basic_available):
+    yield 'README.md', readme_device_reference(catalog)
     functions = {fn['name']: fn for device in catalog.values() for fn in device['functions']}
     records = coverage_records(catalog)
     for key, device in catalog.items():

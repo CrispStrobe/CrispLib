@@ -55,7 +55,7 @@ and [20×4 text interface](docs/pico-lcd20.md).
 Do the firmware round trip and device documentation together. Then close
 the AVR language gaps and qualify the micro:bit and STC89 routes
 independently. The Brickwright plan owns the editor workflow and release
-checks. [Firmware round trip, app intake, and publication](https://github.com/CrispStrobe/brickwright/blob/main/PLAN.md#circuit-delivery-tasks)
+checks. [Firmware round trip, app intake, and publication](https://github.com/CrispStrobe/brickwright/blob/main/PLAN.md#circuits-instruments-and-crisplib-peripherals--notes)
 
 #### Put board and language coverage on each device page
 
@@ -289,7 +289,7 @@ CrispBASIC, CrispLogo, and Cowgol. The ACK Pascal gallery cards are published.
 
 - [x] Build and run native ACK Pascal, ACK EM BASIC, CrispBASIC, and Cowgol firmware within the STC89C52RC flash budget. [Compiler and memory measurements](docs/stc89-circuit.md)
 - [x] Compile CrispLogo with the MCS-51 integer profile and pass both named Circuit replays within the STC89C52RC flash and RAM budgets.
-- [ ] Adopt the released MCS-51 compiler once [CrispLogo PR #88](https://github.com/CrispStrobe/CrispLogo/pull/88) graduates from draft. Its 21 host compiler tests pass. Rebuild and replay the existing STC89 GPIO and motor firmware with the published compiler and verify flash, RAM and the same wired signals.
+- [ ] Adopt the merged MCS-51 compiler from [CrispLogo PR #88](https://github.com/CrispStrobe/CrispLogo/pull/88). Its 21 host compiler tests pass. Rebuild and replay the existing STC89 GPIO and motor firmware with the published compiler and verify flash, RAM and the same wired signals.
 - [x] For all five consumers, measure button readback, LED current, L293D forward and reverse, coast and brake, enable ordering, and enable falling when simulated power is removed.
 - [ ] The installed Circuit gallery offers the qualified language choices and runs the same images. Update the device pages with the native coverage and any remaining compiler or provider gaps. Keep I²C and SPI as follow-up work after GPIO and timing pass.
 

@@ -19,6 +19,7 @@ Connect the signal to an output-capable pin. Connect motor power and ground acco
 | Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol | W65C22 Timer 1. Measures both pulse widths, shaft movement, idle-low output, and a disconnected signal. [Replay and setup](../retro-servo.md) |
 | Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | W65C22 Timer 1. Measures both pulse widths, shaft movement, idle-low output, and a disconnected signal. [Replay and setup](../retro-servo.md) |
 | Native simulator | Z80/CP/M | All five | Z80 output latch. Measures both pulse widths, shaft movement, idle-low output, and a disconnected signal. [Replay and setup](../retro-servo.md) |
+| Native simulator | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350), STM32F030F4, STM32G030C6, micro:bit V2 breakout, STC89C52RC, 65C02/W65C22, Z80/CP/M | All five | Continuous device example. Stop releases the processor or interface pins, and Start repeats the exercise. [Replay and setup](../circuit-platforms.md#stop-and-restart-a-running-peripheral) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

@@ -433,3 +433,27 @@ deployment.
 
 [All Circuit services and return codes](circuit-peripherals.md) ·
 [L293D examples and source](l293d.md)
+
+## Stop and restart a running peripheral
+
+In Brickwright’s Circuits Editor, search for the device and **Stop**.
+PCF8574, DS3231, MCP3008, BH1750, AS5600, SSD1306, BMP280, and RC
+servo all offer each of the ten profiles below in ACK EM BASIC,
+CrispBASIC, CrispLogo, Cowgol, and ACK Pascal.
+
+Start the simulator, watch an active transfer or pulse, and press
+**Stop**. The emulator releases the driven pins. Start again to boot
+the same firmware with fresh circuit state. Each recipe links the
+device APIs and gives the wiring, firmware build, and replay commands.
+
+| Circuit profile | Wiring, firmware build, and simulator replay |
+| --- | --- |
+| Arduino Uno R3 and classic Nano | [AVR Stop guide](avr-peripheral-stop.md) |
+| Raspberry Pi Pico and Pico 2 | [Pico Stop guide](pico-peripheral-stop.md) |
+| STM32F030 and STM32G030 | [STM32 Stop guide](stm32-peripheral-stop.md) |
+| micro:bit V2 breakout | [micro:bit Stop guide](microbit-peripheral-stop.md) |
+| STC89C52RC | [STC89 Stop guide](stc89-peripheral-stop.md) |
+| 65C02/W65C22 and Z80/CP/M | [65C02 and Z80 Stop guide](retro-peripheral-stop.md) |
+
+The Brickwright qualification branch records all 400 board, device,
+and language combinations. [Simulator results and pinned revisions](https://github.com/CrispStrobe/brickwright/blob/13b07aafbc316d7444424a8214b4baf4454c3fd4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-peripheral-stop-on-uno-and-nano)

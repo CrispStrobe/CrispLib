@@ -59,7 +59,24 @@ Examples**, search for a device such as **SSD1306** or **L293D**, choose a board
 and language, then run the example. The example opens with a wired circuit and
 a program you can try in the simulator.
 
-- [Find a peripheral, its wiring, and its API](docs/circuit-api/README.md#device-reference)
+<!-- circuit-device-reference:start -->
+
+| Devices | Reference pages |
+| --- | --- |
+| GPIO and input | [Buttons and GPIO](docs/circuit-api/gpio.md), [LED PWM](docs/circuit-api/led-pwm.md), [4×4 keypad](docs/circuit-api/keypad-4x4.md), [PCF8574 GPIO expander](docs/circuit-api/pcf8574.md) |
+| Shift registers | [74HC595 output](docs/circuit-api/74hc595.md), [74HC165 input](docs/circuit-api/74hc165.md) |
+| Motors | [L293D motor driver](docs/circuit-api/l293d.md), [RC servo](docs/circuit-api/servo.md) |
+| Displays | [HD44780 LCD](docs/circuit-api/hd44780.md), [MAX7219 LED matrix](docs/circuit-api/max7219.md), [Seven-segment digit](docs/circuit-api/seven-segment.md), [SSD1306 OLED](docs/circuit-api/ssd1306.md), [SH1106 OLED](docs/circuit-api/sh1106.md) |
+| Clock and storage | [DS3231 real-time clock](docs/circuit-api/ds3231.md), [AT24C02 EEPROM](docs/circuit-api/at24c02.md) |
+| Analog and power | [MCP3008 ADC](docs/circuit-api/mcp3008.md), [MCP4725 DAC](docs/circuit-api/mcp4725.md), [INA219 shunt and bus monitor](docs/circuit-api/ina219.md) |
+| Light and color | [BH1750 light sensor](docs/circuit-api/bh1750.md), [VEML7700 light sensor](docs/circuit-api/veml7700.md), [TCS34725 color sensor](docs/circuit-api/tcs34725.md) |
+| Position and motion | [AS5600 angle sensor](docs/circuit-api/as5600.md), [MPU6050 motion sensor](docs/circuit-api/mpu6050.md) |
+| Environmental sensors | [TMP36 temperature](docs/circuit-api/tmp36.md), [BMP280 pressure and temperature](docs/circuit-api/bmp280.md), [SGP30 raw gas signals](docs/circuit-api/sgp30.md) |
+
+<!-- circuit-device-reference:end -->
+
+[Language setup and tested quick starts](docs/circuit-api/README.md)
+
 - [Choose a board and find build instructions](docs/circuit-platforms.md)
 - [Wire and run the shift-register and display workbench](docs/shift-registers-workbench.md)
 - [Wire and run the GPIO and motor workbench on ten boards](docs/gpio-motor-workbench.md)
@@ -67,12 +84,7 @@ a program you can try in the simulator.
 - [Run the combined I²C and SPI workbenches on the 65C02](docs/w65c22-i2c-workbenches.md)
 - [Run the combined I²C and SPI workbenches on STC89](docs/stc89-i2c-workbenches.md)
 - [Practice I²C bus recovery with PCF8574 on ten boards](docs/i2c-bus-recovery.md)
-- [Stop an active peripheral on Uno or Nano](docs/avr-peripheral-stop.md)
-- [Stop an active peripheral on Pico or Pico 2](docs/pico-peripheral-stop.md)
-- [Stop an active peripheral on STM32F030 or STM32G030](docs/stm32-peripheral-stop.md)
-- [Stop an active peripheral on micro:bit V2](docs/microbit-peripheral-stop.md)
-- [Stop an active peripheral on STC89C52RC](docs/stc89-peripheral-stop.md)
-- [Stop an active peripheral on 65C02 or Z80/CP/M](docs/retro-peripheral-stop.md)
+- [Stop an active peripheral on any of the ten native board profiles](docs/circuit-platforms.md#stop-and-restart-a-running-peripheral)
 - [Try the combined shift-register, display, and TMP36 example on STC89](docs/stc89-gpio-peripherals.md#combined-digital-and-analog-workbench)
 - [Export, rebuild, and reload CrispBASIC firmware](docs/circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 

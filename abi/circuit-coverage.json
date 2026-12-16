@@ -371,7 +371,7 @@
         "pascal"
       ],
       "evidence": "../pico-i2c.md",
-      "scope": "HD44780 16×2. See the 20×4 row for the larger module."
+      "scope": "HD44780 16\u00d72. See the 20\u00d74 row for the larger module."
     },
     {
       "mode": "Native simulator",
@@ -389,7 +389,7 @@
         "pascal"
       ],
       "evidence": "../pico-lcd20.md",
-      "scope": "20×4 text with PCF8574 backpack."
+      "scope": "20\u00d74 text with PCF8574 backpack."
     },
     {
       "mode": "Native simulator",
@@ -544,7 +544,7 @@
         "pascal"
       ],
       "evidence": "../stm32-i2c-peripherals.md",
-      "scope": "HD44780 16×2. See the 20×4 row for the larger module."
+      "scope": "HD44780 16\u00d72. See the 20\u00d74 row for the larger module."
     },
     {
       "mode": "Native simulator",
@@ -563,7 +563,7 @@
         "pascal"
       ],
       "evidence": "../stm32-lcd20.md",
-      "scope": "20×4 text with PCF8574 backpack."
+      "scope": "20\u00d74 text with PCF8574 backpack."
     },
     {
       "mode": "Native simulator",
@@ -840,7 +840,7 @@
         "pascal"
       ],
       "evidence": "../atmega328p-i2c-peripherals.md",
-      "scope": "HD44780 16×2 with a PCF8574 backpack and four I²C device APIs on the native ATmega328P fixture."
+      "scope": "HD44780 16\u00d72 with a PCF8574 backpack and four I\u00b2C device APIs on the native ATmega328P fixture."
     },
     {
       "mode": "Native simulator",
@@ -863,7 +863,7 @@
         "pascal"
       ],
       "evidence": "../atmega328p-sensor-snapshots.md",
-      "scope": "Native ATmega328P snapshot fixture with 3.3 V pull-ups and measured I²C timing."
+      "scope": "Native ATmega328P snapshot fixture with 3.3 V pull-ups and measured I\u00b2C timing."
     },
     {
       "mode": "Native simulator",
@@ -1037,7 +1037,7 @@
         "pascal"
       ],
       "evidence": "../z80-i2c-peripherals.md",
-      "scope": "Native CP/M programs on the 7.3728 MHz latch board. Qualified 5 V I²C, whole-string LCD output, DAC voltage, EEPROM write protection, and held-line recovery."
+      "scope": "Native CP/M programs on the 7.3728 MHz latch board. Qualified 5 V I\u00b2C, whole-string LCD output, DAC voltage, EEPROM write protection, and held-line recovery."
     },
     {
       "mode": "Native simulator",
@@ -1081,7 +1081,7 @@
         "pascal"
       ],
       "evidence": "../microbit-v2-spi-sensors.md",
-      "scope": "Native nRF52833 SPI and I²C. All 35 wired cases passed on LabWired 71be0f25, including SCL and SDA recovery. The Circuit cards are on Brickwright main. Hosted verification is pending."
+      "scope": "Native nRF52833 SPI and I\u00b2C. All 35 wired cases passed on LabWired 71be0f25, including SCL and SDA recovery. The Circuit cards are on Brickwright main. Hosted verification is pending."
     },
     {
       "mode": "Native simulator",
@@ -1187,7 +1187,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#hd44780-on-z80-and-65c02",
-      "scope": "20×4 display on the PCF8574 bus at 0x27. The wired replay checks all rows, address NACK, and release after held SCL and SDA."
+      "scope": "20\u00d74 display on the PCF8574 bus at 0x27. The wired replay checks all rows, address NACK, and release after held SCL and SDA."
     },
     {
       "mode": "Native simulator",
@@ -1203,7 +1203,7 @@
         "cowgol"
       ],
       "evidence": "../native-display-sensor-servo.md#hd44780-on-z80-and-65c02",
-      "scope": "20×4 display on PB6/PB7, using the Eater VIA at $6000. All rows and I²C faults verified."
+      "scope": "20\u00d74 display on PB6/PB7, using the Eater VIA at $6000. All rows and I\u00b2C faults verified."
     },
     {
       "mode": "Native simulator",
@@ -1218,7 +1218,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#hd44780-on-z80-and-65c02",
-      "scope": "20×4 display on PB6/PB7, using the G-Pascal VIA at $7FF0. All rows and I²C faults verified."
+      "scope": "20\u00d74 display on PB6/PB7, using the G-Pascal VIA at $7FF0. All rows and I\u00b2C faults verified."
     },
     {
       "mode": "Native simulator",
@@ -1237,7 +1237,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#ssd1306-and-sh1106-on-z80-and-65c02",
-      "scope": "Buffered OLED text over the latched 3.3 V I²C bus. Full frames, clipping, address and data NACK, and held lines verified."
+      "scope": "Buffered OLED text over the latched 3.3 V I\u00b2C bus. Full frames, clipping, address and data NACK, and held lines verified."
     },
     {
       "mode": "Native simulator",
@@ -1254,7 +1254,7 @@
         "cowgol"
       ],
       "evidence": "../native-display-sensor-servo.md#ssd1306-and-sh1106-on-z80-and-65c02",
-      "scope": "Buffered OLED text over PB6/PB7, using the Eater VIA at $6000. Full frames, clipping, and I²C faults verified."
+      "scope": "Buffered OLED text over PB6/PB7, using the Eater VIA at $6000. Full frames, clipping, and I\u00b2C faults verified."
     },
     {
       "mode": "Native simulator",
@@ -1270,7 +1270,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#ssd1306-and-sh1106-on-z80-and-65c02",
-      "scope": "Buffered OLED text over PB6/PB7, using the G-Pascal VIA at $7FF0. Full frames, clipping, and I²C faults verified."
+      "scope": "Buffered OLED text over PB6/PB7, using the G-Pascal VIA at $7FF0. Full frames, clipping, and I\u00b2C faults verified."
     },
     {
       "mode": "Native simulator",
@@ -1288,7 +1288,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#hd44780-ssd1306-and-sh1106-on-stc89c52rc",
-      "scope": "20×4 text with a PCF8574 at 0x27. All four rows and I²C faults are replayed."
+      "scope": "20\u00d74 text with a PCF8574 at 0x27. All four rows and I\u00b2C faults are replayed."
     },
     {
       "mode": "Native simulator",
@@ -1307,7 +1307,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#hd44780-ssd1306-and-sh1106-on-stc89c52rc",
-      "scope": "Page-aligned text streamed over level-shifted I²C. Full clear, clipping, address and data NACK, and release after held SCL and SDA are replayed."
+      "scope": "Page-aligned text streamed over level-shifted I\u00b2C. Full clear, clipping, address and data NACK, and release after held SCL and SDA are replayed."
     },
     {
       "mode": "Native simulator",
@@ -1325,7 +1325,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#bmp280-and-rc-servo-on-stc89c52rc",
-      "scope": "Level-shifted I²C snapshots. Verifies both compensated readings, ID, NACK, cache invalidation, and held clock and data lines."
+      "scope": "Level-shifted I\u00b2C snapshots. Verifies both compensated readings, ID, NACK, cache invalidation, and held clock and data lines."
     },
     {
       "mode": "Native simulator",
@@ -1361,7 +1361,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
-      "scope": "3.3 V I²C. Checks compensated temperature and pressure, wrong chip ID, address NACK, and held lines."
+      "scope": "3.3 V I\u00b2C. Checks compensated temperature and pressure, wrong chip ID, address NACK, and held lines."
     },
     {
       "mode": "Native simulator",
@@ -1397,7 +1397,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
-      "scope": "5 V PCF8574 backpack and a bidirectional I²C level shifter. Checks each of the four rows, address NACK, and held lines."
+      "scope": "5 V PCF8574 backpack and a bidirectional I\u00b2C level shifter. Checks each of the four rows, address NACK, and held lines."
     },
     {
       "mode": "Native simulator",
@@ -1415,7 +1415,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
-      "scope": "3.3 V I²C. Checks all eight pages of the 128×64 framebuffer, address and data NACK, and held lines."
+      "scope": "3.3 V I\u00b2C. Checks all eight pages of the 128\u00d764 framebuffer, address and data NACK, and held lines."
     },
     {
       "mode": "Native simulator",
@@ -1433,7 +1433,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md#pico-2-rp2350",
-      "scope": "3.3 V I²C. Checks the complete 128×64 visible framebuffer with the panel's two-column RAM offset, address and data NACK, and held lines."
+      "scope": "3.3 V I\u00b2C. Checks the complete 128\u00d764 visible framebuffer with the panel's two-column RAM offset, address and data NACK, and held lines."
     },
     {
       "mode": "Native simulator",
@@ -1599,7 +1599,7 @@
         "pascal"
       ],
       "evidence": "../pico-i2c.md",
-      "scope": "5 V I²C through a level shifter. Checks bus release and retry, LCD text, DAC voltage, and EEPROM write delay and protection."
+      "scope": "5 V I\u00b2C through a level shifter. Checks bus release and retry, LCD text, DAC voltage, and EEPROM write delay and protection."
     },
     {
       "mode": "Native simulator",
@@ -1621,7 +1621,7 @@
         "pascal"
       ],
       "evidence": "../pico-spi-sensors.md",
-      "scope": "Checks the full LED matrix, ADC conversion and disconnected MISO, and light, angle, and OLED I²C transactions."
+      "scope": "Checks the full LED matrix, ADC conversion and disconnected MISO, and light, angle, and OLED I\u00b2C transactions."
     },
     {
       "mode": "Native simulator",
@@ -2565,7 +2565,7 @@
         "pascal"
       ],
       "evidence": "../microbit-v2-i2c-sensor-cards.md",
-      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 µs."
+      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 \u00b5s."
     },
     {
       "mode": "Native simulator",
@@ -2655,7 +2655,7 @@
         "pascal"
       ],
       "evidence": "../microbit-v2-spi-device-cards.md",
-      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture’s 270° angle is 3072 counts."
+      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture\u2019s 270\u00b0 angle is 3072 counts."
     },
     {
       "mode": "Native simulator",
@@ -2730,7 +2730,7 @@
         "pascal"
       ],
       "evidence": "../stm32-spi-device-cards.md",
-      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture’s 270° angle is 3072 counts."
+      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture\u2019s 270\u00b0 angle is 3072 counts."
     },
     {
       "mode": "Native simulator",
@@ -2911,7 +2911,7 @@
         "pascal"
       ],
       "evidence": "../z80-i2c-sensor-cards.md",
-      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 µs."
+      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 \u00b5s."
     },
     {
       "mode": "Native simulator",
@@ -3001,7 +3001,7 @@
         "pascal"
       ],
       "evidence": "../z80-spi-device-cards.md",
-      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture’s 270° angle is 3072 counts."
+      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture\u2019s 270\u00b0 angle is 3072 counts."
     },
     {
       "mode": "Native simulator",
@@ -3283,7 +3283,7 @@
         "cowgol"
       ],
       "evidence": "../w65c22-i2c-sensor-cards.md",
-      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 µs."
+      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 \u00b5s."
     },
     {
       "mode": "Native simulator",
@@ -3298,7 +3298,7 @@
         "pascal"
       ],
       "evidence": "../w65c22-i2c-sensor-cards.md",
-      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 µs."
+      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 \u00b5s."
     },
     {
       "mode": "Native simulator",
@@ -3438,7 +3438,7 @@
         "cowgol"
       ],
       "evidence": "../w65c22-spi-device-cards.md",
-      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture’s 270° angle is 3072 counts."
+      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture\u2019s 270\u00b0 angle is 3072 counts."
     },
     {
       "mode": "Native simulator",
@@ -3453,7 +3453,7 @@
         "pascal"
       ],
       "evidence": "../w65c22-spi-device-cards.md",
-      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture’s 270° angle is 3072 counts."
+      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture\u2019s 270\u00b0 angle is 3072 counts."
     },
     {
       "mode": "Native simulator",
@@ -3560,7 +3560,7 @@
         "pascal"
       ],
       "evidence": "../pico-gpio-device-cards.md",
-      "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C. Both the ADC and its reference use 3.3 V."
+      "scope": "MCP3008 CH0 reads 0.75 V at 25 \u00b0C and 0.40 V at \u221210 \u00b0C. Both the ADC and its reference use 3.3 V."
     },
     {
       "mode": "Native simulator",
@@ -3655,7 +3655,7 @@
         "pascal"
       ],
       "evidence": "../avr-gpio-device-cards.md",
-      "scope": "The MCP3008 returns codes 153 at 25 °C and 82 at −10 °C. With the 5 V reference the library reports 747 mV and 400 mV."
+      "scope": "The MCP3008 returns codes 153 at 25 \u00b0C and 82 at \u221210 \u00b0C. With the 5 V reference the library reports 747 mV and 400 mV."
     },
     {
       "mode": "Native simulator",
@@ -3754,7 +3754,7 @@
         "pascal"
       ],
       "evidence": "../stm32-microbit-gpio-device-cards.md",
-      "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 3.3 V reference."
+      "scope": "MCP3008 CH0 reads 0.75 V at 25 \u00b0C and 0.40 V at \u221210 \u00b0C with a 3.3 V reference."
     },
     {
       "mode": "Native simulator",
@@ -3923,7 +3923,7 @@
         "pascal"
       ],
       "evidence": "../retro-gpio-device-cards.md",
-      "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference."
+      "scope": "MCP3008 CH0 reads 0.75 V at 25 \u00b0C and 0.40 V at \u221210 \u00b0C with a 5 V reference."
     },
     {
       "mode": "Native simulator",
@@ -3939,7 +3939,7 @@
         "cowgol"
       ],
       "evidence": "../retro-gpio-device-cards.md",
-      "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference."
+      "scope": "MCP3008 CH0 reads 0.75 V at 25 \u00b0C and 0.40 V at \u221210 \u00b0C with a 5 V reference."
     },
     {
       "mode": "Native simulator",
@@ -3954,7 +3954,7 @@
         "pascal"
       ],
       "evidence": "../retro-gpio-device-cards.md",
-      "scope": "MCP3008 CH0 reads 0.75 V at 25 °C and 0.40 V at −10 °C with a 5 V reference."
+      "scope": "MCP3008 CH0 reads 0.75 V at 25 \u00b0C and 0.40 V at \u221210 \u00b0C with a 5 V reference."
     },
     {
       "mode": "Native simulator",
@@ -4525,6 +4525,40 @@
       ],
       "evidence": "../gpio-motor-workbench.md",
       "scope": "Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, enable at reset and a held button."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)",
+        "STM32F030F4",
+        "STM32G030C6",
+        "micro:bit V2 breakout",
+        "STC89C52RC",
+        "65C02/W65C22",
+        "Z80/CP/M"
+      ],
+      "devices": [
+        "pcf8574",
+        "ds3231",
+        "mcp3008",
+        "bh1750",
+        "as5600",
+        "ssd1306",
+        "bmp280",
+        "servo"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../circuit-platforms.md#stop-and-restart-a-running-peripheral",
+      "scope": "Continuous device example. Stop releases the processor or interface pins, and Start repeats the exercise."
     }
   ]
 }
