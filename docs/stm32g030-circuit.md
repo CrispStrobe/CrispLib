@@ -46,6 +46,25 @@ for consumer in ack-basic crispbasic logo cowgol pascal; do
 done
 ```
 
+### Build just ACK EM BASIC and ACK Pascal
+
+Set up the [ACK Thumb tools](circuit-platforms.md#build-native-ack-em-basic-and-ack-pascal-examples-for-stm32f030)
+and use the shared recipe with the STM32G030 profile.
+
+```sh
+ACKDIR=/path/to/ack CRISPLIB_ACK_ONLY=1 \
+  ACK=/path/to/ack/bin/ack \
+  sh tools/build-stm32f030-circuit.sh l293d /tmp/stm32g030-l293d stm32g030
+```
+
+This writes `ack-basic.bin` and `pascal.bin` to the output directory.
+Each contains an application at `0x08000000` and its peripheral
+provider at `0x08002000`. The results cover 47 wired routes in each
+language, including Stop and PCF8574 recovery.
+[STM32G030 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/05aabd00c8f132fedc10295372fa24438f54a7b4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32g030)
+
+### Motor and sensor workbench results
+
 All ten images passed two cold boots in the wired simulator. The GPIO
 replay checks button bounce, LED current and duty, motor motion and
 reset behavior, and 20 ms servo frames. The sensor replay checks seven ADC

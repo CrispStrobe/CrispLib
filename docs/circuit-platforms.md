@@ -152,6 +152,11 @@ and the Thumb peripheral provider. Both languages passed Stop and
 PCF8574 recovery.
 [STM32F030 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/1e542c6c3bf705b612378580d08405bad94275ea/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32f030)
 
+STM32G030 also has 46 rebuilt ACK EM BASIC binaries and 46 rebuilt
+ACK Pascal binaries, with 47 wired simulator routes in each language.
+Both languages passed Stop and PCF8574 recovery.
+[STM32G030 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/05aabd00c8f132fedc10295372fa24438f54a7b4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32g030)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
