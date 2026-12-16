@@ -4,6 +4,7 @@ set -eu
 
 if [ "$#" -ne 2 ]; then
     echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY" >&2
+    echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -26,6 +27,15 @@ core=$lib/c/core
 port=$lib/c/ports/atmega328p
 lesson=
 api=
+# Use the same board provider and bindings for the continuous variant.
+continuous=
+case "$scenario" in
+    pcf8574-stop|ds3231-stop|mcp3008-stop|bh1750-stop|as5600-stop|ssd1306-stop|bmp280-stop|servo-stop)
+        continuous=1
+        scenario=${scenario%-stop}
+        runtime=$scenario
+        ;;
+esac
 case "$scenario" in
     bmp280)
         names='bmp280(begin|sample|temperaturecode|pressure)'
@@ -249,6 +259,9 @@ lesson_source=$examples
 if [ "$scenario" = button-led ]; then
     lesson_source=$work/continuous
     python3 "$lib/tools/prepare-continuous-button.py" "$examples" "$lesson_source"
+elif [ -n "$continuous" ]; then
+    lesson_source=$work/continuous
+    python3 "$lib/tools/prepare-peripheral-stop.py" "$examples" "$lesson_source" "$scenario"
 fi
 compile "$lesson_source/$scenario-ack.bas"
 compile "$lesson_source/$scenario.p" -Rpc-B1

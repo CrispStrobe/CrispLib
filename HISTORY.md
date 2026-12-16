@@ -1,6 +1,13 @@
 # CrispLib history
 
 
+## 16 December 2026 — native peripheral Stop on AVR
+
+Eight continuous Stop lessons now build for Uno and classic Nano
+in all five languages. The examples repeat the named device API calls
+and preserve their error exits.
+[Device APIs, build, and wired replay](docs/avr-peripheral-stop.md)
+
 ## 16 December 2026 — I²C recovery lesson
 
 The PCF8574 recovery lesson adds independent SCL and SDA switches to
