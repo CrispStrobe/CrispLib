@@ -90,6 +90,13 @@ uses an RP2350 ELF validated against its flash layout and ARM entry.
 Both sets cover continuous Stop and PCF8574 recovery.
 [Pico and Pico 2 CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/fd6ed360648b03c95ccc16193ac061ab1d0d06bc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-pico-and-pico-2)
 
+micro:bit V2 and Z80 CP/M each have 46 rebuilt CrispLogo images and
+47 wired simulator routes, including Stop and PCF8574 recovery.
+This completes the build records for all 414 CrispLogo images and
+470 wired routes on the qualification branch. The results include
+the nRF52833 reset vector and Z80 CP/M image and port maps.
+[micro:bit V2 and Z80 CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/52c4e74c6988a4dc00acf8dd5a483f2bfbd7e802/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-microbit-v2-and-z80)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
