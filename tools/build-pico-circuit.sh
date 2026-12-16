@@ -7,28 +7,33 @@ if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
-# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
-mode=all
+# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
+    0:0) mode=all ;;
+    1:0) mode=logo ;;
+    0:1) mode=cowgol ;;
+    *)
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        exit 2
+        ;;
+esac
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
-    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+    if [ "$mode" != all ]; then
+        echo 'CRISPBASIC_PROGRAM can only be used with the CrispBASIC compiler.' >&2
         exit 2
     fi
     mode=crispbasic
-elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-    mode=logo
-fi
-if [ "$mode" != logo ]; then
-    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-fi
-if [ "$mode" != crispbasic ]; then
-    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-fi
-if [ "$mode" = all ]; then
-    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-elif [ "$mode" = crispbasic ]; then
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
+case "$mode" in
+    all|crispbasic) : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}" ;;
+esac
+case "$mode" in
+    all|logo) : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}" ;;
+esac
+case "$mode" in
+    all|cowgol) : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}" ;;
+esac
 : "${PICO_SDK_PATH:?Set PICO_SDK_PATH to the Raspberry Pi Pico SDK}"
 board=${3:-pico}
 case "$board" in pico|pico2) ;; *) echo "Unsupported Pico SDK board: $board" >&2; exit 2 ;; esac
@@ -70,11 +75,11 @@ case "$mode" in
     all) languages="crispbasic logo cowgol" ;;
     *) languages=$mode ;;
 esac
-if [ "$mode" != logo ]; then
+if [ "$mode" = all ] || [ "$mode" = crispbasic ]; then
     "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \
         --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "$work/crispbasic.c"
 fi
-if [ "$mode" != crispbasic ]; then
+if [ "$mode" = all ] || [ "$mode" = logo ]; then
     logo_compiler=$(command -v "$LOGOC")
     case "$logo_compiler" in /*) ;; *) logo_compiler=$PWD/$logo_compiler ;; esac
     logo_source=$scenario.lgo
@@ -88,7 +93,7 @@ if [ "$mode" != crispbasic ]; then
     esac
     (cd "$work" && "$logo_compiler" --target c89 "$logo_source" -o logo.c)
 fi
-if [ "$mode" = all ]; then
+if [ "$mode" = all ] || [ "$mode" = cowgol ]; then
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$lesson_source/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
         --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o "$work/cowgol.c"

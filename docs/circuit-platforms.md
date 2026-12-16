@@ -157,7 +157,10 @@ peripheral bindings. The AVR recipe uses `avr-gcc` and `avr-objcopy`.
 Uno R3 and the ATmega328P Nano share its `cowgol.hex` output. The STC89
 recipe uses SDCC and writes the firmware under `cowgol/`. The STM32
 recipe uses Arm GNU GCC and objcopy. It writes `cowgol.bin` for the
-selected chip and an ELF for inspecting the memory layout.
+selected chip and an ELF for inspecting the memory layout. For
+Pico and Pico 2, set `PICO_SDK_PATH` and supply `picotool` on your
+PATH or through `PICOTOOL`. Use `cowgol.uf2` for Pico and
+`cowgol.elf` for Pico 2 in the wired simulator.
 
 ```sh
 CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol \
@@ -171,10 +174,16 @@ CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol \
 
 CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol \
   sh tools/build-stm32f030-circuit.sh hd44780 build/stm32g030 stm32g030
+
+CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol PICO_SDK_PATH=/path/to/pico-sdk \
+  sh tools/build-pico-circuit.sh hd44780 build/pico pico
+
+CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol PICO_SDK_PATH=/path/to/pico-sdk \
+  sh tools/build-pico-circuit.sh hd44780 build/pico2 pico2
 ```
 
 Open the matching HD44780 schematic in Circuit → Examples, select the
-board and Cowgol, then load the corresponding HEX, IHX, or BIN into
+board and Cowgol, then load the firmware file for that board into
 the wired simulator.
 The example writes `CRISP` on the first row and `OK` on the second row
 starting at column 2, using zero-based columns.
