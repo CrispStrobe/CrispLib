@@ -77,6 +77,13 @@ These replays include the eight continuous Stop examples per board
 and the PCF8574 recovery schematic.
 [Uno, Nano, and Eater CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/a1c3f2f12e40fe8a74793fb73c73564c43728d5a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-uno-nano-and-eater)
 
+STM32F030 and STM32G030 each have 46 rebuilt CrispLogo images and 47
+wired simulator routes, including the I²C recovery schematics. These
+are built from CrispLogo main with compact C89 `forever` support.
+The qualification records include reset vectors, flash and static RAM
+usage, and the stack reserved by the linker.
+[STM32 CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/7bcec82b6f684ec98abeef958e37b7b8d6e0de6e/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-stm32)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
