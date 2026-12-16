@@ -97,6 +97,12 @@ This completes the build records for all 414 CrispLogo images and
 the nRF52833 reset vector and Z80 CP/M image and port maps.
 [micro:bit V2 and Z80 CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/52c4e74c6988a4dc00acf8dd5a483f2bfbd7e802/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-microbit-v2-and-z80)
 
+Uno R3 and the ATmega328P Nano share 46 rebuilt Cowgol images across
+94 wired simulator routes. STC89C52RC has 46 images across 47 routes.
+These replays include Stop and PCF8574 recovery. The result records
+each firmware hash and the flash and RAM usage for both MCU families.
+[Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/67fb08d37683bfab6fdc80efb889dc6834c478ec/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-uno-nano-and-stc89)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
