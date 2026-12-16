@@ -121,6 +121,12 @@ The build records include the nRF52833 reset vector and the Z80
 COM load bounds and latch port map.
 [micro:bit V2 and Z80 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/d0aa7324c3e9edb8c2d219d496bcae0cd0221f0a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-microbit-v2-and-z80)
 
+Eater 65C02 has 46 rebuilt Cowgol ROMs and 47 wired simulator
+routes, including Stop and PCF8574 recovery. The ROMs cover 32 KiB
+and use the W65C22 at `$6000`. This completes build records for 414
+Cowgol images and 470 wired routes on the qualification branch.
+[Eater 65C02 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/ca0f6d97d846c7521e25cc0144253b4db6ff1601/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-eater-65c02)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
