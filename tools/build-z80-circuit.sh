@@ -8,11 +8,26 @@ if [ "$#" -ne 2 ]; then
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
-: "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
+mode=all
+if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+        exit 2
+    fi
+    mode=crispbasic
+elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+    mode=logo
+fi
+if [ "$mode" != logo ]; then
+    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+fi
+if [ "$mode" != crispbasic ]; then
     : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+fi
+if [ "$mode" = all ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-else
+elif [ "$mode" = crispbasic ]; then
     case "$1" in
         gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
         *) echo "CrispBASIC source builds require a standalone Z80 firmware profile." >&2; exit 2 ;;
@@ -192,7 +207,7 @@ if [ "$scenario" != spi-sensors ]; then
 fi
 
 if [ "$scenario" != spi-sensors ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
-    if [ -z "$display_binding" ]; then
+    if [ "$mode" = all ] && [ -z "$display_binding" ]; then
         slice_bindings "$lib/bindings/ack/circuit_basic.c"
     fi
     # Retain exactly the public Logo procedures this CP/M lesson calls.
@@ -279,50 +294,60 @@ if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
     exit 0
 fi
 
-if [ "$scenario" != spi-sensors ]; then
-    # ACK names temporary objects after their source basename. Keep lessons
-    # with a device name separate from the C provider files of that name.
-    cp "$sources/$scenario-ack.bas" lesson.bas
-    cp "$sources/$scenario.p" lesson.p
-    set --
-    if [ -f "$work/circuit_text_basic.c" ]; then
-        set -- "$work/circuit_text_basic.c" -I"$lib/bindings/ack"
-    fi
-    if [ -n "$display_binding" ]; then
-        cpm_circuit -.bas lesson.bas "$display_binding" -o "$out/ack-basic.com"
+if [ "$scenario" = spi-sensors ]; then
+    cp "$sources/$scenario.lgo" logo.lgo
+fi
+"$LOGOC" --target c89 logo.lgo -o logo.c
+
+if [ "$mode" = all ]; then
+    if [ "$scenario" != spi-sensors ]; then
+        # ACK names temporary objects after their source basename. Keep lessons
+        # with a device name separate from the C provider files of that name.
+        cp "$sources/$scenario-ack.bas" lesson.bas
+        cp "$sources/$scenario.p" lesson.p
+        set --
+        if [ -f "$work/circuit_text_basic.c" ]; then
+            set -- "$work/circuit_text_basic.c" -I"$lib/bindings/ack"
+        fi
+        if [ -n "$display_binding" ]; then
+            cpm_circuit -.bas lesson.bas "$display_binding" -o "$out/ack-basic.com"
+        else
+            cpm_circuit -.bas lesson.bas "$work/circuit_basic.c" "$@" -o "$out/ack-basic.com"
+        fi
+        set --
+        if [ -f "$work/circuit_text_basic.c" ] || [ -n "$display_binding" ]; then
+            set -- "$examples/pascal-array.c"
+        fi
+        cpm_circuit -.p lesson.p ${report:+"$report"} "$@" -o "$out/pascal.com"
+        "$CRISPBASIC" compile "$sources/$scenario.bas" --target cpm8080 --allow-crisplib-circuit \
+            --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
     else
-        cpm_circuit -.bas lesson.bas "$work/circuit_basic.c" "$@" -o "$out/ack-basic.com"
+        cpm_circuit -.bas "$sources/$scenario-ack.bas" -o "$out/ack-basic.com"
+        cpm_circuit -.p "$sources/$scenario.p" -o "$out/pascal.com"
+        "$CRISPBASIC" compile "$sources/$scenario.bas" --target cpm8080 --allow-crisplib-circuit --emit-c -o crispbasic.c
     fi
-    set --
-    if [ -f "$work/circuit_text_basic.c" ] || [ -n "$display_binding" ]; then
-        set -- "$examples/pascal-array.c"
-    fi
-    cpm_circuit -.p lesson.p ${report:+"$report"} "$@" -o "$out/pascal.com"
-    "$CRISPBASIC" compile "$sources/$scenario.bas" --target cpm8080 --allow-crisplib-circuit \
-        --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
-    "$LOGOC" --target c89 logo.lgo -o logo.c
-else
-    cpm_circuit -.bas "$sources/$scenario-ack.bas" -o "$out/ack-basic.com"
-    cpm_circuit -.p "$sources/$scenario.p" -o "$out/pascal.com"
-    "$CRISPBASIC" compile "$sources/$scenario.bas" --target cpm8080 --allow-crisplib-circuit --emit-c -o crispbasic.c
-    "$LOGOC" --target c89 "$sources/$scenario.lgo" -o logo.c
 fi
 
-cowgol_program=$sources/$scenario.cow
-if [ -n "$display_binding" ]; then cowgol_program=$work/display.cow; fi
-if [ "$scenario" = servo ] || [ "$scenario" = bmp280 ]; then cowgol_program=$work/$scenario.cow; fi
 mkdir provider
 cd provider
 cpm_circuit -c
-set --
-for file in ./*.o; do
-    set -- "$@" --link "$file"
-done
-python3 "$COWGOL_SOURCE/scripts/build-em.py" --model em22 --target cpm --ack "$ACK" -O \
-    -I "$lib/bindings/cowgol/em22" -I "$lib/bindings/circuit" "$@" -o "$out/cowgol.com" "$cowgol_program"
+if [ "$mode" = all ]; then
+    cowgol_program=$sources/$scenario.cow
+    if [ -n "$display_binding" ]; then cowgol_program=$work/display.cow; fi
+    if [ "$scenario" = servo ] || [ "$scenario" = bmp280 ]; then cowgol_program=$work/$scenario.cow; fi
+    set --
+    for file in ./*.o; do
+        set -- "$@" --link "$file"
+    done
+    python3 "$COWGOL_SOURCE/scripts/build-em.py" --model em22 --target cpm --ack "$ACK" -O \
+        -I "$lib/bindings/cowgol/em22" -I "$lib/bindings/circuit" "$@" -o "$out/cowgol.com" "$cowgol_program"
+    consumers="crispbasic logo"
+else
+    consumers=logo
+fi
 
 cd "$work"
-for consumer in crispbasic logo; do
+for consumer in $consumers; do
     set --
     if [ "$consumer" = logo ] && { [ -f "$work/circuit_text_basic.c" ] || [ -n "$display_binding" ]; }; then
         set -- -Dfputs=crisp_logo_fputs -Dfputc=crisp_logo_fputc

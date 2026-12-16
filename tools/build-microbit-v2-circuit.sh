@@ -178,10 +178,13 @@ fi
 
 if [ -n "${LOGOC:-}" ]; then
     mkdir -p -- "$1/logo"
+    logo_out=$(CDPATH= cd -- "$1/logo" && pwd)
+    logo_compiler=$(command -v "$LOGOC")
+    case "$logo_compiler" in /*) ;; *) logo_compiler=$PWD/$logo_compiler ;; esac
     for program in $programs; do
-        output=$1/logo/$program
+        output=$logo_out/$program
         cat "$lib/bindings/circuit/peripherals.lgo" "$sources/$program.lgo" > "$output.lgo"
-        "$LOGOC" --target c89 "$output.lgo" -o "$output.c"
+        (cd "$logo_out" && "$logo_compiler" --target c89 "$program.lgo" -o "$program.c")
         link_image "$output.c" "$output" -fno-inline -nostartfiles --specs=nano.specs --specs=nosys.specs
     done
 fi

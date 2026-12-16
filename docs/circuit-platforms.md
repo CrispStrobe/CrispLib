@@ -103,6 +103,9 @@ HEX file. The Eater builders produce a 32 KiB ROM. The STM32 builder uses the
 Arm GNU toolchain and produces a raw flash image for the selected chip.
 The Pico builder uses the Pico SDK, Arm GNU toolchain, and picotool.
 Use the UF2 for Pico and the ELF for Pico 2 in the wired simulator.
+The micro:bit V2 builder selects Logo when you set `LOGOC` and places
+the Intel HEX under `logo/` in its output directory. The Z80 builders
+link a CP/M `.COM` with ACK using `ACK` and `ACKDIR`.
 
 ```sh
 CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc \
@@ -116,6 +119,12 @@ CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc \
 
 CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc PICO_SDK_PATH=/path/to/pico-sdk \
   sh tools/build-pico-circuit.sh spi-sensors build/pico2 pico2
+
+LOGOC=/path/to/logoc \
+  sh tools/build-microbit-v2-circuit.sh build/microbit pcf8574
+
+CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc ACKDIR=/path/to/ack \
+  ACK=/path/to/ack/bin/ack sh tools/build-z80-circuit.sh pcf8574 build/z80
 ```
 
 The Eater GPIO and motor recipes take the same environment variables.
