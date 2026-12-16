@@ -36,10 +36,16 @@ for the current six-board coverage.
 Brickwright’s Circuit qualification branch records how all 92 native
 Uno/Nano ACK EM BASIC and ACK Pascal images and all 46 native STC89
 CrispLogo images were built. Each record links the image hash to the
-compiler and CrispLib revisions. The last batch replayed shift
+compiler and CrispLib revisions. The AVR and STC89 replays covered shift
 registers, displays, keypad, standalone SPI and I²C devices, combined
 workbenches, and the five PCF8574 recovery routes.
 [Wired replay results and build records](https://github.com/CrispStrobe/brickwright/blob/fe1fdd33ed7e8a416d944e6abf222723346c24f8/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#remaining-avr-and-stc89-native-device-firmware)
+
+The installed CrispBASIC compiler `73240a9` also rebuilt 13 examples
+each for Pico, Pico 2, and micro:bit V2. The simulator replay covers GPIO,
+LED PWM, L293D, mixed-bus workbenches, and Stop and restart for SSD1306
+and servo. The three boards use UF2, ELF, and Intel HEX, respectively.
+[Build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/d9d14297de9a089c3b62f2b10e6350c8f3839636/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#crispbasic-rebuilds-for-pico-pico-2-and-microbit-v2)
 
 ## Circuit Editor chip choices
 
