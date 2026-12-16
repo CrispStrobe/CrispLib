@@ -56,6 +56,14 @@ qualification notes record the checks for each board's flash limit,
 reset vector, and initial stack pointer.
 [STM32 build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/8fb6b7dfeb4186e8920bac2b6e2dbe611c38346a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-stm32)
 
+The Z80 CP/M and Eater 65C02 galleries each have 46 rebuilt CrispBASIC
+images and 47 wired simulator routes, including the shared PCF8574
+recovery schematic. Z80 programs load at `$0100`. Eater images are
+32 KiB ROMs with reset vectors in ROM and a W65C22 at `$6000`.
+Both L293D examples passed a build and import from the Code Editor's
+firmware ZIP.
+[Z80 and 65C02 build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/98c018e48e3d70045958dc5afd13dd20d26de84f/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-z80-and-65c02)
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the
