@@ -31,6 +31,16 @@ edit a portable version directly. The available chips vary by lesson.
 See the [native board matrix for BMP280, servo and displays](native-display-sensor-servo.md#qualified-native-boards)
 for the current six-board coverage.
 
+## Native gallery build records
+
+Brickwright’s Circuit qualification branch records how all 92 native
+Uno/Nano ACK EM BASIC and ACK Pascal images and all 46 native STC89
+CrispLogo images were built. Each record links the image hash to the
+compiler and CrispLib revisions. The last batch replayed shift
+registers, displays, keypad, standalone SPI and I²C devices, combined
+workbenches, and the five PCF8574 recovery routes.
+[Wired replay results and build records](https://github.com/CrispStrobe/brickwright/blob/fe1fdd33ed7e8a416d944e6abf222723346c24f8/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#remaining-avr-and-stc89-native-device-firmware)
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the
