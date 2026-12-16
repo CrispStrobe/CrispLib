@@ -145,6 +145,13 @@ language. The results record the nRF52833 reset vector, flash and
 SRAM layout, and Stop and PCF8574 recovery.
 [micro:bit V2 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/d42f54a244ae65d165dad60dd3a605fb3db99c55/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-microbit-v2)
 
+STM32F030 has 46 rebuilt ACK EM BASIC binaries and 46 rebuilt ACK
+Pascal binaries, with 47 wired simulator routes in each language.
+The build records include the reset vector, flash and SRAM bounds,
+and the Thumb peripheral provider. Both languages passed Stop and
+PCF8574 recovery.
+[STM32F030 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/1e542c6c3bf705b612378580d08405bad94275ea/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32f030)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
