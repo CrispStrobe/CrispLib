@@ -7,11 +7,26 @@ if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
-: "${CRISPBASIC:?Set CRISPBASIC to the compact CrispBASIC CLI}"
-if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
+mode=all
+if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+        exit 2
+    fi
+    mode=crispbasic
+elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+    mode=logo
+fi
+if [ "$mode" != logo ]; then
+    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+fi
+if [ "$mode" != crispbasic ]; then
     : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+fi
+if [ "$mode" = all ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-else
+elif [ "$mode" = crispbasic ]; then
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
 : "${PICO_SDK_PATH:?Set PICO_SDK_PATH to the Raspberry Pi Pico SDK}"
@@ -51,19 +66,29 @@ elif [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     lesson_source=$work/continuous
     python3 "$lib/tools/prepare-peripheral-stop.py" "$examples" "$lesson_source" "$scenario"
 fi
-languages=crispbasic
-"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \
-    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "$work/crispbasic.c"
-if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
-    languages="crispbasic logo cowgol"
-    logo_source=$lesson_source/$scenario.lgo
+case "$mode" in
+    all) languages="crispbasic logo cowgol" ;;
+    *) languages=$mode ;;
+esac
+if [ "$mode" != logo ]; then
+    "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \
+        --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "$work/crispbasic.c"
+fi
+if [ "$mode" != crispbasic ]; then
+    logo_compiler=$(command -v "$LOGOC")
+    case "$logo_compiler" in /*) ;; *) logo_compiler=$PWD/$logo_compiler ;; esac
+    logo_source=$scenario.lgo
     case "$scenario" in
         gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|sensor-snapshots|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306)
-            cat "$lib/bindings/circuit/peripherals.lgo" "$logo_source" > "$work/logo.lgo"
-            logo_source=$work/logo.lgo
+            cat "$lib/bindings/circuit/peripherals.lgo" "$lesson_source/$scenario.lgo" > "$work/$logo_source"
+            ;;
+        *)
+            cp "$lesson_source/$scenario.lgo" "$work/$logo_source"
             ;;
     esac
-    "$LOGOC" --target c89 "$logo_source" -o "$work/logo.c"
+    (cd "$work" && "$logo_compiler" --target c89 "$logo_source" -o logo.c)
+fi
+if [ "$mode" = all ]; then
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$lesson_source/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
         --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o "$work/cowgol.c"
@@ -81,7 +106,7 @@ for consumer in $languages; do
     "${PICOTOOL:-picotool}" uf2 convert "$work/$consumer/crisplib_pico_i2c.elf" "$out/$consumer.uf2"
 done
 
-[ -z "${CRISPBASIC_PROGRAM:-}" ] || exit 0
+[ "$mode" = all ] || exit 0
 ack=$(command -v "${ACK:-ack}")
 cd "$work"
 ack_target=rp2040

@@ -95,6 +95,8 @@ Set `CRISPLIB_LOGO_ONLY=1` to build the stock Logo program with
 `LOGOC` and the target linker. The Uno and Nano share the AVR
 HEX file. The Eater builders produce a 32 KiB ROM. The STM32 builder uses the
 Arm GNU toolchain and produces a raw flash image for the selected chip.
+The Pico builder uses the Pico SDK, Arm GNU toolchain, and picotool.
+Use the UF2 for Pico and the ELF for Pico 2 in the wired simulator.
 
 ```sh
 CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc \
@@ -105,6 +107,9 @@ CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc MOS_EATER_CLANG=/path/to/mos-eater-cla
 
 CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc \
   sh tools/build-stm32f030-circuit.sh spi-sensors build/stm32 stm32f030
+
+CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc PICO_SDK_PATH=/path/to/pico-sdk \
+  sh tools/build-pico-circuit.sh spi-sensors build/pico2 pico2
 ```
 
 The Eater GPIO and motor recipes take the same environment variables.
