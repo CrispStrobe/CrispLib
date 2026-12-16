@@ -41,11 +41,13 @@ registers, displays, keypad, standalone SPI and I²C devices, combined
 workbenches, and the five PCF8574 recovery routes.
 [Wired replay results and build records](https://github.com/CrispStrobe/brickwright/blob/fe1fdd33ed7e8a416d944e6abf222723346c24f8/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#remaining-avr-and-stc89-native-device-firmware)
 
-The installed CrispBASIC compiler `73240a9` also rebuilt 13 examples
-each for Pico, Pico 2, and micro:bit V2. The simulator replay covers GPIO,
-LED PWM, L293D, mixed-bus workbenches, and Stop and restart for SSD1306
-and servo. The three boards use UF2, ELF, and Intel HEX, respectively.
-[Build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/d9d14297de9a089c3b62f2b10e6350c8f3839636/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#crispbasic-rebuilds-for-pico-pico-2-and-microbit-v2)
+The installed CrispBASIC compiler `73240a9` rebuilt all 46 native
+CrispBASIC images on each of Pico, Pico 2, and micro:bit V2. The boards
+use UF2, ELF, and Intel HEX, respectively. The 141 simulator routes
+include standalone displays, sensors, shift registers, keypad,
+motor, and servo, plus the combined workbenches, Stop cards, and
+PCF8574 recovery.
+[Build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/a8555b5b57b0de6efa280d02c3fa8f66316206bd/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-pico-and-microbit)
 
 ## Circuit Editor chip choices
 

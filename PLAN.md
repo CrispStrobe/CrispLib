@@ -293,7 +293,8 @@ CrispBASIC, CrispLogo, and Cowgol. The ACK Pascal gallery cards are published.
 - [x] Rebuild the shared standalone GPIO, display, and first sensor cards in both ACK languages for Uno and Nano and in CrispLogo for STC89. Run each card against its board-specific schematic and record the per-image compiler and SDK. [40 image build records](https://github.com/CrispStrobe/brickwright/blob/287b787266c9cc946630ac63c330c123f56c0538/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#standalone-gpio-display-and-sensor-rebuilds)
 - [x] Rebuild the remaining Uno/Nano ACK and STC89 CrispLogo cards for shift registers, seven-segment digit, keypad, SPI, and I²C. The batch added 71 compiler build records and passed 124 wired gallery routes, including five shared PCF8574 recovery fixtures. [Build revisions and replays](https://github.com/CrispStrobe/brickwright/blob/fe1fdd33ed7e8a416d944e6abf222723346c24f8/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#remaining-avr-and-stc89-native-device-firmware)
 - [x] Rebuild the first 39 Pico, Pico 2, and micro:bit V2 Circuit examples with the installed CrispBASIC SDK. The shared GPIO, motor, PWM, bus workbench, SSD1306 Stop, and servo Stop choices passed wired replay. [Firmware build and replay results](https://github.com/CrispStrobe/brickwright/blob/d9d14297de9a089c3b62f2b10e6350c8f3839636/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#crispbasic-rebuilds-for-pico-pico-2-and-microbit-v2)
-- [ ] Rebuild the remaining CrispBASIC device cards on Pico, Pico 2, and micro:bit V2. Verify each device's wired behavior and attach the compiler, CrispLib revision, and binary hash for the standalone displays, sensors, SPI and I²C devices, and remaining Stop choices.
+- [x] Rebuild the remaining 99 CrispBASIC device images on Pico, Pico 2, and micro:bit V2. The simulator replay covers the standalone devices, Stop cards, and each shared PCF8574 recovery circuit. [Build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/a8555b5b57b0de6efa280d02c3fa8f66316206bd/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-pico-and-microbit)
+- [ ] Rebuild the 92 STM32F030 and STM32G030 CrispBASIC gallery images. Record the compiler and binary hashes and pass the matching wired simulator checks for GPIO, motor, displays, sensors, and Stop on both boards.
 - [x] For all five consumers, measure button readback, LED current, L293D forward and reverse, coast and brake, enable ordering, and enable falling when simulated power is removed.
 - [ ] The installed Circuit gallery offers the qualified language choices and runs the same images. Update the device pages with the native coverage and any remaining compiler or provider gaps. Keep I²C and SPI as follow-up work after GPIO and timing pass.
 
@@ -531,11 +532,10 @@ recipe for each card.
 
 ### Firmware adapters and physical qualification
 
-The native CrispBASIC micro:bit SDK branch has the matrix and pull-up
-button support used by the app. A review checkout combined those two
-commits with current compiler main and passed 22 SDK and pin tests.
-The app can adopt the combined compiler after the native HEX replay.
-[Combined SDK review revision](https://github.com/CrispStrobe/crispbasic/commit/2a64e7143e82729424cb97d3eec28dbebc976e0e)
+Brickwright pins CrispBASIC `73240a9` with the micro:bit matrix and
+pull-up button runtime. The native HEX rebuilds and wired replays use
+that compiler pin.
+[Brickwright compiler adoption](https://github.com/CrispStrobe/brickwright/pull/2816)
 
 | Platform family | Firmware simulator evidence | Work remaining |
 | --- | --- | --- |
