@@ -313,6 +313,24 @@ ACK EM BASIC or ACK Pascal. The recipe produces `ack-basic/hd44780.hex`
 and `pascal/hd44780.hex` under the output directory.
 [HD44780 functions and five language examples](circuit-api/hd44780.md)
 
+### Build native ACK EM BASIC and ACK Pascal examples for Pico
+
+Build ACK with its `rp2040` target. The build uses ACK's installed
+Thumb tools to compile the lesson and the CrispLib provider, then
+writes `ack-basic.uf2` and `pascal.uf2` with the RP2040 boot block.
+Set `ACK` to the installed driver.
+
+```sh
+CRISPLIB_ACK_ONLY=1 ACK=/path/to/ack/bin/ack \
+  sh tools/build-pico-circuit.sh l293d build/pico pico
+```
+
+Open the matching Pico Circuit → Examples card and choose ACK EM BASIC or ACK
+Pascal to run on the wired simulator. The Pico build needs no Pico SDK.
+For Pico 2, the same option requires the Pico SDK, Arm GNU tools and
+picotool for the RP2350 startup. Use the resulting ELF in the wired
+simulator. [L293D functions and five language examples](circuit-api/l293d.md)
+
 ### Build native ACK EM BASIC and ACK Pascal examples for STM32F030
 
 Build ACK with its `rp2040` target to obtain the Thumb compiler and

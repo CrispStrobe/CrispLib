@@ -7,13 +7,14 @@ if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
-# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
-case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
-    0:0) mode=all ;;
-    1:0) mode=logo ;;
-    0:1) mode=cowgol ;;
+# Select the compiler or the pair of ACK languages to build.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}:${CRISPLIB_ACK_ONLY:-0}" in
+    0:0:0) mode=all ;;
+    1:0:0) mode=logo ;;
+    0:1:0) mode=cowgol ;;
+    0:0:1) mode=ack ;;
     *)
-        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1, CRISPLIB_COWGOL_ONLY=1, and CRISPLIB_ACK_ONLY=1.' >&2
         exit 2
         ;;
 esac
@@ -34,9 +35,11 @@ esac
 case "$mode" in
     all|cowgol) : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}" ;;
 esac
-: "${PICO_SDK_PATH:?Set PICO_SDK_PATH to the Raspberry Pi Pico SDK}"
 board=${3:-pico}
 case "$board" in pico|pico2) ;; *) echo "Unsupported Pico SDK board: $board" >&2; exit 2 ;; esac
+if [ "$mode" != ack ] || [ "$board" = pico2 ]; then
+    : "${PICO_SDK_PATH:?Set PICO_SDK_PATH to the Raspberry Pi Pico SDK}"
+fi
 scenario=$1
 continuous=
 case "$scenario" in
@@ -73,6 +76,7 @@ elif [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
 fi
 case "$mode" in
     all) languages="crispbasic logo cowgol" ;;
+    ack) languages= ;;
     *) languages=$mode ;;
 esac
 if [ "$mode" = all ] || [ "$mode" = crispbasic ]; then
@@ -111,7 +115,7 @@ for consumer in $languages; do
     "${PICOTOOL:-picotool}" uf2 convert "$work/$consumer/crisplib_pico_i2c.elf" "$out/$consumer.uf2"
 done
 
-[ "$mode" = all ] || exit 0
+[ "$mode" = all ] || [ "$mode" = ack ] || exit 0
 ack=$(command -v "${ACK:-ack}")
 cd "$work"
 ack_target=rp2040
