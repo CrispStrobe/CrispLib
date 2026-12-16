@@ -81,6 +81,8 @@ function ClBmp280Sample(scl, sda, address: integer): integer; extern;
 function ClBmp280TemperatureCode: integer; extern;
 function ClBmp280Pressure: integer; extern;
 function ClServoPulse(pin, pulse, frames: integer): integer; extern;
+function ClServoPulseUs(pin, pulseus, frames: integer): integer; extern;
+function ClServoPairUs(leftpin, rightpin, leftus, rightus, frames: integer): integer; extern;
 function ClTcs34725Begin(scl, sda, address: integer): integer; extern;
 function ClTcs34725Sample(scl, sda, address: integer): integer; extern;
 function ClTcs34725ClearByte(byteindex: integer): integer; extern;

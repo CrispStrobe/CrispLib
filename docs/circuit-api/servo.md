@@ -1,6 +1,6 @@
 # RC servo
 
-Send a finite train of standard 20 ms frames. Keep sending frames if the servo needs to keep holding position.
+Send a finite train of standard 20 ms frames. Keep sending frames if the servo needs to keep holding position. The microsecond functions use the native RP2040 provider. For a continuous-rotation servo, send its calibrated neutral pulse before ending a run.
 
 Connect the signal to an output-capable pin. Connect motor power and ground according to the servo and share ground with the controller.
 
@@ -144,9 +144,54 @@ Send frames pulses. Pulse is 1 or 2 ms and the period is 20 ms. Returns 0.
 
 </details>
 
+### ServoPulseUs(pin, pulse_us, frames)
+
+Send a finite train of 20 ms frames with the specified high time in microseconds. Returns 0.
+
+- `pin` — Circuit pin number for the board.
+- `pulse_us` — Pulse high time in microseconds, 500–2500.
+- `frames` — Number of 20 ms frames.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbservopulseus(PIN%, PULSEUS%, FRAMES%, RESULT%)` | `RESULT%` |
+| CrispBASIC (native) | `result% = FNCircuitServoPulseUs(pin%, pulseus%, frames%)` | `result%` |
+| CrispLogo | `make "result (clservopulseus :pin :pulse_us :frames)` | `:result` |
+| Cowgol | `result := ClServoPulseUs(pin, pulse_us, frames);` | `result: int16` |
+| ACK Pascal | `result := ClServoPulseUs(pin, pulse_us, frames);` | `result: integer` |
+
+</details>
+
+### ServoPairUs(left_pin, right_pin, left_us, right_us, frames)
+
+Send synchronized 20 ms frames on two distinct pins, with independent high times in microseconds. Returns 0.
+
+- `left_pin` — Output pin for the left servo.
+- `right_pin` — Distinct output pin for the right servo.
+- `left_us` — Left pulse high time in microseconds, 500–2500.
+- `right_us` — Right pulse high time in microseconds, 500–2500.
+- `frames` — Number of 20 ms frames.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbservopairus(LEFTPIN%, RIGHTPIN%, LEFTUS%, RIGHTUS%, FRAMES%, RESULT%)` | `RESULT%` |
+| CrispBASIC (native) | `result% = FNCircuitServoPairUs(leftpin%, rightpin%, leftus%, rightus%, frames%)` | `result%` |
+| CrispLogo | `make "result (clservopairus :left_pin :right_pin :left_us :right_us :frames)` | `:result` |
+| Cowgol | `result := ClServoPairUs(left_pin, right_pin, left_us, right_us, frames);` | `result: int16` |
+| ACK Pascal | `result := ClServoPairUs(left_pin, right_pin, left_us, right_us, frames);` | `result: integer` |
+
+</details>
+
 ## Wiring and native builds
 
-- [Pico firmware](../pico-bmp-servo.md)
+- [Continuous-rotation rover firmware](../../examples/circuit/servo-rover/README.md)
+- [Pico positional servo firmware](../pico-bmp-servo.md)
 - [STC89 wiring, sources, and builds](../native-display-sensor-servo.md#bmp280-and-rc-servo-on-stc89c52rc)
 
 [Native C declarations](../../include/crisp/circuit_api.h) · [Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)

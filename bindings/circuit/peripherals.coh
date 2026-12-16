@@ -406,6 +406,46 @@ sub ClServoPulse(pin: int16, pulse: int16, frames: int16): (result: int16) is
     result := ClCircuit(35, pin, pulse, frames, 0);
 end sub;
 
+sub ClServoPulseUs(pin: int16, pulse_us: int16, frames: int16): (result: int16) is
+    if (pin < 0) or (pin > 127) then
+        result := -1;
+        return;
+    end if;
+    if (pulse_us < 500) or (pulse_us > 2500) then
+        result := -1;
+        return;
+    end if;
+    if (frames < 1) or (frames > 1638) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(55, pin, pulse_us, frames, 0);
+end sub;
+
+sub ClServoPairUs(left_pin: int16, right_pin: int16, left_us: int16, right_us: int16, frames: int16): (result: int16) is
+    if (left_pin < 0) or (left_pin > 127) then
+        result := -1;
+        return;
+    end if;
+    if (right_pin < 0) or (right_pin > 127) then
+        result := -1;
+        return;
+    end if;
+    if (left_us < 500) or (left_us > 2500) then
+        result := -1;
+        return;
+    end if;
+    if (right_us < 500) or (right_us > 2500) then
+        result := -1;
+        return;
+    end if;
+    if (frames < 1) or (frames > 1638) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(56, left_pin * 128 + right_pin, left_us, right_us, frames);
+end sub;
+
 sub ClTcs34725Begin(scl: int16, sda: int16, address: int16): (result: int16) is
     if (scl < 0) or (scl > 127) then
         result := -1;

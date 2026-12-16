@@ -86,6 +86,8 @@ int clbmp280sample(int scl, int sda, int address);
 int clbmp280temperaturecode(void);
 int clbmp280pressure(void);
 int clservopulse(int pin, int pulse, int frames);
+int clservopulseus(int pin, int pulse_us, int frames);
+int clservopairus(int left_pin, int right_pin, int left_us, int right_us, int frames);
 int cltcs34725begin(int scl, int sda, int address);
 int cltcs34725sample(int scl, int sda, int address);
 int cltcs34725clearbyte(int byte_index);

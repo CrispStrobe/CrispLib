@@ -413,6 +413,16 @@ void clbservopulse(int *result, const int *frames, const int *pulse, const int *
     *result = clservopulse(*pin, *pulse, *frames);
 }
 
+void clbservopulseus(int *result, const int *frames, const int *pulse_us, const int *pin)
+{
+    *result = clservopulseus(*pin, *pulse_us, *frames);
+}
+
+void clbservopairus(int *result, const int *frames, const int *right_us, const int *left_us, const int *right_pin, const int *left_pin)
+{
+    *result = clservopairus(*left_pin, *right_pin, *left_us, *right_us, *frames);
+}
+
 void clbtcs34725begin(int *result, const int *address, const int *sda, const int *scl)
 {
     *result = cltcs34725begin(*scl, *sda, *address);

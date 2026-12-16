@@ -432,6 +432,24 @@ int clservopulse(int pin, int pulse, int frames)
     return clcircuit(CL_CIRCUIT_SERVO, pin, pulse, frames, 0);
 }
 
+int clservopulseus(int pin, int pulse_us, int frames)
+{
+    if (pin < 0 || pin > 127) return -1;
+    if (pulse_us < 500 || pulse_us > 2500) return -1;
+    if (frames < 1 || frames > 1638) return -1;
+    return clcircuit(CL_CIRCUIT_SERVO_US, pin, pulse_us, frames, 0);
+}
+
+int clservopairus(int left_pin, int right_pin, int left_us, int right_us, int frames)
+{
+    if (left_pin < 0 || left_pin > 127) return -1;
+    if (right_pin < 0 || right_pin > 127) return -1;
+    if (left_us < 500 || left_us > 2500) return -1;
+    if (right_us < 500 || right_us > 2500) return -1;
+    if (frames < 1 || frames > 1638) return -1;
+    return clcircuit(CL_CIRCUIT_SERVO_PAIR_US, left_pin * 128 + right_pin, left_us, right_us, frames);
+}
+
 int cltcs34725begin(int scl, int sda, int address)
 {
     if (scl < 0 || scl > 127) return -1;

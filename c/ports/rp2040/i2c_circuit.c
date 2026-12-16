@@ -189,6 +189,13 @@ int clcircuit(int service, int a, int b, int c, int d)
         return c || d ? CRISP_I2C_GPIO_INVALID : crisp_mcp3008_read(&spi, a, b);
     case CL_CIRCUIT_SERVO:
         return d || uses_i2c(a) || uses_spi(a) ? CRISP_I2C_GPIO_INVALID : crisp_rp2040_servo_pulses(a, b, c);
+    case CL_CIRCUIT_SERVO_US:
+        return d || uses_i2c(a) || uses_spi(a) ? CRISP_I2C_GPIO_INVALID : crisp_rp2040_servo_pulse_us(a, b, c);
+    case CL_CIRCUIT_SERVO_PAIR_US: {
+        int left = a / 128, right = a % 128;
+        return uses_i2c(left) || uses_spi(left) || uses_i2c(right) || uses_spi(right) ?
+            CRISP_I2C_GPIO_INVALID : crisp_rp2040_servo_pair_us(left, right, b, c, d);
+    }
     default:
         break;
     }

@@ -83,6 +83,8 @@
     "FNCircuitBmp280TemperatureCode": "",
     "FNCircuitBmp280Pressure": "",
     "FNCircuitServoPulse": "iii",
+    "FNCircuitServoPulseUs": "iii",
+    "FNCircuitServoPairUs": "iiiii",
     "FNCircuitTcs34725Begin": "iii",
     "FNCircuitTcs34725Sample": "iii",
     "FNCircuitTcs34725ClearByte": "i",

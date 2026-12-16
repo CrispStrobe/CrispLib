@@ -367,6 +367,30 @@ to clservopulse :pin :pulse :frames
   output (clcircuit 35 :pin :pulse :frames 0)
 end
 
+to clservopulseus :pin :pulse_us :frames
+  if :pin < 0 [output -1]
+  if :pin > 127 [output -1]
+  if :pulse_us < 500 [output -1]
+  if :pulse_us > 2500 [output -1]
+  if :frames < 1 [output -1]
+  if :frames > 1638 [output -1]
+  output (clcircuit 55 :pin :pulse_us :frames 0)
+end
+
+to clservopairus :left_pin :right_pin :left_us :right_us :frames
+  if :left_pin < 0 [output -1]
+  if :left_pin > 127 [output -1]
+  if :right_pin < 0 [output -1]
+  if :right_pin > 127 [output -1]
+  if :left_us < 500 [output -1]
+  if :left_us > 2500 [output -1]
+  if :right_us < 500 [output -1]
+  if :right_us > 2500 [output -1]
+  if :frames < 1 [output -1]
+  if :frames > 1638 [output -1]
+  output (clcircuit 56 (:left_pin * 128 + :right_pin) :left_us :right_us :frames)
+end
+
 to cltcs34725begin :scl :sda :address
   if :scl < 0 [output -1]
   if :scl > 127 [output -1]

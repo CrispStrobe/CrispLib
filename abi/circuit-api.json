@@ -1455,7 +1455,7 @@
   },
   "servo": {
     "title": "RC servo",
-    "description": "Send a finite train of standard 20 ms frames. Keep sending frames if the servo needs to keep holding position.",
+    "description": "Send a finite train of standard 20 ms frames. Keep sending frames if the servo needs to keep holding position. The microsecond functions use the native RP2040 provider. For a continuous-rotation servo, send its calibrated neutral pulse before ending a run.",
     "wiring": "Connect the signal to an output-capable pin. Connect motor power and ground according to the servo and share ground with the controller.",
     "basic": "servo",
     "guide": "w65c22-gpio-motor.md",
@@ -1487,6 +1487,21 @@
         ],
         "service": "SERVO",
         "returns": "Send frames pulses. Pulse is 1 or 2 ms and the period is 20 ms. Returns 0."
+      },
+      {
+        "name": "ServoPulseUs",
+        "params": ["pin", "pulse_us", "frames"],
+        "service": "SERVO_US",
+        "bounds": {"pin": [0, 127], "pulse_us": [500, 2500], "frames": [1, 1638]},
+        "returns": "Send a finite train of 20 ms frames with the specified high time in microseconds. Returns 0."
+      },
+      {
+        "name": "ServoPairUs",
+        "params": ["left_pin", "right_pin", "left_us", "right_us", "frames"],
+        "service": "SERVO_PAIR_US",
+        "args": ["left_pin * 128 + right_pin", "left_us", "right_us", "frames"],
+        "bounds": {"left_pin": [0, 127], "right_pin": [0, 127], "left_us": [500, 2500], "right_us": [500, 2500], "frames": [1, 1638]},
+        "returns": "Send synchronized 20 ms frames on two distinct pins, with independent high times in microseconds. Returns 0."
       }
     ]
   },
