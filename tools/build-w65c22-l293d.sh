@@ -6,25 +6,33 @@ if [ "$#" -ne 1 ]; then
     echo "Usage: $0 OUTPUT_DIRECTORY" >&2
     exit 2
 fi
-# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
-mode=all
+# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
+    0:0) mode=all ;;
+    1:0) mode=logo ;;
+    0:1) mode=cowgol ;;
+    *)
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        exit 2
+        ;;
+esac
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
-    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+    if [ "$mode" != all ]; then
+        echo 'CRISPBASIC_PROGRAM can only be used with the CrispBASIC compiler.' >&2
         exit 2
     fi
     mode=crispbasic
-elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-    mode=logo
-fi
-if [ "$mode" != crispbasic ]; then
-    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-fi
-if [ "$mode" = all ]; then
-    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-elif [ "$mode" = crispbasic ]; then
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
+case "$mode" in
+    all|crispbasic) CRISPBASIC=${CRISPBASIC:-${CRISPBASIC_SOURCE:?Set CRISPBASIC to the CrispBASIC CLI}/bin/crispbasic.mjs} ;;
+esac
+case "$mode" in
+    all|logo) : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}" ;;
+esac
+case "$mode" in
+    all|cowgol) : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}" ;;
+esac
 : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
 
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -36,6 +44,7 @@ host_cc=${COWGOL_HOST_CC:-cc}
 mkdir -p "$1"
 out=$(CDPATH= cd -- "$1" && pwd)
 work=$(mktemp -d "$out/w65c22-l293d.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 set -- -DCRISP_W65C22_L293D -DCRISP_L293D_PIN_FIRST=8 -DCRISP_L293D_PIN_LAST=15 -I"$lib/include"
@@ -48,9 +57,8 @@ case "$mode" in
     all) languages="crispbasic logo cowgol" ;;
     *) languages=$mode ;;
 esac
-if [ "$mode" != logo ]; then
-    crispbasic=${CRISPBASIC:-${CRISPBASIC_SOURCE:?Set CRISPBASIC to the CrispBASIC CLI}/bin/crispbasic.mjs}
-    "$crispbasic" compile "${CRISPBASIC_PROGRAM:-$source/motor.bas}" --target eater6502 \
+if [ "$mode" = all ] || [ "$mode" = crispbasic ]; then
+    "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$source/motor.bas}" --target eater6502 \
         --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
 fi
 if [ "$mode" = all ]; then
@@ -58,12 +66,14 @@ if [ "$mode" = all ]; then
     ack_via "$@" -.bas "$source/motor-ack.bas" "$port/ack-basic.c" \
         "$examples/via-ack-basic-console.c" "$lib/bindings/ack/l293d_basic.c" -o "$out/ack-basic.rom"
     ack_via "$@" -.p "$source/motor.p" -o "$out/pascal.rom"
+fi
+if [ "$mode" = all ] || [ "$mode" = cowgol ]; then
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$source/motor.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console \
         --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -o cowgol.c
 fi
 
-if [ "$mode" != crispbasic ]; then
+if [ "$mode" = all ] || [ "$mode" = logo ]; then
     cp "$source/motor.lgo" motor.lgo
     "$LOGOC" --target c89 motor.lgo -o logo.c
 fi

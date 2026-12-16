@@ -180,6 +180,9 @@ before using the recipe. Its `cowgol.com` loads at `$0100`.
 [Cowgol EM22 host build instructions](https://github.com/CrispStrobe/cowgol/blob/master/doc/ack-em22-backend.md)
 Use the board-specific circuit with the output latch at port `$40`
 and an input buffer at port `$41` when the example requires one.
+For Eater 65C02, set `MOS_EATER_CLANG` to the LLVM-MOS
+`mos-eater-clang` executable. Load `cowgol.rom` with the Eater
+W65C22 map at `$6000`.
 
 ```sh
 CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol \
@@ -205,6 +208,10 @@ COWGOL_SOURCE=/path/to/cowgol \
 
 CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol ACKDIR=/path/to/ack \
   ACK=/path/to/ack/bin/ack sh tools/build-z80-circuit.sh hd44780 build/z80
+
+CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol \
+  MOS_EATER_CLANG=/path/to/mos-eater-clang \
+  sh tools/build-w65c22-i2c-examples.sh build/eater hd44780
 ```
 
 Open the matching HD44780 schematic in Circuit → Examples, select the

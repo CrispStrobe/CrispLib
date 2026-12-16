@@ -7,34 +7,41 @@ if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo 'Add -stop to a supported standalone Stop device name for a continuous lesson.' >&2
     exit 2
 fi
-# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
-mode=all
+# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
+    0:0) mode=all ;;
+    1:0) mode=logo ;;
+    0:1) mode=cowgol ;;
+    *)
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        exit 2
+        ;;
+esac
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
-    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+    if [ "$mode" != all ]; then
+        echo 'CRISPBASIC_PROGRAM can only be used with the CrispBASIC compiler.' >&2
         exit 2
     fi
-    mode=crispbasic
-elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-    mode=logo
-fi
-: "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
-if [ "$mode" != logo ]; then
-    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-fi
-if [ "$mode" != crispbasic ]; then
-    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-fi
-if [ "$mode" = all ]; then
-    : "${ACK:?Set ACK to the eater65c02-capable ACK executable}"
-    : "${ACK_EATER_DESCR:?Set ACK_EATER_DESCR to the installed ACK eater65c02 descriptor}"
-    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-elif [ "$mode" = crispbasic ]; then
     case "${2:-}" in
         peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
         *) echo "CrispBASIC source builds require a W65C22 firmware profile with editable source support." >&2; exit 2 ;;
     esac
+    mode=crispbasic
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
+fi
+case "$mode" in
+    all|crispbasic) : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}" ;;
+esac
+case "$mode" in
+    all|logo) : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}" ;;
+esac
+case "$mode" in
+    all|cowgol) : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}" ;;
+esac
+: "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
+if [ "$mode" = all ]; then
+    : "${ACK:?Set ACK to the eater65c02-capable ACK executable}"
+    : "${ACK_EATER_DESCR:?Set ACK_EATER_DESCR to the installed ACK eater65c02 descriptor}"
 fi
 
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -54,6 +61,7 @@ mkdir -p "$1"
 cd "$1"
 out=$(pwd)
 work=$(mktemp -d "$out/w65c22-i2c-build.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
 cd "$work"
 trap 'rm -rf "$work"' EXIT
 display_define=
@@ -196,7 +204,7 @@ if [ "$mode" = all ]; then
         ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" "$@" -o "$out/pascal.rom"
     fi
 fi
-if [ "$mode" != crispbasic ]; then
+if [ "$mode" = all ] || [ "$mode" = logo ]; then
     if [ -n "$standalone_names" ]; then
         awk -v names="$standalone_names" -v program="$program" '
             NR == FNR {
@@ -227,7 +235,7 @@ if [ "$mode" != crispbasic ]; then
     fi
     "$LOGOC" --target c89 "$logo_source" -o logo.c
 fi
-if [ "$mode" = all ]; then
+if [ "$mode" = all ] || [ "$mode" = cowgol ]; then
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$lesson_source/$program.cow" \
         --bootstrap-cc "$cowgol_host_cc" --cc "$cowgol_host_cc" --profile embedded-console \
         --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o cowgol.c
@@ -237,7 +245,7 @@ if [ "$program" = lcd20 ]; then lcd_text_only=-DCRISP_CIRCUIT_LCD_TEXT_ONLY; fi
 if [ -n "$basic_api" ]; then
     set -- "$@" "$core/circuit_api.c" "$core/circuit_text.c"
 fi
-if [ "$mode" != logo ]; then
+if [ "$mode" = all ] || [ "$mode" = crispbasic ]; then
     if [ -n "$basic_api" ]; then
         "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$program.bas}" --target eater6502 \
             --allow-crisplib-circuit --crisplib-circuit-api "$basic_api" --emit-c -o crispbasic.c
