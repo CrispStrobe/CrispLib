@@ -1,5 +1,12 @@
 # CrispLib history
 
+## 16 December 2026 — MicroPython nRF24L01+ packets
+
+The MicroPython nRF24L01+ binding uses the same fixed and variable packet
+configuration as the native driver. The wired headless replay checked two
+Python radios and exchanged packets in both directions with Uno firmware.
+[Pico and ESP32 wiring](examples/circuit/nrf24/README.md#send-from-micropython-on-pico-or-esp32)
+
 ## 16 December 2026 — Python NEC senders and MAX7219 qualification
 
 The Python NEC encoder now drives Pico MicroPython PIO/DMA, ESP32

@@ -77,3 +77,45 @@ node tools/test-uno-kit-nrf24-paired.mjs /path/to/bw-board sender.hex receiver.h
 
 For the variable-length examples, add `dynamic` after the receiver HEX.
 The replay checks that the receiver reports `1 14 14` and `32 71 102`.
+
+## Send from MicroPython on Pico or ESP32
+
+Copy [`nrf24.py`](../../../bindings/micropython/nrf24.py) and
+[`micropython_packets.py`](micropython_packets.py) to each board. Set
+`BOARD` to `"pico"` or `"esp32"` and set `RECEIVER = True` on one
+board. The example uses these pins on a Pico or original ESP32.
+
+| Radio | Pico | Original ESP32 |
+| --- | --- | --- |
+| CE | GP20 | GPIO27 |
+| CSN | GP17 | GPIO25 |
+| SCK | GP18 | GPIO18 |
+| MOSI | GP19 | GPIO23 |
+| MISO | GP16 | GPIO19 |
+| VCC and GND | Regulated 3.3 V and GND | Regulated 3.3 V and GND |
+
+Place the decoupling capacitor close to the radio. Keep IRQ disconnected
+for this polling example. Both peers use channel 76 and the same five-byte
+address. The receiver prints `1 14 14` and `32 71 102`. With
+`DYNAMIC = False` on both peers the example sends only the one-byte packet.
+[MicroPython Pico SPI](https://docs.micropython.org/en/v1.26.0/rp2/quickref.html#hardware-spi-bus) · [MicroPython ESP32 SPI](https://docs.micropython.org/en/v1.26.0/esp32/quickref.html#hardware-spi-bus)
+
+Use `NRF24(spi, csn.value, ce.value, auto_ack=True, dynamic_payloads=True)`
+with initialized mode-0 SPI and output pins. Use `listen()` to receive and
+`listen(False)` to return to standby. `send(payload)` returns `True` for
+TX success and `False` after exhausting the ACK retries. With ACK off,
+TX success reports local transmission.
+
+`receive()` returns the packet as `bytes` or `None` if the FIFO is empty.
+`receive(capacity)` leaves the packet queued when it raises `ValueError`
+for a small buffer. A corrupt width clears the FIFO and raises `OSError`.
+Use `set_auto_ack(retries=5, retry_delay_us=4000)` or
+`set_dynamic_payloads()` while in standby to change those settings.
+
+The replay runs the Python driver against bw-board's wired nRF24L01+ model.
+Add the native sender and receiver HEX files as shown to exercise both
+directions with Uno firmware.
+
+```sh
+node tools/test-nrf24-python-bw-board.mjs /path/to/bw-board uno-sender.hex uno-receiver.hex
+```

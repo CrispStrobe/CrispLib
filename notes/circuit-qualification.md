@@ -94,6 +94,21 @@ tests checked buffer capacity, invalid width and recovery. Hardware tests
 remain open.
 [Variable-length examples and replay](../examples/circuit/nrf24/README.md#send-variable-length-packets)
 
+### MicroPython nRF24L01+ packet interop
+
+The CPython-hosted MicroPython driver sent SPI transactions and CE/CSN
+levels to wired nRF24L01+ models in bw-board `8f0446c24129635667ffe560d8c825f9d428d96c`.
+The replay exercised fixed widths, dynamic widths, five retries and MAX_RT
+with no listener, and rejection of mismatched modes. It checked the
+preserved head packet after a capacity error, the receive flush after a
+corrupt length, CSN release after an SPI failure and the transmit timeout.
+
+The driver sent the one- and 32-byte packets to native CrispBASIC on a
+16 MHz ATmega328P instance and received those same packets from native
+ACK Pascal on a second instance. The Pico and ESP32 examples still need
+board execution and RF measurements.
+[MicroPython wiring and replay](../examples/circuit/nrf24/README.md#send-from-micropython-on-pico-or-esp32)
+
 ### MAX7219 cascade fix and eight-image replay
 
 Both languages ran through the ATmega328P debug adapter and wired models
@@ -150,8 +165,8 @@ validation remains on the earlier engine-equivalent candidate.
 [Original CI](https://github.com/CrispStrobe/bw-board/actions/runs/49634412937) · [Passing full qualification](https://github.com/CrispStrobe/bw-board/actions/runs/49651546652) · [Integration review](https://github.com/CrispStrobe/brickwright/pull/2814)
 
 The newer combined Uno model and nRF24L01+ candidate at bw-board
-`8f0446c24129635667ffe560d8c825f9d428d96c` passed push CI and has a separate
-full qualification run. [Full qualification](https://github.com/CrispStrobe/bw-board/actions/runs/49714790180)
+`8f0446c24129635667ffe560d8c825f9d428d96c` passed push CI and all five jobs
+in its full qualification run. [Full qualification](https://github.com/CrispStrobe/bw-board/actions/runs/49714790180)
 
 ### DS1307 Uno bench
 

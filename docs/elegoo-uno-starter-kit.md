@@ -72,7 +72,7 @@ installed groups represent distinct follow-up hardware or services:
 - Temperature and radio: DallasTemperature/OneWire (DS18B20), RF24
   (nRF24L01+), and TEA5767 FM. The CrispLib nRF24L01+ driver supports fixed and
   variable lengths on pipe 0, auto-ACK and configurable retries. Arduino,
-  ACK Pascal and CrispBASIC expose those settings. Multiple application
+  ACK Pascal, CrispBASIC and MicroPython expose those settings. Multiple application
   receive pipes and ACK payloads remain open.
 - Audio and location: DFPlayer Mini, TinyGPSPlus, arduino-audio-tools,
   arduino-espeak-ng. The POSIX filesystem library is a software interface.

@@ -41,6 +41,7 @@ def main():
                 "(micropython_seven_segment.py)": "(python/micropython_seven_segment.py)",
                 "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
                 "../../../docs/circuit-api/ir-nec.md": "IR-NEC.md",
+                "../nrf24/README.md": "nRF24L01.md",
                 "../../../docs/circuit-api/analog-kit.md": "Analog-kit.md",
                 "../../../docs/circuit-api/uno-kit-io.md": "Uno-kit-io.md",
                 "../../../docs/circuit-api/rgb-led.md": "RGB-LED.md",
@@ -205,7 +206,10 @@ def main():
                 "../../../bindings/arduino/examples/RadioPackets/RadioPackets.ino": "../examples/RadioPackets/RadioPackets.ino",
                 "../../../docs/uno-kit-native.md": "UNO-kit-native.md",
                 "../atmega328p/": "native/",
+                "../../../bindings/micropython/nrf24.py": "python/nrf24.py",
+                "(micropython_packets.py)": "(python/micropython_packets.py)",
                 "node tools/test-uno-kit-nrf24-paired.mjs": "node docs/replay/test-uno-kit-nrf24-paired.mjs",
+                "node tools/test-nrf24-python-bw-board.mjs": "node docs/replay/test-nrf24-python-bw-board.mjs",
                 "-I../../../include": "-I../src",
                 "../../../c/core/nrf24.c": "../src/nrf24.c",
             }),
@@ -241,11 +245,13 @@ def main():
                          "examples/circuit/elegoo-uno-kit/micropython_esp32_nec_send.py",
                          "examples/circuit/elegoo-uno-kit/circuitpython_pico_nec_send.py",
                          "examples/circuit/elegoo-uno-kit/python_timed_outputs.py",
+                         "examples/circuit/nrf24/micropython_packets.py",
                          "bindings/micropython/pir.py",
                          "bindings/micropython/rgb_led.py",
                          "bindings/micropython/servo_sg90.py",
                          "bindings/micropython/sound.py",
                          "bindings/micropython/ir_nec.py",
+                         "bindings/micropython/nrf24.py",
                          "bindings/micropython/timed_outputs.py",
                          "bindings/micropython/analog_kit.py"):
             path = root / relative
@@ -261,6 +267,7 @@ def main():
             archive.write(path, f"CrispLib/docs/native/{path.name}")
         for relative in ("tools/test-uno-kit-rgb-avr.mjs", "tools/test-uno-kit-analog-avr.mjs",
                          "tools/test-uno-kit-nrf24-paired.mjs",
+                         "tools/test-nrf24-python-bw-board.mjs",
                          "tools/test-uno-kit-ir-transmit-avr.mjs",
                          "tools/test-uno-kit-gpio-avr.mjs",
                          "tests/uno-kit-pir-native.c", "tests/uno-kit-sound-native.c",
@@ -273,6 +280,7 @@ def main():
                          "tests/fixtures/arduino/uno-sg90-smoke/uno-sg90-smoke.ino"):
             path = root / relative
             archive.write(path, f"CrispLib/docs/replay/{path.name}")
+        archive.write(root / "tests/replay-nrf24-python.py", "CrispLib/docs/tests/replay-nrf24-python.py")
         for name in ("uno-kit", "uno-kit-clock", "uno-kit-imu", "uno-kit-infrared", "uno-kit-infrared-send", "uno-kit-rfid",
                      "uno-kit-lcd", "uno-kit-stepper", "uno-kit-inputs", "uno-kit-sensing",
                      "uno-kit-nrf24-send", "uno-kit-nrf24-receive", "uno-kit-analog",

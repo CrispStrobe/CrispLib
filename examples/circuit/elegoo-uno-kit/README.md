@@ -181,6 +181,10 @@ The [infrared sender examples](../../../docs/circuit-api/ir-nec.md#send-from-pyt
 use a GP3-connected IR LED on Pico or a GPIO4-connected LED on ESP32.
 They send the same three frames as the Uno sender.
 
+The [nRF24L01+ MicroPython example](../nrf24/README.md#send-from-micropython-on-pico-or-esp32)
+uses SPI on Pico or ESP32 and exchanges fixed or variable-length packets with
+another radio. The host replay also pairs it with native Uno firmware.
+
 ### LCD1602 and MAX7219 on Pico
 
 | Display | Pico output wiring | Run on either Python runtime |
