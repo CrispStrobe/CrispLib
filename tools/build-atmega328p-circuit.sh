@@ -7,11 +7,26 @@ if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
-: "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
+mode=all
+if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+        exit 2
+    fi
+    mode=crispbasic
+elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+    mode=logo
+fi
+if [ "$mode" != logo ]; then
+    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+fi
+if [ "$mode" != crispbasic ]; then
     : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+fi
+if [ "$mode" = all ]; then
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-else
+elif [ "$mode" = crispbasic ]; then
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
 cc=${AVR_CC:-avr-gcc}
@@ -85,11 +100,15 @@ elif [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     lesson_source=$work/continuous
     python3 "$lib/tools/prepare-peripheral-stop.py" "$examples" "$lesson_source" "$scenario"
 fi
-languages=crispbasic
-"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \
-    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "crispbasic.c"
-if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
-    languages="crispbasic logo cowgol"
+case "$mode" in
+    all) languages="crispbasic logo cowgol" ;;
+    *) languages=$mode ;;
+esac
+if [ "$mode" != logo ]; then
+    "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \
+        --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "crispbasic.c"
+fi
+if [ "$mode" != crispbasic ]; then
     case "$scenario" in
         i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02|sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-motor)
             cat "$lib/bindings/circuit/peripherals.lgo" "$lesson_source/$scenario.lgo" > logo.lgo
@@ -97,12 +116,16 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
             ;;
         oled-text|sh1106-text)
             # The compact integer emitter has no interpreter frame table.
-            "$LOGOC" --target mcs51 "$lesson_source/$scenario.lgo" -o logo.c
+            cp "$lesson_source/$scenario.lgo" "$scenario.lgo"
+            "$LOGOC" --target mcs51 "$scenario.lgo" -o logo.c
             ;;
         *)
-            "$LOGOC" --target c89 "$lesson_source/$scenario.lgo" -o logo.c
+            cp "$lesson_source/$scenario.lgo" "$scenario.lgo"
+            "$LOGOC" --target c89 "$scenario.lgo" -o logo.c
             ;;
     esac
+fi
+if [ "$mode" = all ]; then
     cowgol_ram=1024
     case "$scenario" in
         oled-text|sh1106-text) cowgol_ram=256 ;;

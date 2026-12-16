@@ -8,7 +8,17 @@ if [ "$#" -ne 2 ]; then
     exit 2
 fi
 : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
-: "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
+mode=all
+if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+        exit 2
+    fi
+    mode=crispbasic
+elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+    mode=logo
+fi
 lib=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 examples=$lib/examples/circuit
 source=$examples/via-gpio-peripherals
@@ -33,12 +43,17 @@ case "$scenario" in
     keypad) names='keypad4scan|delayms'; count=2 ;;
     *) echo "Unknown W65C22 peripheral fixture: $scenario" >&2; exit 2 ;;
 esac
-if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+if [ "$mode" != logo ]; then
+    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+fi
+if [ "$mode" != crispbasic ]; then
+    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+fi
+if [ "$mode" = crispbasic ]; then
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
-else
+elif [ "$mode" = all ]; then
     : "${ACK:?Set ACK to the eater65c02-capable ACK executable}"
     : "${ACK_EATER_DESCR:?Set ACK_EATER_DESCR to the installed ACK eater65c02 descriptor}"
-    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
 fi
 mkdir -p "$1"
@@ -83,11 +98,15 @@ ack_via() {
     fi
     "$ACK" -m./via65c02 -ansi -O2 -DCRISP_VIA_BASE=0x7ff0 -DCRISP_VIA_T1_POLLS=32 "$@"
 }
-"$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$source/$scenario.bas}" --target eater6502 \
-    --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
-languages=crispbasic
-if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
-    languages="crispbasic logo cowgol"
+if [ "$mode" != logo ]; then
+    "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$source/$scenario.bas}" --target eater6502 \
+        --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o crispbasic.c
+fi
+case "$mode" in
+    all) languages="crispbasic logo cowgol" ;;
+    *) languages=$mode ;;
+esac
+if [ "$mode" = all ]; then
     # Keep ACK's ROM copy of initialized RAM clear of the BASIC runtime.
     sed 's/-b7:0xF000/-b7:0xFC00/' "$ACK_EATER_DESCR" > via65c02
     slice_bindings "$lib/bindings/ack/circuit_basic.c"
@@ -97,12 +116,15 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     ack_via "$@" -.bas fixture.bas "$port/ack-basic.c" \
         "$examples/via-ack-basic-console.c" circuit_api.c circuit_basic.c -o "$out/ack-basic.rom"
     ack_via "$@" -.p "$source/$scenario.p" circuit_api.c -o "$out/pascal.rom"
-    cat "$lib/bindings/circuit/peripherals.lgo" "$source/$scenario.lgo" > source.lgo
-    "$LOGOC" --target c89 source.lgo -o logo.c
     host_cc=${COWGOL_HOST_CC:-cc}
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$source/$scenario.cow" \
         --bootstrap-cc "$host_cc" --cc "$host_cc" --profile embedded-console --ram-size 1024 --emit c \
         -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o cowgol.c
+fi
+
+if [ "$mode" != crispbasic ]; then
+    cat "$lib/bindings/circuit/peripherals.lgo" "$source/$scenario.lgo" > source.lgo
+    "$LOGOC" --target c89 source.lgo -o logo.c
 fi
 
 for language in $languages; do

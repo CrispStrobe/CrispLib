@@ -7,14 +7,29 @@ if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo 'Add -stop to a supported standalone Stop device name for a continuous lesson.' >&2
     exit 2
 fi
-: "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
+mode=all
+if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
+    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+        exit 2
+    fi
+    mode=crispbasic
+elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
+    mode=logo
+fi
 : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
-if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+if [ "$mode" != logo ]; then
+    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
+fi
+if [ "$mode" != crispbasic ]; then
+    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
+fi
+if [ "$mode" = all ]; then
     : "${ACK:?Set ACK to the eater65c02-capable ACK executable}"
     : "${ACK_EATER_DESCR:?Set ACK_EATER_DESCR to the installed ACK eater65c02 descriptor}"
-    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
     : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-else
+elif [ "$mode" = crispbasic ]; then
     case "${2:-}" in
         peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;;
         *) echo "CrispBASIC source builds require a W65C22 firmware profile with editable source support." >&2; exit 2 ;;
@@ -117,11 +132,13 @@ if [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     lesson_source=$work/continuous
 fi
 set -- "$port/i2c.c" "$@"
-languages=crispbasic
+case "$mode" in
+    all) languages="crispbasic logo cowgol" ;;
+    *) languages=$mode ;;
+esac
 basic_api=
 if [ -n "$display_binding$standalone_names" ]; then basic_api=$lib/bindings/circuit/basic-native.json; fi
-if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
-    languages="crispbasic logo cowgol"
+if [ "$mode" = all ]; then
     # Place initialized RAM after the larger I²C program in the ACK ROM.
     sed 's/-b7:0xF000/-b7:0xFC00/' "$ACK_EATER_DESCR" > via65c02
     "$cowgol_host_cc" -E -P -x assembler-with-cpp -DCRISP_VIA_ACK_T2 -DCRISP_VIA_BASE=0x7ff0 \
@@ -132,6 +149,9 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
             -I"$lib/include" "$@" "$port/t2-gpascal.s" i2c-transfer-ack.s \
             ${ack_spi_assembly:+"$ack_spi_assembly"}
     }
+    # Older ACK BASIC lexers end a REM statement at a colon.
+    sed 's/^\([0-9][0-9]* REM SPDX-License-Identifier\): MIT$/\1 MIT/' \
+        "$lesson_source/$program-ack.bas" > fixture.bas
     # The named LCD calls use the device binding instead of the generic CALL.
     if [ -n "$standalone_names" ]; then
         for binding in "$core/circuit_api.c" "$lib/bindings/ack/circuit_basic.c"; do
@@ -160,11 +180,24 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
             sed 's/^void via_sensor_report(/void sensorreport(/' "$examples/sensor-console.c" > sensor-report.c
             pascal_report=$PWD/sensor-report.c
         fi
-        ack_via -.bas -DCRISP_W65C22_I2C -I"$lib/bindings/ack" "$lesson_source/$program-ack.bas" \
+        ack_via -.bas -DCRISP_W65C22_I2C -I"$lib/bindings/ack" fixture.bas \
             "$lib/examples/circuit/via-ack-basic-console.c" "$port/ack-basic.c" circuit_api.c circuit_basic.c \
             ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${ack_text:+"$ack_text"} "$@" -o "$out/ack-basic.rom"
         ack_via -.p "$lesson_source/$program.p" "$examples/pascal-console.c" circuit_api.c \
             ${lcd_text_only:+"$lcd_text_only"} ${text_core:+"$text_core"} ${pascal_array:+"$pascal_array"} ${pascal_report:+"$pascal_report"} "$@" -o "$out/pascal.rom"
+    elif [ -n "$display_binding" ]; then
+        ack_via -.bas fixture.bas "$lib/examples/circuit/via-ack-basic-console.c" \
+            "$display_binding" "$@" -o "$out/ack-basic.rom"
+        ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" \
+            "$lib/examples/circuit/z80-spi/pascal-array.c" "$@" -o "$out/pascal.rom"
+    else
+        ack_via -.bas -DCRISP_W65C22_I2C fixture.bas \
+            "$lib/examples/circuit/via-ack-basic-console.c" "$port/ack-basic.c" "$@" -o "$out/ack-basic.rom"
+        ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" "$@" -o "$out/pascal.rom"
+    fi
+fi
+if [ "$mode" != crispbasic ]; then
+    if [ -n "$standalone_names" ]; then
         awk -v names="$standalone_names" -v program="$program" '
             NR == FNR {
                 for (i = 1; i <= NF; ++i) {
@@ -179,26 +212,22 @@ if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
             /^end$/ && keep { print ""; keep=0 }
         ' "$lesson_source/$program.lgo" "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
         cat "$lesson_source/$program.lgo" >> logo.lgo
-        logo_source=$PWD/logo.lgo
+        logo_source=logo.lgo
     elif [ -n "$display_binding" ]; then
-        ack_via -.bas "$examples/$program-ack.bas" "$lib/examples/circuit/via-ack-basic-console.c" \
-            "$display_binding" "$@" -o "$out/ack-basic.rom"
-        ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" \
-            "$lib/examples/circuit/z80-spi/pascal-array.c" "$@" -o "$out/pascal.rom"
         awk -v names='cllcd(20|capture|restore)|clssd1306begin|clsh1106begin|cloled(fill|show)' '
             $0 ~ ("^to (" names ")") { keep=1 }
             keep { print }
             /^end$/ && keep { print ""; keep=0 }
         ' "$lib/bindings/circuit/peripherals.lgo" > logo.lgo
         cat "$lesson_source/$program.lgo" >> logo.lgo
-        logo_source=$PWD/logo.lgo
+        logo_source=logo.lgo
     else
-        ack_via -.bas -DCRISP_W65C22_I2C "$examples/$program-ack.bas" \
-            "$lib/examples/circuit/via-ack-basic-console.c" "$port/ack-basic.c" "$@" -o "$out/ack-basic.rom"
-        ack_via -.p "$examples/$program.p" "$examples/pascal-console.c" "$@" -o "$out/pascal.rom"
-        logo_source=$examples/$program.lgo
+        logo_source=$program.lgo
+        cp "$examples/$program.lgo" "$logo_source"
     fi
     "$LOGOC" --target c89 "$logo_source" -o logo.c
+fi
+if [ "$mode" = all ]; then
     python3 "$COWGOL_SOURCE/scripts/compile.py" "$lesson_source/$program.cow" \
         --bootstrap-cc "$cowgol_host_cc" --cc "$cowgol_host_cc" --profile embedded-console \
         --ram-size 1024 --emit c -I "$lib/bindings/cowgol/cgen" -I "$lib/bindings/circuit" -o cowgol.c
@@ -207,11 +236,15 @@ fi
 if [ "$program" = lcd20 ]; then lcd_text_only=-DCRISP_CIRCUIT_LCD_TEXT_ONLY; fi
 if [ -n "$basic_api" ]; then
     set -- "$@" "$core/circuit_api.c" "$core/circuit_text.c"
-    "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$program.bas}" --target eater6502 \
-        --allow-crisplib-circuit --crisplib-circuit-api "$basic_api" --emit-c -o crispbasic.c
-else
-    "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$examples/$program.bas}" --target eater6502 \
-        --allow-crisplib-circuit --emit-c -o crispbasic.c
+fi
+if [ "$mode" != logo ]; then
+    if [ -n "$basic_api" ]; then
+        "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$program.bas}" --target eater6502 \
+            --allow-crisplib-circuit --crisplib-circuit-api "$basic_api" --emit-c -o crispbasic.c
+    else
+        "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$examples/$program.bas}" --target eater6502 \
+            --allow-crisplib-circuit --emit-c -o crispbasic.c
+    fi
 fi
 for language in $languages; do
     optimization=-Os
