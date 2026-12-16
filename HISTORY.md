@@ -1,5 +1,13 @@
 # CrispLib history
 
+## 16 December 2026 — combined Uno ACK radio profile
+
+The `nrf24-full` ACK profile fits multi-pipe receive, ACK data and the
+hardware TX queue in one ATmega328P image. The C initiator and Pascal
+responder switched between RX and TX and delivered queued packets in
+both directions in bw-board.
+[Build commands and wiring](examples/circuit/nrf24/README.md#use-network-and-queue-calls-in-one-ack-program)
+
 ## 16 December 2026 — queued nRF24L01+ transmission
 
 MicroPython and the native Uno bindings can stage three hardware FIFO

@@ -1,9 +1,16 @@
 /* SPDX-License-Identifier: MIT */
+#include <crisp/uno_kit_language.h>
+#ifdef CRISP_UNO_KIT_TIMER_CONSOLE
+#include <avr/io.h>
+#include "uno-kit-timer1.h"
+#else
 #include "i2c-pins.h"
+#endif
+
+#ifndef CRISP_UNO_KIT_CONSOLE_ONLY
 #include <crisp/ds1307.h>
 #include <crisp/qmi8658c.h>
 #include <crisp/seven_segment.h>
-#include <crisp/uno_kit_language.h>
 
 #define DATA _BV(0)
 #define LATCH _BV(1)
@@ -11,8 +18,6 @@
 #define DIGITS (_BV(2) | _BV(3) | _BV(4) | _BV(5))
 #define SLOT_TICKS 5000u
 
-static struct crisp_i2c_bus i2c;
-#ifndef CRISP_UNO_KIT_CONSOLE_ONLY
 static struct crisp_qmi8658c imu;
 static struct crisp_qmi8658c_raw motion;
 static unsigned char clock_fields[CRISP_RTC_FIELDS];
@@ -21,10 +26,22 @@ static unsigned char display[4], digit, display_ready, common_anode, digit_activ
 static unsigned int slot_start;
 #endif
 
+#ifndef CRISP_UNO_KIT_TIMER_CONSOLE
+static struct crisp_i2c_bus i2c;
+#endif
+
 int crisp_atmega328p_circuit_init(void)
 {
+#ifdef CRISP_UNO_KIT_TIMER_CONSOLE
+    TCCR1A = 0;
+    TCCR1B = 0;
+    TCNT1 = 0;
+    TCCR1B = _BV(CS11);
+    return 0;
+#else
     static struct crisp_i2c_byte_bus bytes;
     return bind_i2c(&i2c, &bytes);
+#endif
 }
 
 /* UART0 is set up by the selected C or ACK program startup. */
@@ -57,7 +74,17 @@ int clkitprint(int value)
 
 int clkitwait(int ms)
 {
+#ifdef CRISP_UNO_KIT_TIMER_CONSOLE
+    if (ms < 0 || ms > 32767) return -1;
+    while (ms > 0) {
+        const unsigned int slice = ms > 60 ? 60 : (unsigned int)ms;
+        uno_kit_timer_wait_us(0, slice * 1000u);
+        ms -= (int)slice;
+    }
+    return 0;
+#else
     return ms < 0 ? -1 : i2c.delay_ms(i2c.context, ms);
+#endif
 }
 
 #ifndef CRISP_UNO_KIT_CONSOLE_ONLY

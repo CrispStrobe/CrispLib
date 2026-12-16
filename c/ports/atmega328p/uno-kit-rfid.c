@@ -12,11 +12,11 @@ int clmfrc522begin(void)
 {
     tag_ready = 0;
     uno_kit_spi_begin();
-    uno_kit_spi_delay_us(0, 1000);
+    uno_kit_timer_wait_us(0, 1000);
     UNO_KIT_PORT_B |= UNO_KIT_AUX_PIN;
     reader.spi.context = 0;
     reader.spi.transfer = uno_kit_spi_transfer;
-    reader.delay_us = uno_kit_spi_delay_us;
+    reader.delay_us = uno_kit_timer_wait_us;
     return crisp_mfrc522_init(&reader);
 }
 

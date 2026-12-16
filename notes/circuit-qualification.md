@@ -4,6 +4,27 @@
 
 ## December 2026 wired bw-board checks for the Uno kit
 
+### Combined ACK RF24 build
+
+At bw-board `c0f56e330995e96d378b327377b2f59ee7092a35`, the ACK C
+initiator queued bytes 14 and 15 for pipe 2, using NO_ACK on byte 15.
+The ACK Pascal responder returned ACK bytes 42, 43 and 44 and received
+byte 16 on pipe 1. It then queued 21 and 22, which the C initiator
+received in order on pipe 2. Both 16 MHz Uno models used D9–D13 and a
+separate 3.3 V radio supply. The old ACK network and queue profiles
+also passed against CrispBASIC receivers.
+
+| Firmware | Flash | Static SRAM | Classic Nano application flash remaining |
+| --- | ---: | ---: | ---: |
+| ACK C initiator | 30,571 bytes | 110 bytes | 149 bytes |
+| ACK Pascal responder | 30,657 bytes | 158 bytes | 63 bytes |
+
+The ACK staging revision was `133377403cb63bae6b4adc21b988fb3e95ce3311`.
+The flash check uses 32,256 bytes for the Uno R3 and reports when an
+image exceeds the classic Nano's 30,720-byte limit. Physical radio
+qualification remains open.
+[Builds and replay](../examples/circuit/nrf24/README.md#use-network-and-queue-calls-in-one-ack-program)
+
 ### Queued nRF24L01+ transmission
 
 At bw-board `c0f56e330995e96d378b327377b2f59ee7092a35`, the native Uno

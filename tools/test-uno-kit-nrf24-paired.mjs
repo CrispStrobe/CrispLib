@@ -6,8 +6,8 @@ import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const [packageDir, sendHex, receiveHex, mode = 'fixed'] = process.argv.slice(2);
-assert.ok(packageDir && sendHex && receiveHex && ['fixed', 'dynamic', 'network', 'native-network', 'native-queue'].includes(mode),
-    'Usage: node tools/test-uno-kit-nrf24-paired.mjs BW_BOARD_PACKAGE_DIR SEND.hex RECEIVE.hex [fixed|dynamic|network|native-network|native-queue]');
+assert.ok(packageDir && sendHex && receiveHex && ['fixed', 'dynamic', 'network', 'native-network', 'native-queue', 'native-duplex'].includes(mode),
+    'Usage: node tools/test-uno-kit-nrf24-paired.mjs BW_BOARD_PACKAGE_DIR SEND.hex RECEIVE.hex [fixed|dynamic|network|native-network|native-queue|native-duplex]');
 
 const directory = resolve(packageDir);
 const {main} = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'));
@@ -95,6 +95,39 @@ if (mode === 'native-queue') {
     assert.deepEqual(receiver.state().rxFifo.map(packet => packet.bytes), [[14], [15], [16]]);
     runUntilReports(receiver, 3, 150);
     assert.deepEqual(receiver.output().map(line => line.replace(/^Received\s+/, '')), ['14', '15', '16']);
+    console.log(JSON.stringify({mode, sender: sender.output(), receiver: receiver.output()}));
+    process.exit(0);
+}
+
+if (mode === 'native-duplex') {
+    const receiver = await uno(receiveHex);
+    receiver.advance(140);
+    assert.deepEqual(receiver.output(), []);
+    assert.equal(receiver.state().regs[0] & 3, 3);
+    assert.equal(receiver.state().regs[2], 6);
+    assert.equal(receiver.state().regs[5], 42);
+    assert.equal(receiver.state().regs[3], 2);
+    assert.equal(receiver.state().regs[0x1d], 7);
+    assert.deepEqual(receiver.state().txFifo.map(packet => packet.bytes), [[42, 43, 44]]);
+
+    // Advance the initiator through both TX destinations and into return RX.
+    sender.advance(190);
+    assert.deepEqual(sender.output(), ['42 43 44']);
+    assert.equal(sender.state().regs[0] & 3, 3);
+    assert.equal(sender.state()._ce, true);
+    assert.deepEqual(receiver.state().rxFifo.map(({pipe, bytes}) => [pipe, bytes]), [
+        [2, [14]], [2, [15]], [1, [16]],
+    ]);
+
+    runUntilReports(receiver, 4, 140);
+    assert.deepEqual(receiver.output(), ['2 14', '2 15', '1 16', '1']);
+    assert.equal(receiver.state().txFifo.length, 0);
+    assert.equal(receiver.state()._ce, false);
+    assert.deepEqual(sender.state().rxFifo.map(({pipe, bytes}) => [pipe, bytes]), [
+        [2, [21]], [2, [22]],
+    ]);
+    runUntilReports(sender, 3, 140);
+    assert.deepEqual(sender.output(), ['42 43 44', '2 21', '2 22']);
     console.log(JSON.stringify({mode, sender: sender.output(), receiver: receiver.output()}));
     process.exit(0);
 }

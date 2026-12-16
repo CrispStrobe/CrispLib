@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 set -eu
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 PROGRAM.p|PROGRAM.c OUTPUT_DIRECTORY [core|controls|encoder|sensing|analog|sound|signals|eeprom|rgb|pir|servo|infrared|infrared-tx|rfid|nrf24|nrf24-network|nrf24-queue|max7219]" >&2
+    echo "Usage: $0 PROGRAM.p|PROGRAM.c OUTPUT_DIRECTORY [core|controls|encoder|sensing|analog|sound|signals|eeprom|rgb|pir|servo|infrared|infrared-tx|rfid|nrf24|nrf24-network|nrf24-queue|nrf24-full|max7219]" >&2
     exit 2
 fi
 : "${ACK_AVR_OBJ:?Set ACK_AVR_OBJ to the built ACK EM22 and AVR tools}"
@@ -90,16 +90,15 @@ case "$profile" in
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
         set -- "$root/c/ports/atmega328p/uno-kit-servo.c"
         ;;
-    nrf24|nrf24-network|nrf24-queue)
+    nrf24|nrf24-network|nrf24-queue|nrf24-full)
         define=-DCRISP_UNO_KIT_CONSOLE_ONLY
-        # The ACK linker keeps whole objects. Avoid linking both flat and
-        # network-only entry points into a 32 KiB radio image.
+        # Each smaller radio profile retains only its selected entry points.
+        # nrf24-full retains all entry points with a Timer 1 console.
         capture_define=-DCRISP_NRF24_ACK_LEGACY
         case "$profile" in
             nrf24-network) capture_define=-DCRISP_NRF24_ACK_NETWORK ;;
-            nrf24-queue)
-                capture_define=-DCRISP_NRF24_ACK_QUEUE
-                ;;
+            nrf24-queue) capture_define=-DCRISP_NRF24_ACK_QUEUE ;;
+            nrf24-full) capture_define=-DCRISP_UNO_KIT_TIMER_CONSOLE ;;
         esac
         set -- "$root/c/ports/atmega328p/uno-kit-nrf24.c" "$root/c/core/nrf24.c"
         ;;
@@ -121,7 +120,12 @@ case "$profile" in
         ;;
     *) echo "Unknown Uno kit provider: $profile" >&2; exit 2 ;;
 esac
-for unit in "$root/c/ports/atmega328p/uno-kit-circuit.c" "$root/c/core/i2c_gpio.c" "$@"; do
+# The radio-only console needs Timer 1 and UART. Omitting the unused I²C
+# object leaves room for both the RF24 network and TX queue entry points.
+if [ "$profile" != nrf24-full ]; then
+    set -- "$root/c/core/i2c_gpio.c" "$@"
+fi
+for unit in "$root/c/ports/atmega328p/uno-kit-circuit.c" "$@"; do
     compile "$(basename -- "$unit")" "$unit" -ansi "$define" ${capture_define:+"$capture_define"} -DCRISP_I2C_GPIO_CPU_PACES_PINS \
         -DF_CPU=16000000UL -DPC4=4 -DPC5=5 -I"$root/include" -I"$platform/probe-include"
 done
@@ -170,5 +174,21 @@ if [ "$profile" = controls ] && [ "$language" = p ]; then
         echo "The Pascal string reader requires program literals above SRAM addresses" >&2
         exit 1
     fi
+fi
+if [ "$profile" = nrf24-full ]; then
+    "$ACKDIR/bin/anm" -n "$name.out" > symbols
+    end_rom=$(awk '$NF == "endrom" { print $1 }' symbols)
+    begin_data=$(awk '$NF == "begdata" { print $1 }' symbols)
+    end_data=$(awk '$NF == "enddata" { print $1 }' symbols)
+    end_bss=$(awk '$NF == "endbss" { print $1 }' symbols)
+    flash_bytes=$((0x$end_rom + 0x$end_data - 0x$begin_data))
+    if [ "$flash_bytes" -gt 32256 ]; then
+        echo "Firmware uses $flash_bytes bytes and exceeds the Uno R3 application flash (32256 bytes)" >&2
+        exit 1
+    fi
+    if [ "$flash_bytes" -gt 30720 ]; then
+        echo "Firmware uses $flash_bytes bytes and exceeds the classic Nano application flash (30720 bytes)" >&2
+    fi
+    printf '%s: %d bytes static SRAM including alignment\n' "$name" "$((0x$end_bss - 0x$begin_data))"
 fi
 "$ACKDIR/bin/aout2hex" -b 0 -r "$name.out" "$out/$name.hex"

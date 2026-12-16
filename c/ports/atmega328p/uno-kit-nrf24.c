@@ -46,7 +46,7 @@ int clnrf24configure(int channel, int size)
     radio.spi.context = 0;
     radio.spi.transfer = uno_kit_spi_transfer;
     radio.ce = set_ce;
-    radio.delay_us = uno_kit_spi_delay_us;
+    radio.delay_us = uno_kit_timer_wait_us;
     received = 0;
 #ifndef CRISP_NRF24_ACK_LEGACY
     ack_payloads = 0;

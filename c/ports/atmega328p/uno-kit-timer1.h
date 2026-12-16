@@ -9,4 +9,17 @@ static unsigned short uno_kit_timer_ticks(void)
     return (unsigned short)(low | (unsigned short)*(volatile unsigned char *)0x85 << 8);
 }
 
+/* Slice waits below the modulo-16-bit Timer 1 interval. */
+static void uno_kit_timer_wait_us(void *context, unsigned int us)
+{
+    unsigned short start, slice;
+    (void)context;
+    while (us) {
+        slice = us > 10000u ? 10000u : (unsigned short)us;
+        start = uno_kit_timer_ticks();
+        while ((unsigned short)(uno_kit_timer_ticks() - start) < 2u * slice) {}
+        us -= slice;
+    }
+}
+
 #endif

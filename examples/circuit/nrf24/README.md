@@ -244,3 +244,32 @@ batch drains. The receiver reports 14, 15, and 16 in order.
 ```sh
 node tools/test-uno-kit-nrf24-paired.mjs /path/to/bw-board sender.hex receiver.hex native-queue
 ```
+
+
+## Use network and queue calls in one ACK program
+
+Build both ends with `nrf24-full`. This ACK profile includes the
+portable radio provider and flat API, with the Uno console and Timer 1
+for delays. It omits the unused I²C provider to free flash. The smaller
+ACK profiles still work for programs that only need one set of calls.
+
+| Role | Program | What it does |
+| --- | --- | --- |
+| Initiator | [ACK C](../atmega328p/uno-kit-nrf24-duplex-send.c) | Queues an acknowledged packet and a NO_ACK packet for pipe 2, reads three ACK bytes, sends to pipe 1, then listens for the reply. |
+| Responder | [ACK Pascal](../atmega328p/uno-kit-nrf24-duplex-receive.p) | Listens on pipes 1 and 2, provides ACK data on pipe 2, then switches to TX and queues two reply packets. |
+
+Use the same D9–D13 wiring on each Uno R3 or classic Nano. Start the
+responder before the initiator. With the ACK toolchain configured as
+shown in the [native Uno guide](../../../docs/uno-kit-native.md), run
+these commands from the CrispLib checkout.
+
+```sh
+tools/build-uno-kit-ack.sh examples/circuit/atmega328p/uno-kit-nrf24-duplex-send.c out/rf24-c nrf24-full
+tools/build-uno-kit-pascal.sh examples/circuit/atmega328p/uno-kit-nrf24-duplex-receive.p out/rf24-pascal nrf24-full
+node tools/test-uno-kit-nrf24-paired.mjs /path/to/bw-board \
+  out/rf24-c/uno-kit-nrf24-duplex-send.hex out/rf24-pascal/uno-kit-nrf24-duplex-receive.hex native-duplex
+```
+
+The C board prints `42 43 44`, then `2 21` and `2 22`. The
+Pascal board prints `2 14`, `2 15`, `1 16`, and the queue-drained
+status `1`. The replay also checks pipe masks and FIFO order.
