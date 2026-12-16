@@ -4,6 +4,7 @@ set -eu
 
 if [ "$#" -ne 2 ]; then
     echo "Usage: $0 OUTPUT_DIRECTORY gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad" >&2
+    echo 'Add -stop to a supported standalone Stop device name for a continuous lesson.' >&2
     exit 2
 fi
 : "${MOS_EATER_CLANG:?Set MOS_EATER_CLANG to the LLVM-MOS Eater compiler}"
@@ -14,6 +15,13 @@ source=$examples/via-gpio-peripherals
 port=$lib/c/ports/w65c22
 core=$lib/c/core
 scenario=$2
+continuous=
+case "$scenario" in
+    servo-stop)
+        continuous=1
+        scenario=${scenario%-stop}
+        ;;
+esac
 case "$scenario" in
     gpio-motor)
         names='gpio(input|output|read|write)|buttondebounce|ledpulse|delayms|motor(begin|forward|reverse|brake|coast)'
@@ -41,6 +49,9 @@ cd "$work"
 
 if [ "$scenario" = button-led ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     python3 "$lib/tools/prepare-continuous-button.py" "$source" "$work/continuous"
+    source=$work/continuous
+elif [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    python3 "$lib/tools/prepare-peripheral-stop.py" "$source" "$work/continuous" "$scenario"
     source=$work/continuous
 fi
 

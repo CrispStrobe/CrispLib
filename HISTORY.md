@@ -1,6 +1,13 @@
 # CrispLib history
 
 
+## 16 December 2026 — native peripheral Stop on 65C02 and Z80/CP/M
+
+The eight peripheral Stop lessons build for the 65C02/W65C22 and Z80/CP/M
+fixtures in all five languages. The continuous builds use existing named
+device APIs and preserve their fault exits.
+[Wiring, device APIs, and replay](docs/retro-peripheral-stop.md)
+
 ## 16 December 2026 — native peripheral Stop on STC89C52RC
 
 The eight peripheral Stop lessons build within the 8 KiB flash limit in

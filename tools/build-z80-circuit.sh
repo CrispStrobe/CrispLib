@@ -4,6 +4,7 @@ set -eu
 
 if [ "$#" -ne 2 ]; then
     echo "Usage: $0 spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|bmp280|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306 OUTPUT_DIRECTORY" >&2
+    echo 'Add -stop to a supported standalone Stop device name for a continuous lesson.' >&2
     exit 2
 fi
 : "${ACK:?Set ACK to the CP/M-capable ACK executable}"
@@ -23,6 +24,13 @@ examples=$lib/examples/circuit/z80-spi
 port=$lib/c/ports/z80-latch
 core=$lib/c/core
 scenario=$1
+continuous=
+case "$scenario" in
+    pcf8574-stop|ds3231-stop|mcp3008-stop|bh1750-stop|as5600-stop|ssd1306-stop|bmp280-stop|servo-stop)
+        continuous=1
+        scenario=${scenario%-stop}
+        ;;
+esac
 gpio_fixture=no
 case "$scenario" in gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36) gpio_fixture=yes ;; esac
 case "$scenario" in spi-sensors|sensor-snapshots|i2c-peripherals|lcd20|oled-text|sh1106-text|bmp280|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|servo|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306) ;; *) echo "Unknown Z80 example: $scenario" >&2; exit 2 ;; esac
@@ -33,6 +41,13 @@ work=$(mktemp -d "$out/z80-circuit-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 sources=$examples
+case "$scenario" in
+    bmp280|servo) sources=$lib/examples/circuit/retro-$scenario ;;
+esac
+if [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    python3 "$lib/tools/prepare-peripheral-stop.py" "$sources" "$work/continuous" "$scenario"
+    sources=$work/continuous
+fi
 display_binding=
 display_define=
 
@@ -116,7 +131,6 @@ elif [ "$scenario" = lcd20 ] || [ "$scenario" = oled-text ] || [ "$scenario" = s
             "$sources/$scenario.cow" > display.cow
     fi
 elif [ "$scenario" = bmp280 ]; then
-    sources=$lib/examples/circuit/retro-bmp280
     names='bmp280(begin|sample|temperaturecode|pressure)[(]'
     count=4
     logo_source=$sources/$scenario.lgo
@@ -126,7 +140,6 @@ elif [ "$scenario" = bmp280 ]; then
             "$sources/$scenario.cow" > bmp280.cow
     fi
 elif [ "$scenario" = servo ]; then
-    sources=$lib/examples/circuit/retro-servo
     names='servopulse[(]'
     count=1
     logo_source=$sources/$scenario.lgo

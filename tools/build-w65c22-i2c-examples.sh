@@ -4,6 +4,7 @@ set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo "Usage: $0 OUTPUT_DIRECTORY [peripherals|sensor-snapshots|spi-sensors|lcd20|oled-text|sh1106-text|bmp280|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306]" >&2
+    echo 'Add -stop to a supported standalone Stop device name for a continuous lesson.' >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
@@ -27,6 +28,13 @@ port=$lib/c/ports/w65c22
 core=$lib/c/core
 cowgol_host_cc=${COWGOL_HOST_CC:-cc}
 program=${2:-peripherals}
+continuous=
+case "$program" in
+    pcf8574-stop|ds3231-stop|mcp3008-stop|bh1750-stop|as5600-stop|ssd1306-stop|bmp280-stop)
+        continuous=1
+        program=${program%-stop}
+        ;;
+esac
 mkdir -p "$1"
 cd "$1"
 out=$(pwd)
@@ -104,6 +112,10 @@ case "$program" in
         exit 2
         ;;
 esac
+if [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    python3 "$lib/tools/prepare-peripheral-stop.py" "$lesson_source" "$work/continuous" "$program"
+    lesson_source=$work/continuous
+fi
 set -- "$port/i2c.c" "$@"
 languages=crispbasic
 basic_api=
