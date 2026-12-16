@@ -1,6 +1,13 @@
 # CrispLib history
 
 
+## 16 December 2026 — native peripheral Stop on STC89C52RC
+
+The eight peripheral Stop lessons build within the 8 KiB flash limit in
+all five languages. The continuous builds use the existing named device
+APIs and preserve their fault exits.
+[Wiring, device APIs, and replay](docs/stc89-peripheral-stop.md)
+
 ## 16 December 2026 — native peripheral Stop on micro:bit V2
 
 The eight peripheral Stop lessons build for the micro:bit V2 breakout in

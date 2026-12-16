@@ -71,6 +71,7 @@ a program you can try in the simulator.
 - [Stop an active peripheral on Pico or Pico 2](docs/pico-peripheral-stop.md)
 - [Stop an active peripheral on STM32F030 or STM32G030](docs/stm32-peripheral-stop.md)
 - [Stop an active peripheral on micro:bit V2](docs/microbit-peripheral-stop.md)
+- [Stop an active peripheral on STC89C52RC](docs/stc89-peripheral-stop.md)
 - [Try the combined shift-register, display, and TMP36 example on STC89](docs/stc89-gpio-peripherals.md#combined-digital-and-analog-workbench)
 - [Export, rebuild, and reload CrispBASIC firmware](docs/circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 

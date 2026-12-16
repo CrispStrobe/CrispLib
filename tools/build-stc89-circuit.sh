@@ -4,6 +4,7 @@ set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo "Usage: $0 OUTPUT_DIRECTORY [gpio-motor|gpio-motor-workbench|gpio-input|gpio-output|gpio|pwm|pwm-stop|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|pcf8574|mcp4725|at24c02|ds3231|hd44780|lcd20|i2c-peripherals|sensor-snapshots|spi-sensors|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|oled-text|sh1106-text|bmp280|servo]" >&2
+    echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
 if [ -z "${ACKDIR:-}" ] && [ -z "${CRISPBASIC:-}" ] && [ -z "${COWGOL_SOURCE:-}" ] && [ -z "${LOGOC:-}" ]; then
@@ -23,6 +24,16 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 scenario=${2:-gpio-motor}
+sources=$example
+case "$scenario" in
+    pcf8574-stop|ds3231-stop|mcp3008-stop|bh1750-stop|as5600-stop|ssd1306-stop|bmp280-stop|servo-stop)
+        scenario=${scenario%-stop}
+        if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+            sources=$work/continuous
+            python3 "$lib/tools/prepare-peripheral-stop.py" "$example" "$sources" "$scenario"
+        fi
+        ;;
+esac
 i2c_define=
 i2c_device=
 transfer=
@@ -363,8 +374,8 @@ BOOT
         basic_api=
     fi
     for program in $programs; do
-        cp "$example/$program.p" example.p
-        cp "$example/$program-ack.bas" example-ack.bas
+        cp "$sources/$program.p" example.p
+        cp "$sources/$program-ack.bas" example-ack.bas
         if [ "$scenario" = lcd20 ]; then
             "$ack" -mstc89 -O -ansi -I"$lib/include" -o "$out/$program.ihx" example.p $native_objs \
                 "$core/lcd_circuit.c" "$lib/examples/circuit/z80-spi/pascal-array.c"
@@ -435,7 +446,7 @@ if [ -n "${CRISPBASIC:-}" ]; then
         basic_text=circuit_text.rel
     fi
     for program in $programs; do
-        "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$example/$program.bas}" --target stc89c52rc \
+        "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$sources/$program.bas}" --target stc89c52rc \
             --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" \
             --emit-c -o "$program.c"
         python3 "$lib/tools/prepare-stc89-basic-c.py" "$program.c" program.c
@@ -494,7 +505,7 @@ if [ -n "${COWGOL_SOURCE:-}" ]; then
         -c "$example/sdcc-console.c"
     cc=${COWGOL_HOST_CC:-cc}
     for program in $programs; do
-        python3 "$COWGOL_SOURCE/scripts/compile.py" "$example/$program.cow" \
+        python3 "$COWGOL_SOURCE/scripts/compile.py" "$sources/$program.cow" \
             --bootstrap-cc "$cc" --cc "$cc" --profile embedded-console --ram-size 64 --emit c \
             -I "$cowgol_bindings" -I "$lib/bindings/cowgol/cgen" -o cowgol.c
         # Keep SDCC's address-space tag on Cgen workspace pointers. Use
@@ -562,7 +573,7 @@ if [ -n "${LOGOC:-}" ]; then
         if [ "$scenario" = oled-text ] || [ "$scenario" = sh1106-text ]; then
             cat "$lib/bindings/circuit/oled-console.lgo" >> program.lgo
         fi
-        cat "$example/$program.lgo" >> program.lgo
+        cat "$sources/$program.lgo" >> program.lgo
         "$LOGOC" --target mcs51 program.lgo -o program.c
         if [ -n "$hold_workbench" ] || [ -n "$console_define" ] || [ "$scenario" = bmp280 ] || [ "$scenario" = servo ] ||
            [ "$define" = -DCRISP_STC89_LED_PWM ] || [ "$define" = -DCRISP_STC89_GPIO_PERIPHERALS ] || [ "$define" = -DCRISP_STC89_GPIO_MOTOR ]; then

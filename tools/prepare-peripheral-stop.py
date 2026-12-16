@@ -23,14 +23,17 @@ def repeat_lesson(source, suffix):
         epilogue = rf'(?:8\d0 (?:END|{report}|GOTO 940)\n)+'
         return replace_once(source, success + epilogue, "800 GOTO 10\n")
     if suffix == ".p":
-        source = replace_once(source, r"^label 900(?:, 999)?;", "label 1, 900;")
+        source = replace_once(source, r"^label 900(?:, (?:910|999))?;", "label 1, 900;")
         source = replace_once(source, r"^begin$", "begin\n1:")
-        source = replace_once(source, r"^  (?:(?:I2c|Bus)Ok;\n  goto 999;|clreport\(0\);(?: halt;)?)$", "  goto 1;")
-        return source.replace("999:\n", "")
+        report = r"clreport\(0\);(?: halt;)?|writeln\('[A-Z0-9]+ OK'\); (?:halt;|goto 910;)"
+        success = rf"^  (?:(?:I2c|Bus)Ok;\n  goto 999;|{report})$"
+        source = replace_once(source, success, "  goto 1;")
+        return re.sub(r"^(?:910|999):\n", "", source, flags=re.MULTILINE)
     if suffix == ".lgo":
         source = replace_once(source, r"^to peripheral$", "to peripheral\n  forever [")
         return replace_once(source, r'^  print "[A-Z0-9]+-OK$', "  ]")
-    source = replace_once(source, r"^(if Cl.*\n(?:if Cl.*\n)*)", lambda m: "loop\n" + "".join(
+    operation = r"(?:if Cl|Check\(Cl).*\n"
+    source = replace_once(source, rf"^(?:{operation})+", lambda m: "loop\n" + "".join(
         "    " + line for line in m[0].splitlines(keepends=True)))
     return replace_once(source, r'^bw_print_text\("[A-Z0-9]+ OK"\);$', "end loop;")
 
