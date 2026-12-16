@@ -64,6 +64,13 @@ Both L293D examples passed a build and import from the Code Editor's
 firmware ZIP.
 [Z80 and 65C02 build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/98c018e48e3d70045958dc5afd13dd20d26de84f/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-z80-and-65c02)
 
+Uno and classic Nano share 46 rebuilt CrispBASIC images across 94
+wired routes. STC89C52RC uses 46 further images across 47 routes.
+These complete the build records for 414 CrispBASIC images and 470
+wired routes on the qualification branch. All three L293D examples
+passed the Code Editor's export, external build, and import checks.
+[Uno, Nano, and STC89 build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/effac6e1b3718623f17eeabf221a3497431ad7a4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-uno-nano-and-stc89)
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the
