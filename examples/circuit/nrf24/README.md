@@ -120,6 +120,46 @@ directions with Uno firmware.
 node tools/test-nrf24-python-bw-board.mjs /path/to/bw-board uno-sender.hex uno-receiver.hex
 ```
 
+## Replay the Gallery packet queue on Pico or ESP32
+
+Copy [`nrf24.py`](../../../bindings/micropython/nrf24.py) and
+[`micropython_network.py`](micropython_network.py) to each board. Set
+`BOARD` on each board and set `RECEIVER = True` on the board you will start
+first. A Pico and an original ESP32 can use the same packet format.
+
+| Radio terminal | Pico | Original ESP32 |
+| --- | --- | --- |
+| CE | GP20 | GPIO16 |
+| CSN | GP17 | GPIO5 |
+| SCK | GP18 | GPIO18 |
+| MOSI | GP19 | GPIO23 |
+| MISO | GP16 | GPIO19 |
+| VCC and GND | Regulated 3.3 V and GND | Regulated 3.3 V and GND |
+
+The ESP32 CE and CSN assignments in this example match the Brickwright
+circuit. Leave IRQ disconnected for polling. Use the same supply and
+decoupling arrangements as in the packet example above.
+[Brickwright RF24 circuits](https://github.com/CrispStrobe/brickwright/tree/6ca8d946db0bc3b6b226e398e692cde93ceacae5/overlay/scratch-gui/examples/rf24-arduino-motor)
+
+Run `micropython_network.py` on the receiver. After it prints
+`Ready on pipe 2`, start the sender within about 30 seconds. Both
+programs finish after one exchange. The example reports the result on
+the serial console and leaves the motor pins alone.
+
+| Sender | Receiver |
+| --- | --- |
+| `ACK 2A2B2C` | `RX 2 0E`, then `RX 2 0F01` |
+
+Both radios use channel 76, 1 Mbps, 16-bit CRC and four-byte addresses.
+The sender queues an acknowledged packet followed by a NO_ACK packet.
+The receiver preloads the ACK reply on pipe 2. The wired replay uses
+the example's setup, send and receive functions with the actual
+CrispLib driver.
+
+```sh
+node tools/test-nrf24-python-bw-board.mjs /path/to/bw-board
+```
+
 ## RF24 1.4.8 compatibility
 
 The comparison uses the RF24 1.4.8 Arduino library and the nRF24L01+

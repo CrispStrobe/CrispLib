@@ -8,7 +8,10 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 binding = root / "bindings" / "micropython"
 sys.path.insert(0, str(binding if binding.is_dir() else root / "python"))
+example = root / "examples" / "circuit" / "nrf24"
+sys.path.insert(0, str(example if example.is_dir() else root / "python"))
 from nrf24 import NRF24
+from micropython_network import configure, receive_batch, send_batch
 
 
 def request(*command):
@@ -174,6 +177,23 @@ assert request("level", 0, "ce") is False
 sender.abort_tx()
 assert sender.tx_status() is True
 receiver.listen(False)
+
+# Run the published MicroPython example through both wired radio models.
+sender = make_radio(send_spi, auto_ack=True)
+receiver = make_radio(receive_spi, auto_ack=True)
+configure(receiver, True)
+configure(sender, False)
+assert send_batch(sender) == (0, b"\x2a\x2b\x2c")
+assert receive_batch(receiver, lambda ms: request("advance", 1000 * ms)) == [
+    (2, b"\x0e"), (2, b"\x0f\x01"),
+]
+assert receiver.receive_from() is None
+receiver.power_down()
+raises(OSError, send_batch, sender)
+assert sender.tx_status() is True
+sender.power_down()
+assert request("level", 0, "ce") is False
+assert request("level", 1, "ce") is False
 
 if len(sys.argv) > 1:
     sender = make_radio(send_spi, auto_ack=True, dynamic_payloads=True)

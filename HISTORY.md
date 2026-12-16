@@ -1,5 +1,14 @@
 # CrispLib history
 
+## 16 December 2026 — MicroPython RF24 Gallery packet queue
+
+A single MicroPython example uses the Pico and ESP32 wiring from the
+Brickwright RF24 Gallery. It receives two queued packets on pipe 2 and
+returns a three-byte ACK payload. The example ships in the Arduino ZIP
+and its radio exchange passed against bw-board `6704486e` using the
+extracted package.
+[Wiring, run steps and expected output](examples/circuit/nrf24/README.md#replay-the-gallery-packet-queue-on-pico-or-esp32)
+
 ## 16 December 2026 — combined Uno ACK radio profile
 
 The `nrf24-full` ACK profile fits multi-pipe receive, ACK data and the
