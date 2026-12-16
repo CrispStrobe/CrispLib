@@ -301,6 +301,24 @@ ACK EM BASIC or ACK Pascal. The recipe produces `ack-basic/hd44780.hex`
 and `pascal/hd44780.hex` under the output directory.
 [HD44780 functions and five language examples](circuit-api/hd44780.md)
 
+### Build native ACK EM BASIC and ACK Pascal examples for STM32F030
+
+Build ACK with its `rp2040` target to obtain the Thumb compiler and
+descriptor. The STM32F030 recipe combines the ACK program with the
+STM32 peripheral provider built by Arm GNU GCC. It writes
+`ack-basic.bin` and `pascal.bin`. The binaries load at `0x08000000`
+and include the provider at `0x08002000`.
+
+```sh
+ACKDIR=/path/to/ack CRISPLIB_ACK_ONLY=1 \
+  ACK=/path/to/ack/bin/ack \
+  sh tools/build-stm32f030-circuit.sh hd44780 build/stm32f030 stm32f030
+```
+
+Open the matching STM32F030 Circuit → Examples card and choose
+ACK EM BASIC or ACK Pascal to run on the wired simulator.
+[HD44780 functions and five language examples](circuit-api/hd44780.md)
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the

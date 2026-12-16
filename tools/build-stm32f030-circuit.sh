@@ -7,13 +7,14 @@ if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
-# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
-case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
-    0:0) mode=all ;;
-    1:0) mode=logo ;;
-    0:1) mode=cowgol ;;
+# Select the toolchain for the requested firmware.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}:${CRISPLIB_ACK_ONLY:-0}" in
+    0:0:0) mode=all ;;
+    1:0:0) mode=logo ;;
+    0:1:0) mode=cowgol ;;
+    0:0:1) mode=ack ;;
     *)
-        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1, CRISPLIB_COWGOL_ONLY=1, and CRISPLIB_ACK_ONLY=1.' >&2
         exit 2
         ;;
 esac
@@ -175,6 +176,7 @@ elif [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
 fi
 case "$mode" in
     all) languages="crispbasic logo cowgol" ;;
+    ack) languages= ;;
     *) languages=$mode ;;
 esac
 if [ "$mode" = all ] || [ "$mode" = crispbasic ]; then
@@ -228,7 +230,7 @@ for language in $languages; do
     "$objcopy" -O binary "$out/$language.elf" "$out/$language.bin"
 done
 
-[ "$mode" = all ] || exit 0
+[ "$mode" = all ] || [ "$mode" = ack ] || exit 0
 
 # Use the installed ACK Thumb toolchain. The STM32 boots at its vector
 # table, with a small console runtime and no RP2040 boot block.
@@ -291,7 +293,9 @@ if [ -n "$peripheral_names" ]; then
     ack_basic_named=circuit_basic.c.o
 fi
 "$ack" -m./stm32.descr -c.out -o ack-basic.out "$lesson_source/$scenario-ack.bas" ack-basic-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_lcd:+"$ack_lcd"} ${ack_basic_named:+"$ack_basic_named"} ${ack_named:+"$ack_named"}
-"$ack" -m./stm32.descr -c.out -o pascal.out "$lesson_source/$scenario.p" pascal-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_named:+"$ack_named"}
+# ACK records the Pascal source name for diagnostics.
+cp "$lesson_source/$scenario.p" "$scenario.p"
+"$ack" -m./stm32.descr -c.out -o pascal.out "$scenario.p" pascal-runtime.o ack-service.o ${ack_device:+"$ack_device"} ${ack_named:+"$ack_named"}
 for language in ack-basic pascal; do
     if ! "$ack_bin/asize" "$language.out" | awk -v limit="$ack_ram" -F '[+ ]' 'NR == 1 {ok = NF >= 5 && $3 + $4 <= limit} END {exit !ok}'; then
         echo "$language exceeds the ACK application RAM window" >&2
