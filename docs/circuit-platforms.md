@@ -157,6 +157,11 @@ ACK Pascal binaries, with 47 wired simulator routes in each language.
 Both languages passed Stop and PCF8574 recovery.
 [STM32G030 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/05aabd00c8f132fedc10295372fa24438f54a7b4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32g030)
 
+Pico RP2040 has 46 rebuilt ACK EM BASIC UF2s and 46 rebuilt ACK Pascal
+UF2s, with 47 wired simulator routes in each language. The boot stage
+matches the Raspberry Pi Pico SDK reference.
+[RP2040 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/1c213b3a1f3040373f367cf64a28540c1c9ed631/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-rp2040)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
@@ -315,7 +320,9 @@ and `pascal/hd44780.hex` under the output directory.
 
 ### Build native ACK EM BASIC and ACK Pascal examples for Pico
 
-Build ACK with its `rp2040` target. The build uses ACK's installed
+Build [ACK `d5360da`](https://github.com/CrispStrobe/ack/commit/d5360da3cff54f16ae11ca272adb1e23cd9c7236) with its `rp2040` target.
+This revision supplies the RP2040 ROM boot stage and checksum used in the
+gallery images. The build uses ACK's installed
 Thumb tools to compile the lesson and the CrispLib provider, then
 writes `ack-basic.uf2` and `pascal.uf2` with the RP2040 boot block.
 Set `ACK` to the installed driver.
