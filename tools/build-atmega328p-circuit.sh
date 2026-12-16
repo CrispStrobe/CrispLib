@@ -7,28 +7,33 @@ if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
-# CRISPLIB_LOGO_ONLY=1 builds the stock Logo lesson with only its toolchain.
-mode=all
+# Select a single compiler for an edited BASIC lesson or a stock Logo or Cowgol lesson.
+case "${CRISPLIB_LOGO_ONLY:-0}:${CRISPLIB_COWGOL_ONLY:-0}" in
+    0:0) mode=all ;;
+    1:0) mode=logo ;;
+    0:1) mode=cowgol ;;
+    *)
+        echo 'Select at most one of CRISPLIB_LOGO_ONLY=1 and CRISPLIB_COWGOL_ONLY=1.' >&2
+        exit 2
+        ;;
+esac
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
-    if [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-        echo 'CRISPLIB_LOGO_ONLY and CRISPBASIC_PROGRAM cannot be used together.' >&2
+    if [ "$mode" != all ]; then
+        echo 'CRISPBASIC_PROGRAM can only be used with the CrispBASIC compiler.' >&2
         exit 2
     fi
     mode=crispbasic
-elif [ "${CRISPLIB_LOGO_ONLY:-0}" = 1 ]; then
-    mode=logo
-fi
-if [ "$mode" != logo ]; then
-    : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}"
-fi
-if [ "$mode" != crispbasic ]; then
-    : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}"
-fi
-if [ "$mode" = all ]; then
-    : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}"
-elif [ "$mode" = crispbasic ]; then
     CRISPBASIC_PROGRAM=$(CDPATH= cd -- "$(dirname -- "$CRISPBASIC_PROGRAM")" && pwd)/$(basename -- "$CRISPBASIC_PROGRAM")
 fi
+case "$mode" in
+    all|crispbasic) : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC CLI}" ;;
+esac
+case "$mode" in
+    all|logo) : "${LOGOC:?Set LOGOC to the compact Logo compiler with Circuit enabled}" ;;
+esac
+case "$mode" in
+    all|cowgol) : "${COWGOL_SOURCE:?Set COWGOL_SOURCE to the Cowgol checkout}" ;;
+esac
 cc=${AVR_CC:-avr-gcc}
 objcopy=${AVR_OBJCOPY:-avr-objcopy}
 host_cc=${COWGOL_HOST_CC:-cc}
@@ -104,11 +109,11 @@ case "$mode" in
     all) languages="crispbasic logo cowgol" ;;
     *) languages=$mode ;;
 esac
-if [ "$mode" != logo ]; then
+if [ "$mode" = all ] || [ "$mode" = crispbasic ]; then
     "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \
         --allow-crisplib-circuit --crisplib-circuit-api "$lib/bindings/circuit/basic-native.json" --emit-c -o "crispbasic.c"
 fi
-if [ "$mode" != crispbasic ]; then
+if [ "$mode" = all ] || [ "$mode" = logo ]; then
     case "$scenario" in
         i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02|sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-motor)
             cat "$lib/bindings/circuit/peripherals.lgo" "$lesson_source/$scenario.lgo" > logo.lgo
@@ -125,7 +130,7 @@ if [ "$mode" != crispbasic ]; then
             ;;
     esac
 fi
-if [ "$mode" = all ]; then
+if [ "$mode" = all ] || [ "$mode" = cowgol ]; then
     cowgol_ram=1024
     case "$scenario" in
         oled-text|sh1106-text) cowgol_ram=256 ;;

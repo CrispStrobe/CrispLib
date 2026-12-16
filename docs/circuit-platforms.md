@@ -137,6 +137,28 @@ CRISPLIB_LOGO_ONLY=1 LOGOC=/path/to/logoc ACKDIR=/path/to/ack \
 The Eater GPIO and motor recipes take the same environment variables.
 [GPIO builder](../tools/build-w65c22-gpio-peripherals.sh) · [L293D builder](../tools/build-w65c22-l293d.sh)
 
+### Build a native Cowgol example
+
+Set `COWGOL_SOURCE` to a Cowgol checkout with the Cgen bootstrap. Both
+recipes compile the checked-in `.cow` lesson against CrispLib's named
+peripheral bindings. The AVR recipe uses `avr-gcc` and `avr-objcopy`.
+Uno R3 and the ATmega328P Nano share its `cowgol.hex` output. The STC89
+recipe uses SDCC and writes the firmware under `cowgol/`.
+
+```sh
+CRISPLIB_COWGOL_ONLY=1 COWGOL_SOURCE=/path/to/cowgol \
+  sh tools/build-atmega328p-circuit.sh build/avr hd44780
+
+COWGOL_SOURCE=/path/to/cowgol \
+  sh tools/build-stc89-circuit.sh build/stc89 hd44780
+```
+
+Open the matching HD44780 schematic in Circuit → Examples, select the
+board and Cowgol, then load the HEX or IHX into the wired simulator.
+The example writes `CRISP` on the first row and `OK` on the second row
+starting at column 2, using zero-based columns.
+[HD44780 functions and five language examples](circuit-api/hd44780.md)
+
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the
