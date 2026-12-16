@@ -103,6 +103,12 @@ These replays include Stop and PCF8574 recovery. The result records
 each firmware hash and the flash and RAM usage for both MCU families.
 [Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/67fb08d37683bfab6fdc80efb889dc6834c478ec/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-uno-nano-and-stc89)
 
+STM32F030 and STM32G030 each have 46 rebuilt Cowgol images and 47
+wired simulator routes, including Stop and PCF8574 recovery. The build
+records include the flash and SRAM measurements, reset vectors, and
+initial stack addresses for both chips.
+[STM32 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/522131ce54f94de065addef05d072320cb1b1f83/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-stm32f030-and-stm32g030)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
