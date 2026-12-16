@@ -71,6 +71,12 @@ wired routes on the qualification branch. All three L293D examples
 passed the Code Editor's export, external build, and import checks.
 [Uno, Nano, and STC89 build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/effac6e1b3718623f17eeabf221a3497431ad7a4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-uno-nano-and-stc89)
 
+Uno and classic Nano share 46 rebuilt CrispLogo images across 94
+wired routes. Eater 65C02 has 46 rebuilt ROM images across 47 routes.
+These replays include the eight continuous Stop examples per board
+and the PCF8574 recovery schematic.
+[Uno, Nano, and Eater CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/a1c3f2f12e40fe8a74793fb73c73564c43728d5a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-uno-nano-and-eater)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The current
