@@ -139,6 +139,12 @@ language. The COM and BSS bounds are below BDOS. The circuit uses
 the latch at `$40` and the input buffer at `$41` when needed.
 [Z80 CP/M ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/f9e8fc871ce87056e8cdfb4ffab38eaf54bd1dbc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-z80-cpm)
 
+micro:bit V2 has 46 rebuilt ACK EM BASIC HEX images and 46 rebuilt
+ACK Pascal HEX images, with 47 wired simulator routes in each
+language. The results record the nRF52833 reset vector, flash and
+SRAM layout, and Stop and PCF8574 recovery.
+[micro:bit V2 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/d42f54a244ae65d165dad60dd3a605fb3db99c55/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-microbit-v2)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
