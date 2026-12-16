@@ -4,6 +4,7 @@ set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
     echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY [pico|pico2]" >&2
+    echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
 : "${CRISPBASIC:?Set CRISPBASIC to the compact CrispBASIC CLI}"
@@ -17,6 +18,13 @@ fi
 board=${3:-pico}
 case "$board" in pico|pico2) ;; *) echo "Unsupported Pico SDK board: $board" >&2; exit 2 ;; esac
 scenario=$1
+continuous=
+case "$scenario" in
+    pcf8574-stop|ds3231-stop|mcp3008-stop|bh1750-stop|as5600-stop|ssd1306-stop|bmp280-stop|servo-stop)
+        continuous=1
+        scenario=${scenario%-stop}
+        ;;
+esac
 oled=OFF
 case "$scenario" in
     l293d|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|servo|max7219|mcp3008) gpio_only=ON; lcd20=OFF ;;
@@ -39,6 +47,9 @@ lesson_source=$examples
 if [ "$scenario" = button-led ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
     lesson_source=$work/continuous
     python3 "$lib/tools/prepare-continuous-button.py" "$examples" "$lesson_source"
+elif [ -n "$continuous" ] && [ -z "${CRISPBASIC_PROGRAM:-}" ]; then
+    lesson_source=$work/continuous
+    python3 "$lib/tools/prepare-peripheral-stop.py" "$examples" "$lesson_source" "$scenario"
 fi
 languages=crispbasic
 "$CRISPBASIC" compile "${CRISPBASIC_PROGRAM:-$lesson_source/$scenario.bas}" --target native --numeric-profile portable-integer \

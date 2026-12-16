@@ -1,6 +1,13 @@
 # CrispLib history
 
 
+## 16 December 2026 — native peripheral Stop on Pico and Pico 2
+
+The eight peripheral Stop lessons build for the RP2040 Pico and RP2350 Pico 2
+in all five languages. The continuous builds use the existing device APIs
+and preserve their error exits.
+[Device APIs, wiring, and simulator replay](docs/pico-peripheral-stop.md)
+
 ## 16 December 2026 — native peripheral Stop on AVR
 
 Eight continuous Stop lessons now build for Uno and classic Nano

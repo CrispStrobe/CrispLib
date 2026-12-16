@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repeat an AVR device example while leaving its fault exits intact."""
+"""Repeat a device example while leaving its fault exits intact."""
 # SPDX-License-Identifier: MIT
 import argparse
 from pathlib import Path
@@ -18,12 +18,12 @@ def replace_once(text, pattern, replacement):
 def repeat_lesson(source, suffix):
     if suffix.endswith(".bas"):
         # The next numbered statements are the separate fault handler.
-        return replace_once(source, r'^800 (?:PRINT ".+ OK"|R%=0)\n(?:8\d0 (?:END|CALL clbreport\(R%\))\n)+',
+        return replace_once(source, r'^800 (?:PRINT ".+ OK"|R%=0)\n(?:8\d0 (?:END|CALL clbreport\(R%\)|GOTO 940)\n)+',
                             "800 GOTO 10\n")
     if suffix == ".p":
         source = replace_once(source, r"^label 900(?:, 999)?;", "label 1, 900;")
         source = replace_once(source, r"^begin$", "begin\n1:")
-        source = replace_once(source, r"^  (?:(?:I2c|Bus)Ok;\n  goto 999;|clreport\(0\); halt;)$", "  goto 1;")
+        source = replace_once(source, r"^  (?:(?:I2c|Bus)Ok;\n  goto 999;|clreport\(0\);(?: halt;)?)$", "  goto 1;")
         return source.replace("999:\n", "")
     if suffix == ".lgo":
         source = replace_once(source, r"^to peripheral$", "to peripheral\n  forever [")
