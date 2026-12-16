@@ -34,6 +34,13 @@ at 4,076 bytes of flash and 305 bytes of globals. These are simulation
 and build results. Physical carrier measurement and optical reception
 remain open. [Wiring and replay](../docs/circuit-api/ir-nec.md#send-nec-from-an-uno-or-classic-nano)
 
+The Python examples reuse the NEC wire timings with hardware output on
+ESP32 MicroPython RMT, Pico MicroPython PIO/DMA and Pico CircuitPython
+PulseOut. Host tests recover both address formats from their transmitted
+spaces and check every Pico carrier period plus the low tail. These
+checks cover the encoder and packed output. The Python firmware and LED
+links still need physical replay. [Python examples](../docs/circuit-api/ir-nec.md#send-from-python-on-pico-or-esp32)
+
 ### nRF24L01+ paired Uno link
 
 The [paired replay](../tools/test-uno-kit-nrf24-paired.mjs) used bw-board
@@ -135,9 +142,16 @@ and failed 11 source checks that parsed quoted workflow conditions.
 bw-board `af6f28ca` applies the correction from PR #890. All 29 tests in
 the three affected suites passed locally. The engine sources and its
 package manifest match the previously tested revision. Brickwright
-candidate `eefb4a0b22` pins the refreshed revision and still needs its
-successful upstream qualification.
-[Original CI](https://github.com/CrispStrobe/bw-board/actions/runs/49634412937) · [Qualification rerun](https://github.com/CrispStrobe/bw-board/actions/runs/49651546652)
+candidate `eefb4a0b22` pins the refreshed revision. The rerun passed
+all five jobs and Brickwright's exact-pin evidence and metadata checks
+passed. The candidate then passed all ten headless gallery cases with
+its pinned board engine and Circuit Designer revisions. Packaged editor
+validation remains on the earlier engine-equivalent candidate.
+[Original CI](https://github.com/CrispStrobe/bw-board/actions/runs/49634412937) · [Passing full qualification](https://github.com/CrispStrobe/bw-board/actions/runs/49651546652) · [Integration review](https://github.com/CrispStrobe/brickwright/pull/2814)
+
+The newer combined Uno model and nRF24L01+ candidate at bw-board
+`8f0446c24129635667ffe560d8c825f9d428d96c` passed push CI and has a separate
+full qualification run. [Full qualification](https://github.com/CrispStrobe/bw-board/actions/runs/49714790180)
 
 ### DS1307 Uno bench
 

@@ -1,5 +1,13 @@
 # CrispLib history
 
+## 16 December 2026 — Python NEC senders and MAX7219 qualification
+
+The Python NEC encoder now drives Pico MicroPython PIO/DMA, ESP32
+MicroPython RMT and Pico CircuitPython PulseOut examples. Host tests check
+the wire bytes, repeat and packed Pico carrier. The MAX7219 candidate
+passed full upstream qualification and all ten exact headless gallery
+replays. [Python wiring](docs/circuit-api/ir-nec.md#send-from-python-on-pico-or-esp32) · [Brickwright integration review](https://github.com/CrispStrobe/brickwright/pull/2814)
+
 ## 15 December 2026 — NEC infrared transmission from Uno
 
 The Uno and classic Nano can send standard NEC, a short hold repeat, and

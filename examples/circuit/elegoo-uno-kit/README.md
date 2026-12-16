@@ -177,6 +177,10 @@ raises `OSError` on bus errors or `ValueError` on invalid fields. The MicroPytho
 sonar returns `None` when no distance is available. The included DHT11 sketch
 uses MicroPython's standard `dht` module.
 
+The [infrared sender examples](../../../docs/circuit-api/ir-nec.md#send-from-python-on-pico-or-esp32)
+use a GP3-connected IR LED on Pico or a GPIO4-connected LED on ESP32.
+They send the same three frames as the Uno sender.
+
 ### LCD1602 and MAX7219 on Pico
 
 | Display | Pico output wiring | Run on either Python runtime |

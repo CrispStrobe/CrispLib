@@ -89,3 +89,22 @@ space. Append `normal /path/to/bw-board` to also use a wired LED model.
 ```sh
 node tools/test-uno-kit-ir-transmit-avr.mjs firmware.hex /path/to/avr8js/package.json
 ```
+
+## Send from Python on Pico or ESP32
+
+Copy [`ir_nec.py`](../../bindings/micropython/ir_nec.py) alongside the
+MicroPython script, or into `CIRCUITPY/lib` for CircuitPython. Connect the
+output pin through 1 kΩ to the IR LED anode. Connect its cathode to GND.
+
+| Runtime | LED output | Example |
+| --- | --- | --- |
+| MicroPython 1.26 on an original Pico | GP3 | [Pico sender](../../examples/circuit/elegoo-uno-kit/micropython_pico_nec_send.py). PIO state machine 0 clocks the carrier bits and DMA keeps its FIFO fed. |
+| MicroPython 1.26 on ESP32 | GPIO4 | [ESP32 sender](../../examples/circuit/elegoo-uno-kit/micropython_esp32_nec_send.py). RMT channel 0 emits a 38 kHz carrier on each mark. |
+| CircuitPython on Pico | GP3 | [Pico sender](../../examples/circuit/elegoo-uno-kit/circuitpython_pico_nec_send.py). Save as `code.py`. `PulseOut` generates the carrier and mark/space envelope. |
+
+`encode(address, command, extended=False)` returns unsigned microsecond
+durations, and `encode_repeat()` returns the three durations for a hold
+repeat. The three scripts send the same frames as the Uno examples. Reserve
+the selected output peripheral while sending. Host checks verify the data
+and Pico carrier words. Verify the waveform and reception on the board you
+use. [MicroPython Pico DMA](https://docs.micropython.org/en/v1.26.0/library/rp2.DMA.html) · [MicroPython ESP32 RMT](https://docs.micropython.org/en/v1.26.0/library/esp32.html#rmt) · [CircuitPython PulseOut](https://docs.circuitpython.org/en/stable/shared-bindings/pulseio/index.html#pulseio.PulseOut)
