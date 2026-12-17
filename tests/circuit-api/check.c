@@ -108,6 +108,8 @@ int main(void)
     assert(crisp_dac_code_mv(1, 819) == 5);
     assert(crisp_dac_code_mv(1650, 3300) == 2048);
     assert(crisp_dac_code_mv(3300, 3300) == 4095);
+    assert(crisp_dac_code_mv(5497, 5500) == 4094);
+    assert(crisp_dac_code_mv(5498, 5500) == 4095);
     assert(crisp_dac_code_mv(3301, 3300) == -1);
     assert(crisp_adc_scale_mv(512, 3300) == 1650);
     assert(crisp_adc_scale_mv(1023, 5500) == 5495);

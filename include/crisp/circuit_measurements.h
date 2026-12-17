@@ -11,14 +11,30 @@
 #ifdef CRISP_MEASURE_DAC
 static int crisp_dac_code_mv(int target_mv, int reference_mv)
 {
-    long code;
+    int code, remainder, bit;
 
     if (reference_mv < 1 || reference_mv > 5500 ||
         target_mv < 0 || target_mv > reference_mv)
         return -1;
+    if (target_mv == reference_mv)
+        return 4095;
 
-    code = (4096L * target_mv + reference_mv / 2) / reference_mv;
-    return code > 4095 ? 4095 : (int)code;
+    /* Generate twelve fractional bits of target / reference. The
+     * remainder stays below twice the reference, so a 16-bit target
+     * can link this code without a wide integer division routine. */
+    code = 0;
+    remainder = target_mv;
+    for (bit = 0; bit < 12; ++bit) {
+        remainder *= 2;
+        code *= 2;
+        if (remainder >= reference_mv) {
+            remainder -= reference_mv;
+            ++code;
+        }
+    }
+    if (code < 4095 && remainder * 2 >= reference_mv)
+        ++code;
+    return code;
 }
 #endif
 
