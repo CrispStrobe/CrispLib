@@ -67,3 +67,46 @@ For an edited CrispBASIC program, open the matching circuit and choose
 and part. Build the extracted ZIP with `sh build.sh` and load
 `build/crispbasic-result.json` into the same Code project.
 [Complete ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
+
+
+## Two MAX7219 matrices
+
+Use PA5 (LOAD), PA2 (CLK), and PA3 (DIN) on the 3.3 V side of the
+74HCT245. Connect both panels to the same 5 V supply and to buffered LOAD
+and CLK. The first panel takes buffered DIN. Connect its DOUT to DIN on
+the second panel. Connect the controller and panel grounds.
+
+The [MAX7219 API reference](circuit-api/max7219.md) explains how to select
+the pins with MatrixSelect, set both brightness levels with MatrixPairBegin,
+and write a different mask for each panel with MatrixPairRow. These programs
+draw one bright pixel on the near panel and three dimmer pixels on the far
+panel.
+
+| ACK EM BASIC | CrispBASIC | CrispLogo | Cowgol | ACK Pascal |
+| --- | --- | --- | --- | --- |
+| [Source](../examples/circuit/stm32f030/max7219-chain-ack.bas) | [Source](../examples/circuit/stm32f030/max7219-chain.bas) | [Source](../examples/circuit/stm32f030/max7219-chain.lgo) | [Source](../examples/circuit/stm32f030/max7219-chain.cow) | [Source](../examples/circuit/stm32f030/max7219-chain.p) |
+
+Use the same compiler setup as the single-panel examples to build
+the BIN images.
+
+    tools/build-stm32f030-circuit.sh max7219-chain /tmp/stm32f030-matrix-pair stm32f030
+    tools/build-stm32f030-circuit.sh max7219-chain /tmp/stm32g030-matrix-pair stm32g030
+
+The wired simulator checks each panel's pixel rows, brightness, and
+shutdown. Remove the DOUT connection and restart to see the near panel
+continue drawing while the far panel stays in shutdown.
+
+Two independent builds reproduced all ten BIN images byte-for-byte. Both
+controllers passed all five language replays with DOUT connected and open.
+
+| Language | STM32F030 flash (bytes) | STM32G030 flash (bytes) | Static RAM on either board (bytes) |
+| --- | ---: | ---: | ---: |
+| ACK EM BASIC | 11,396 | 11,392 | 208 |
+| CrispBASIC | 6,136 | 6,124 | 512 |
+| CrispLogo | 12,308 | 12,300 | 1,824 |
+| Cowgol | 7,592 | 7,580 | 1,600 |
+| ACK Pascal | 11,396 | 11,392 | 2,244 |
+
+Flash includes padding between the application and its service where
+applicable. Static RAM includes initialized and zero-initialized data in the
+application and service. Stack and runtime allocations are additional.

@@ -1,0 +1,20 @@
+{ SPDX-License-Identifier: MIT }
+program Peripheral;
+label 900;
+var status: integer;
+procedure clreport(status: integer); extern;
+function ClMatrixSelect(a, b, c: integer): integer; extern;
+function ClMatrixPairBegin(nearIntensity, farIntensity: integer): integer; extern;
+function ClMatrixPairRow(row, nearPixels, farPixels: integer): integer; extern;
+begin
+  status := ClMatrixSelect(2, 3, 5);
+  if status <> 0 then goto 900;
+  status := ClMatrixPairBegin(4, 2);
+  if status <> 0 then goto 900;
+  status := ClMatrixPairRow(0, 0, 65);
+  if status <> 0 then goto 900;
+  status := ClMatrixPairRow(7, 2, 1);
+  if status <> 0 then goto 900;
+  clreport(0);
+900: clreport(1)
+end.

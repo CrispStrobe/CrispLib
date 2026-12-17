@@ -344,9 +344,11 @@ def render(catalog, basic_available):
                       'the same row on both panels. Pass the near panel’s value first in your program. '
                       'The library shifts the far panel’s word first so it reaches the second chip '
                       'before LOAD rises.', '',
-                      'The native pair examples run in the wired simulator on Uno, classic Nano, Pico, and Pico 2. '
-                      'Choose [Uno or Nano](../avr-spi-device-cards.md#two-max7219-matrices) or '
-                      '[Pico or Pico 2](../pico-spi-device-cards.md#two-max7219-matrices) for wiring, '
+                      'The native pair examples use the same functions on each board. '
+                      'Choose [Uno or Nano](../avr-spi-device-cards.md#two-max7219-matrices), '
+                      '[Pico or Pico 2](../pico-spi-device-cards.md#two-max7219-matrices), '
+                      '[STM32F030 or STM32G030](../stm32-spi-device-cards.md#two-max7219-matrices), '
+                      'or [micro:bit V2](../microbit-v2-spi-device-cards.md#two-max7219-matrices) for wiring, '
                       'build steps, and complete programs in all five languages.', '']
         if key == 'l293d':
             lines += ['For the C-generating Cowgol firmware backend, see the '

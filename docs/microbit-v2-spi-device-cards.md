@@ -63,3 +63,45 @@ For an edited CrispBASIC program, open the matching circuit and choose
 profile. Build the extracted ZIP with `sh build.sh` and load
 `build/crispbasic-result.json` into the same Code project.
 [Complete ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
+
+
+## Two MAX7219 matrices
+
+Use P12 (LOAD), P13 (CLK), and P15 (DIN) on the 3.3 V side of the
+74HCT245. Connect both panels to the same 5 V supply and to buffered LOAD
+and CLK. The first panel takes buffered DIN. Connect its DOUT to DIN on
+the second panel. Connect the controller and panel grounds.
+
+The [MAX7219 API reference](circuit-api/max7219.md) explains how to select
+the pins with MatrixSelect, set both brightness levels with MatrixPairBegin,
+and write a different mask for each panel with MatrixPairRow. These programs
+draw one bright pixel on the near panel and three dimmer pixels on the far
+panel.
+
+| ACK EM BASIC | CrispBASIC | CrispLogo | Cowgol | ACK Pascal |
+| --- | --- | --- | --- | --- |
+| [Source](../examples/circuit/microbit-v2/max7219-chain-ack.bas) | [Source](../examples/circuit/microbit-v2/max7219-chain.bas) | [Source](../examples/circuit/microbit-v2/max7219-chain.lgo) | [Source](../examples/circuit/microbit-v2/max7219-chain.cow) | [Source](../examples/circuit/microbit-v2/max7219-chain.p) |
+
+Use the same compiler setup as the single-panel examples to build
+the HEX images.
+
+    tools/build-microbit-v2-circuit.sh /tmp/microbit-matrix-pair max7219-chain
+
+The wired simulator checks each panel's pixel rows, brightness, and
+shutdown. Remove the DOUT connection and restart to see the near panel
+continue drawing while the far panel stays in shutdown.
+
+Two independent builds reproduced all five HEX images byte-for-byte.
+Every language passed with DOUT connected and open in the wired simulator.
+
+| Language | Programmed flash span (bytes) | Static RAM (bytes) |
+| --- | ---: | ---: |
+| ACK EM BASIC | 35,656 | 148 |
+| CrispBASIC | 6,492 | 492 |
+| CrispLogo | 11,348 | 1,792 |
+| Cowgol | 6,688 | 1,576 |
+| ACK Pascal | 35,656 | 2,212 |
+
+Flash includes the gap before the provider in each ACK image. Static
+RAM includes initialized and zero-initialized data in the application and
+provider. Stack and runtime allocations are additional.

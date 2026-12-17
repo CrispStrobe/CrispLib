@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|shift-registers|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|shift-registers|keypad|pcf8574|hd44780|ds3231|mcp4725|at24c02|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|max7219-chain|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
@@ -78,6 +78,7 @@ cd "$work"
 service_flags=
 peripheral_names=
 ack_ram=2560
+matrix_pair=
 case "$scenario" in
     oled-text|sh1106-text)
         example_define=-DCRISP_SSD1306_CANVAS_EXAMPLE
@@ -131,16 +132,20 @@ case "$scenario" in
         peripheral_names='keypad4scan|delayms'
         set -- "$port/gpio-circuit.c"
         ;;
-    spi-sensors|bh1750|max7219|mcp3008|as5600|ssd1306)
+    spi-sensors|bh1750|max7219|max7219-chain|mcp3008|as5600|ssd1306)
         example_define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
         case "$scenario" in
             bh1750) peripheral_names='light(begin|sample|lowbyte|highbyte)' ;;
             max7219) peripheral_names='matrix(select|begin|row)' ;;
+            max7219-chain)
+                matrix_pair=-DCRISP_MAX7219_PAIR
+                peripheral_names='matrix(select|pairbegin|pairrow)'
+                ;;
             mcp3008) peripheral_names='adc(select|readsingle|readdifferential)' ;;
             as5600) peripheral_names='angle(raw|filtered|magnitude)' ;;
             ssd1306) peripheral_names='oledpage(begin|write)' ;;
         esac
-        set -- "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
+        set -- "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c" $matrix_pair
         ;;
     l293d)
         example_define=-DCRISP_L293D_EXAMPLE
@@ -191,7 +196,7 @@ if [ "$mode" = all ] || [ "$mode" = logo ]; then
         awk -v names="$peripheral_names" '
             $0 ~ ("^to cl(" names ")( |$)") {
                 keep=1
-                check = ($2 ~ /^cl(matrixrow|oledpagewrite)$/)
+                check = ($2 ~ /^cl(matrix(row|pairrow)|oledpagewrite)$/)
             }
             keep && ($1 != "if" || $2 == ":digit" || check) { print }
             /^end$/ { keep=0 }
