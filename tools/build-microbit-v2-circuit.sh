@@ -185,7 +185,7 @@ if [ -n "${LOGOC:-}" ]; then
     case "$logo_compiler" in /*) ;; *) logo_compiler=$PWD/$logo_compiler ;; esac
     for program in $programs; do
         output=$logo_out/$program
-        cat "$lib/bindings/circuit/peripherals.lgo" "$sources/$program.lgo" > "$output.lgo"
+        python3 "$lib/tools/prepare-circuit-logo.py" "$lib/bindings/circuit/peripherals.lgo" "$sources/$program.lgo" > "$output.lgo"
         (cd "$logo_out" && "$logo_compiler" --target c89 "$program.lgo" -o "$program.c")
         link_image "$output.c" "$output" -fno-inline -nostartfiles --specs=nano.specs --specs=nosys.specs
     done

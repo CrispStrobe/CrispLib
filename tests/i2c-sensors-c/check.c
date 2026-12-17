@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <string.h>
 #include <crisp/i2c_sensors.h>
+#include <crisp/circuit_measurements.h>
 
 struct gas_bus {
     int phase;
@@ -16,6 +17,18 @@ static int exchange(void *context, int address, const unsigned char *output,
     if (address == 0x29) {
         assert(write_count == 1 && output[0] == 0x93 && read_count == 1);
         input[0] = 0;
+        return 0;
+    }
+    if (address == 0x40) {
+        assert(write_count == 1 && read_count == 2);
+        if (output[0] == 1) {
+            input[0] = 0xfb;
+            input[1] = 0x1e; /* -1250 in 10 microvolt steps. */
+        } else {
+            assert(output[0] == 2);
+            input[0] = 0x25;
+            input[1] = 0x82; /* 4.8 V and conversion ready. */
+        }
         return 0;
     }
     assert(address == 0x58);
@@ -54,6 +67,24 @@ int main(void)
     assert(crisp_sensor_byte(&sample, 1, 1) == 0xbe);
     assert(crisp_sensor_byte(&sample, 2, 0) == CRISP_SENSOR_INVALID);
     assert(crisp_sensor_byte(&sample, 0, 2) == CRISP_SENSOR_INVALID);
+
+    assert(crisp_ina219_value(&sample, 0, 0) == CRISP_SENSOR_INVALID);
+    assert(crisp_ina219_value(&sample, 1, 0) == CRISP_MEASUREMENT_UNAVAILABLE);
+    assert(crisp_sensor_read(&bus, CRISP_SENSOR_INA219, 0x40, &sample) == 0);
+    assert(crisp_ina219_value(&sample, 0, 0) == 4800);
+    assert(crisp_ina219_value(&sample, 1, 0) == -125);
+    assert(crisp_ina219_value(&sample, 2, 100) == -125);
+    assert(crisp_ina219_value(&sample, 3, 100) == -600);
+    sample.words[1] |= 1U;
+    assert(crisp_ina219_value(&sample, 2, 100) == CRISP_MEASUREMENT_UNAVAILABLE);
+    assert(crisp_ina219_value(&sample, 0, 0) == 4800);
+    sample.words[1] = 65534U;
+    sample.words[0] = 32768U;
+    assert(crisp_ina219_value(&sample, 0, 0) == 32764);
+    assert(crisp_ina219_value(&sample, 1, 0) == -3277);
+    assert(crisp_ina219_value(&sample, 2, 1) == CRISP_MEASUREMENT_UNAVAILABLE);
+    assert(crisp_sensor_read(&bus, CRISP_SENSOR_INA219, 0x50, &sample) == CRISP_SENSOR_INVALID);
+    assert(crisp_ina219_value(&sample, 3, 100) == CRISP_MEASUREMENT_UNAVAILABLE);
 
     for (corrupt = 1; corrupt <= 2; ++corrupt) {
         fake.phase = 0;

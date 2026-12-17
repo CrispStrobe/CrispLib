@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 /* Keep the bus buffers and device state small enough for internal XRAM.
  * The two SPI devices share clock and data, with selects on P1.5/P1.0. */
+#define CRISP_MEASURE_ADC
+#define CRISP_MEASURE_LIGHT
+#include <crisp/circuit_measurements.h>
 #include "../../core/oled-init.h"
 
 #ifdef __SDCC_mcs51
@@ -55,14 +58,17 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (spi_selected != 1 || a < 1 || a > 8 || b < 0 || b > 255 || c || d) return -1;
         matrix_write((unsigned char)a, (unsigned char)b);
         return 0;
+    case CL_CIRCUIT_ADC_MV:
     case CL_CIRCUIT_ADC_READ:
-        if (spi_selected != 2 || a < 0 || a > 7 || b != 1 || c || d) return -1;
+        if (spi_selected != 2 || a < 0 || a > 7 || c || d) return -1;
+        if (service == CL_CIRCUIT_ADC_MV ? b < 1 || b > 5500 : b != 1) return -1;
         crisp_stc89_spi_frame[0] = 3;
         crisp_stc89_spi_frame[1] = 1;
         crisp_stc89_spi_frame[2] = (unsigned char)(128 + a * 16);
         crisp_stc89_spi_frame[3] = 0;
         crisp_stc89_spi_shift();
-        return (crisp_stc89_spi_frame[2] & 3) * 256 + crisp_stc89_spi_frame[3];
+        status = (crisp_stc89_spi_frame[2] & 3) * 256 + crisp_stc89_spi_frame[3];
+        return service == CL_CIRCUIT_ADC_MV ? crisp_adc_scale_mv(status, b) : status;
     case CL_CIRCUIT_LIGHT_START:
     case CL_CIRCUIT_LIGHT_READ:
         lux_ready = 0;
@@ -78,6 +84,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         lux = quotient * 5U + ((raw - quotient * 6U) * 5U + 3U) / 6U;
         lux_ready = 1;
         return 0;
+    case CL_CIRCUIT_LIGHT_LUX_PART:
+        return crisp_circuit_lux_part(lux, lux_ready, a, b, c, d);
     case CL_CIRCUIT_LIGHT_BYTE:
         if (!lux_ready || a < 0 || a > 1 || b || c || d) return -1;
         return (int)(a ? lux >> 8 : lux & 255U);

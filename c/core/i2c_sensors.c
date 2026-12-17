@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/i2c_sensors.h>
+#define CRISP_MEASURE_INA219
+#include <crisp/circuit_measurements.h>
 
 static int accepts(int kind, int address)
 {
@@ -146,6 +148,7 @@ int crisp_sensor_read(const struct crisp_i2c_bus *bus, int kind, int address,
     sample->count = 0;
     if (!bus || !bus->exchange || !accepts(kind, address))
         return CRISP_SENSOR_INVALID;
+    sample->kind = kind;
     switch (kind) {
     case CRISP_SENSOR_TCS34725:
         status = get(bus, address, 0x93, bytes, 1);
@@ -180,4 +183,12 @@ int crisp_sensor_byte(const struct crisp_sensor_sample *sample, int field, int b
         return CRISP_SENSOR_INVALID;
     word = sample->words[field];
     return (int)(byte ? word >> 8 : word & 255U);
+}
+
+
+int crisp_ina219_value(const struct crisp_sensor_sample *sample, int field, int shunt_milliohms)
+{
+    if (!sample || sample->kind != CRISP_SENSOR_INA219 || sample->count != 2)
+        return field == 0 ? CRISP_SENSOR_INVALID : CRISP_MEASUREMENT_UNAVAILABLE;
+    return crisp_ina219_convert(sample->words[0], sample->words[1], field, shunt_milliohms);
 }

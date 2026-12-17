@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 /* Shared compact Circuit services for the mixed SPI and I²C ROMs.
  * Ports supply the pin constants, bus state and bind_spi. */
+#define CRISP_MEASURE_ADC
+#define CRISP_MEASURE_LIGHT
+#include <crisp/circuit_measurements.h>
 #include <crisp/circuit.h>
 #include <crisp/circuit_devices.h>
 #include <crisp/spi_peripherals.h>
@@ -29,8 +32,13 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_MATRIX_PAIR_WRITE:
         return d ? -1 : crisp_max7219_pair_write(&spi, a, b, c);
 #endif
+    case CL_CIRCUIT_ADC_MV:
+        if (b < 1 || b > 5500 || c || d) return -1;
+        return crisp_adc_scale_mv(crisp_mcp3008_read(&spi, a, 1), b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? -1 : crisp_mcp3008_read(&spi, a, b);
+    case CL_CIRCUIT_LIGHT_LUX_PART:
+        return crisp_circuit_lux_part(lux, lux_ready, a, b, c, d);
     case CL_CIRCUIT_LIGHT_BYTE:
         return !lux_ready || a > 1 || b || c || d ? -1 :
             (int)(a ? lux >> 8 : lux & 255U);

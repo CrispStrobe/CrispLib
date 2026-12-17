@@ -81,7 +81,7 @@ if [ "$scenario" = sensor-snapshots ]; then
     mv snapshots.cow "$sources/$scenario.cow"
 
     names='tcs34725|ina219|mpu6050|veml7700|sgp30'
-    count=26
+    count=30
     logo_source=$examples/$scenario.lgo
     report=$examples/sensor-report.c
 elif [ "$scenario" = tcs34725 ] || [ "$scenario" = ina219 ] ||
@@ -89,7 +89,8 @@ elif [ "$scenario" = tcs34725 ] || [ "$scenario" = ina219 ] ||
     names=$scenario
     case "$scenario" in
         tcs34725) count=6 ;;
-        ina219|veml7700) count=4 ;;
+        ina219) count=8 ;;
+        veml7700) count=4 ;;
         mpu6050) count=9 ;;
         sgp30) count=3 ;;
     esac
@@ -99,8 +100,8 @@ elif [ "$scenario" = max7219 ] || [ "$scenario" = mcp3008 ] ||
      [ "$scenario" = bh1750 ] || [ "$scenario" = as5600 ] || [ "$scenario" = ssd1306 ]; then
     case "$scenario" in
         max7219) names='matrix'; count=8 ;;
-        mcp3008) names='adc(select|readsingle|readdifferential)[(]'; count=3 ;;
-        bh1750) names='light'; count=4 ;;
+        mcp3008) names='adc(select|readsingle|readdifferential|readmillivolts)[(]'; count=4 ;;
+        bh1750) names='light'; count=6 ;;
         as5600) names='angle'; count=5 ;;
         ssd1306) names='oledpage'; count=2 ;;
     esac
@@ -109,8 +110,8 @@ elif [ "$scenario" = max7219 ] || [ "$scenario" = mcp3008 ] ||
 elif [ "$scenario" = i2c-peripherals ]; then
     sources=$out/peripheral-source
     "$lib/tools/prepare-z80-i2c-sources.sh" "$sources"
-    names='(pcf8574(read|write)|delayms|lcd16(begin|clear|cursor|put)|lcd(capture|restore)|rtc(setsecond|readclock|second|temperaturecode)|dac(write|read)|eeprom(writebyte|readbyte))[(]'
-    count=17
+    names='(pcf8574(read|write)|delayms|lcd16(begin|clear|cursor|put)|lcd(capture|restore)|rtc(setsecond|readclock|second|temperaturecode)|dac(write|read|writemillivolts)|eeprom(writebyte|readbyte))[(]'
+    count=18
     logo_source=$sources/$scenario.lgo
     report=$examples/peripheral-console.c
     sed '/^void clboledtext(/,$d' "$lib/bindings/ack/circuit_text_basic.c" > circuit_text_basic.c
@@ -120,7 +121,7 @@ elif [ "$scenario" = pcf8574 ] || [ "$scenario" = hd44780 ] ||
         pcf8574) names='pcf8574(read|write)[(]'; count=2 ;;
         hd44780) names='(lcd16(begin|clear|cursor|put)|lcd(capture|restore))[(]'; count=6 ;;
         ds3231) names='rtc(setsecond|readclock|second)[(]'; count=3 ;;
-        mcp4725) names='dac(write|read)[(]'; count=2 ;;
+        mcp4725) names='dac(write|read|writemillivolts)[(]'; count=3 ;;
         at24c02) names='eeprom(writebyte|readbyte)[(]'; count=2 ;;
     esac
     logo_source=$sources/$scenario.lgo
@@ -181,8 +182,8 @@ elif [ "$scenario" = gpio-input ] || [ "$scenario" = gpio-output ] ||
     report=$examples/gpio-report.c
 elif [ "$gpio_fixture" = yes ] || [ "$scenario" = keypad ]; then
     if [ "$gpio_fixture" = yes ]; then
-        names='(shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms)[(]'
-        count=7
+        names='(shift595write|shift165read|segment595(digit|clear)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms)[(]'
+        count=10
     else
         names='(keypad4scan|delayms)[(]'
         count=2

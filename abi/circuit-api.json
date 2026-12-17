@@ -745,11 +745,12 @@
     "guide": "stm32-i2c-peripherals.md",
     "example": [
       [
-        "DacWrite",
+        "DacWriteMillivolts",
         19,
         18,
         97,
-        2048
+        2500,
+        5000
       ],
       [
         "DacRead",
@@ -779,6 +780,46 @@
         ],
         "service": "DAC_READ",
         "returns": "Return the current register code, 0–4095."
+      },
+      {
+        "name": "DacWriteMillivolts",
+        "params": [
+          "scl",
+          "sda",
+          "address",
+          "target_mv",
+          "reference_mv"
+        ],
+        "service": "DAC_MV",
+        "returns": "Set the volatile output to the nearest DAC code using the measured supply as the reference. A target equal to the supply selects code 4095. Returns 0 on success or a negative status.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          "target_mv",
+          "reference_mv"
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ],
+          "address": [
+            96,
+            103
+          ],
+          "target_mv": [
+            0,
+            5500
+          ],
+          "reference_mv": [
+            1,
+            5500
+          ]
+        }
       }
     ]
   },
@@ -1072,6 +1113,25 @@
           "channel",
           0
         ]
+      },
+      {
+        "name": "AdcReadMillivolts",
+        "params": [
+          "channel",
+          "reference_mv"
+        ],
+        "service": "ADC_MV",
+        "returns": "Read a single-ended channel and return millivolts rounded to the nearest millivolt using the supplied reference. Returns a negative status on error.",
+        "bounds": {
+          "channel": [
+            0,
+            7
+          ],
+          "reference_mv": [
+            1,
+            5500
+          ]
+        }
       }
     ]
   },
@@ -1136,6 +1196,24 @@
         "params": [],
         "service": "LIGHT_BYTE",
         "returns": "Return the high byte. Use low + 256 × high in a wide integer to get lux.",
+        "args": [
+          1
+        ]
+      },
+      {
+        "name": "LightKilolux",
+        "params": [],
+        "service": "LIGHT_LUX_PART",
+        "returns": "Return the thousands of lux in the cached reading, from 0 to 65, or −1 if no sample is ready.",
+        "args": [
+          0
+        ]
+      },
+      {
+        "name": "LightLuxRemainder",
+        "params": [],
+        "service": "LIGHT_LUX_PART",
+        "returns": "Return the remaining lux in the same cached reading, from 0 to 999, or −1 if no sample is ready. Combine with LightKilolux for the full reading.",
         "args": [
           1
         ]
@@ -1751,6 +1829,63 @@
           1,
           "byte_index"
         ]
+      },
+      {
+        "name": "Ina219BusMillivolts",
+        "params": [],
+        "service": "INA219_VALUE",
+        "returns": "Return the cached bus voltage in millivolts or −1 if no INA219 snapshot is ready.",
+        "args": [
+          0
+        ]
+      },
+      {
+        "name": "Ina219ShuntTenthsMv",
+        "params": [],
+        "service": "INA219_VALUE",
+        "returns": "Return the cached signed shunt voltage in tenths of a millivolt, rounded to the nearest tenth. Returns −32768 if no INA219 snapshot is ready.",
+        "args": [
+          1
+        ],
+        "invalid": -32768
+      },
+      {
+        "name": "Ina219CurrentMilliamps",
+        "params": [
+          "shunt_milliohms"
+        ],
+        "service": "INA219_VALUE",
+        "returns": "Return signed current in milliamps from the cached INA219 sample. Returns −32768 for invalid input, a missing sample, or overflow.",
+        "args": [
+          2,
+          "shunt_milliohms"
+        ],
+        "bounds": {
+          "shunt_milliohms": [
+            1,
+            32767
+          ]
+        },
+        "invalid": -32768
+      },
+      {
+        "name": "Ina219PowerMilliwatts",
+        "params": [
+          "shunt_milliohms"
+        ],
+        "service": "INA219_VALUE",
+        "returns": "Return signed bus power in milliwatts from the rounded current and bus voltage from the cached INA219 sample. Returns −32768 for invalid input, a missing sample, or overflow.",
+        "args": [
+          3,
+          "shunt_milliohms"
+        ],
+        "bounds": {
+          "shunt_milliohms": [
+            1,
+            32767
+          ]
+        },
+        "invalid": -32768
       }
     ]
   },
@@ -2419,6 +2554,41 @@
             5500
           ]
         }
+      },
+      {
+        "name": "Tmp36Temperature",
+        "params": [
+          "channel",
+          "reference_mv"
+        ],
+        "service": "TMP36_DECI_C",
+        "returns": "Read the TMP36 through the selected MCP3008. Return signed tenths of a degree Celsius or −32768 on error.",
+        "bounds": {
+          "channel": [
+            0,
+            7
+          ],
+          "reference_mv": [
+            1,
+            5500
+          ]
+        },
+        "invalid": -32768
+      },
+      {
+        "name": "Tmp36FromMillivolts",
+        "params": [
+          "measured_mv"
+        ],
+        "service": "TMP36_FROM_MV",
+        "returns": "Convert a measured output voltage to signed tenths of a degree Celsius. Accepts 0–5500 mV and returns −32768 for invalid input.",
+        "bounds": {
+          "measured_mv": [
+            0,
+            5500
+          ]
+        },
+        "invalid": -32768
       }
     ]
   }

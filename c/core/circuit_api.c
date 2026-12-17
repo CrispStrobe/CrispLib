@@ -249,6 +249,16 @@ int cldacread(int scl, int sda, int address)
     return clcircuit(CL_CIRCUIT_DAC_READ, scl, sda, address, 0);
 }
 
+int cldacwritemillivolts(int scl, int sda, int address, int target_mv, int reference_mv)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    if (address < 96 || address > 103) return -1;
+    if (target_mv < 0 || target_mv > 5500) return -1;
+    if (reference_mv < 1 || reference_mv > 5500) return -1;
+    return clcircuit(CL_CIRCUIT_DAC_MV, scl * 128 + sda, address, target_mv, reference_mv);
+}
+
 int cleepromwritebyte(int scl, int sda, int address, int index, int octet)
 {
     if (scl < 0 || scl > 127) return -1;
@@ -330,6 +340,13 @@ int cladcreaddifferential(int channel)
     return clcircuit(CL_CIRCUIT_ADC_READ, channel, 0, 0, 0);
 }
 
+int cladcreadmillivolts(int channel, int reference_mv)
+{
+    if (channel < 0 || channel > 7) return -1;
+    if (reference_mv < 1 || reference_mv > 5500) return -1;
+    return clcircuit(CL_CIRCUIT_ADC_MV, channel, reference_mv, 0, 0);
+}
+
 int cllightbegin(int scl, int sda, int address)
 {
     return clcircuit(CL_CIRCUIT_LIGHT_START, scl, sda, address, 0);
@@ -348,6 +365,16 @@ int cllightlowbyte(void)
 int cllighthighbyte(void)
 {
     return clcircuit(CL_CIRCUIT_LIGHT_BYTE, 1, 0, 0, 0);
+}
+
+int cllightkilolux(void)
+{
+    return clcircuit(CL_CIRCUIT_LIGHT_LUX_PART, 0, 0, 0, 0);
+}
+
+int cllightluxremainder(void)
+{
+    return clcircuit(CL_CIRCUIT_LIGHT_LUX_PART, 1, 0, 0, 0);
 }
 
 int clangleraw(int scl, int sda)
@@ -499,6 +526,28 @@ int clina219shuntbyte(int byte_index)
 int clina219busbyte(int byte_index)
 {
     return clcircuit(CL_CIRCUIT_SENSOR_BYTE, 1, byte_index, 0, 0);
+}
+
+int clina219busmillivolts(void)
+{
+    return clcircuit(CL_CIRCUIT_INA219_VALUE, 0, 0, 0, 0);
+}
+
+int clina219shunttenthsmv(void)
+{
+    return clcircuit(CL_CIRCUIT_INA219_VALUE, 1, 0, 0, 0);
+}
+
+int clina219currentmilliamps(int shunt_milliohms)
+{
+    if (shunt_milliohms < 1 || shunt_milliohms > 32767) return -32768;
+    return clcircuit(CL_CIRCUIT_INA219_VALUE, 2, shunt_milliohms, 0, 0);
+}
+
+int clina219powermilliwatts(int shunt_milliohms)
+{
+    if (shunt_milliohms < 1 || shunt_milliohms > 32767) return -32768;
+    return clcircuit(CL_CIRCUIT_INA219_VALUE, 3, shunt_milliohms, 0, 0);
 }
 
 int clmpu6050begin(int scl, int sda, int address)
@@ -655,4 +704,17 @@ int cltmp36millivolts(int channel, int reference_mv)
     if (channel < 0 || channel > 7) return -1;
     if (reference_mv < 1 || reference_mv > 5500) return -1;
     return clcircuit(CL_CIRCUIT_TMP36_MV, channel, reference_mv, 0, 0);
+}
+
+int cltmp36temperature(int channel, int reference_mv)
+{
+    if (channel < 0 || channel > 7) return -32768;
+    if (reference_mv < 1 || reference_mv > 5500) return -32768;
+    return clcircuit(CL_CIRCUIT_TMP36_DECI_C, channel, reference_mv, 0, 0);
+}
+
+int cltmp36frommillivolts(int measured_mv)
+{
+    if (measured_mv < 0 || measured_mv > 5500) return -32768;
+    return clcircuit(CL_CIRCUIT_TMP36_FROM_MV, measured_mv, 0, 0, 0);
 }

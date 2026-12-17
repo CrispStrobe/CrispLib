@@ -3,6 +3,11 @@
 #include <stddef.h>
 #include <crisp/circuit.h>
 #include <crisp/circuit_api.h>
+#define CRISP_MEASURE_DAC
+#define CRISP_MEASURE_ADC
+#define CRISP_MEASURE_LIGHT
+#define CRISP_MEASURE_TMP36
+#include <crisp/circuit_measurements.h>
 
 static int seen[5], count, fail_at;
 
@@ -32,6 +37,40 @@ int main(void)
     assert(seen[0] == CL_CIRCUIT_SENSOR_BYTE && seen[1] == 6 && seen[2] == 1);
     assert(clmotorbrake(9349) == 0);
     assert(seen[0] == CL_CIRCUIT_L293D_COMMAND && seen[1] == 9349 && seen[2] == 3);
+
+    assert(cldacwritemillivolts(19, 18, 97, 1650, 3300) == 0);
+    assert(seen[0] == CL_CIRCUIT_DAC_MV && seen[1] == 2450 &&
+        seen[2] == 97 && seen[3] == 1650 && seen[4] == 3300);
+    assert(cladcreadmillivolts(7, 5500) == 0);
+    assert(seen[0] == CL_CIRCUIT_ADC_MV && seen[1] == 7 && seen[2] == 5500);
+    assert(cllightluxremainder() == 0);
+    assert(seen[0] == CL_CIRCUIT_LIGHT_LUX_PART && seen[1] == 1);
+    assert(clina219powermilliwatts(100) == 0);
+    assert(seen[0] == CL_CIRCUIT_INA219_VALUE && seen[1] == 3 && seen[2] == 100);
+    assert(cltmp36frommillivolts(-1) == CRISP_MEASUREMENT_UNAVAILABLE);
+
+    assert(crisp_dac_code_mv(-1, 3300) == -1);
+    assert(crisp_dac_code_mv(0, 0) == -1);
+    assert(crisp_dac_code_mv(1, 819) == 5);
+    assert(crisp_dac_code_mv(1650, 3300) == 2048);
+    assert(crisp_dac_code_mv(3300, 3300) == 4095);
+    assert(crisp_dac_code_mv(3301, 3300) == -1);
+    assert(crisp_adc_scale_mv(512, 3300) == 1650);
+    assert(crisp_adc_scale_mv(1023, 5500) == 5495);
+    assert(crisp_adc_scale_mv(1024, 5000) == -1);
+    assert(crisp_adc_scale_mv(-3, 5000) == -3);
+    assert(crisp_tmp36_deci_c(400) == -100);
+    assert(crisp_tmp36_deci_c(499) == -1);
+    assert(crisp_tmp36_deci_c(500) == 0);
+    assert(crisp_tmp36_deci_c(750) == 250);
+    assert(crisp_tmp36_deci_c(-1) == CRISP_MEASUREMENT_UNAVAILABLE);
+
+    assert(crisp_circuit_lux_part(32767U, 1, 0, 0, 0, 0) == 32);
+    assert(crisp_circuit_lux_part(32767U, 1, 1, 0, 0, 0) == 767);
+    assert(crisp_circuit_lux_part(32768U, 1, 1, 0, 0, 0) == 768);
+    assert(crisp_circuit_lux_part(65535U, 1, 0, 0, 0, 0) == 65);
+    assert(crisp_circuit_lux_part(65535U, 1, 1, 0, 0, 0) == 535);
+    assert(crisp_circuit_lux_part(65535U, 0, 1, 0, 0, 0) == -1);
 
     fail_at = count + 2;
     assert(cllcd16text("abc", 3) == -3);

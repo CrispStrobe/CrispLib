@@ -22,6 +22,7 @@ enum crisp_sensor_status {
 struct crisp_sensor_sample {
     unsigned short words[7];
     int count;
+    int kind;
 };
 
 /* Initialize a named sensor on a caller-owned bus. SGP30 raw acquisition
@@ -35,5 +36,9 @@ int crisp_sensor_read(const struct crisp_i2c_bus *, int kind, int address,
 
 /* Return a cached field octet, where byte 0 is low and byte 1 is high. */
 int crisp_sensor_byte(const struct crisp_sensor_sample *, int field, int byte);
+
+/* Converted INA219 snapshot: 0=bus mV, 1=shunt 0.1 mV, 2=current mA, 3=power mW.
+ * Signed results reserve -32768 for invalid samples or overflow. */
+int crisp_ina219_value(const struct crisp_sensor_sample *, int field, int shunt_milliohms);
 
 #endif

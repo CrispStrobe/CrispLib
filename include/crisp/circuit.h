@@ -60,7 +60,13 @@ enum crisp_circuit_service {
     CL_CIRCUIT_KEYPAD4_ROWS, /* four ordered row pins */
     CL_CIRCUIT_KEYPAD4_COLS, /* four ordered column pins */
     CL_CIRCUIT_MATRIX_PAIR_INIT, /* near and far intensity */
-    CL_CIRCUIT_MATRIX_PAIR_WRITE /* register, near and far values */
+    CL_CIRCUIT_MATRIX_PAIR_WRITE, /* register, near and far values */
+    CL_CIRCUIT_DAC_MV,       /* scl*128+sda, address, target mV, reference mV */
+    CL_CIRCUIT_ADC_MV,       /* single-ended channel, reference mV */
+    CL_CIRCUIT_LIGHT_LUX_PART, /* 0=thousands of lux, 1=remainder in lux */
+    CL_CIRCUIT_INA219_VALUE, /* field selector, shunt resistance in milliohms */
+    CL_CIRCUIT_TMP36_DECI_C, /* ADC channel, reference mV */
+    CL_CIRCUIT_TMP36_FROM_MV /* measured millivolts */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

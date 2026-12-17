@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* Include in a board provider that defines SCL and SDA. */
+#define CRISP_MEASURE_DAC
+#include <crisp/circuit_measurements.h>
 #include <crisp/circuit.h>
 #include <crisp/hd44780.h>
 #include <crisp/i2c_gpio.h>
@@ -71,6 +73,11 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (service == CL_CIRCUIT_EEPROM_WRITE)
             return crisp_at24c02_write(&bus, b, c, d);
         return d ? CRISP_I2C_GPIO_INVALID : crisp_at24c02_read(&bus, b, c);
+    case CL_CIRCUIT_DAC_MV:
+        if (a != SCL * 128 + SDA) return -1;
+        status = crisp_dac_code_mv(c, d);
+        if (status < 0) return status;
+        return crisp_mcp4725_write(&bus, b, status);
     default:
         if (a != SCL || b != SDA)
             return CRISP_I2C_GPIO_INVALID;

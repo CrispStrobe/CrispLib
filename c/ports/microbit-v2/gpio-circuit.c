@@ -4,6 +4,7 @@
 #include <crisp/gpio.h>
 #include <crisp/l293d_circuit.h>
 #if defined(CRISP_MICROBIT_KEYPAD) || defined(CRISP_MICROBIT_GPIO_PERIPHERALS)
+#define CRISP_MEASURE_ADC
 #include <crisp/circuit_gadgets.h>
 #include "timer1.h"
 #endif
@@ -276,6 +277,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_SHIFT595:
     case CL_CIRCUIT_SHIFT165:
     case CL_CIRCUIT_SEGMENT595:
+    case CL_CIRCUIT_TMP36_DECI_C:
+    case CL_CIRCUIT_TMP36_FROM_MV:
     case CL_CIRCUIT_TMP36_MV:
         return crisp_gpio_peripheral_service(service, a, b, c, d);
     case CL_CIRCUIT_SPI_PINS:
@@ -285,6 +288,9 @@ int clcircuit(int service, int a, int b, int c, int d)
         spi_init_pin(&miso, 0, 0);
         spi_init_pin(&clock, 1, 0);
         return bind_spi(&spi, c, d);
+    case CL_CIRCUIT_ADC_MV:
+        if (b < 1 || b > 5500 || c || d) return -1;
+        return crisp_adc_scale_mv(crisp_mcp3008_read(&spi, a, 1), b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? -1 : crisp_mcp3008_read(&spi, a, b);
 #endif

@@ -85,8 +85,8 @@ case "$scenario" in
         ;;
     tmp36)
         programs=$scenario
-        names='adcselect|tmp36millivolts|delayms'
-        count=3
+        names='adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'
+        count=6
         define=-DCRISP_STC89_ADC
         set -- "$port/gpio-circuit.c"
         ;;
@@ -118,8 +118,8 @@ case "$scenario" in
         ;;
     mcp4725)
         programs=$scenario
-        names='dac(read|write)'
-        count=2
+        names='dac(read|write|writemillivolts)|delayms'
+        count=4
         define=-DCRISP_STC89_MCP4725
         i2c_device=-DCRISP_I2C_DAC_ONLY
         i2c_define=-DCRISP_STC89_I2C
@@ -196,7 +196,7 @@ case "$scenario" in
         names="$scenario[a-z]+"
         case "$scenario" in
             tcs34725) sensor=1; count=6 ;;
-            ina219) sensor=2; count=4 ;;
+            ina219) sensor=2; count=8 ;;
             mpu6050) sensor=3; count=9 ;;
             veml7700) sensor=4; count=4; transfer=i2c-transfer; i2c_device=-DCRISP_STC89_FAST_I2C ;;
             sgp30) sensor=5; count=3 ;;
@@ -224,8 +224,8 @@ case "$scenario" in
                 count=8
                 i2c_device=-DCRISP_STC89_MAX7219 ;;
             mcp3008)
-                names='adc(select|readsingle|readdifferential)'
-                count=3 ;;
+                names='adc(select|readsingle|readdifferential|readmillivolts)'
+                count=4 ;;
         esac
         define=-DCRISP_STC89_SPI
         transfer=spi-transfer
@@ -241,8 +241,8 @@ case "$scenario" in
         transfer=i2c-transfer
         case "$scenario" in
             bh1750)
-                names='light(begin|sample|lowbyte|highbyte)'
-                count=4
+                names='light(begin|sample|lowbyte|highbyte|kilolux|luxremainder)'
+                count=6
                 i2c_device=-DCRISP_I2C_BH1750_ONLY ;;
             as5600)
                 names='angle[a-z]+'

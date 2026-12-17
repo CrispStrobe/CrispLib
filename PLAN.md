@@ -512,6 +512,15 @@ when it can meet the same contract.
 
 #### Analog and optical readings
 
+- [x] Add DAC and ADC millivolts, signed TMP36 temperature, lossless BH1750
+  decimal parts, and INA219 voltage, current and power. Preserve the raw
+  calls. Verify all five named language surfaces through the wired hosted
+  Uno fixture. Verify the five programs compiled from CrispBASIC on the
+  native STC89 simulator.
+- [ ] Qualify the other advertised native firmware consumers and routes for
+  these new calls. Keep the existing raw-program qualification separate.
+
+
 | Device | Completion target |
 | --- | --- |
 | MCP4725 | Raw write and read are in place. Add a portable convenience for output in millivolts using explicit reference millivolts. Test rounding and range, and teach both a held output and a short stepped waveform. EEPROM persistence can wait for a startup-output use case. |

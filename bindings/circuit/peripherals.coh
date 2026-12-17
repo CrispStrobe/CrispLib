@@ -218,6 +218,30 @@ sub ClDacRead(scl: int16, sda: int16, address: int16): (result: int16) is
     result := ClCircuit(19, scl, sda, address, 0);
 end sub;
 
+sub ClDacWriteMillivolts(scl: int16, sda: int16, address: int16, target_mv: int16, reference_mv: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    if (address < 96) or (address > 103) then
+        result := -1;
+        return;
+    end if;
+    if (target_mv < 0) or (target_mv > 5500) then
+        result := -1;
+        return;
+    end if;
+    if (reference_mv < 1) or (reference_mv > 5500) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(57, scl * 128 + sda, address, target_mv, reference_mv);
+end sub;
+
 sub ClEepromWriteByte(scl: int16, sda: int16, address: int16, index: int16, octet: int16): (result: int16) is
     if (scl < 0) or (scl > 127) then
         result := -1;
@@ -302,6 +326,18 @@ sub ClAdcReadDifferential(channel: int16): (result: int16) is
     result := ClCircuit(25, channel, 0, 0, 0);
 end sub;
 
+sub ClAdcReadMillivolts(channel: int16, reference_mv: int16): (result: int16) is
+    if (channel < 0) or (channel > 7) then
+        result := -1;
+        return;
+    end if;
+    if (reference_mv < 1) or (reference_mv > 5500) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(58, channel, reference_mv, 0, 0);
+end sub;
+
 sub ClLightBegin(scl: int16, sda: int16, address: int16): (result: int16) is
     result := ClCircuit(26, scl, sda, address, 0);
 end sub;
@@ -316,6 +352,14 @@ end sub;
 
 sub ClLightHighByte(): (result: int16) is
     result := ClCircuit(28, 1, 0, 0, 0);
+end sub;
+
+sub ClLightKilolux(): (result: int16) is
+    result := ClCircuit(59, 0, 0, 0, 0);
+end sub;
+
+sub ClLightLuxRemainder(): (result: int16) is
+    result := ClCircuit(59, 1, 0, 0, 0);
 end sub;
 
 sub ClAngleRaw(scl: int16, sda: int16): (result: int16) is
@@ -488,6 +532,30 @@ end sub;
 
 sub ClIna219BusByte(byte_index: int16): (result: int16) is
     result := ClCircuit(38, 1, byte_index, 0, 0);
+end sub;
+
+sub ClIna219BusMillivolts(): (result: int16) is
+    result := ClCircuit(60, 0, 0, 0, 0);
+end sub;
+
+sub ClIna219ShuntTenthsMv(): (result: int16) is
+    result := ClCircuit(60, 1, 0, 0, 0);
+end sub;
+
+sub ClIna219CurrentMilliamps(shunt_milliohms: int16): (result: int16) is
+    if (shunt_milliohms < 1) or (shunt_milliohms > 32767) then
+        result := -32768;
+        return;
+    end if;
+    result := ClCircuit(60, 2, shunt_milliohms, 0, 0);
+end sub;
+
+sub ClIna219PowerMilliwatts(shunt_milliohms: int16): (result: int16) is
+    if (shunt_milliohms < 1) or (shunt_milliohms > 32767) then
+        result := -32768;
+        return;
+    end if;
+    result := ClCircuit(60, 3, shunt_milliohms, 0, 0);
 end sub;
 
 sub ClMpu6050Begin(scl: int16, sda: int16, address: int16): (result: int16) is
@@ -728,6 +796,26 @@ sub ClTmp36Millivolts(channel: int16, reference_mv: int16): (result: int16) is
         return;
     end if;
     result := ClCircuit(52, channel, reference_mv, 0, 0);
+end sub;
+
+sub ClTmp36Temperature(channel: int16, reference_mv: int16): (result: int16) is
+    if (channel < 0) or (channel > 7) then
+        result := -32768;
+        return;
+    end if;
+    if (reference_mv < 1) or (reference_mv > 5500) then
+        result := -32768;
+        return;
+    end if;
+    result := ClCircuit(61, channel, reference_mv, 0, 0);
+end sub;
+
+sub ClTmp36FromMillivolts(measured_mv: int16): (result: int16) is
+    if (measured_mv < 0) or (measured_mv > 5500) then
+        result := -32768;
+        return;
+    end if;
+    result := ClCircuit(62, measured_mv, 0, 0, 0);
 end sub;
 
 # Write a zero-terminated string, clipping at the edge of the display.

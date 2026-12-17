@@ -4,6 +4,8 @@
 #define CRISP_CIRCUIT_GADGETS_H
 
 #include <crisp/circuit.h>
+#define CRISP_MEASURE_TMP36
+#include <crisp/circuit_measurements.h>
 
 #ifndef CRISP_GADGET_GPIO
 static int gadget_mode(int pin, int mode)
@@ -180,6 +182,10 @@ static int crisp_gpio_peripheral_service(int service, int a, int b, int c, int d
     case CL_CIRCUIT_SEGMENT595: return crisp_segment595(a, b, c, d);
     case CL_CIRCUIT_KEYPAD4: return c || d ? -1 : crisp_keypad4(a, b);
     case CL_CIRCUIT_TMP36_MV: return c || d ? -1 : crisp_tmp36_mv(a, b);
+    case CL_CIRCUIT_TMP36_DECI_C:
+        return c || d ? CRISP_MEASUREMENT_UNAVAILABLE : crisp_tmp36_deci_c(crisp_tmp36_mv(a, b));
+    case CL_CIRCUIT_TMP36_FROM_MV:
+        return b || c || d ? CRISP_MEASUREMENT_UNAVAILABLE : crisp_tmp36_deci_c(a);
     default: return -1;
     }
 }

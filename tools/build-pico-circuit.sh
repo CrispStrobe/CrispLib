@@ -91,7 +91,7 @@ if [ "$mode" = all ] || [ "$mode" = logo ]; then
     logo_source=$scenario.lgo
     case "$scenario" in
         gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|sensor-snapshots|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306)
-            cat "$lib/bindings/circuit/peripherals.lgo" "$lesson_source/$scenario.lgo" > "$work/$logo_source"
+            python3 "$lib/tools/prepare-circuit-logo.py" "$lib/bindings/circuit/peripherals.lgo" "$lesson_source/$scenario.lgo" > "$work/$logo_source"
             ;;
         *)
             cp "$lesson_source/$scenario.lgo" "$work/$logo_source"

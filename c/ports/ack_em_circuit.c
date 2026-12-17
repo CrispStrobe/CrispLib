@@ -5,6 +5,9 @@
 #include <crisp/circuit.h>
 #include <crisp/l293d_circuit.h>
 #include <crisp/circuit_devices.h>
+#define CRISP_MEASURE_ADC
+#define CRISP_MEASURE_DAC
+#define CRISP_MEASURE_LIGHT
 #include <crisp/circuit_gadgets.h>
 #include <crisp/gpio.h>
 #include <crisp/hd44780.h>
@@ -223,6 +226,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     int status, temperature;
     unsigned char octet;
 
+    if (service == CL_CIRCUIT_TMP36_FROM_MV)
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
     if (service == CL_CIRCUIT_SENSOR_INIT || service == CL_CIRCUIT_SENSOR_READ)
         sensors.count = 0;
     /* Narrow values before marshalling, even when the guest has wide ints. */
@@ -239,6 +244,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_SHIFT165:
     case CL_CIRCUIT_SEGMENT595:
     case CL_CIRCUIT_KEYPAD4:
+    case CL_CIRCUIT_TMP36_DECI_C:
     case CL_CIRCUIT_TMP36_MV:
         return crisp_gpio_peripheral_service(service, a, b, c, d);
     case CL_CIRCUIT_MODE: return c || d ? INVALID : request(WIRE_MODE, a, b, 0, 0);
@@ -294,6 +300,13 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (c == 2) return crisp_ds3231_clear_oscillator_flag(&extended);
         status = crisp_ds3231_temperature(&extended, &temperature);
         return status ? status : temperature + 512;
+    case CL_CIRCUIT_DAC_MV:
+        if (a > 16383) return -1;
+        status = crisp_dac_code_mv(c, d);
+        if (status < 0) return status;
+        pins.scl = a / 128;
+        pins.sda = a % 128;
+        return crisp_mcp4725_write(&extended, b, status);
     case CL_CIRCUIT_DAC_WRITE:
         return crisp_mcp4725_write(&extended, c, d);
     case CL_CIRCUIT_DAC_READ:
@@ -315,6 +328,9 @@ int clcircuit(int service, int a, int b, int c, int d)
         return c || d ? INVALID : crisp_max7219_pair_init(&spi_bus, a, b);
     case CL_CIRCUIT_MATRIX_PAIR_WRITE:
         return d ? INVALID : crisp_max7219_pair_write(&spi_bus, a, b, c);
+    case CL_CIRCUIT_ADC_MV:
+        if (b < 1 || b > 5500 || c || d) return -1;
+        return crisp_adc_scale_mv(crisp_mcp3008_read(&spi_bus, a, 1), b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? INVALID : crisp_mcp3008_read(&spi_bus, a, b);
     case CL_CIRCUIT_LIGHT_START:
@@ -325,6 +341,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         status = crisp_bh1750_lux(&extended, c, &lux);
         lux_ready = status == 0;
         return status;
+    case CL_CIRCUIT_LIGHT_LUX_PART:
+        return crisp_circuit_lux_part(lux, lux_ready, a, b, c, d);
     case CL_CIRCUIT_LIGHT_BYTE:
         return !lux_ready || a > 1 || b || c || d ? INVALID :
             (int)(a ? lux >> 8 : lux & 255U);
@@ -349,6 +367,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_BMP_FIELD:
         return !bmp_ready || a > 1 || b || c || d ? INVALID :
             (a ? (int)bmp.decapascals : bmp.centidegrees + 4000);
+    case CL_CIRCUIT_INA219_VALUE:
+        return c || d ? CRISP_MEASUREMENT_UNAVAILABLE : crisp_ina219_value(&sensors, a, b);
     case CL_CIRCUIT_SENSOR_BYTE:
         return c || d ? INVALID : crisp_sensor_byte(&sensors, a, b);
     case CL_CIRCUIT_SENSOR_INIT:

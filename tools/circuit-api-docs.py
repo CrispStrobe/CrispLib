@@ -13,6 +13,9 @@ USAGE = runpy.run_path(str(Path(__file__).with_name('circuit-api-usage.py')))['U
 TICK = chr(96)
 
 ARGUMENTS = {
+    'target_mv': 'Requested DAC voltage in millivolts, between zero and the reference.',
+    'measured_mv': 'Measured TMP36 output in millivolts, 0–5500.',
+    'shunt_milliohms': 'Actual resistance of the shunt in milliohms, 1–32767.',
     'scl': 'Circuit pin number for the I²C clock.', 'sda': 'Circuit pin number for I²C data.',
     'address': 'Unshifted 7-bit I²C address.', 'pin': 'Circuit pin number for the board.',
     'level': 'Digital level, 0 or 1.', 'milliseconds': 'Delay in milliseconds, 0–32767.',
@@ -51,7 +54,7 @@ ARGUMENTS = {
     'c3': 'Logical GPIO wired to keypad C3.',
     'first_row': 'First of four consecutive GPIO pins wired to R0–R3.',
     'first_column': 'First of four consecutive GPIO pins wired to C0–C3. This range must be separate from the rows.',
-    'reference_mv': 'Measured MCP3008 reference in millivolts, 1–5500.',
+    'reference_mv': 'Measured converter reference in millivolts, 1–5500.',
     'samples': 'Number of consecutive matching readings, 1–255.'
 }
 
@@ -211,7 +214,7 @@ def example(key, device, lang, functions):
         comments = [
             'Uno and Nano use A5 (19) for SCL and A4 (18) for SDA.',
             'The fixture uses 7-bit address 97 (hex 61).',
-            'Code 2048 is half scale. Expect about 2.5 V on the 5 V fixture.'
+            'Set 2500 mV on the 5000 mV fixture. Readback should be code 2048.'
         ]
         for message in comments:
             lines.append({'basic': f'REM {message}', 'ack': f'REM {message}', 'logo': f'  ; {message}',
@@ -278,6 +281,8 @@ def example(key, device, lang, functions):
                 lines += ['  make "motor :result']
     if lang == 'ack':
         return '\n'.join(f'{(index + 1) * 10} {line}' for index, line in enumerate(lines + ['PRINT RESULT%', 'END'])) + '\n9000 PRINT RESULT%\n9010 END'
+    if lang == 'cowgol' and functions.get(names[-1], {}).get('invalid') == -32768:
+        lines += ['if result < 0 then print("-"); result := -result; end if;']
     lines += {'basic': ['PRINT result%', 'END'], 'pascal': ['  writeln(result:1)', 'end.'],
               'logo': ['  print :result', 'end', 'demo'],
               'cowgol': ['print_i16(result as uint16); print_nl();']}[lang]
@@ -358,6 +363,9 @@ def render(catalog, basic_available):
         else:
             lines += ['Choose your language. A negative return is an error. '
                       'Read functions return the reading directly.', '']
+        if key in {'ina219', 'tmp36'}:
+            lines += ['The signed measurement functions document −32768 as the error result. '
+                      'Treat other negative results from those functions as valid measurements.', '']
         if key == 'hd44780':
             lines += ['On the 16×2 display, the first row shows CRISP. The second row shows OK '
                       'starting in the third column. Set the cursor before each whole-string write. '

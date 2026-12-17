@@ -218,6 +218,7 @@ static int setup_adc(int clk, int mosi, int cs, int miso)
 #define CRISP_GADGET_GPIO
 #ifdef CRISP_STC89_ADC
 #define CRISP_GADGET_ADC_READ(channel) read_adc(channel, 1)
+#define CRISP_MEASURE_ADC
 #endif
 #include <crisp/circuit_gadgets.h>
 #endif
@@ -239,10 +240,16 @@ int clcircuit(int service, int a, int b, int c, int d)
         return crisp_segment595(a, b, c, d);
 #endif
 #ifdef CRISP_STC89_ADC
+    case CL_CIRCUIT_TMP36_DECI_C:
+    case CL_CIRCUIT_TMP36_FROM_MV:
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
     case CL_CIRCUIT_TMP36_MV:
         return c || d ? -1 : crisp_tmp36_mv(a, b);
     case CL_CIRCUIT_SPI_PINS:
         return setup_adc(a, b, c, d);
+    case CL_CIRCUIT_ADC_MV:
+        if (b < 1 || b > 5500 || c || d) return -1;
+        return crisp_adc_scale_mv(read_adc(a, 1), b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? -1 : read_adc(a, b);
 #endif

@@ -83,8 +83,8 @@ case "$scenario" in
         ;;
     gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad)
         runtime=gpio-peripherals
-        names='shift595write|shift165read|segment595(digit|clear)|keypad4scan|adcselect|tmp36millivolts|delayms'
-        count=8
+        names='shift595write|shift165read|segment595(digit|clear)|keypad4scan|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'
+        count=11
         define=-DCRISP_AVR_GPIO_PERIPHERALS
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$core/spi_peripherals.c"
         ;;
@@ -102,8 +102,8 @@ case "$scenario" in
         ;;
     i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02)
         runtime=i2c-peripherals
-        names='pcf8574(read|write)|delayms|lcd16(begin|clear|cursor|put)|lcd(capture|restore)|rtc(setsecond|readclock|second|temperaturecode)|dac(write|read)|eeprom(writebyte|readbyte)'
-        count=17
+        names='pcf8574(read|write)|delayms|lcd16(begin|clear|cursor|put)|lcd(capture|restore)|rtc(setsecond|readclock|second|temperaturecode)|dac(write|read|writemillivolts)|eeprom(writebyte|readbyte)'
+        count=18
         define=-DCRISP_LCD20_EXAMPLE
         set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
         ;;

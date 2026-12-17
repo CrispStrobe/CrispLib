@@ -205,6 +205,20 @@ to cldacread :scl :sda :address
   output (clcircuit 19 :scl :sda :address 0)
 end
 
+to cldacwritemillivolts :scl :sda :address :target_mv :reference_mv
+  if :scl < 0 [output -1]
+  if :scl > 127 [output -1]
+  if :sda < 0 [output -1]
+  if :sda > 127 [output -1]
+  if :address < 96 [output -1]
+  if :address > 103 [output -1]
+  if :target_mv < 0 [output -1]
+  if :target_mv > 5500 [output -1]
+  if :reference_mv < 1 [output -1]
+  if :reference_mv > 5500 [output -1]
+  output (clcircuit 57 (:scl * 128 + :sda) :address :target_mv :reference_mv)
+end
+
 to cleepromwritebyte :scl :sda :address :index :octet
   if :scl < 0 [output -1]
   if :scl > 127 [output -1]
@@ -277,6 +291,14 @@ to cladcreaddifferential :channel
   output (clcircuit 25 :channel 0 0 0)
 end
 
+to cladcreadmillivolts :channel :reference_mv
+  if :channel < 0 [output -1]
+  if :channel > 7 [output -1]
+  if :reference_mv < 1 [output -1]
+  if :reference_mv > 5500 [output -1]
+  output (clcircuit 58 :channel :reference_mv 0 0)
+end
+
 to cllightbegin :scl :sda :address
   output (clcircuit 26 :scl :sda :address 0)
 end
@@ -291,6 +313,14 @@ end
 
 to cllighthighbyte
   output (clcircuit 28 1 0 0 0)
+end
+
+to cllightkilolux
+  output (clcircuit 59 0 0 0 0)
+end
+
+to cllightluxremainder
+  output (clcircuit 59 1 0 0 0)
 end
 
 to clangleraw :scl :sda
@@ -431,6 +461,26 @@ end
 
 to clina219busbyte :byte_index
   output (clcircuit 38 1 :byte_index 0 0)
+end
+
+to clina219busmillivolts
+  output (clcircuit 60 0 0 0 0)
+end
+
+to clina219shunttenthsmv
+  output (clcircuit 60 1 0 0 0)
+end
+
+to clina219currentmilliamps :shunt_milliohms
+  if :shunt_milliohms < 1 [output difference -32767 1]
+  if :shunt_milliohms > 32767 [output difference -32767 1]
+  output (clcircuit 60 2 :shunt_milliohms 0 0)
+end
+
+to clina219powermilliwatts :shunt_milliohms
+  if :shunt_milliohms < 1 [output difference -32767 1]
+  if :shunt_milliohms > 32767 [output difference -32767 1]
+  output (clcircuit 60 3 :shunt_milliohms 0 0)
 end
 
 to clmpu6050begin :scl :sda :address
@@ -599,4 +649,18 @@ to cltmp36millivolts :channel :reference_mv
   if :reference_mv < 1 [output -1]
   if :reference_mv > 5500 [output -1]
   output (clcircuit 52 :channel :reference_mv 0 0)
+end
+
+to cltmp36temperature :channel :reference_mv
+  if :channel < 0 [output difference -32767 1]
+  if :channel > 7 [output difference -32767 1]
+  if :reference_mv < 1 [output difference -32767 1]
+  if :reference_mv > 5500 [output difference -32767 1]
+  output (clcircuit 61 :channel :reference_mv 0 0)
+end
+
+to cltmp36frommillivolts :measured_mv
+  if :measured_mv < 0 [output difference -32767 1]
+  if :measured_mv > 5500 [output difference -32767 1]
+  output (clcircuit 62 :measured_mv 0 0 0)
 end

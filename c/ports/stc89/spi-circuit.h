@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_MEASURE_ADC
+#include <crisp/circuit_measurements.h>
 #include <crisp/spi_peripherals.h>
 
 #define SPI_CLOCK 0x04
@@ -50,6 +52,9 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_MATRIX_WRITE:
         return c || d ? -1 : crisp_max7219_write(&spi, a, b);
 #else
+    case CL_CIRCUIT_ADC_MV:
+        if (b < 1 || b > 5500 || c || d) return -1;
+        return crisp_adc_scale_mv(crisp_mcp3008_read(&spi, a, 1), b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? -1 : crisp_mcp3008_read(&spi, a, b);
 #endif

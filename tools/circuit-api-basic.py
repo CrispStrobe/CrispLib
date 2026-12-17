@@ -69,7 +69,7 @@ def render_function(fn, operands):
         limits.setdefault('sda', [0, 127])
     for key, (lo, hi) in limits.items():
         var = parameter(key)
-        start.append(f'IF {var} < {lo} OR {var} > {hi} THEN =-1')
+        start.append(f'IF {var} < {lo} OR {var} > {hi} THEN ={fn.get("invalid", -1)}')
 
     def expr(arg):
         return re.sub(r'\b[a-z_][a-z_0-9]*\b', lambda match: parameter(match[0]), str(arg))
@@ -84,10 +84,45 @@ def render_function(fn, operands):
         if service in {'MATRIX_INIT', 'MATRIX_WRITE', 'MATRIX_PAIR_INIT', 'MATRIX_PAIR_WRITE', 'ADC_READ'}:
             body.append('IF NOT clCircuitSpiReady% THEN =-1')
         body.append(f'=FN{callee}({", ".join(values.get(arg, parameter(arg)) for arg in args)})')
-    elif service == 'TMP36_MV':
-        body = ['LOCAL adcCode%', 'adcCode%=FNCircuitAdcReadSingle(channel%)',
-                'IF adcCode% < 0 THEN =adcCode%',
-                '=(adcCode% * referencemv% + 512) DIV 1024']
+    elif service == 'DAC_MV':
+        body = ['LOCAL code%', 'IF targetmv% > referencemv% THEN =-1',
+                'code%=(4096*targetmv%+referencemv% DIV 2) DIV referencemv%',
+                'IF code% > 4095 THEN code%=4095',
+                '=FNcldacwrite(scl% * 128 + sda%, address%, code%)']
+    elif service in {'ADC_MV', 'TMP36_MV', 'TMP36_DECI_C'}:
+        if service == 'ADC_MV':
+            body = ['LOCAL adcCode%', 'adcCode%=FNCircuitAdcReadSingle(channel%)',
+                    'IF adcCode% < 0 THEN =adcCode%',
+                    '=(adcCode% * referencemv% + 512) DIV 1024']
+        elif service == 'TMP36_MV':
+            body = ['=FNCircuitAdcReadMillivolts(channel%, referencemv%)']
+        else:
+            body = ['=FNCircuitTmp36FromMillivolts(FNCircuitTmp36Millivolts(channel%, referencemv%))']
+    elif service == 'TMP36_FROM_MV':
+        body = ['=measuredmv% - 500']
+    elif service == 'LIGHT_LUX_PART':
+        body = ['IF NOT clCircuitLuxReady% THEN =-1',
+                f'=clCircuitLux% {"MOD" if operands[0] else "DIV"} 1000']
+    elif service == 'INA219_VALUE':
+        field = operands[0]
+        body = ['LOCAL shunt%, bus%, magnitude%, current%, reading%',
+                f'IF clSensorKind% <> 2 OR clSensorReady% <> 2 THEN ={fn.get("invalid", -1)}',
+                'bus%=FNclsensorbyte(1,1)*256+FNclsensorbyte(1,0)']
+        if field == 0:
+            body.append('=(bus% DIV 8)*4')
+        else:
+            body += ['shunt%=FNclsensorbyte(0,1)*256+FNclsensorbyte(0,0)',
+                     'IF shunt% >= 32768 THEN shunt%=shunt%-65536',
+                     'magnitude%=ABS(shunt%)']
+            if field == 1:
+                body.append('reading%=(magnitude%+5) DIV 10')
+            else:
+                body += ['IF bus% MOD 2 THEN =-32768',
+                         'current%=(10*magnitude%+shuntmilliohms% DIV 2) DIV shuntmilliohms%',
+                         'IF current% > 32767 THEN =-32768',
+                         'reading%='+ ('current%' if field == 2 else '(current%*((bus% DIV 8)*4)+500) DIV 1000'),
+                         'IF reading% > 32767 THEN =-32768']
+            body += ['IF shunt% < 0 THEN =-reading%', '=reading%']
     elif service == 'MODE':
         body = [f'PROCpinMode(pin%, "{["input", "output", "input-pullup"][operands[1]]}")', '=0']
     elif service == 'WRITE':

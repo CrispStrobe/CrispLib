@@ -119,7 +119,7 @@ fi
 if [ "$mode" = all ] || [ "$mode" = logo ]; then
     case "$scenario" in
         i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02|sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-motor)
-            cat "$lib/bindings/circuit/peripherals.lgo" "$lesson_source/$scenario.lgo" > logo.lgo
+            python3 "$lib/tools/prepare-circuit-logo.py" "$lib/bindings/circuit/peripherals.lgo" "$lesson_source/$scenario.lgo" > logo.lgo
             "$LOGOC" --target c89 logo.lgo -o logo.c
             ;;
         oled-text|sh1106-text)

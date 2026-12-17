@@ -112,6 +112,7 @@ ELSE
         clSensorData%(2*i%+1)=FNserialByte(stride%*i%+1-reverse%)
     NEXT
 ENDIF
+clSensorKind%=kind%
 clSensorReady%=fields%
 =0
 

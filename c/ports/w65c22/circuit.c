@@ -4,6 +4,7 @@
 #include <crisp/gpio.h>
 #include <crisp/w65c22_circuit.h>
 #ifdef CRISP_W65C22_GADGETS
+#define CRISP_MEASURE_ADC
 #include <crisp/circuit_gadgets.h>
 #include <crisp/w65c22_spi.h>
 #endif
@@ -242,6 +243,9 @@ int clcircuit(int service, int a, int b, int c, int d)
         DIRECTION_B = (DIRECTION_B & (unsigned char)~ADC_MISO) | ADC_CLOCK | ADC_MOSI | ADC_SELECT;
         adc.transfer = adc_transfer;
         return 0;
+    case CL_CIRCUIT_ADC_MV:
+        if (b < 1 || b > 5500 || c || d) return -1;
+        return crisp_adc_scale_mv(crisp_mcp3008_read(&adc, a, 1), b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? -1 : crisp_mcp3008_read(&adc, a, b);
     case CL_CIRCUIT_KEYPAD4:

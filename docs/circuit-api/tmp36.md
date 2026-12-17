@@ -18,6 +18,8 @@ Connect VOUT to the selected MCP3008 channel and pass the actual ADC reference i
 
 Choose your language. A negative return is an error. Read functions return the reading directly.
 
+The signed measurement functions document −32768 as the error result. Treat other negative results from those functions as valid measurements.
+
 <details>
 <summary>ACK EM BASIC</summary>
 
@@ -122,7 +124,7 @@ end.
 Return the sensor voltage in millivolts, rounded to the nearest millivolt. Call AdcSelect first. The ADC still limits measurement resolution.
 
 - `channel` — ADC channel or differential-pair selector, 0–7.
-- `reference_mv` — Measured MCP3008 reference in millivolts, 1–5500.
+- `reference_mv` — Measured converter reference in millivolts, 1–5500.
 
 <details>
 <summary>See calls in each language</summary>
@@ -134,6 +136,45 @@ Return the sensor voltage in millivolts, rounded to the nearest millivolt. Call 
 | CrispLogo | `make "result (cltmp36millivolts :channel :reference_mv)` | `:result` |
 | Cowgol | `result := ClTmp36Millivolts(channel, reference_mv);` | `result: int16` |
 | ACK Pascal | `result := ClTmp36Millivolts(channel, reference_mv);` | `result: integer` |
+
+</details>
+
+### Tmp36Temperature(channel, reference_mv)
+
+Read the TMP36 through the selected MCP3008. Return signed tenths of a degree Celsius or −32768 on error.
+
+- `channel` — ADC channel or differential-pair selector, 0–7.
+- `reference_mv` — Measured converter reference in millivolts, 1–5500.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbtmp36temperature(CHANNEL%, REFERENCEMV%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitTmp36Temperature(channel%, referencemv%)` | `result%` |
+| CrispLogo | `make "result (cltmp36temperature :channel :reference_mv)` | `:result` |
+| Cowgol | `result := ClTmp36Temperature(channel, reference_mv);` | `result: int16` |
+| ACK Pascal | `result := ClTmp36Temperature(channel, reference_mv);` | `result: integer` |
+
+</details>
+
+### Tmp36FromMillivolts(measured_mv)
+
+Convert a measured output voltage to signed tenths of a degree Celsius. Accepts 0–5500 mV and returns −32768 for invalid input.
+
+- `measured_mv` — Measured TMP36 output in millivolts, 0–5500.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbtmp36frommillivolts(MEASUREDMV%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitTmp36FromMillivolts(measuredmv%)` | `result%` |
+| CrispLogo | `make "result (cltmp36frommillivolts :measured_mv)` | `:result` |
+| Cowgol | `result := ClTmp36FromMillivolts(measured_mv);` | `result: int16` |
+| ACK Pascal | `result := ClTmp36FromMillivolts(measured_mv);` | `result: integer` |
 
 </details>
 

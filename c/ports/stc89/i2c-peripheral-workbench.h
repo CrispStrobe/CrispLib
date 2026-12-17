@@ -2,6 +2,8 @@
 /* The 8 KiB workbench needs only the public calls listed by its build
  * profile. Reuse the LCD driver and share one scratch frame for the
  * expander, DAC, seconds register and EEPROM transactions. */
+#define CRISP_MEASURE_DAC
+#include <crisp/circuit_measurements.h>
 #include <crisp/hd44780.h>
 
 static struct crisp_hd44780 lcd;
@@ -77,6 +79,11 @@ int clcircuit(int service, int a, int b, int c, int d)
         seconds = (unsigned char)((data[0] >> 4) * 10 + (data[0] & 15));
         seconds_valid = 1;
         return 0;
+    case CL_CIRCUIT_DAC_MV:
+        if (a != SCL * 128 + SDA || b < 0x60 || b > 0x67) return -1;
+        status = crisp_dac_code_mv(c, d);
+        if (status < 0) return status;
+        return write_pair(b, (unsigned char)(status >> 8), (unsigned char)status);
     case CL_CIRCUIT_DAC_WRITE:
     case CL_CIRCUIT_DAC_READ:
         if (c < 0x60 || c > 0x67) return -1;

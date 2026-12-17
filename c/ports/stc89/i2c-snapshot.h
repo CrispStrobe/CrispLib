@@ -58,6 +58,11 @@ static unsigned char sensor_crc(const unsigned char *data)
 }
 #endif
 
+#if CRISP_STC89_SENSOR == INA219
+#define CRISP_MEASURE_INA219
+#include <crisp/circuit_measurements.h>
+#endif
+
 int clcircuit(int service, int a, int b, int c, int d)
 {
     int status;
@@ -67,6 +72,12 @@ int clcircuit(int service, int a, int b, int c, int d)
     switch (service) {
     case CL_CIRCUIT_WAIT:
         return a < 0 || b || c || d ? CRISP_SENSOR_INVALID : wait_ms(a);
+#if CRISP_STC89_SENSOR == INA219
+    case CL_CIRCUIT_INA219_VALUE:
+        if (!sample_valid || c || d) return a == 0 ? -1 : CRISP_MEASUREMENT_UNAVAILABLE;
+        return crisp_ina219_convert(sample[0] * 256U + sample[1],
+            sample[2] * 256U + sample[3], a, b);
+#endif
     case CL_CIRCUIT_SENSOR_BYTE:
         if (!sample_valid || a < 0 || a >= FIELDS || b < 0 || b > 1 || c || d)
             return CRISP_SENSOR_INVALID;

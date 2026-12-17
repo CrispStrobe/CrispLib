@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "board.h"
+#define CRISP_MEASURE_ADC
 #include <crisp/circuit_gadgets.h>
 
 #ifdef CRISP_Z80_KEYPAD
@@ -80,10 +81,15 @@ int clcircuit(int service, int a, int b, int c, int d)
         return d ? -1 : crisp_shift165(a, b, c);
     case CL_CIRCUIT_SEGMENT595:
         return crisp_segment595(a, b, c, d);
+    case CL_CIRCUIT_TMP36_DECI_C:
+    case CL_CIRCUIT_TMP36_FROM_MV:
     case CL_CIRCUIT_TMP36_MV:
         return c || d ? -1 : crisp_tmp36_mv(a, b);
     case CL_CIRCUIT_SPI_PINS:
         return a != SPI_CLOCK || b != SPI_MOSI || c != 11 ? -1 : bind_spi(&spi, c, d);
+    case CL_CIRCUIT_ADC_MV:
+        if (b < 1 || b > 5500 || c || d) return -1;
+        return crisp_adc_scale_mv(crisp_mcp3008_read(&spi, a, 1), b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? -1 : crisp_mcp3008_read(&spi, a, b);
 #endif

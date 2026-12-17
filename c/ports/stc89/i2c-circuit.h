@@ -3,6 +3,11 @@
  * quasi-bidirectional mode with external pull-ups. */
 #include <crisp/i2c_gpio.h>
 
+#ifdef CRISP_STC89_MCP4725
+#define CRISP_MEASURE_DAC
+#include <crisp/circuit_measurements.h>
+#endif
+
 #define SCL 6
 #define SDA 7
 #define SCL_MASK 0x40
@@ -339,6 +344,14 @@ int clcircuit(int service, int a, int b, int c, int d)
 #endif
     if (service == CL_CIRCUIT_LCD_PUT)
         return b || c || d || !lcd_ready ? -1 : crisp_hd44780_put(&lcd, a);
+#endif
+#ifdef CRISP_STC89_MCP4725
+    if (service == CL_CIRCUIT_DAC_MV) {
+        int code;
+        if (a != SCL * 128 + SDA) return CRISP_I2C_GPIO_INVALID;
+        code = crisp_dac_code_mv(c, d);
+        return code < 0 ? code : crisp_mcp4725_write(&registers, b, code);
+    }
 #endif
     if (a != SCL || b != SDA)
         return CRISP_I2C_GPIO_INVALID;

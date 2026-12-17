@@ -102,7 +102,7 @@ case "$program" in
                 lcd_text_only=-DCRISP_CIRCUIT_LCD_TEXT_ONLY
                 ;;
             ds3231) standalone_names='rtc(setsecond|readclock|second)' ;;
-            mcp4725) standalone_names='dac(read|write)' ;;
+            mcp4725) standalone_names='dac(read|write|writemillivolts)' ;;
             at24c02) standalone_names='eeprom(readbyte|writebyte)' ;;
         esac
         ;;
@@ -120,7 +120,7 @@ case "$program" in
     spi-sensors|max7219|mcp3008|bh1750|as5600|ssd1306)
         case "$program" in
             max7219) standalone_names='matrix[a-z]+' ;;
-            mcp3008) standalone_names='adc(select|readsingle|readdifferential)' ;;
+            mcp3008) standalone_names='adc(select|readsingle|readdifferential|readmillivolts)' ;;
             bh1750) standalone_names='light[a-z]+' ;;
             as5600) standalone_names='angle[a-z]+' ;;
             ssd1306) standalone_names='oledpage[a-z]+' ;;

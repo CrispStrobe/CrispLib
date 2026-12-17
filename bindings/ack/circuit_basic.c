@@ -243,6 +243,11 @@ void clbdacread(int *result, const int *address, const int *sda, const int *scl)
     *result = cldacread(*scl, *sda, *address);
 }
 
+void clbdacwritemillivolts(int *result, const int *reference_mv, const int *target_mv, const int *address, const int *sda, const int *scl)
+{
+    *result = cldacwritemillivolts(*scl, *sda, *address, *target_mv, *reference_mv);
+}
+
 void clbeepromwritebyte(int *result, const int *octet, const int *index, const int *address, const int *sda, const int *scl)
 {
     *result = cleepromwritebyte(*scl, *sda, *address, *index, *octet);
@@ -318,6 +323,11 @@ void clbadcreaddifferential(int *result, const int *channel)
     *result = cladcreaddifferential(*channel);
 }
 
+void clbadcreadmillivolts(int *result, const int *reference_mv, const int *channel)
+{
+    *result = cladcreadmillivolts(*channel, *reference_mv);
+}
+
 void clblightbegin(int *result, const int *address, const int *sda, const int *scl)
 {
     *result = cllightbegin(*scl, *sda, *address);
@@ -336,6 +346,16 @@ void clblightlowbyte(int *result)
 void clblighthighbyte(int *result)
 {
     *result = cllighthighbyte();
+}
+
+void clblightkilolux(int *result)
+{
+    *result = cllightkilolux();
+}
+
+void clblightluxremainder(int *result)
+{
+    *result = cllightluxremainder();
 }
 
 void clbangleraw(int *result, const int *sda, const int *scl)
@@ -473,6 +493,26 @@ void clbina219busbyte(int *result, const int *byte_index)
     *result = clina219busbyte(*byte_index);
 }
 
+void clbina219busmillivolts(int *result)
+{
+    *result = clina219busmillivolts();
+}
+
+void clbina219shunttenthsmv(int *result)
+{
+    *result = clina219shunttenthsmv();
+}
+
+void clbina219currentmilliamps(int *result, const int *shunt_milliohms)
+{
+    *result = clina219currentmilliamps(*shunt_milliohms);
+}
+
+void clbina219powermilliwatts(int *result, const int *shunt_milliohms)
+{
+    *result = clina219powermilliwatts(*shunt_milliohms);
+}
+
 void clbmpu6050begin(int *result, const int *address, const int *sda, const int *scl)
 {
     *result = clmpu6050begin(*scl, *sda, *address);
@@ -591,4 +631,14 @@ void clbkeypad4scancolumns(int *result, const int *c3, const int *c2, const int 
 void clbtmp36millivolts(int *result, const int *reference_mv, const int *channel)
 {
     *result = cltmp36millivolts(*channel, *reference_mv);
+}
+
+void clbtmp36temperature(int *result, const int *reference_mv, const int *channel)
+{
+    *result = cltmp36temperature(*channel, *reference_mv);
+}
+
+void clbtmp36frommillivolts(int *result, const int *measured_mv)
+{
+    *result = cltmp36frommillivolts(*measured_mv);
 }

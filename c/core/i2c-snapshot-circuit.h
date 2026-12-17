@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* Include in a board provider that defines SCL and SDA. */
+#include <crisp/circuit_measurements.h>
 #include <crisp/circuit.h>
 #include <crisp/i2c_gpio.h>
 #include <crisp/i2c_sensors.h>
@@ -19,6 +20,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     switch (service) {
     case CL_CIRCUIT_WAIT:
         return b || c || d ? CRISP_I2C_GPIO_INVALID : bus.delay_ms(bus.context, a);
+    case CL_CIRCUIT_INA219_VALUE:
+        return c || d ? CRISP_MEASUREMENT_UNAVAILABLE : crisp_ina219_value(&sample, a, b);
     case CL_CIRCUIT_SENSOR_BYTE:
         return c || d ? CRISP_I2C_GPIO_INVALID : crisp_sensor_byte(&sample, a, b);
     case CL_CIRCUIT_SENSOR_INIT:

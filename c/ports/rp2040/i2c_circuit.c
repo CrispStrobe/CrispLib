@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/circuit.h>
 #include <crisp/circuit_devices.h>
+#define CRISP_MEASURE_ADC
+#define CRISP_MEASURE_DAC
+#define CRISP_MEASURE_LIGHT
 #include <crisp/circuit_gadgets.h>
 #include <crisp/hd44780.h>
 #include <crisp/i2c_sensors.h>
@@ -125,6 +128,8 @@ int clcircuit(int service, int a, int b, int c, int d)
 {
     int status, temperature;
     unsigned char octet;
+    if (service == CL_CIRCUIT_TMP36_FROM_MV)
+        return crisp_gpio_peripheral_service(service, a, b, c, d);
     if (service == CL_CIRCUIT_SENSOR_INIT || service == CL_CIRCUIT_SENSOR_READ)
         sensors.count = 0;
     if (!board_ready || a < 0 || a > 32767 || b < 0 || b > 32767 ||
@@ -151,6 +156,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_SHIFT165:
     case CL_CIRCUIT_SEGMENT595:
     case CL_CIRCUIT_KEYPAD4:
+    case CL_CIRCUIT_TMP36_DECI_C:
     case CL_CIRCUIT_TMP36_MV:
         return crisp_gpio_peripheral_service(service, a, b, c, d);
     case CL_CIRCUIT_MODE:
@@ -191,6 +197,9 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_MATRIX_PAIR_WRITE:
         return d ? CRISP_I2C_GPIO_INVALID : crisp_max7219_pair_write(&spi, a, b, c);
 #endif
+    case CL_CIRCUIT_ADC_MV:
+        if (b < 1 || b > 5500 || c || d) return -1;
+        return crisp_adc_scale_mv(crisp_mcp3008_read(&spi, a, 1), b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? CRISP_I2C_GPIO_INVALID : crisp_mcp3008_read(&spi, a, b);
     case CL_CIRCUIT_SERVO:
@@ -228,9 +237,13 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_BMP_FIELD:
         return !bmp_ready || a > 1 || b || c || d ? CRISP_I2C_GPIO_INVALID :
             (a ? (int)bmp.decapascals : bmp.centidegrees + 4000);
+    case CL_CIRCUIT_LIGHT_LUX_PART:
+        return crisp_circuit_lux_part(lux, lux_ready, a, b, c, d);
     case CL_CIRCUIT_LIGHT_BYTE:
         return !lux_ready || a > 1 || b || c || d ? CRISP_I2C_GPIO_INVALID :
             (int)(a ? lux >> 8 : lux & 255U);
+    case CL_CIRCUIT_INA219_VALUE:
+        return c || d ? CRISP_MEASUREMENT_UNAVAILABLE : crisp_ina219_value(&sensors, a, b);
     case CL_CIRCUIT_SENSOR_BYTE:
         return c || d ? CRISP_I2C_GPIO_INVALID : crisp_sensor_byte(&sensors, a, b);
     case CL_CIRCUIT_SENSOR_INIT:
@@ -251,6 +264,10 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (service == CL_CIRCUIT_EEPROM_WRITE)
             return crisp_at24c02_write(&bus, b, c, d);
         return d ? CRISP_I2C_GPIO_INVALID : crisp_at24c02_read(&bus, b, c);
+    case CL_CIRCUIT_DAC_MV:
+        if (a != gpio.scl * 128 + gpio.sda) return CRISP_I2C_GPIO_INVALID;
+        status = crisp_dac_code_mv(c, d);
+        return status < 0 ? status : crisp_mcp4725_write(&bus, b, status);
     default:
         if (a != gpio.scl || b != gpio.sda)
             return CRISP_I2C_GPIO_INVALID;

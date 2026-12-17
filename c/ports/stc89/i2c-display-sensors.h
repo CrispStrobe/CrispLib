@@ -9,6 +9,9 @@ static int exchange(void *context, int address, const unsigned char *output,
 }
 
 #ifdef CRISP_I2C_BH1750_ONLY
+#define CRISP_MEASURE_LIGHT
+#include <crisp/circuit_measurements.h>
+
 static int delay_ms(void *context, int milliseconds)
 {
     (void)context;
@@ -30,6 +33,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     if (service == CL_CIRCUIT_WAIT)
         return a < 0 || b || c || d ? -1 : wait_ms(a);
 #ifdef CRISP_I2C_BH1750_ONLY
+    if (service == CL_CIRCUIT_LIGHT_LUX_PART)
+        return crisp_circuit_lux_part(lux, lux_ready, a, b, c, d);
     if (service == CL_CIRCUIT_LIGHT_BYTE) {
         if (!lux_ready || a < 0 || a > 1 || b || c || d) return -1;
         return (int)(a ? lux >> 8 : lux & 255U);

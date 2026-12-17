@@ -99,7 +99,7 @@ case "$scenario" in
     sensor-snapshots|ina219|mpu6050|veml7700|sgp30)
         example_define=-DCRISP_SENSOR_SNAPSHOTS_EXAMPLE
         case "$scenario" in
-            ina219) peripheral_names='ina219(begin|sample|shuntbyte|busbyte)' ;;
+            ina219) peripheral_names='ina219(begin|sample|shuntbyte|busbyte|busmillivolts|shunttenthsmv|currentmilliamps|powermilliwatts)' ;;
             mpu6050) peripheral_names='mpu6050(begin|sample|accelxbyte|accelybyte|gyroybyte)' ;;
             veml7700) peripheral_names='veml7700(begin|sample|ambientbyte|whitebyte)' ;;
             sgp30) peripheral_names='sgp30(sample|hydrogenbyte|ethanolbyte)' ;;
@@ -116,7 +116,7 @@ case "$scenario" in
                 ;;
             pcf8574) peripheral_names='pcf8574(read|write)' ;;
             ds3231) peripheral_names='rtc(setsecond|readclock|second)' ;;
-            mcp4725) peripheral_names='dac(read|write)' ;;
+            mcp4725) peripheral_names='dac(read|write|writemillivolts)' ;;
             at24c02) peripheral_names='eeprom(readbyte|writebyte)' ;;
         esac
         set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" \
@@ -124,7 +124,7 @@ case "$scenario" in
         ;;
     gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36)
         example_define=-DCRISP_GPIO_PERIPHERALS
-        peripheral_names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'
+        peripheral_names='shift595write|shift165read|segment595(digit|clear)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'
         set -- "$port/gpio-circuit.c" "$core/spi_peripherals.c"
         ;;
     keypad)
@@ -135,13 +135,13 @@ case "$scenario" in
     spi-sensors|bh1750|max7219|max7219-chain|mcp3008|as5600|ssd1306)
         example_define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
         case "$scenario" in
-            bh1750) peripheral_names='light(begin|sample|lowbyte|highbyte)' ;;
+            bh1750) peripheral_names='light(begin|sample|lowbyte|highbyte|kilolux|luxremainder)' ;;
             max7219) peripheral_names='matrix(select|begin|row)' ;;
             max7219-chain)
                 matrix_pair=-DCRISP_MAX7219_PAIR
                 peripheral_names='matrix(select|pairbegin|pairrow)'
                 ;;
-            mcp3008) peripheral_names='adc(select|readsingle|readdifferential)' ;;
+            mcp3008) peripheral_names='adc(select|readsingle|readdifferential|readmillivolts)' ;;
             as5600) peripheral_names='angle(raw|filtered|magnitude)' ;;
             ssd1306) peripheral_names='oledpage(begin|write)' ;;
         esac

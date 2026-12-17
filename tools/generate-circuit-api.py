@@ -47,7 +47,7 @@ def pascal_symbol(fn):
 def c_function(fn):
     lines = [c_signature(fn), "{"]
     for name, (lo, hi) in fn.get("bounds", {}).items():
-        lines.append(f"    if ({name} < {lo} || {name} > {hi}) return -1;")
+        lines.append(f"    if ({name} < {lo} || {name} > {hi}) return {fn.get('invalid', -1)};")
     args = ", ".join(str(arg) for arg in operands(fn))
     lines += [f"    return clcircuit(CL_CIRCUIT_{fn['service']}, {args});", "}"]
     return "\n".join(lines)
@@ -63,7 +63,7 @@ def ack_basic_direct(fn):
     params = ", ".join(["int *result", *(f"const int *{p}" for p in reversed(fn["params"]))])
     lines = [f"void {basic_name(fn)}({params})", "{"]
     for name, (lo, hi) in fn.get("bounds", {}).items():
-        lines += [f"    if (*{name} < {lo} || *{name} > {hi}) {{", "        *result = -1;",
+        lines += [f"    if (*{name} < {lo} || *{name} > {hi}) {{", f"        *result = {fn.get('invalid', -1)};",
                   "        return;", "    }"]
     names = set(fn["params"])
     args = ", ".join(re.sub(r"\b[a-z_][a-z_0-9]*\b",
@@ -78,7 +78,7 @@ def cowgol(fn):
     lines = [f"sub {pascal_symbol(fn)}({params}): (result: int16) is"]
     for name, (lo, hi) in fn.get("bounds", {}).items():
         lines += [f"    if ({name} < {lo}) or ({name} > {hi}) then",
-                  "        result := -1;", "        return;", "    end if;"]
+                  f"        result := {fn.get('invalid', -1)};", "        return;", "    end if;"]
     args = ", ".join(str(arg) for arg in operands(fn))
     lines += [f"    result := ClCircuit({SERVICES.index(fn['service']) + 1}, {args});", "end sub;"]
     return "\n".join(lines)
@@ -103,8 +103,9 @@ end sub;"""
 def logo(fn):
     args = " ".join(":" + p for p in fn["params"])
     lines = [f"to {c_name(fn)} {args}".rstrip()]
+    invalid = 'difference -32767 1' if fn.get('invalid') == -32768 else '-1'
     for name, (lo, hi) in fn.get("bounds", {}).items():
-        lines += [f"  if :{name} < {lo} [output -1]", f"  if :{name} > {hi} [output -1]"]
+        lines += [f"  if :{name} < {lo} [output {invalid}]", f"  if :{name} > {hi} [output {invalid}]"]
     params = fn["params"]
     def expression(arg):
         if isinstance(arg, int):

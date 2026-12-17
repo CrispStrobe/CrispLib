@@ -57,7 +57,7 @@ case "$scenario" in
         count=12
         ;;
     gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led) names='gpio(input|output|read|write)|buttondebounce|ledpulse|delayms'; count=7 ;;
-    gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36) names='shift595write|shift165read|segment595(digit|clear)|adcselect|tmp36millivolts|delayms'; count=7 ;;
+    gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36) names='shift595write|shift165read|segment595(digit|clear)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'; count=10 ;;
     servo) source=$examples/retro-servo; names=servopulse; count=1 ;;
     keypad) names='keypad4scan|delayms'; count=2 ;;
     *) echo "Unknown W65C22 peripheral fixture: $scenario" >&2; exit 2 ;;
@@ -137,7 +137,7 @@ if [ "$mode" = all ] || [ "$mode" = cowgol ]; then
 fi
 
 if [ "$mode" = all ] || [ "$mode" = logo ]; then
-    cat "$lib/bindings/circuit/peripherals.lgo" "$source/$scenario.lgo" > source.lgo
+    python3 "$lib/tools/prepare-circuit-logo.py" "$lib/bindings/circuit/peripherals.lgo" "$source/$scenario.lgo" > source.lgo
     "$LOGOC" --target c89 source.lgo -o logo.c
 fi
 

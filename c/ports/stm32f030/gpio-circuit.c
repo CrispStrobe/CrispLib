@@ -10,6 +10,9 @@
 #include "stm32-registers.h"
 
 #if defined(CRISP_GPIO_PERIPHERALS) || defined(CRISP_KEYPAD_EXAMPLE)
+#ifdef CRISP_GPIO_PERIPHERALS
+#define CRISP_MEASURE_ADC
+#endif
 #include <crisp/circuit_gadgets.h>
 #endif
 #ifdef CRISP_GPIO_PERIPHERALS
@@ -135,6 +138,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_SHIFT595:
     case CL_CIRCUIT_SHIFT165:
     case CL_CIRCUIT_SEGMENT595:
+    case CL_CIRCUIT_TMP36_DECI_C:
+    case CL_CIRCUIT_TMP36_FROM_MV:
     case CL_CIRCUIT_TMP36_MV:
         return crisp_gpio_peripheral_service(service, a, b, c, d);
     case CL_CIRCUIT_SPI_PINS:
@@ -148,6 +153,9 @@ int clcircuit(int service, int a, int b, int c, int d)
         set_level(ADC_SELECT, 1);
         GPIO_MODE = (GPIO_MODE & ~(3UL << (ADC_SELECT * 2))) | (1UL << (ADC_SELECT * 2));
         return bind_spi(&spi, c, d);
+    case CL_CIRCUIT_ADC_MV:
+        if (b < 1 || b > 5500 || c || d) return -1;
+        return crisp_adc_scale_mv(crisp_mcp3008_read(&spi, a, 1), b);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? -1 : crisp_mcp3008_read(&spi, a, b);
 #endif
