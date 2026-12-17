@@ -54,6 +54,8 @@
     "FNCircuitMatrixSelect": "iii",
     "FNCircuitMatrixBegin": "i",
     "FNCircuitMatrixRow": "ii",
+    "FNCircuitMatrixPairBegin": "ii",
+    "FNCircuitMatrixPairRow": "iii",
     "FNCircuitMatrixIntensity": "i",
     "FNCircuitMatrixScanLimit": "i",
     "FNCircuitMatrixEnable": "i",

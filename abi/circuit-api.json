@@ -930,6 +930,36 @@
         }
       },
       {
+        "name": "MatrixPairBegin",
+        "params": [
+          "near_intensity",
+          "far_intensity"
+        ],
+        "service": "MATRIX_PAIR_INIT",
+        "returns": "Clear and start two chained panels. The near panel is connected to MCU MOSI. Each intensity is 0–15. Returns 0 on success or a negative status."
+      },
+      {
+        "name": "MatrixPairRow",
+        "params": [
+          "row",
+          "near_pixels",
+          "far_pixels"
+        ],
+        "service": "MATRIX_PAIR_WRITE",
+        "returns": "Update both panels with one LOAD pulse. Row is 0–7. Each pixel mask is 0–255, with one bit per LED. Returns 0 on success or a negative status.",
+        "args": [
+          "row + 1",
+          "near_pixels",
+          "far_pixels"
+        ],
+        "bounds": {
+          "row": [
+            0,
+            7
+          ]
+        }
+      },
+      {
         "name": "MatrixIntensity",
         "params": [
           "intensity"

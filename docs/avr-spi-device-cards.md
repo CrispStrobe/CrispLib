@@ -84,21 +84,33 @@ two pixels in its first row and one in its last row at intensity 2.
 | D10 | LOAD on both matrices |
 | 5 V and ground | Both matrices |
 
-The controller shifts the second matrix's 16-bit word first, then the
-first matrix's word, and raises LOAD to apply both. Send a no-op word
-for a matrix whose registers should hold their values.
+Use [MatrixSelect, MatrixPairBegin, and MatrixPairRow](circuit-api/max7219.md#functions)
+to select the pins, set separate brightness levels, and write different pixel masks
+to the same row. The library clocks the far panel’s word first and latches both
+words with one rising edge on LOAD.
 [MAX7219 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf)
 
-The gallery runs five prebuilt Intel HEX files. Editable language
-sources and build recipes for this card are pending. The example uses
-the native AVR simulator. Disconnect the first matrix's DOUT to see
-the first display keep running while the second stays in shutdown.
+| Language | Complete firmware example |
+| --- | --- |
+| ACK EM BASIC | [max7219-chain-ack.bas](../examples/circuit/atmega328p/max7219-chain-ack.bas) |
+| CrispBASIC | [max7219-chain.bas](../examples/circuit/atmega328p/max7219-chain.bas) |
+| CrispLogo | [max7219-chain.lgo](../examples/circuit/atmega328p/max7219-chain.lgo) |
+| Cowgol | [max7219-chain.cow](../examples/circuit/atmega328p/max7219-chain.cow) |
+| ACK Pascal | [max7219-chain.p](../examples/circuit/atmega328p/max7219-chain.p) |
 
-From Brickwright, run the wired checks for all five languages and both
-boards.
+Use the [AVR compiler and ACK setup](atmega328p-i2c-peripherals.md#build-and-replay).
+The same five HEX files run on either board.
+
+```sh
+tools/build-atmega328p-circuit.sh /tmp/avr-matrix-pair max7219-chain
+tools/build-atmega328p-ack-circuit.sh max7219-chain /tmp/avr-matrix-pair
+```
+
+From Brickwright, run the wired checks for all five images on both boards.
+With DOUT disconnected, the near panel keeps its pixels and the far
+panel stays in shutdown. The MAX7219 connection has no readback, so the
+program can complete successfully with the wire open.
 
 ```sh
 node scripts/verify-crisplib-avr-max7219-chain.mjs
 ```
-
-[Gallery firmware, board pin, and simulator results](https://github.com/CrispStrobe/brickwright/blob/213e687f7d85339068666c1716f71cb861ceb687/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#two-max7219-matrices-on-uno-and-nano)

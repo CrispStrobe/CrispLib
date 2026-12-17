@@ -186,7 +186,13 @@ static int spi_transfer(void *context, const unsigned char *output, unsigned cha
 {
     const struct spi_pins *pins = context;
     int status;
-    if (!spi_ready || (count != 2 && count != 3) || !output || (input && pins->receive == 127))
+    if (!spi_ready || !output || (input && pins->receive == 127))
+        return INVALID;
+    if (count == 4 && !input && pins->receive == 127 && output[0] == output[2] && output[0] < 16)
+        return request(WIRE_SPI_TRANSFER, pins->clock * 128 + pins->data,
+            pins->select * 128 + pins->receive, (unsigned)output[0] * 256U + output[1],
+            512 + output[3]);
+    if (count != 2 && count != 3)
         return INVALID;
     status = request(WIRE_SPI_TRANSFER, pins->clock * 128 + pins->data,
         pins->select * 128 + pins->receive,
@@ -305,6 +311,10 @@ int clcircuit(int service, int a, int b, int c, int d)
         return b || c || d ? INVALID : crisp_max7219_init(&spi_bus, a);
     case CL_CIRCUIT_MATRIX_WRITE:
         return c || d ? INVALID : crisp_max7219_write(&spi_bus, a, b);
+    case CL_CIRCUIT_MATRIX_PAIR_INIT:
+        return c || d ? INVALID : crisp_max7219_pair_init(&spi_bus, a, b);
+    case CL_CIRCUIT_MATRIX_PAIR_WRITE:
+        return d ? INVALID : crisp_max7219_pair_write(&spi_bus, a, b, c);
     case CL_CIRCUIT_ADC_READ:
         return c || d ? INVALID : crisp_mcp3008_read(&spi_bus, a, b);
     case CL_CIRCUIT_LIGHT_START:

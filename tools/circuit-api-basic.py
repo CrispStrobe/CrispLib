@@ -18,6 +18,8 @@ TRANSPORT = {
     'EEPROM_WRITE': ('cleepromwrite', ('a', 'b', 'c', 'd')),
     'MATRIX_INIT': ('clmatrixinit', ('clCircuitSpi', 'a')),
     'MATRIX_WRITE': ('clmatrixreg', ('clCircuitSpi', 'a', 'b')),
+    'MATRIX_PAIR_INIT': ('clmatrixpairinit', ('clCircuitSpi', 'a', 'b')),
+    'MATRIX_PAIR_WRITE': ('clmatrixpairreg', ('clCircuitSpi', 'a', 'b', 'c')),
     'ADC_READ': ('cladcread', ('clCircuitSpi', 'a', 'b')),
     'LIGHT_START': ('cllightstart', ('bus', 'address')),
     'ANGLE_READ': ('clangle', ('bus', 'c')),
@@ -79,7 +81,7 @@ def render_function(fn, operands):
         body = []
         if service in {'LCD_CLEAR', 'LCD_SEEK', 'LCD_PUT'}:
             body.append('IF NOT clLcdReady% THEN =-1')
-        if service in {'MATRIX_INIT', 'MATRIX_WRITE', 'ADC_READ'}:
+        if service in {'MATRIX_INIT', 'MATRIX_WRITE', 'MATRIX_PAIR_INIT', 'MATRIX_PAIR_WRITE', 'ADC_READ'}:
             body.append('IF NOT clCircuitSpiReady% THEN =-1')
         body.append(f'=FN{callee}({", ".join(values.get(arg, parameter(arg)) for arg in args)})')
     elif service == 'TMP36_MV':

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Draw different rows on the near and far MAX7219 panels
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClMatrixSelect(13, 11, 10) != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClMatrixPairBegin(4, 2) != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClMatrixPairRow(0, 0, 65) != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+if ClMatrixPairRow(7, 2, 1) != 0 then bw_print_text("BUS ERROR"); ExitWithError(); end if;
+bw_print_text("BUS OK");

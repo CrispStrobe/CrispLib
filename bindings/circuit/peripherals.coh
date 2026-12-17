@@ -258,6 +258,18 @@ sub ClMatrixRow(row: int16, octet: int16): (result: int16) is
     result := ClCircuit(24, row + 1, octet, 0, 0);
 end sub;
 
+sub ClMatrixPairBegin(near_intensity: int16, far_intensity: int16): (result: int16) is
+    result := ClCircuit(55, near_intensity, far_intensity, 0, 0);
+end sub;
+
+sub ClMatrixPairRow(row: int16, near_pixels: int16, far_pixels: int16): (result: int16) is
+    if (row < 0) or (row > 7) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(56, row + 1, near_pixels, far_pixels, 0);
+end sub;
+
 sub ClMatrixIntensity(intensity: int16): (result: int16) is
     result := ClCircuit(24, 10, intensity, 0, 0);
 end sub;

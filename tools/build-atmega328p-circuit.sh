@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 OUTPUT_DIRECTORY [spi-sensors|i2c-peripherals|sensor-snapshots|l293d|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad]" >&2
+    echo "Usage: $0 OUTPUT_DIRECTORY [spi-sensors|i2c-peripherals|sensor-snapshots|l293d|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad]" >&2
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
@@ -66,9 +66,12 @@ case "$scenario" in
         set -- -DCRISP_AVR_OLED_EXAMPLE -DCRISP_I2C_DISPLAY_SENSORS_ONLY "$port/oled-circuit.c" \
             "$core/i2c_gpio.c" "$core/circuit_devices.c" "$core/ssd1306_canvas.c" "$core/ssd1306_circuit.c"
         ;;
-    spi-sensors|max7219|mcp3008|bh1750|as5600|ssd1306)
+    spi-sensors|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306)
         set -- -DCRISP_I2C_DISPLAY_SENSORS_ONLY "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" \
             "$core/spi_peripherals.c" "$core/circuit_devices.c"
+        if [ "$scenario" = max7219-chain ]; then
+            set -- -DCRISP_MAX7219_PAIR "$@"
+        fi
         ;;
     i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02)
         set -- -DCRISP_LCD20_EXAMPLE "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" \
@@ -115,7 +118,7 @@ if [ "$mode" = all ] || [ "$mode" = crispbasic ]; then
 fi
 if [ "$mode" = all ] || [ "$mode" = logo ]; then
     case "$scenario" in
-        i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02|sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-motor)
+        i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02|sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-motor)
             cat "$lib/bindings/circuit/peripherals.lgo" "$lesson_source/$scenario.lgo" > logo.lgo
             "$LOGOC" --target c89 logo.lgo -o logo.c
             ;;

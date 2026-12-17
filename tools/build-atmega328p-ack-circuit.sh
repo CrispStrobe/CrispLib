@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY" >&2
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
@@ -88,11 +88,16 @@ case "$scenario" in
         define=-DCRISP_AVR_GPIO_PERIPHERALS
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$core/spi_peripherals.c"
         ;;
-    spi-sensors|max7219|mcp3008|bh1750|as5600|ssd1306)
+    spi-sensors|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306)
         runtime=spi-sensors
         names='matrix(select|begin|test|row)|adc(select|readsingle|readdifferential)|light(begin|sample|lowbyte|highbyte)|angle(raw|filtered|magnetstatus|gain|magnitude)|oledpage(begin|write)'
         count=18
         define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
+        if [ "$scenario" = max7219-chain ]; then
+            define="$define -DCRISP_MAX7219_PAIR"
+            names='matrix(select|pairbegin|pairrow)'
+            count=3
+        fi
         set -- "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c"
         ;;
     i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02)

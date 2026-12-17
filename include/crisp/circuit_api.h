@@ -57,6 +57,8 @@ int cleepromreadbyte(int scl, int sda, int address, int index);
 int clmatrixselect(int clk, int mosi, int cs);
 int clmatrixbegin(int intensity);
 int clmatrixrow(int row, int octet);
+int clmatrixpairbegin(int near_intensity, int far_intensity);
+int clmatrixpairrow(int row, int near_pixels, int far_pixels);
 int clmatrixintensity(int intensity);
 int clmatrixscanlimit(int last_row);
 int clmatrixenable(int enabled);

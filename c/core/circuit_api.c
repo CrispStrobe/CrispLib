@@ -279,6 +279,17 @@ int clmatrixrow(int row, int octet)
     return clcircuit(CL_CIRCUIT_MATRIX_WRITE, row + 1, octet, 0, 0);
 }
 
+int clmatrixpairbegin(int near_intensity, int far_intensity)
+{
+    return clcircuit(CL_CIRCUIT_MATRIX_PAIR_INIT, near_intensity, far_intensity, 0, 0);
+}
+
+int clmatrixpairrow(int row, int near_pixels, int far_pixels)
+{
+    if (row < 0 || row > 7) return -1;
+    return clcircuit(CL_CIRCUIT_MATRIX_PAIR_WRITE, row + 1, near_pixels, far_pixels, 0);
+}
+
 int clmatrixintensity(int intensity)
 {
     return clcircuit(CL_CIRCUIT_MATRIX_WRITE, 10, intensity, 0, 0);

@@ -268,6 +268,16 @@ void clbmatrixrow(int *result, const int *octet, const int *row)
     *result = clmatrixrow(*row, *octet);
 }
 
+void clbmatrixpairbegin(int *result, const int *far_intensity, const int *near_intensity)
+{
+    *result = clmatrixpairbegin(*near_intensity, *far_intensity);
+}
+
+void clbmatrixpairrow(int *result, const int *far_pixels, const int *near_pixels, const int *row)
+{
+    *result = clmatrixpairrow(*row, *near_pixels, *far_pixels);
+}
+
 void clbmatrixintensity(int *result, const int *intensity)
 {
     *result = clmatrixintensity(*intensity);

@@ -235,6 +235,16 @@ to clmatrixrow :row :octet
   output (clcircuit 24 (:row + 1) :octet 0 0)
 end
 
+to clmatrixpairbegin :near_intensity :far_intensity
+  output (clcircuit 55 :near_intensity :far_intensity 0 0)
+end
+
+to clmatrixpairrow :row :near_pixels :far_pixels
+  if :row < 0 [output -1]
+  if :row > 7 [output -1]
+  output (clcircuit 56 (:row + 1) :near_pixels :far_pixels 0)
+end
+
 to clmatrixintensity :intensity
   output (clcircuit 24 10 :intensity 0 0)
 end

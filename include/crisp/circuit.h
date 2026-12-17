@@ -58,7 +58,9 @@ enum crisp_circuit_service {
     CL_CIRCUIT_KEYPAD4,       /* first row pin, first column pin */
     CL_CIRCUIT_TMP36_MV,     /* MCP3008 channel, reference millivolts */
     CL_CIRCUIT_KEYPAD4_ROWS, /* four ordered row pins */
-    CL_CIRCUIT_KEYPAD4_COLS  /* four ordered column pins */
+    CL_CIRCUIT_KEYPAD4_COLS, /* four ordered column pins */
+    CL_CIRCUIT_MATRIX_PAIR_INIT, /* near and far intensity */
+    CL_CIRCUIT_MATRIX_PAIR_WRITE /* register, near and far values */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

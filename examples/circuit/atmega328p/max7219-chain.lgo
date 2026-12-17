@@ -1,0 +1,11 @@
+; SPDX-License-Identifier: MIT
+; Draw different rows on the near and far MAX7219 panels
+to peripheral
+  if notequalp (clmatrixselect 13 11 10) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixpairbegin 4 2) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixpairrow 0 0 65) 0 [print "BUS-ERROR stop]
+  if notequalp (clmatrixpairrow 7 2 1) 0 [print "BUS-ERROR stop]
+  print "BUS-OK
+end
+
+peripheral

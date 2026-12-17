@@ -52,6 +52,8 @@ function ClEepromReadByte(scl, sda, address, index: integer): integer; extern;
 function ClMatrixSelect(clk, mosi, cs: integer): integer; extern;
 function ClMatrixBegin(intensity: integer): integer; extern;
 function ClMatrixRow(row, octet: integer): integer; extern;
+function ClMatrixPairBegin(nearintensity, farintensity: integer): integer; extern;
+function ClMatrixPairRow(row, nearpixels, farpixels: integer): integer; extern;
 function ClMatrixIntensity(intensity: integer): integer; extern;
 function ClMatrixScanLimit(lastrow: integer): integer; extern;
 function ClMatrixEnable(enabled: integer): integer; extern;

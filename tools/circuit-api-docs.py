@@ -26,6 +26,10 @@ ARGUMENTS = {
     'column': 'Zero-based column.', 'page': 'SSD1306 page from 0 to 7.',
     'x': 'Horizontal pixel coordinate from 0 to 127.', 'y': 'Vertical pixel coordinate from 0 to 63.',
     'enabled': '0 to disable or 1 to enable.', 'intensity': 'Brightness level 0–15.',
+    'near_intensity': 'Brightness 0–15 for the panel wired to MCU MOSI.',
+    'far_intensity': 'Brightness 0–15 for the panel wired to the near panel’s DOUT.',
+    'near_pixels': 'Pixel mask 0–255 for the panel wired to MCU MOSI.',
+    'far_pixels': 'Pixel mask 0–255 for the panel wired to the near panel’s DOUT.',
     'last_row': 'Last scanned row, 0–7.', 'register_id': 'MAX7219 register address.',
     'channel': 'ADC channel or differential-pair selector, 0–7.',
     'value': 'Decimal value in the range of this clock field.',
@@ -333,6 +337,15 @@ def render(catalog, basic_available):
                       'The examples use the 7-bit address `0x3C` and visible column offset 2.', '',
                       'The Logo tab includes the four STM32 helper definitions above the example. '
                       'See the [firmware guide](../stm32-sh1106.md) for wiring and build commands.', '']
+        if key == 'max7219':
+            lines += ['For two panels, connect the near panel’s DOUT to the far panel’s DIN. '
+                      'Both panels share CLK, LOAD, power, and ground. Call MatrixSelect, then '
+                      'MatrixPairBegin with the two brightness levels. Use MatrixPairRow to change '
+                      'the same row on both panels. Pass the near panel’s value first in your program. '
+                      'The library shifts the far panel’s word first so it reaches the second chip '
+                      'before LOAD rises.', '',
+                      'The native pair functions are qualified for Uno and classic Nano. The [full programs '
+                      'and build steps](../avr-spi-device-cards.md#two-max7219-matrices) cover all five languages.', '']
         if key == 'l293d':
             lines += ['For the C-generating Cowgol firmware backend, see the '
                       '[native L293D functions](#native-cowgol-l293d-functions).', '']
