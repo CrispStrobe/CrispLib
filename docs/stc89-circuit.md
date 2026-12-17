@@ -26,6 +26,14 @@ ACKDIR=/path/to/ack/staging CRISPBASIC=/path/to/crispbasic \
   sh tools/build-stc89-circuit.sh /tmp/stc89-circuit
 ```
 
+To build just ACK EM BASIC and ACK Pascal, set `ACKDIR` and leave
+the other compiler variables unset. This command builds the button
+and L293D examples with both ACK languages.
+
+```sh
+ACKDIR=/path/to/ack/staging sh tools/build-stc89-circuit.sh /tmp/stc89-ack gpio-motor
+```
+
 Each selected build writes `named-button-led.ihx` and `l293d.ihx`. The
 ACK Pascal images go directly in the output directory. ACK EM BASIC,
 CrispBASIC, CrispLogo, and Cowgol use the `ack-basic`, `crispbasic`, `logo`, and `cowgol`
@@ -34,17 +42,22 @@ the source programs for each language.
 
 | Consumer | Button and LED flash | L293D flash | Qualified compiler |
 | --- | ---: | ---: | --- |
-| ACK EM BASIC | 6,490 B | 6,331 B | ACK `6db2abd2` |
+| ACK EM BASIC | 6,449 B | 6,326 B | [ACK `559681e`](https://github.com/CrispStrobe/ack/commit/559681efab2e6b0349c1aa2354eebab2e740bcd3) |
 | CrispBASIC | 7,995 B | 8,153 B | CrispBASIC `ff47fbfb`, SDCC |
 | CrispLogo | 5,240 B | 5,309 B | [CrispLogo `2a9b9cc`](https://github.com/CrispStrobe/CrispLogo/commit/2a9b9ccd0935401f4ec0e994d11b7b19f9901b03), SDCC 4.2.0 |
 | Cowgol | 7,434 B | 7,942 B | Cowgol `c69bbcdf`, SDCC |
-| ACK Pascal | 6,197 B | 6,084 B | ACK `6db2abd2` |
+| ACK Pascal | 6,159 B | 6,082 B | [ACK `559681e`](https://github.com/CrispStrobe/ack/commit/559681efab2e6b0349c1aa2354eebab2e740bcd3) |
 
 CrispLogo uses two bytes of auxiliary RAM per image. The SDCC link
 report places its internal stack at `0x21`, with 223 bytes available.
 Cowgol uses 163 bytes of auxiliary RAM for the button and LED, and 171
 bytes for the motor. The SDCC link enforces 8 KiB flash and 256 bytes of
 auxiliary RAM on top of the 256-byte internal RAM. [STC89C52RC specifications](https://www.stcmicro.com/STC/STC89C52RC.html)
+
+Both ACK languages passed all 47 native routes on STC89C52RC,
+including Stop and PCF8574 recovery. The records include the HEX
+load map, code sizes, and the static XRAM and direct RAM bounds.
+[Build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/77d19fc561707d05c8aa5e8bf4fb86079c1279be/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stc89c52rc)
 
 ## Wired simulation
 

@@ -33,6 +33,13 @@ for the current six-board coverage.
 
 ## Native gallery build records
 
+The build inventory covers 2,070 native firmware images and 2,350 wired
+gallery routes. Each language has 414 images and 470 routes across
+Uno, classic Nano, micro:bit V2, Pico, Pico 2, STC89C52RC, STM32F030,
+STM32G030, Eater 65C02 and Z80 CP/M. The records tie each image hash to
+the compiler and CrispLib revisions used for its build.
+[Per-image revisions and SHA-256 records](https://github.com/CrispStrobe/brickwright/blob/77d19fc561707d05c8aa5e8bf4fb86079c1279be/scripts/data/crisplib-native-builds.json)
+
 Brickwright’s Circuit qualification branch records how all 92 native
 Uno/Nano ACK EM BASIC and ACK Pascal images and all 46 native STC89
 CrispLogo images were built. Each record links the image hash to the
@@ -166,6 +173,11 @@ Pico 2 has 46 rebuilt ACK EM BASIC ELFs and 46 rebuilt ACK Pascal ELFs,
 with 47 wired simulator routes in each language. The build records describe
 the RP2350 host and the separately linked ACK payload.
 [RP2350 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/f744ac403fa35d286dc6a55ea84d7eeaed12d154/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-2-rp2350)
+
+STC89C52RC has 46 rebuilt ACK EM BASIC HEX files and 46 rebuilt
+ACK Pascal HEX files, with 47 wired simulator routes in each language.
+The images fit the 8 KiB code limit and the ACK RAM profiles.
+[STC89C52RC ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/77d19fc561707d05c8aa5e8bf4fb86079c1279be/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stc89c52rc)
 
 ### Build a native CrispLogo example
 
