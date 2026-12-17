@@ -178,6 +178,22 @@ sub ClLcdRestore(): (result: int16) is
     result := ClCircuit(40, 0, 0, 0, 0);
 end sub;
 
+sub ClLcd20Put(octet: int16): (result: int16) is
+    if (octet < 0) or (octet > 255) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(12, octet, 0, 0, 0);
+end sub;
+
+sub ClLcdBacklight(enabled: int16): (result: int16) is
+    if (enabled < 0) or (enabled > 1) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(70, enabled, 0, 0, 0);
+end sub;
+
 sub ClRtcReadClock(scl: int16, sda: int16): (result: int16) is
     result := ClCircuit(14, scl, sda, 0, 0);
 end sub;
@@ -354,6 +370,34 @@ sub ClMatrixRegister(register_id: int16, octet: int16): (result: int16) is
     result := ClCircuit(24, register_id, octet, 0, 0);
 end sub;
 
+sub ClMatrixFill(row_mask: int16): (result: int16) is
+    if (row_mask < 0) or (row_mask > 255) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(69, row_mask, 0, 0, 0);
+end sub;
+
+sub ClMatrixClear(): (result: int16) is
+    result := ClCircuit(69, 0, 0, 0, 0);
+end sub;
+
+sub ClMatrixRowWithPixel(row_mask: int16, column: int16, ink: int16): (result: int16) is
+    if (row_mask < 0) or (row_mask > 255) then
+        result := -1;
+        return;
+    end if;
+    if (column < 0) or (column > 7) then
+        result := -1;
+        return;
+    end if;
+    if (ink < 0) or (ink > 1) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(66, 1, row_mask, column, ink);
+end sub;
+
 sub ClAdcSelect(clk: int16, mosi: int16, cs: int16, miso: int16): (result: int16) is
     result := ClCircuit(22, clk, mosi, cs, miso);
 end sub;
@@ -474,18 +518,6 @@ sub ClOledPageWrite(scl: int16, sda: int16, address: int16, page: int16, column:
     result := ClCircuit(31, scl * 128 + sda, address, page * 128 + column, octet);
 end sub;
 
-sub ClSh1106Begin(scl: int16, sda: int16, address: int16, offset: int16): (result: int16) is
-    if (scl < 0) or (scl > 127) then
-        result := -1;
-        return;
-    end if;
-    if (sda < 0) or (sda > 127) then
-        result := -1;
-        return;
-    end if;
-    result := ClCircuit(43, scl * 128 + sda, address, 1, offset);
-end sub;
-
 sub ClSsd1306Begin(scl: int16, sda: int16, address: int16): (result: int16) is
     if (scl < 0) or (scl > 127) then
         result := -1;
@@ -508,6 +540,58 @@ end sub;
 
 sub ClOledShow(): (result: int16) is
     result := ClCircuit(46, 0, 0, 0, 0);
+end sub;
+
+sub ClOledClear(): (result: int16) is
+    result := ClCircuit(44, 0, 0, 0, 0);
+end sub;
+
+sub ClOledPixel(x: int16, y: int16, ink: int16): (result: int16) is
+    if (x < 0) or (x > 127) then
+        result := -1;
+        return;
+    end if;
+    if (y < 0) or (y > 63) then
+        result := -1;
+        return;
+    end if;
+    if (ink < 0) or (ink > 1) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(71, x, y, ink, 0);
+end sub;
+
+sub ClOledCapture(x: int16, y: int16, ink: int16): (result: int16) is
+    if (x < 0) or (x > 127) then
+        result := -1;
+        return;
+    end if;
+    if (y < 0) or (y > 63) then
+        result := -1;
+        return;
+    end if;
+    if (ink < 0) or (ink > 1) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(47, 1, x, y, ink);
+end sub;
+
+sub ClOledRestore(): (result: int16) is
+    result := ClCircuit(47, 0, 0, 0, 0);
+end sub;
+
+sub ClSh1106Begin(scl: int16, sda: int16, address: int16, offset: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(43, scl * 128 + sda, address, 1, offset);
 end sub;
 
 sub ClBmp280Begin(scl: int16, sda: int16, address: int16): (result: int16) is
@@ -856,6 +940,30 @@ sub ClSegment595Clear(serial_data: int16, shift_clock: int16, latch_pin: int16):
         return;
     end if;
     result := ClCircuit(50, serial_data, shift_clock, latch_pin, 16);
+end sub;
+
+sub ClSegment595Show(serial_data: int16, shift_clock: int16, latch_pin: int16, digit: int16, decimal_point: int16): (result: int16) is
+    if (serial_data < 0) or (serial_data > 127) then
+        result := -1;
+        return;
+    end if;
+    if (shift_clock < 0) or (shift_clock > 127) then
+        result := -1;
+        return;
+    end if;
+    if (latch_pin < 0) or (latch_pin > 127) then
+        result := -1;
+        return;
+    end if;
+    if (digit < 0) or (digit > 16) then
+        result := -1;
+        return;
+    end if;
+    if (decimal_point < 0) or (decimal_point > 1) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(68, serial_data, shift_clock, latch_pin, digit * 2 + decimal_point);
 end sub;
 
 sub ClKeypad4Scan(first_row: int16, first_column: int16): (result: int16) is

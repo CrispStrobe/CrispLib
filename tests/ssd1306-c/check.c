@@ -96,6 +96,12 @@ int main(void)
     assert(crisp_ssd1306_canvas_show(&canvas) == 0);
     assert(memcmp(device.frame, expected, sizeof expected) == 0);
     assert(crisp_sh1106_canvas_begin(&canvas, &bus, 60, 4) == 0);
+    assert(crisp_ssd1306_canvas_pixel(&canvas, 127, 63, 1) == 0);
+    assert(crisp_ssd1306_canvas_pixel(&canvas, 127, 62, 1) == 0);
+    assert(crisp_ssd1306_canvas_pixel(&canvas, 127, 63, 0) == 0);
+    assert(crisp_ssd1306_canvas_pixel(&canvas, 128, 63, 1) == -1);
+    assert(crisp_ssd1306_canvas_pixel(&canvas, 127, 64, 1) == -1);
+    assert(canvas.frame[1023] == 0x40 && canvas.frame[1022] == 0);
     device.page_start = 4;
     assert(crisp_ssd1306_canvas_show(&canvas) == 0);
     return 0;

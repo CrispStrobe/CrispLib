@@ -57,7 +57,7 @@ case "$scenario" in
         count=12
         ;;
     gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led) names='gpio(input|output|read|write)|button(debounce|poll|ispressed|event)|ledpulse|delayms'; count=10 ;;
-    gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36) names='shift595(write|setoutput)|shift165(read|input)|segment595(digit|clear)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'; count=12 ;;
+    gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36) names='shift595(write|setoutput)|shift165(read|input)|segment595(digit|clear|show)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'; count=13 ;;
     servo) source=$examples/retro-servo; names=servopulse; count=1 ;;
     keypad) names='keypad4(scan|debounce|stablekey|pressedkey|releasedkey|keyascii)|delayms'; count=7 ;;
     *) echo "Unknown W65C22 peripheral fixture: $scenario" >&2; exit 2 ;;

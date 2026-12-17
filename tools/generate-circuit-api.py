@@ -141,9 +141,35 @@ def validate():
                 raise ValueError(f"Unknown operand {value!r} in {fn['name']}")
 
 
+def oled_basic_data():
+    font = (ROOT / 'c/core/ssd1306_font.h').read_text()
+    glyphs = re.findall(r'0x([0-9A-Fa-f]{2})', font)
+    if len(glyphs) != 95 * 8:
+        raise ValueError('Unexpected OLED font size')
+    lines = ['REM Public domain 8x8 printable ASCII from c/core/ssd1306_font.h.',
+             'REM ' + NOTICE, 'DEF FNcloledglyphrow(octet%, row%)',
+             'LOCAL glyphs$', 'CASE (octet%-32) DIV 8 OF']
+    for group, start in enumerate(range(0, len(glyphs), 64)):
+        block = ''.join(glyphs[start:start + 64])
+        lines.append(f'WHEN {group}: glyphs$="{block}"')
+    lines += ['ENDCASE', '=FNcloledhex(glyphs$, (((octet%-32) MOD 8)*8+row%)*2+1)', '',
+              'DEF FNcloledhex(bytes$, index%)', 'LOCAL digits$',
+              'digits$="0123456789ABCDEF"',
+              '=(INSTR(digits$, MID$(bytes$, index%, 1))-1)*16+INSTR(digits$, MID$(bytes$, index%+1, 1))-1', '',
+              'DEF FNcloledinitbytes(controller%)']
+    init = (ROOT / 'c/core/oled-init.h').read_text()
+    for controller, name in enumerate(('SSD1306', 'SH1106')):
+        sequence = init.split(f'CRISP_{name}_INIT_BYTES {{', 1)[1].split('}', 1)[0]
+        values = ''.join(f'{int(byte, 0):02X}' for byte in re.findall(r'0x[0-9A-Fa-f]+|[0-9]+', sequence))
+        prefix = 'IF controller%=0 THEN =' if controller == 0 else '='
+        lines.append(f'{prefix}"{values}"')
+    return '\n'.join(lines) + '\n'
+
+
 def render():
     all_functions = list(FUNCTIONS.values())
     yield from DOCS["render"](CATALOG, BASIC["available"])
+    yield "bindings/basic/oled-data.bas", oled_basic_data()
     compact_signatures = {"FNCircuit" + fn["name"]: "i" * len(fn["params"]) for fn in all_functions}
     compact_signatures.update(FNCircuitLcd16Text="s", FNCircuitLcd20Text="s", FNCircuitOledText="iiis")
     yield "bindings/circuit/basic-native.json", json.dumps({

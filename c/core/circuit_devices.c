@@ -133,18 +133,27 @@ int crisp_ssd1306_page(const struct crisp_i2c_bus *bus, int address, int page,
 int crisp_oled_write_pages(const struct crisp_i2c_bus *bus, int address, int start,
     const unsigned char *frame)
 {
-    unsigned char data[129];
     int page, column, status = 0;
+#ifdef CRISP_OLED_SHORT_TRANSPORT
+    unsigned char data[3];
+    /* The hosted Circuit bridge accepts a control byte and at most two
+     * data bytes per transfer. The controller advances the column. */
+    const int chunk = 2;
+#else
+    unsigned char data[129];
+    const int chunk = 128;
+#endif
     if (!bus || !bus->exchange || !frame || start < 0 || start > 4 ||
         (address != 0x3c && address != 0x3d))
         return -1;
     data[0] = 0x40;
     for (page = 0; page < 8 && !status; ++page) {
         status = oled_seek(bus, address, page, start);
-        if (!status) {
-            for (column = 0; column < 128; ++column)
-                data[column + 1] = *frame++;
-            status = bus->exchange(bus->context, address, data, sizeof data, 0, 0);
+        for (column = 0; column < 128 && !status; column += chunk) {
+            int offset;
+            for (offset = 0; offset < chunk; ++offset)
+                data[offset + 1] = *frame++;
+            status = bus->exchange(bus->context, address, data, chunk + 1, 0, 0);
         }
     }
     return status;

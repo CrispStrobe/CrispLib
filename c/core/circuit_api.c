@@ -183,6 +183,18 @@ int cllcdrestore(void)
     return clcircuit(CL_CIRCUIT_LCD_STDOUT, 0, 0, 0, 0);
 }
 
+int cllcd20put(int octet)
+{
+    if (octet < 0 || octet > 255) return -1;
+    return clcircuit(CL_CIRCUIT_LCD_PUT, octet, 0, 0, 0);
+}
+
+int cllcdbacklight(int enabled)
+{
+    if (enabled < 0 || enabled > 1) return -1;
+    return clcircuit(CL_CIRCUIT_LCD_BACKLIGHT, enabled, 0, 0, 0);
+}
+
 int clrtcreadclock(int scl, int sda)
 {
     return clcircuit(CL_CIRCUIT_RTC_SNAPSHOT, scl, sda, 0, 0);
@@ -359,6 +371,25 @@ int clmatrixregister(int register_id, int octet)
     return clcircuit(CL_CIRCUIT_MATRIX_WRITE, register_id, octet, 0, 0);
 }
 
+int clmatrixfill(int row_mask)
+{
+    if (row_mask < 0 || row_mask > 255) return -1;
+    return clcircuit(CL_CIRCUIT_MATRIX_FILL, row_mask, 0, 0, 0);
+}
+
+int clmatrixclear(void)
+{
+    return clcircuit(CL_CIRCUIT_MATRIX_FILL, 0, 0, 0, 0);
+}
+
+int clmatrixrowwithpixel(int row_mask, int column, int ink)
+{
+    if (row_mask < 0 || row_mask > 255) return -1;
+    if (column < 0 || column > 7) return -1;
+    if (ink < 0 || ink > 1) return -1;
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 1, row_mask, column, ink);
+}
+
 int cladcselect(int clk, int mosi, int cs, int miso)
 {
     return clcircuit(CL_CIRCUIT_SPI_PINS, clk, mosi, cs, miso);
@@ -465,13 +496,6 @@ int cloledpagewrite(int scl, int sda, int address, int page, int column, int oct
     return clcircuit(CL_CIRCUIT_OLED_PUT, scl * 128 + sda, address, page * 128 + column, octet);
 }
 
-int clsh1106begin(int scl, int sda, int address, int offset)
-{
-    if (scl < 0 || scl > 127) return -1;
-    if (sda < 0 || sda > 127) return -1;
-    return clcircuit(CL_CIRCUIT_OLED_BEGIN, scl * 128 + sda, address, 1, offset);
-}
-
 int clssd1306begin(int scl, int sda, int address)
 {
     if (scl < 0 || scl > 127) return -1;
@@ -492,6 +516,39 @@ int cloledglyph(int x, int y, int ink, int octet)
 int cloledshow(void)
 {
     return clcircuit(CL_CIRCUIT_OLED_SHOW, 0, 0, 0, 0);
+}
+
+int cloledclear(void)
+{
+    return clcircuit(CL_CIRCUIT_OLED_FILL, 0, 0, 0, 0);
+}
+
+int cloledpixel(int x, int y, int ink)
+{
+    if (x < 0 || x > 127) return -1;
+    if (y < 0 || y > 63) return -1;
+    if (ink < 0 || ink > 1) return -1;
+    return clcircuit(CL_CIRCUIT_OLED_PIXEL, x, y, ink, 0);
+}
+
+int cloledcapture(int x, int y, int ink)
+{
+    if (x < 0 || x > 127) return -1;
+    if (y < 0 || y > 63) return -1;
+    if (ink < 0 || ink > 1) return -1;
+    return clcircuit(CL_CIRCUIT_OLED_CONSOLE, 1, x, y, ink);
+}
+
+int cloledrestore(void)
+{
+    return clcircuit(CL_CIRCUIT_OLED_CONSOLE, 0, 0, 0, 0);
+}
+
+int clsh1106begin(int scl, int sda, int address, int offset)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_OLED_BEGIN, scl * 128 + sda, address, 1, offset);
 }
 
 int clbmp280begin(int scl, int sda, int address)
@@ -775,6 +832,16 @@ int clsegment595clear(int serial_data, int shift_clock, int latch_pin)
     if (shift_clock < 0 || shift_clock > 127) return -1;
     if (latch_pin < 0 || latch_pin > 127) return -1;
     return clcircuit(CL_CIRCUIT_SEGMENT595, serial_data, shift_clock, latch_pin, 16);
+}
+
+int clsegment595show(int serial_data, int shift_clock, int latch_pin, int digit, int decimal_point)
+{
+    if (serial_data < 0 || serial_data > 127) return -1;
+    if (shift_clock < 0 || shift_clock > 127) return -1;
+    if (latch_pin < 0 || latch_pin > 127) return -1;
+    if (digit < 0 || digit > 16) return -1;
+    if (decimal_point < 0 || decimal_point > 1) return -1;
+    return clcircuit(CL_CIRCUIT_SEGMENT595_POINT, serial_data, shift_clock, latch_pin, digit * 2 + decimal_point);
 }
 
 int clkeypad4scan(int first_row, int first_column)

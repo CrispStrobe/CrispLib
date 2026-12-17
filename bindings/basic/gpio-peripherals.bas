@@ -40,9 +40,13 @@ NEXT bitindex%
 =octet%
 
 DEF FNclsegment595(serialdata%, shiftclock%, latchpin%, digit%)
+=FNclsegment595draw(serialdata%, shiftclock%, latchpin%, digit%, 0)
+
+DEF FNclsegment595draw(serialdata%, shiftclock%, latchpin%, digit%, point%)
 LOCAL glyphs$
+IF digit% < 0 OR digit% > 16 OR point% < 0 OR point% > 1 THEN =-1
 glyphs$="?"+CHR$(6)+"[Ofm}"+CHR$(7)+CHR$(127)+"ow|9^yq"+CHR$(0)
-=FNclshift595(serialdata%, shiftclock%, latchpin%, ASC(MID$(glyphs$, digit% + 1, 1)))
+=FNclshift595(serialdata%, shiftclock%, latchpin%, ASC(MID$(glyphs$, digit% + 1, 1)) + point%*128)
 
 DEF FNclkeypad4(firstrow%, firstcolumn%)
 LOCAL r%, c%, key%, reading%

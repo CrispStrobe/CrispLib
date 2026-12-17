@@ -182,8 +182,8 @@ elif [ "$scenario" = gpio-input ] || [ "$scenario" = gpio-output ] ||
     report=$examples/gpio-report.c
 elif [ "$gpio_fixture" = yes ] || [ "$scenario" = keypad ]; then
     if [ "$gpio_fixture" = yes ]; then
-        names='(shift595(write|setoutput)|shift165(read|input)|segment595(digit|clear)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms)[(]'
-        count=12
+        names='(shift595(write|setoutput)|shift165(read|input)|segment595(digit|clear|show)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms)[(]'
+        count=13
     else
         names='(keypad4(scan|debounce|stablekey|pressedkey|releasedkey|keyascii)|delayms)[(]'
         count=7

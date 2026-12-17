@@ -79,7 +79,7 @@ static int crisp_shift165(int data, int clk, int load)
     return octet;
 }
 
-static int crisp_segment595(int data, int clk, int latch, int digit)
+static int crisp_segment595(int data, int clk, int latch, int digit, int point)
 {
     /* QA through QG connect to A through G. QH is the decimal point. */
     static const unsigned char glyphs[] = {
@@ -87,7 +87,9 @@ static int crisp_segment595(int data, int clk, int latch, int digit)
         0x7f, 0x6f, 0x77, 0x7c, 0x39, 0x5e, 0x79, 0x71, 0x00
     };
 
-    return digit < 0 || digit > 16 ? -1 : crisp_shift595(data, clk, latch, glyphs[digit]);
+    if (digit < 0 || digit > 16 || point < 0 || point > 1)
+        return -1;
+    return crisp_shift595(data, clk, latch, glyphs[digit] | (point << 7));
 }
 
 static int gadget_scan_row(int pin, const int columns[4], void (*settle)(void))
@@ -179,7 +181,9 @@ static int crisp_gpio_peripheral_service(int service, int a, int b, int c, int d
     switch (service) {
     case CL_CIRCUIT_SHIFT595: return crisp_shift595(a, b, c, d);
     case CL_CIRCUIT_SHIFT165: return d ? -1 : crisp_shift165(a, b, c);
-    case CL_CIRCUIT_SEGMENT595: return crisp_segment595(a, b, c, d);
+    case CL_CIRCUIT_SEGMENT595: return crisp_segment595(a, b, c, d, 0);
+    case CL_CIRCUIT_SEGMENT595_POINT:
+        return d < 0 || d > 33 ? -1 : crisp_segment595(a, b, c, d / 2, d % 2);
     case CL_CIRCUIT_KEYPAD4: return c || d ? -1 : crisp_keypad4(a, b);
     case CL_CIRCUIT_TMP36_MV: return c || d ? -1 : crisp_tmp36_mv(a, b);
     case CL_CIRCUIT_TMP36_DECI_C:

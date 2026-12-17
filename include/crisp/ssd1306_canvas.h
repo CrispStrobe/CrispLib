@@ -24,6 +24,8 @@ int crisp_ssd1306_canvas_begin(struct crisp_ssd1306_canvas *,
 int crisp_sh1106_canvas_begin(struct crisp_ssd1306_canvas *,
     const struct crisp_i2c_bus *, int address, int column);
 int crisp_ssd1306_canvas_fill(struct crisp_ssd1306_canvas *, int ink);
+/* Update one local pixel. Coordinates outside the visible panel return -1. */
+int crisp_ssd1306_canvas_pixel(struct crisp_ssd1306_canvas *, int x, int y, int ink);
 
 /* Draw printable ASCII in 8x8 cells. The origin must be on the display.
  * Glyph pixels outside the right or bottom edge are clipped. Other bytes

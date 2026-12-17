@@ -144,6 +144,7 @@ int clcircuit(int service, int a, int b, int c, int d)
 #ifdef CRISP_RP2040_OLED
     case CL_CIRCUIT_OLED_BEGIN:
     case CL_CIRCUIT_OLED_FILL:
+    case CL_CIRCUIT_OLED_PIXEL:
     case CL_CIRCUIT_OLED_GLYPH:
     case CL_CIRCUIT_OLED_SHOW:
     case CL_CIRCUIT_OLED_CONSOLE:
@@ -159,6 +160,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_SHIFT595:
     case CL_CIRCUIT_SHIFT165:
     case CL_CIRCUIT_SEGMENT595:
+    case CL_CIRCUIT_SEGMENT595_POINT:
     case CL_CIRCUIT_KEYPAD4:
     case CL_CIRCUIT_TMP36_DECI_C:
     case CL_CIRCUIT_TMP36_MV:
@@ -195,6 +197,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         return crisp_rp2040_spi_bind(&spi_pins, &spi, a, b, c, d);
     case CL_CIRCUIT_MATRIX_INIT:
         return b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_max7219_init(&spi, a);
+    case CL_CIRCUIT_MATRIX_FILL:
+        return b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_max7219_fill(&spi, a);
     case CL_CIRCUIT_MATRIX_WRITE:
         return c || d ? CRISP_I2C_GPIO_INVALID : crisp_max7219_write(&spi, a, b);
 #ifdef CRISP_MAX7219_PAIR
@@ -235,6 +239,8 @@ int clcircuit(int service, int a, int b, int c, int d)
             crisp_hd44780_seek_geometry(&lcd, lcd_geometry, a, b);
     case CL_CIRCUIT_LCD_PUT:
         return !lcd_ready || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_put(&lcd, a);
+    case CL_CIRCUIT_LCD_BACKLIGHT:
+        return !lcd_ready || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_backlight(&lcd, a);
     case CL_CIRCUIT_LCD_CLEAR:
         return !lcd_ready || a || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_clear(&lcd);
     case CL_CIRCUIT_RTC_FIELD:

@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_DIGITAL_BITS
+#include <crisp/circuit_digital.h>
 /* Keep the bus buffers and device state small enough for internal XRAM.
  * The two SPI devices share clock and data, with selects on P1.5/P1.0. */
 #define CRISP_MEASURE_ADC
@@ -53,6 +55,13 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (spi_selected != 1 || a < 0 || a > 15 || b || c || d) return -1;
         for (i = 0; i < sizeof(matrix_registers); ++i)
             matrix_write(matrix_registers[i], matrix_registers[i] == 10 ? (unsigned char)a : matrix_values[i]);
+        return 0;
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
+    case CL_CIRCUIT_MATRIX_FILL:
+        if (spi_selected != 1 || a < 0 || a > 255 || b || c || d) return -1;
+        for (i = 1; i <= 8; ++i)
+            matrix_write((unsigned char)i, (unsigned char)a);
         return 0;
     case CL_CIRCUIT_MATRIX_WRITE:
         if (spi_selected != 1 || a < 1 || a > 8 || b < 0 || b > 255 || c || d) return -1;

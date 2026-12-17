@@ -63,6 +63,8 @@ int clcircuit(int service, int a, int b, int c, int d)
             return -1;
         glyph = (char)(unsigned char)d;
         return crisp_ssd1306_canvas_text(&display, a, b, &glyph, 1, c);
+    case CL_CIRCUIT_OLED_PIXEL:
+        return d ? -1 : crisp_ssd1306_canvas_pixel(&display, a, b, c);
     case CL_CIRCUIT_OLED_SHOW:
         return a || b || c || d ? -1 : crisp_ssd1306_canvas_show(&display);
 #ifndef CRISP_ACK_SERVICE

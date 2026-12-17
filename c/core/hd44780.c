@@ -125,6 +125,17 @@ int crisp_hd44780_put(const struct crisp_hd44780 *lcd, int octet)
 }
 
 #ifndef CRISP_STC89_I2C_WORKBENCH
+int crisp_hd44780_backlight(struct crisp_hd44780 *lcd, int enabled)
+{
+    int status;
+    if (!valid(lcd) || (enabled != 0 && enabled != 1))
+        return -1;
+    status = WRITE(lcd, enabled * 8);
+    if (!status)
+        lcd->backlight = enabled;
+    return status;
+}
+
 int crisp_hd44780_text(const struct crisp_hd44780 *lcd, const char *text)
 {
     int status;

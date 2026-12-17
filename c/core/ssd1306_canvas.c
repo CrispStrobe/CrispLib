@@ -64,6 +64,21 @@ int crisp_ssd1306_canvas_fill(struct crisp_ssd1306_canvas *display, int ink)
     return 0;
 }
 
+int crisp_ssd1306_canvas_pixel(struct crisp_ssd1306_canvas *display, int x, int y, int ink)
+{
+    unsigned char *column, mask;
+    if (!display || !display->bus || x < 0 || x >= CRISP_SSD1306_WIDTH ||
+        y < 0 || y >= CRISP_SSD1306_HEIGHT || (ink != 0 && ink != 1))
+        return -1;
+    column = display->frame + y / 8 * CRISP_SSD1306_WIDTH + x;
+    mask = (unsigned char)(1U << (y % 8));
+    if (ink)
+        *column |= mask;
+    else
+        *column &= (unsigned char)~mask;
+    return 0;
+}
+
 static void draw_glyph(struct crisp_ssd1306_canvas *display, int x, int y,
     unsigned char ch, int ink)
 {

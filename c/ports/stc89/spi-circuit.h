@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_DIGITAL_BITS
+#include <crisp/circuit_digital.h>
 #define CRISP_MEASURE_ADC
 #include <crisp/circuit_measurements.h>
 #include <crisp/spi_peripherals.h>
@@ -49,6 +51,10 @@ int clcircuit(int service, int a, int b, int c, int d)
 #ifdef CRISP_STC89_MAX7219
     case CL_CIRCUIT_MATRIX_INIT:
         return b || c || d ? -1 : crisp_max7219_init(&spi, a);
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
+    case CL_CIRCUIT_MATRIX_FILL:
+        return b || c || d ? -1 : crisp_max7219_fill(&spi, a);
     case CL_CIRCUIT_MATRIX_WRITE:
         return c || d ? -1 : crisp_max7219_write(&spi, a, b);
 #else

@@ -71,7 +71,11 @@ enum crisp_circuit_service {
     CL_CIRCUIT_ANGLE_VALUE, /* scl, sda, 0=angle or 1=magnet, software zero */
     CL_CIRCUIT_BMP_VALUE /* signed temperature in tenths of a degree Celsius */,
     CL_CIRCUIT_DIGITAL_VALUE, /* operation, three caller-owned scalar values */
-    CL_CIRCUIT_BUTTON_POLL /* pin, active level, sample threshold, previous state */
+    CL_CIRCUIT_BUTTON_POLL, /* pin, active level, sample threshold, previous state */
+    CL_CIRCUIT_SEGMENT595_POINT, /* data, clock, latch, digit * 2 + point */
+    CL_CIRCUIT_MATRIX_FILL, /* row mask, 0, 0, 0 */
+    CL_CIRCUIT_LCD_BACKLIGHT, /* on, 0, 0, 0 */
+    CL_CIRCUIT_OLED_PIXEL /* x, y, ink, 0 */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

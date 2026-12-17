@@ -283,6 +283,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_SHIFT595:
     case CL_CIRCUIT_SHIFT165:
     case CL_CIRCUIT_SEGMENT595:
+    case CL_CIRCUIT_SEGMENT595_POINT:
     case CL_CIRCUIT_TMP36_DECI_C:
     case CL_CIRCUIT_TMP36_FROM_MV:
     case CL_CIRCUIT_TMP36_MV:

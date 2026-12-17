@@ -54,3 +54,11 @@ FOR row% = 1 TO 8
     IF status% THEN =status%
 NEXT row%
 =FNclmatrixpairreg(pins%, 12, 1, 1)
+
+DEF FNclmatrixfill(pins%, rowMask%)
+LOCAL row%, status%
+FOR row%=1 TO 8
+    status%=FNclmatrixreg(pins%, row%, rowMask%)
+    IF status% THEN =status%
+NEXT row%
+=0

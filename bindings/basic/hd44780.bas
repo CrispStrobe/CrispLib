@@ -29,9 +29,19 @@ IF NOT FNcllcdvalid(pins%, address%, backlight%) THEN =-1
 =FNcllcdbyte(pins%, address%, backlight% * 8, 1, 2)
 
 DEF FNcllcdseek(pins%, address%, backlight%, row%, column%)
+=FNcllcdcursor(pins%, address%, backlight%, 0, row%, column%)
+
+DEF FNcllcdcursor(pins%, address%, backlight%, geometry%, row%, column%)
+LOCAL offset%
 IF NOT FNcllcdvalid(pins%, address%, backlight%) THEN =-1
-IF row% < 0 OR row% > 1 OR column% < 0 OR column% >= 16 THEN =-1
-=FNcllcdbyte(pins%, address%, backlight% * 8, 128 + row% * 64 + column%, 1)
+IF row% < 0 OR column% < 0 THEN =-1
+IF geometry%=0 THEN
+    IF row% > 1 OR column% >= 16 THEN =-1
+ELSE
+    IF geometry%<>1 OR row% > 3 OR column% >= 20 THEN =-1
+ENDIF
+offset%=(row% MOD 2)*64+(row% DIV 2)*20
+=FNcllcdbyte(pins%, address%, backlight% * 8, 128 + offset% + column%, 1)
 
 DEF FNcllcdput(pins%, address%, backlight%, octet%)
 IF NOT FNcllcdvalid(pins%, address%, backlight%) THEN =-1

@@ -257,7 +257,9 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_SHIFT165:
         return d ? -1 : crisp_shift165(a, b, c);
     case CL_CIRCUIT_SEGMENT595:
-        return crisp_segment595(a, b, c, d);
+        return crisp_segment595(a, b, c, d, 0);
+    case CL_CIRCUIT_SEGMENT595_POINT:
+        return d < 0 || d > 33 ? -1 : crisp_segment595(a, b, c, d / 2, d % 2);
 #endif
 #ifdef CRISP_STC89_ADC
     case CL_CIRCUIT_TMP36_DECI_C:

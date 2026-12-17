@@ -13,6 +13,8 @@ USAGE = runpy.run_path(str(Path(__file__).with_name('circuit-api-usage.py')))['U
 TICK = chr(96)
 
 ARGUMENTS = {
+    'row_mask': 'Eight-bit row pattern. Bit 0 is column 0 on the example wiring.',
+    'decimal_point': '0 turns the decimal point off and 1 turns it on.',
     'active_level': 'Electrical level when the button is pressed, 0 or 1.',
     'previous_state': 'State held immediately before the latest scan or poll.',
     'current_state': 'Packed state returned by the latest scan or poll.',
@@ -144,41 +146,6 @@ def snippet(fn, hosted_basic):
         yield f'| {label} | {inline(call)} | {inline(result)} |'
 
 
-# The STM32 firmware uses native adapters with a board-defined I²C bus ID.
-# CrispBASIC compact takes pin numbers and maps them to the same bus.
-STM32_OLED_CALLS = {
-    'Sh1106Begin': (
-        'CALL clbsh1106begin(BUS%, ADDRESS%, OFFSET%, STATUS%)',
-        'FNCircuitSh1106Begin(0, 1, &3C, 2)', '(oled.begin 1 60 2)',
-        'Sh1106Begin(1, 60, 2)', 'crisp_oled_begin_sh1106(1, 60, 2)',
-    ),
-    'Ssd1306Begin': (
-        'CALL clboledbegin(BUS%, ADDRESS%, STATUS%)',
-        'FNCircuitSsd1306Begin(0, 1, &3C)', '(oled.begin 1 60)',
-        'OledBegin(1, 60)', 'crisp_oled_begin(1, 60)',
-    ),
-    'OledFill': (
-        'CALL clboledfill(INK%, STATUS%)', 'FNCircuitOledFill(0)', '(oled.fill 0)',
-        'OledFill(0)', 'crisp_oled_fill(0)',
-    ),
-    'OledGlyph': (
-        'CALL clboledtext(X%, Y%, MESSAGE$, LIGHT%, STATUS%)', 'FNCircuitOledGlyph(0, 0, 1, 65)',
-        '(oled.text 0 0 "A)', 'OledText(0, 0, "A", 1)', 'crisp_oled_text(0, 0, message, 1, 1)',
-    ),
-    'OledShow': (
-        'CALL clboledshow(STATUS%)', 'FNCircuitOledShow', '(oled.show)', 'OledShow()', 'crisp_oled_show',
-    ),
-}
-
-
-def stm32_oled_call_table(name):
-    lines = ['| Language | STM32 example call |', '| --- | --- |']
-    lines += [f'| {label} | {inline(call)} |'
-              for label, call in zip(LABELS.values(), STM32_OLED_CALLS[name])]
-    lines += ['']
-    return lines
-
-
 def example(key, device, lang, functions):
     examples = device['example']
     if key == 'hd44780':
@@ -190,10 +157,6 @@ def example(key, device, lang, functions):
                 examples += [['LcdCapture'], ['PrintToLcd', message], ['LcdRestore']]
             else:
                 examples.append(['Lcd16Text', message])
-    if key == 'sh1106':
-        suffix = {'ack': '-ack.bas', 'basic': '.bas', 'logo': '.lgo', 'cowgol': '.cow', 'pascal': '.p'}
-        source_dir = Path(__file__).resolve().parents[1] / 'examples/circuit/stm32f030'
-        return (source_dir / ('sh1106-text' + suffix[lang])).read_text().strip()
     names = [name for name, *_ in examples]
     numeric_names = [name for name in dict.fromkeys(names) if name not in {'Lcd16Text', 'PrintToLcd'}]
     if lang == 'basic':
@@ -372,12 +335,8 @@ def render(catalog, basic_available):
                  '## How to use it', '', device['wiring'], '', first_use, '',
                  '[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)', '']
         lines += ['## Quick start', '']
-        if key == 'sh1106':
-            lines += ['Choose your language. The native OLED calls return 0 on success. '
-                      'Treat any other status as an error.', '']
-        else:
-            lines += ['Choose your language. A negative return is an error. '
-                      'Read functions return the reading directly.', '']
+        lines += ['Choose your language. A negative return is an error. '
+                  'Read functions return the reading directly.', '']
         if key in {'ina219', 'tmp36', 'mpu6050', 'bmp280'}:
             lines += ['The signed measurement functions document −32768 as the error result. '
                       'Treat other negative results from those functions as valid measurements.', '']
@@ -386,12 +345,11 @@ def render(catalog, basic_available):
                       'starting in the third column. Set the cursor before each whole-string write. '
                       'The program also prints a result on its console.', '']
         if key == 'sh1106':
-            lines += ['Open the SH1106 OLED text example for your language and STM32 chip in the Circuit gallery. '
-                      'The program draws SH1106, OLED-READY, and a clipped X at the lower-right corner, '
-                      'then sends the frame to the panel. Bus 1 uses PA0 for SCL and PA1 for SDA. '
-                      'The examples use the 7-bit address `0x3C` and visible column offset 2.', '',
-                      'The Logo tab includes the four STM32 helper definitions above the example. '
-                      'See the [firmware guide](../stm32-sh1106.md) for wiring and build commands.', '']
+            lines += ['The example uses a 7-bit address of 0x3C and visible column offset 2. '
+                      'The clear, pixel, glyph, text and show functions are shared with '
+                      'the [SSD1306 OLED API](ssd1306.md#functions). To draw a word or sentence, use '
+                      '[OledText](ssd1306.md#oledtextx-y-ink-text). '
+                      'The [STM32 firmware guide](../stm32-sh1106.md) includes native wiring and builds.', '']
         if key == 'max7219':
             lines += ['For two panels, connect the near panel’s DOUT to the far panel’s DIN. '
                       'Both panels share CLK, LOAD, power, and ground. Call MatrixSelect, then '
@@ -428,30 +386,12 @@ def render(catalog, basic_available):
             if params:
                 lines += [f'- {inline(param)} — {ARGUMENTS[param]}' for param in params]
                 lines.append('')
-            if key == 'sh1106':
-                name = fn['name']
-                if name in {'Sh1106Begin', 'Ssd1306Begin'}:
-                    lines += ['For the STM32 bindings below, use bus 1 instead of the two pin arguments in '
-                              'the shared Circuit signature. CrispBASIC uses pin numbers 0 and 1. '
-                              'In ACK EM BASIC, set `BUS%=1` and `ADDRESS%=60` before calling. '
-                              'For SH1106, also set `OFFSET%=2`.', '']
-                if name == 'Ssd1306Begin':
-                    lines += ['For the SSD1306 version of the Logo setup helper, use '
-                              '[the SSD1306 program](../../examples/circuit/stm32f030/oled-text.lgo).', '']
-                if name == 'OledFill':
-                    lines += ['Set `INK%=0` for the ACK EM BASIC call shown below.', '']
-                if name == 'OledGlyph':
-                    lines += ['The native adapters in the quick starts draw a single glyph using '
-                              '[OledText](#oledtextx-y-ink-text) with a one-character string. '
-                              'Use coordinates (0, 0) and white ink for the calls below.', '']
-                lines += stm32_oled_call_table(name)
-            else:
-                lines += ['<details>', '<summary>See calls in each language</summary>', '',
-                          '| Language | Example call | Result |', '| --- | --- | --- |',
-                          *snippet(fn, basic_available(fn)), '', '</details>', '']
+            lines += ['<details>', '<summary>See calls in each language</summary>', '',
+                      '| Language | Example call | Result |', '| --- | --- | --- |',
+                      *snippet(fn, basic_available(fn)), '', '</details>', '']
         if key == 'hd44780':
             lines += ['### Lcd16Text', '',
-                      'Write a complete string at the current cursor. Each byte advances the cursor. Set the cursor explicitly before writing a second row. '
+                      'Write a complete string at the current cursor. Each byte advances the cursor. Limit the string to 16 minus the starting column and set the cursor explicitly before each row. '
                       'The byte count in C and ACK Pascal excludes any terminator.', '',
                       '| Language | Example |', '| --- | --- |',
                       '| ACK EM BASIC | ' + inline('TEXT$="CRISP": CALL clblcd16text(TEXT$, RESULT%)') + ' |',
@@ -460,32 +400,34 @@ def render(catalog, basic_available):
                       '| Cowgol | ' + inline('result := ClLcd16Text("CRISP");') + ' |',
                       '| ACK Pascal | ' + inline('result := ClLcd16Text(messageText, 5);') + ' |', '']
             lines += ['### Lcd20Text(text)', '',
-                      'Write a complete string to the active native 20×4 display. Returns 0 or the first write error. '
-                      'Use Lcd20Cursor before each line. Keep the text within the columns you want to update.', '',
-                      '| Language | Native example |', '| --- | --- |',
-                      '| ACK EM BASIC | ' + inline('MESSAGE$="READY": CALL clblcdprint(MESSAGE$, STATUS%)') + ' |',
+                      'Write a complete string at the current cursor on a 20×4 display. Returns 0 or the first write error. '
+                      'Use Lcd20Cursor before each line. Limit the string to 20 minus the starting column so the controller’s address counter stays on the intended line.', '',
+                      '| Language | Example |', '| --- | --- |',
+                      '| ACK EM BASIC | ' + inline('MESSAGE$="READY": CALL clblcd20text(MESSAGE$, STATUS%)') + '. Compact native firmware uses ' + inline('CALL clblcdprint(MESSAGE$, STATUS%)') + '. |',
                       '| CrispBASIC | ' + inline('result% = FNCircuitLcd20Text("READY")') + ' |',
                       '| CrispLogo | Use ' + inline('cllcdcapture') + ', ' + inline('print "READY') + ', and ' + inline('cllcdrestore') + '. |',
                       '| Cowgol | ' + inline('status := ClLcd20Text("READY");') + ' with ' + inline('peripherals.coh') +
                       ' and ' + inline('lcd-text.coh') + '. The C backend also offers ' + inline('LcdPrint("READY")') +
                       ' in ' + inline('hd44780.coh') + '. |',
-                      '| ACK Pascal | Store ' + inline("'READY               '") + ' in the 20-character packed array, then call ' + inline('crisp_lcd_write(message, 5)') + '. |', '',
+                      '| ACK Pascal | Store ' + inline("'READY               '") + ' in the 20-character packed array, then call ' + inline('ClLcd20Text(message, 5)') + '. Compact native firmware exposes ' + inline('crisp_lcd_write(message, 5)') + '. |', '',
                       'The native firmware guides below show the setup and complete programs for all five languages.', '']
-        if key == 'sh1106':
+        if key == 'ssd1306':
             lines += ['### OledText(x, y, ink, text)', '',
-                      'Draw text into the active framebuffer and return 0 on success or an error status. '
-                      'Pass the leftmost pixel as `x` (0–127), the top pixel as `y` (0–63), and `ink` '
-                      'as 0 for black or 1 for white. The Logo helper in the quick start uses white. '
-                      'Characters advance eight pixels. Drawing clips at the panel edges. Call OledShow to transfer the frame.', '',
-                      'The native counted-string entry point is ' + inline('crisp_oled_text(x, y, text, length, ink)') +
-                      '. Pass the number of characters to draw as `length`. CrispBASIC compact takes a text literal.', '',
-                      '| Language | Native example at (20, 23) using white ink |', '| --- | --- |',
-                      '| ACK EM BASIC | ' + inline('X%=20: Y%=23: MESSAGE$="OLED-READY": LIGHT%=1') + ', then ' + inline('CALL clboledtext(X%,Y%,MESSAGE$,LIGHT%,STATUS%)') + '. |',
-                      '| CrispBASIC | ' + inline('result% = FNCircuitOledText(20, 23, 1, "OLED-READY")') + ' |',
-                      '| CrispLogo | ' + inline('(oled.text 20 23 "OLED-READY)') + ' using the console redirection routine in the complete example. |',
-                      '| Cowgol | ' + inline('status := OledText(20, 23, "OLED-READY", 1);') + ' with ' + inline('ssd1306.coh') + '. |',
-                      '| ACK Pascal | ' + inline('status := crisp_oled_text(20, 23, message, 10, 1);') + '. The byte count excludes padding in the packed char array. |', '',
-                      'Use the linked STM32 programs for setup and error handling.', '']
+                      'Draw a string into the active frame. Pass the top-left pixel as x (0–127) and y (0–63). '
+                      'Ink 0 erases the glyph pixels and ink 1 sets them. '
+                      'Characters advance eight pixels. Glyphs clip at the right and bottom edges. '
+                      'Call OledShow to publish the frame. Returns 0 or a negative status.', '',
+                      '| Language | Example |', '| --- | --- |',
+                      '| ACK EM BASIC | ' + inline('X%=20: Y%=23: INK%=1: MESSAGE$="READY"') + ', then '
+                      + inline('CALL clboledtext(X%, Y%, INK%, MESSAGE$, RESULT%)') + ' |',
+                      '| CrispBASIC | ' + inline('result% = FNCircuitOledText(20, 23, 1, "READY")') + ' |',
+                      '| CrispLogo | ' + inline('cloledcapture 20 23 1') + ', then '
+                      + inline('print "READY') + ' and ' + inline('cloledrestore') + ' |',
+                      '| Cowgol | ' + inline('status := ClOledText(20, 23, 1, "READY");') + ' |',
+                      '| ACK Pascal | Set a five-character packed array to ' + inline("'READY'") + ', then '
+                      + inline('status := ClOledText(20, 23, 1, message, 5);') + ' |', '',
+                      'ACK Pascal passes the character count explicitly. CrispBASIC compact takes a literal. The STC89 streaming backend uses page-aligned text to fit its smaller memory. '
+                      'See the [SH1106 firmware guide](../stm32-sh1106.md) for compact firmware examples.', '']
         if key == 'l293d':
             lines += ['## Native Cowgol L293D functions', '',
                       'Include ' + inline('l293d.coh') + ' with the C-generating Cowgol backend. Link '

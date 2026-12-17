@@ -21,6 +21,8 @@ enum crisp_hd44780_geometry {
     CRISP_LCD_20X4 = 1
 };
 
+/* Set the backpack backlight with E low. Leave the cursor and DDRAM alone. */
+int crisp_hd44780_backlight(struct crisp_hd44780 *, int enabled);
 int crisp_hd44780_init(const struct crisp_hd44780 *lcd);
 int crisp_hd44780_clear(const struct crisp_hd44780 *lcd);
 int crisp_hd44780_seek(const struct crisp_hd44780 *lcd, int row, int column);

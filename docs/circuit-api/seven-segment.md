@@ -22,26 +22,17 @@ Choose your language. A negative return is an error. Read functions return the r
 <summary>ACK EM BASIC</summary>
 
 ```basic
-10 SERIALDATA%=11: SHIFTCLOCK%=13: LATCHPIN%=10: DIGIT%=10
-20 CALL clbsegment595digit(SERIALDATA%, SHIFTCLOCK%, LATCHPIN%, DIGIT%, RESULT%)
+10 SERIALDATA%=11: SHIFTCLOCK%=13: LATCHPIN%=10: DIGIT%=10: DECIMALPOINT%=1
+20 CALL clbsegment595show(SERIALDATA%, SHIFTCLOCK%, LATCHPIN%, DIGIT%, DECIMALPOINT%, RESULT%)
 30 IF RESULT% < 0 THEN 9000
 40 MILLISECONDS%=600
 50 CALL clbdelayms(MILLISECONDS%, RESULT%)
 60 IF RESULT% < 0 THEN 9000
-70 SERIALDATA%=11: SHIFTCLOCK%=13: LATCHPIN%=10
-80 CALL clbsegment595clear(SERIALDATA%, SHIFTCLOCK%, LATCHPIN%, RESULT%)
+70 SERIALDATA%=11: SHIFTCLOCK%=13: LATCHPIN%=10: DIGIT%=10: DECIMALPOINT%=0
+80 CALL clbsegment595show(SERIALDATA%, SHIFTCLOCK%, LATCHPIN%, DIGIT%, DECIMALPOINT%, RESULT%)
 90 IF RESULT% < 0 THEN 9000
-100 MILLISECONDS%=600
-110 CALL clbdelayms(MILLISECONDS%, RESULT%)
-120 IF RESULT% < 0 THEN 9000
-130 SERIALDATA%=11: SHIFTCLOCK%=13: LATCHPIN%=10: DIGIT%=10
-140 CALL clbsegment595digit(SERIALDATA%, SHIFTCLOCK%, LATCHPIN%, DIGIT%, RESULT%)
-150 IF RESULT% < 0 THEN 9000
-160 MILLISECONDS%=600
-170 CALL clbdelayms(MILLISECONDS%, RESULT%)
-180 IF RESULT% < 0 THEN 9000
-190 PRINT RESULT%
-200 END
+100 PRINT RESULT%
+110 END
 9000 PRINT RESULT%
 9010 END
 ```
@@ -57,18 +48,14 @@ serialdata% = 11
 shiftclock% = 13
 latchpin% = 10
 digit% = 10
-result% = FNCircuitSegment595Digit(serialdata%, shiftclock%, latchpin%, digit%)
+decimalpoint% = 1
+result% = FNCircuitSegment595Show(serialdata%, shiftclock%, latchpin%, digit%, decimalpoint%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
 milliseconds% = 600
 result% = FNCircuitDelayMs(milliseconds%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
-result% = FNCircuitSegment595Clear(serialdata%, shiftclock%, latchpin%)
-IF result% < 0 THEN ERROR 100, "Circuit call failed"
-result% = FNCircuitDelayMs(milliseconds%)
-IF result% < 0 THEN ERROR 100, "Circuit call failed"
-result% = FNCircuitSegment595Digit(serialdata%, shiftclock%, latchpin%, digit%)
-IF result% < 0 THEN ERROR 100, "Circuit call failed"
-result% = FNCircuitDelayMs(milliseconds%)
+decimalpoint% = 0
+result% = FNCircuitSegment595Show(serialdata%, shiftclock%, latchpin%, digit%, decimalpoint%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
 PRINT result%
 END
@@ -81,23 +68,14 @@ END
 
 ```logo
 to demo
-  ; serial data = 11, shift clock = 13, latch pin = 10, digit = 10
-  make "result (clsegment595digit 11 13 10 10)
+  ; serial data = 11, shift clock = 13, latch pin = 10, digit = 10, decimal point = 1
+  make "result (clsegment595show 11 13 10 10 1)
   if :result < 0 [print :result stop]
   ; milliseconds = 600
   make "result (cldelayms 600)
   if :result < 0 [print :result stop]
-  ; serial data = 11, shift clock = 13, latch pin = 10
-  make "result (clsegment595clear 11 13 10)
-  if :result < 0 [print :result stop]
-  ; milliseconds = 600
-  make "result (cldelayms 600)
-  if :result < 0 [print :result stop]
-  ; serial data = 11, shift clock = 13, latch pin = 10, digit = 10
-  make "result (clsegment595digit 11 13 10 10)
-  if :result < 0 [print :result stop]
-  ; milliseconds = 600
-  make "result (cldelayms 600)
+  ; serial data = 11, shift clock = 13, latch pin = 10, digit = 10, decimal point = 0
+  make "result (clsegment595show 11 13 10 10 0)
   if :result < 0 [print :result stop]
   print :result
 end
@@ -114,23 +92,14 @@ include "cowgol.coh";
 include "circuit.coh";
 include "peripherals.coh";
 var result: int16;
-# serial data = 11, shift clock = 13, latch pin = 10, digit = 10
-result := ClSegment595Digit(11, 13, 10, 10);
+# serial data = 11, shift clock = 13, latch pin = 10, digit = 10, decimal point = 1
+result := ClSegment595Show(11, 13, 10, 10, 1);
 if result < 0 then ExitWithError(); end if;
 # milliseconds = 600
 result := ClDelayMs(600);
 if result < 0 then ExitWithError(); end if;
-# serial data = 11, shift clock = 13, latch pin = 10
-result := ClSegment595Clear(11, 13, 10);
-if result < 0 then ExitWithError(); end if;
-# milliseconds = 600
-result := ClDelayMs(600);
-if result < 0 then ExitWithError(); end if;
-# serial data = 11, shift clock = 13, latch pin = 10, digit = 10
-result := ClSegment595Digit(11, 13, 10, 10);
-if result < 0 then ExitWithError(); end if;
-# milliseconds = 600
-result := ClDelayMs(600);
+# serial data = 11, shift clock = 13, latch pin = 10, digit = 10, decimal point = 0
+result := ClSegment595Show(11, 13, 10, 10, 0);
 if result < 0 then ExitWithError(); end if;
 print_i16(result as uint16); print_nl();
 ```
@@ -143,27 +112,17 @@ print_i16(result as uint16); print_nl();
 ```pascal
 program demo(output);
 var result: integer;
-function ClSegment595Digit(serialdata, shiftclock, latchpin, digit: integer): integer; extern;
+function ClSegment595Show(serialdata, shiftclock, latchpin, digit, decimalpoint: integer): integer; extern;
 function ClDelayMs(milliseconds: integer): integer; extern;
-function ClSegment595Clear(serialdata, shiftclock, latchpin: integer): integer; extern;
 begin
-  { serial data = 11, shift clock = 13, latch pin = 10, digit = 10 }
-  result := ClSegment595Digit(11, 13, 10, 10);
+  { serial data = 11, shift clock = 13, latch pin = 10, digit = 10, decimal point = 1 }
+  result := ClSegment595Show(11, 13, 10, 10, 1);
   if result < 0 then halt;
   { milliseconds = 600 }
   result := ClDelayMs(600);
   if result < 0 then halt;
-  { serial data = 11, shift clock = 13, latch pin = 10 }
-  result := ClSegment595Clear(11, 13, 10);
-  if result < 0 then halt;
-  { milliseconds = 600 }
-  result := ClDelayMs(600);
-  if result < 0 then halt;
-  { serial data = 11, shift clock = 13, latch pin = 10, digit = 10 }
-  result := ClSegment595Digit(11, 13, 10, 10);
-  if result < 0 then halt;
-  { milliseconds = 600 }
-  result := ClDelayMs(600);
+  { serial data = 11, shift clock = 13, latch pin = 10, digit = 10, decimal point = 0 }
+  result := ClSegment595Show(11, 13, 10, 10, 0);
   if result < 0 then halt;
   writeln(result:1)
 end.
@@ -213,6 +172,29 @@ Turn off all segments. Returns 0 on success.
 | CrispLogo | `make "result (clsegment595clear :serial_data :shift_clock :latch_pin)` | `:result` |
 | Cowgol | `result := ClSegment595Clear(serial_data, shift_clock, latch_pin);` | `result: int16` |
 | ACK Pascal | `result := ClSegment595Clear(serial_data, shift_clock, latch_pin);` | `result: integer` |
+
+</details>
+
+### Segment595Show(serial_data, shift_clock, latch_pin, digit, decimal_point)
+
+Show a hexadecimal digit from 0 to 15, or use 16 for a blank digit. Set point to 1 to light the decimal point on QH or 0 to turn it off. Returns 0 or a negative status.
+
+- `serial_data` — SER output pin on the controller for a 595, or the pin wired to QH for a 165.
+- `shift_clock` — GPIO wired to the shift clock input.
+- `latch_pin` — GPIO wired to RCLK.
+- `digit` — Hexadecimal digit, 0–15.
+- `decimal_point` — 0 turns the decimal point off and 1 turns it on.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbsegment595show(SERIALDATA%, SHIFTCLOCK%, LATCHPIN%, DIGIT%, DECIMALPOINT%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitSegment595Show(serialdata%, shiftclock%, latchpin%, digit%, decimalpoint%)` | `result%` |
+| CrispLogo | `make "result (clsegment595show :serial_data :shift_clock :latch_pin :digit :decimal_point)` | `:result` |
+| Cowgol | `result := ClSegment595Show(serial_data, shift_clock, latch_pin, digit, decimal_point);` | `result: int16` |
+| ACK Pascal | `result := ClSegment595Show(serial_data, shift_clock, latch_pin, digit, decimal_point);` | `result: integer` |
 
 </details>
 

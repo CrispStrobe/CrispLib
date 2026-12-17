@@ -565,6 +565,18 @@ when it can meet the same contract.
   lists, keypad ambiguity followed by a released state, multi-chip shift
   order, and the PCF8574 interrupt wherever the provider supports it.
 
+- [x] Add decimal-point and blank control for the 74HC595-driven digit,
+  matrix fill, clear and row-mask drawing, whole-string text and backlight
+  for both HD44780 sizes, and shared OLED pixel, clipped text and show for
+  SSD1306 and SH1106. Verify all five language examples on wired Uno and
+  Pico and compile and replay CrispBASIC for each display library on
+  STM32F030 and STM32G030. Link the named calls from the README.
+- [ ] Qualify the remaining display firmware and consumer combinations
+  with the new calls. Keep the STC89 page-streamed OLED path documented
+  beside the shared buffered API. Verify the two matrix panel positions
+  and LCD DDRAM boundaries in the wider matrix.
+
+
 | Device | Completion target |
 | --- | --- |
 | GPIO and buttons | Preserve named GPIO. Offer pressed, released and change events from a pollable debouncer with caller-owned state, explicit polarity, and timing. Test bounce, long hold, and two independent buttons. |

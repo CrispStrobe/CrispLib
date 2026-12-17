@@ -157,6 +157,18 @@ to cllcdrestore
   output (clcircuit 40 0 0 0 0)
 end
 
+to cllcd20put :octet
+  if :octet < 0 [output -1]
+  if :octet > 255 [output -1]
+  output (clcircuit 12 :octet 0 0 0)
+end
+
+to cllcdbacklight :enabled
+  if :enabled < 0 [output -1]
+  if :enabled > 1 [output -1]
+  output (clcircuit 70 :enabled 0 0 0)
+end
+
 to clrtcreadclock :scl :sda
   output (clcircuit 14 :scl :sda 0 0)
 end
@@ -311,6 +323,26 @@ to clmatrixregister :register_id :octet
   output (clcircuit 24 :register_id :octet 0 0)
 end
 
+to clmatrixfill :row_mask
+  if :row_mask < 0 [output -1]
+  if :row_mask > 255 [output -1]
+  output (clcircuit 69 :row_mask 0 0 0)
+end
+
+to clmatrixclear
+  output (clcircuit 69 0 0 0 0)
+end
+
+to clmatrixrowwithpixel :row_mask :column :ink
+  if :row_mask < 0 [output -1]
+  if :row_mask > 255 [output -1]
+  if :column < 0 [output -1]
+  if :column > 7 [output -1]
+  if :ink < 0 [output -1]
+  if :ink > 1 [output -1]
+  output (clcircuit 66 1 :row_mask :column :ink)
+end
+
 to cladcselect :clk :mosi :cs :miso
   output (clcircuit 22 :clk :mosi :cs :miso)
 end
@@ -409,14 +441,6 @@ to cloledpagewrite :scl :sda :address :page :column :octet
   output (clcircuit 31 (:scl * 128 + :sda) :address (:page * 128 + :column) :octet)
 end
 
-to clsh1106begin :scl :sda :address :offset
-  if :scl < 0 [output -1]
-  if :scl > 127 [output -1]
-  if :sda < 0 [output -1]
-  if :sda > 127 [output -1]
-  output (clcircuit 43 (:scl * 128 + :sda) :address 1 :offset)
-end
-
 to clssd1306begin :scl :sda :address
   if :scl < 0 [output -1]
   if :scl > 127 [output -1]
@@ -435,6 +459,42 @@ end
 
 to cloledshow
   output (clcircuit 46 0 0 0 0)
+end
+
+to cloledclear
+  output (clcircuit 44 0 0 0 0)
+end
+
+to cloledpixel :x :y :ink
+  if :x < 0 [output -1]
+  if :x > 127 [output -1]
+  if :y < 0 [output -1]
+  if :y > 63 [output -1]
+  if :ink < 0 [output -1]
+  if :ink > 1 [output -1]
+  output (clcircuit 71 :x :y :ink 0)
+end
+
+to cloledcapture :x :y :ink
+  if :x < 0 [output -1]
+  if :x > 127 [output -1]
+  if :y < 0 [output -1]
+  if :y > 63 [output -1]
+  if :ink < 0 [output -1]
+  if :ink > 1 [output -1]
+  output (clcircuit 47 1 :x :y :ink)
+end
+
+to cloledrestore
+  output (clcircuit 47 0 0 0 0)
+end
+
+to clsh1106begin :scl :sda :address :offset
+  if :scl < 0 [output -1]
+  if :scl > 127 [output -1]
+  if :sda < 0 [output -1]
+  if :sda > 127 [output -1]
+  output (clcircuit 43 (:scl * 128 + :sda) :address 1 :offset)
 end
 
 to clbmp280begin :scl :sda :address
@@ -707,6 +767,20 @@ to clsegment595clear :serial_data :shift_clock :latch_pin
   if :latch_pin < 0 [output -1]
   if :latch_pin > 127 [output -1]
   output (clcircuit 50 :serial_data :shift_clock :latch_pin 16)
+end
+
+to clsegment595show :serial_data :shift_clock :latch_pin :digit :decimal_point
+  if :serial_data < 0 [output -1]
+  if :serial_data > 127 [output -1]
+  if :shift_clock < 0 [output -1]
+  if :shift_clock > 127 [output -1]
+  if :latch_pin < 0 [output -1]
+  if :latch_pin > 127 [output -1]
+  if :digit < 0 [output -1]
+  if :digit > 16 [output -1]
+  if :decimal_point < 0 [output -1]
+  if :decimal_point > 1 [output -1]
+  output (clcircuit 68 :serial_data :shift_clock :latch_pin (:digit * 2 + :decimal_point))
 end
 
 to clkeypad4scan :first_row :first_column

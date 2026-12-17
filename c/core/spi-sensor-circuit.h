@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_DIGITAL_BITS
+#include <crisp/circuit_digital.h>
 /* Shared compact Circuit services for the mixed SPI and I²C ROMs.
  * Ports supply the pin constants, bus state and bind_spi. */
 #define CRISP_MEASURE_ADC
@@ -25,6 +27,10 @@ int clcircuit(int service, int a, int b, int c, int d)
         return a != SPI_CLOCK || b != SPI_MOSI ? -1 : bind_spi(&spi, c, d);
     case CL_CIRCUIT_MATRIX_INIT:
         return b || c || d ? -1 : crisp_max7219_init(&spi, a);
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
+    case CL_CIRCUIT_MATRIX_FILL:
+        return b || c || d ? -1 : crisp_max7219_fill(&spi, a);
     case CL_CIRCUIT_MATRIX_WRITE:
         return c || d ? -1 : crisp_max7219_write(&spi, a, b);
 #ifdef CRISP_MAX7219_PAIR

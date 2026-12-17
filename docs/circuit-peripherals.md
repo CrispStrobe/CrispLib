@@ -114,6 +114,10 @@ instances by passing the bus and address on each operation. The SPI selector is 
 | 65 | None | Read cached BMP280 temperature in tenths of a degree Celsius. |
 | 66 | helper, value A, value B, value C | Apply a digital bit or state helper without reading or writing a physical pin. |
 | 67 | pin, active level, sample count, previous state | Read one GPIO sample, normalize its polarity, and return the updated button state. |
+| 68 | SER, SRCLK, RCLK, glyph with decimal point flag | Write a seven-segment digit plus optional QH decimal point. |
+| 69 | row mask | Write the same eight-bit pattern to all eight MAX7219 rows. |
+| 70 | enabled | Write the HD44780 backpack backlight output with enable low. |
+| 71 | x, y, ink | Modify one buffered OLED pixel. |
 
 The selectors and argument encoding for operation 66 are defined in the
 [digital helper header](../include/crisp/circuit_digital.h) and applied by the

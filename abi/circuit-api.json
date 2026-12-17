@@ -595,6 +595,34 @@
           0
         ],
         "returns": "Restore the normal console and return the first display write error, or 0."
+      },
+      {
+        "name": "Lcd20Put",
+        "params": [
+          "octet"
+        ],
+        "service": "LCD_PUT",
+        "returns": "Write one display character code at the cursor on the active 20×4 display. Returns 0 or a negative status.",
+        "bounds": {
+          "octet": [
+            0,
+            255
+          ]
+        }
+      },
+      {
+        "name": "LcdBacklight",
+        "params": [
+          "enabled"
+        ],
+        "service": "LCD_BACKLIGHT",
+        "returns": "Set the PCF8574 backpack backlight. Use 1 for on or 0 for off. The cursor and displayed characters are preserved. Returns 0 or a negative status.",
+        "bounds": {
+          "enabled": [
+            0,
+            1
+          ]
+        }
       }
     ]
   },
@@ -1033,9 +1061,18 @@
         7
       ],
       [
-        "MatrixRow",
+        "MatrixClear"
+      ],
+      [
+        "MatrixRowWithPixel",
         0,
-        129
+        2,
+        1
+      ],
+      [
+        "MatrixRow",
+        1,
+        "result"
       ]
     ],
     "functions": [
@@ -1168,6 +1205,59 @@
         ],
         "service": "MATRIX_WRITE",
         "returns": "Write a supported raw matrix register. Use the row and display-control calls for normal operation."
+      },
+      {
+        "name": "MatrixFill",
+        "params": [
+          "row_mask"
+        ],
+        "service": "MATRIX_FILL",
+        "returns": "Write the same eight-bit mask to all rows of one panel. Use 255 to light all pixels. Returns 0 or the first bus error. Rows sent before the error retain the new value.",
+        "bounds": {
+          "row_mask": [
+            0,
+            255
+          ]
+        }
+      },
+      {
+        "name": "MatrixClear",
+        "params": [],
+        "service": "MATRIX_FILL",
+        "returns": "Clear all pixels on one panel while keeping its brightness and enable settings. Returns 0 or the first bus error.",
+        "args": [
+          0
+        ]
+      },
+      {
+        "name": "MatrixRowWithPixel",
+        "params": [
+          "row_mask",
+          "column",
+          "ink"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Return a row mask with just one pixel changed. Column 0 is the least-significant bit. Keep the last row mask in your program and pass the new value to MatrixRow or MatrixPairRow. Returns −1 for invalid arguments.",
+        "args": [
+          1,
+          "row_mask",
+          "column",
+          "ink"
+        ],
+        "bounds": {
+          "row_mask": [
+            0,
+            255
+          ],
+          "column": [
+            0,
+            7
+          ],
+          "ink": [
+            0,
+            1
+          ]
+        }
       }
     ]
   },
@@ -1486,19 +1576,29 @@
     "guide": "stm32-ssd1306.md",
     "example": [
       [
-        "OledPageBegin",
+        "Ssd1306Begin",
         19,
         18,
         60
       ],
       [
-        "OledPageWrite",
-        19,
-        18,
-        60,
+        "OledClear"
+      ],
+      [
+        "OledPixel",
+        127,
         0,
-        0,
-        255
+        1
+      ],
+      [
+        "OledGlyph",
+        124,
+        58,
+        1,
+        65
+      ],
+      [
+        "OledShow"
       ]
     ],
     "functions": [
@@ -1544,65 +1644,6 @@
             7
           ],
           "column": [
-            0,
-            127
-          ]
-        }
-      }
-    ]
-  },
-  "sh1106": {
-    "title": "SH1106 OLED",
-    "description": "Draw into a local framebuffer, then show the frame. This API requires a provider that implements buffered OLED support.",
-    "wiring": "The controller has 132 RAM columns. Use the visible-window offset for your panel, often 2.",
-    "basic": null,
-    "guide": "stm32-sh1106.md",
-    "example": [
-      [
-        "Sh1106Begin",
-        0,
-        1,
-        60,
-        2
-      ],
-      [
-        "OledFill",
-        0
-      ],
-      [
-        "OledGlyph",
-        0,
-        0,
-        1,
-        65
-      ],
-      [
-        "OledShow"
-      ]
-    ],
-    "functions": [
-      {
-        "name": "Sh1106Begin",
-        "params": [
-          "scl",
-          "sda",
-          "address",
-          "offset"
-        ],
-        "service": "OLED_BEGIN",
-        "returns": "Initialize the SH1106 using a RAM column offset from 0 to 4. Returns 0.",
-        "args": [
-          "scl * 128 + sda",
-          "address",
-          1,
-          "offset"
-        ],
-        "bounds": {
-          "scl": [
-            0,
-            127
-          ],
-          "sda": [
             0,
             127
           ]
@@ -1658,6 +1699,142 @@
         "params": [],
         "service": "OLED_SHOW",
         "returns": "Transfer the full framebuffer to the screen. Returns 0."
+      },
+      {
+        "name": "OledClear",
+        "params": [],
+        "service": "OLED_FILL",
+        "returns": "Clear the local frame. Call OledShow to publish it. Returns 0 or −1 if the display was not initialized.",
+        "args": [
+          0
+        ]
+      },
+      {
+        "name": "OledPixel",
+        "params": [
+          "x",
+          "y",
+          "ink"
+        ],
+        "service": "OLED_PIXEL",
+        "returns": "Set one pixel in the local frame. The top-left pixel is (0, 0). Pass 1 to set it or 0 to clear it. Coordinates outside 128×64 return −1 without modifying the frame.",
+        "bounds": {
+          "x": [
+            0,
+            127
+          ],
+          "y": [
+            0,
+            63
+          ],
+          "ink": [
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "name": "OledCapture",
+        "params": [
+          "x",
+          "y",
+          "ink"
+        ],
+        "service": "OLED_CONSOLE",
+        "returns": "Route subsequent Logo print output into the OLED frame at (x, y). The text advances by eight pixels per character and clips at the right edge. Call OledRestore before writing to the console again.",
+        "args": [
+          1,
+          "x",
+          "y",
+          "ink"
+        ],
+        "bounds": {
+          "x": [
+            0,
+            127
+          ],
+          "y": [
+            0,
+            63
+          ],
+          "ink": [
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "name": "OledRestore",
+        "params": [],
+        "service": "OLED_CONSOLE",
+        "returns": "Restore console output after OledCapture. Returns 0.",
+        "args": [
+          0
+        ]
+      }
+    ]
+  },
+  "sh1106": {
+    "title": "SH1106 OLED",
+    "description": "Draw into a local framebuffer, then show the frame. This API requires a provider that implements buffered OLED support.",
+    "wiring": "The controller has 132 RAM columns. Use the visible-window offset for your panel, often 2.",
+    "basic": null,
+    "guide": "stm32-sh1106.md",
+    "example": [
+      [
+        "Sh1106Begin",
+        19,
+        18,
+        60,
+        2
+      ],
+      [
+        "OledClear"
+      ],
+      [
+        "OledPixel",
+        127,
+        0,
+        1
+      ],
+      [
+        "OledGlyph",
+        124,
+        58,
+        1,
+        65
+      ],
+      [
+        "OledShow"
+      ]
+    ],
+    "functions": [
+      {
+        "name": "Sh1106Begin",
+        "params": [
+          "scl",
+          "sda",
+          "address",
+          "offset"
+        ],
+        "service": "OLED_BEGIN",
+        "returns": "Initialize the SH1106 using a RAM column offset from 0 to 4. Returns 0.",
+        "args": [
+          "scl * 128 + sda",
+          "address",
+          1,
+          "offset"
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
       }
     ]
   },
@@ -2668,36 +2845,24 @@
     "guide": "gpio-peripheral-batch.md",
     "example": [
       [
-        "Segment595Digit",
+        "Segment595Show",
         11,
         13,
         10,
-        10
+        10,
+        1
       ],
       [
         "DelayMs",
         600
       ],
       [
-        "Segment595Clear",
-        11,
-        13,
-        10
-      ],
-      [
-        "DelayMs",
-        600
-      ],
-      [
-        "Segment595Digit",
+        "Segment595Show",
         11,
         13,
         10,
-        10
-      ],
-      [
-        "DelayMs",
-        600
+        10,
+        0
       ]
     ],
     "functions": [
@@ -2759,6 +2924,46 @@
           "latch_pin",
           16
         ]
+      },
+      {
+        "name": "Segment595Show",
+        "params": [
+          "serial_data",
+          "shift_clock",
+          "latch_pin",
+          "digit",
+          "decimal_point"
+        ],
+        "service": "SEGMENT595_POINT",
+        "returns": "Show a hexadecimal digit from 0 to 15, or use 16 for a blank digit. Set point to 1 to light the decimal point on QH or 0 to turn it off. Returns 0 or a negative status.",
+        "args": [
+          "serial_data",
+          "shift_clock",
+          "latch_pin",
+          "digit * 2 + decimal_point"
+        ],
+        "bounds": {
+          "serial_data": [
+            0,
+            127
+          ],
+          "shift_clock": [
+            0,
+            127
+          ],
+          "latch_pin": [
+            0,
+            127
+          ],
+          "digit": [
+            0,
+            16
+          ],
+          "decimal_point": [
+            0,
+            1
+          ]
+        }
       }
     ]
   },

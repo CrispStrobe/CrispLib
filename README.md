@@ -78,8 +78,10 @@ a program you can try in the simulator.
 The device references show how to read named measurements such as lux,
 angle, acceleration, temperature and pressure. They also show how to read
 debounced buttons and keypad events, update individual expander and shift-register
-outputs, and inspect bits from a single input capture. Each page has examples in
-ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol and ACK Pascal.
+outputs, and inspect bits from a single input capture. The display references
+show how to write LCD and OLED text, switch the LCD backlight, clear a matrix,
+and light a decimal point. Each page has examples in ACK EM BASIC, CrispBASIC,
+CrispLogo, Cowgol and ACK Pascal.
 
 [Language setup and tested quick starts](docs/circuit-api/README.md)
 

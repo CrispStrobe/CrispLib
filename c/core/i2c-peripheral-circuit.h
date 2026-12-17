@@ -66,6 +66,8 @@ int clcircuit(int service, int a, int b, int c, int d)
             crisp_hd44780_seek_geometry(&lcd, lcd_geometry, a, b);
     case CL_CIRCUIT_LCD_PUT:
         return !lcd_ready || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_put(&lcd, a);
+    case CL_CIRCUIT_LCD_BACKLIGHT:
+        return !lcd_ready || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_backlight(&lcd, a);
     case CL_CIRCUIT_LCD_CLEAR:
         return !lcd_ready || a || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_clear(&lcd);
     case CL_CIRCUIT_RTC_FIELD:

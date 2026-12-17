@@ -90,6 +90,7 @@ case "$scenario" in
         count=11
         case "$scenario" in
             74hc595) names="$names|shift595setoutput"; count=12 ;;
+            seven-segment) names="$names|segment595show"; count=12 ;;
             74hc165) names="$names|shift165input"; count=12 ;;
             keypad) names="$names|keypad4(debounce|stablekey|pressedkey|releasedkey|keyascii)"; count=16 ;;
         esac
@@ -100,6 +101,7 @@ case "$scenario" in
         runtime=spi-sensors
         names='matrix(select|begin|test|row)|adc(select|readsingle|readdifferential)|light(begin|sample|lowbyte|highbyte)|angle(raw|filtered|magnetstatus|gain|magnitude)|oledpage(begin|write)'
         count=18
+        if [ "$scenario" = max7219 ]; then names="$names|matrix(fill|clear|rowwithpixel)"; count=21; fi
         define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
         if [ "$scenario" = max7219-chain ]; then
             define="$define -DCRISP_MAX7219_PAIR"
@@ -112,6 +114,7 @@ case "$scenario" in
         runtime=i2c-peripherals
         names='pcf8574(read|write)|delayms|lcd16(begin|clear|cursor|put)|lcd(capture|restore)|rtc(setsecond|readclock|second|temperaturecode)|dac(write|read|writemillivolts)|eeprom(writebyte|readbyte)'
         count=18
+        if [ "$scenario" = hd44780 ]; then names="$names|lcdbacklight"; count=19; fi
         if [ "$scenario" = pcf8574 ]; then
             names="$names|pcf8574(pin|setlatchpin|updatelatch)"
             count=21

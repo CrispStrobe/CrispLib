@@ -158,6 +158,16 @@ int main(void)
     assert(cloledtext(126, 61, 1, "XY", 2) == 0);
     assert(count == fail_at + 1 && seen[0] == CL_CIRCUIT_OLED_GLYPH &&
         seen[1] == 126 && seen[2] == 61 && seen[4] == 'X');
+    assert(clsegment595show(11, 13, 10, 16, 1) == 0);
+    assert(seen[0] == CL_CIRCUIT_SEGMENT595_POINT && seen[4] == 33);
+    assert(clsegment595show(11, 13, 10, 17, 0) == -1);
+    assert(clmatrixclear() == 0 && seen[0] == CL_CIRCUIT_MATRIX_FILL && seen[1] == 0);
+    assert(clmatrixrowwithpixel(165, 1, 1) == 0);
+    assert(seen[0] == CL_CIRCUIT_DIGITAL_VALUE && seen[1] == CRISP_DIGITAL_SET_BIT);
+    assert(cllcdbacklight(1) == 0 && seen[0] == CL_CIRCUIT_LCD_BACKLIGHT && seen[1] == 1);
+    assert(cloledpixel(127, 63, 1) == 0);
+    assert(seen[0] == CL_CIRCUIT_OLED_PIXEL && seen[1] == 127 && seen[2] == 63 && seen[3] == 1);
+    assert(cloledpixel(128, 63, 1) == -1);
     check_digital_controls();
     return 0;
 }

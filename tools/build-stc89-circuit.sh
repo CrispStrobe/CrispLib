@@ -81,7 +81,7 @@ case "$scenario" in
         case "$scenario" in
             74hc595) names='shift595(write|setoutput)'; count=2 ;;
             74hc165) names='shift165(read|input)'; count=2 ;;
-            seven-segment) names='segment595(digit|clear)|delayms'; count=3 ;;
+            seven-segment) names='segment595(digit|clear|show)|delayms'; count=4 ;;
         esac
         define=-DCRISP_STC89_SHIFT
         set -- "$port/gpio-circuit.c"

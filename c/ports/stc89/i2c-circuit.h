@@ -339,6 +339,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         return lcd_console_select(&lcd_console, a);
     }
 #endif
+    if (service == CL_CIRCUIT_LCD_BACKLIGHT)
+        return b || c || d || !lcd_ready ? -1 : crisp_hd44780_backlight(&lcd, a);
     if (service == CL_CIRCUIT_LCD_CLEAR)
         return a || b || c || d || !lcd_ready ? -1 : crisp_hd44780_clear(&lcd);
     if (service == CL_CIRCUIT_LCD_SEEK)

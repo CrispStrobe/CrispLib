@@ -20,6 +20,7 @@
 #include <crisp/i2c_peripherals.h>
 #include <crisp/i2c_sensors.h>
 #include <crisp/spi_peripherals.h>
+#include <crisp/ssd1306_canvas.h>
 
 enum wire_operation {
     WIRE_MODE = 1, WIRE_WRITE, WIRE_READ, WIRE_WAIT, WIRE_I2C_READ, WIRE_I2C_WRITE,
@@ -145,6 +146,10 @@ static struct pin_pair lcd_pins;
 static const struct crisp_i2c_byte_bus lcd_bus = {&lcd_pins, i2c_write, i2c_read};
 static struct crisp_hd44780 lcd = {&lcd_bus, 0, 0, i2c_delay};
 static int lcd_ready;
+static enum crisp_hd44780_geometry lcd_geometry;
+static struct pin_pair oled_pins;
+static struct crisp_ssd1306_canvas oled;
+static int oled_stdout, oled_x, oled_y, oled_ink;
 
 static int read_serial_reply(unsigned char *input, int count)
 {
@@ -179,6 +184,8 @@ static int i2c_exchange(void *context, int address, const unsigned char *output,
         address * 64 + write_count * 16 + read_count, first, second);
     return status ? status : read_serial_reply(input, read_count);
 }
+
+static const struct crisp_i2c_bus oled_bus = {&oled_pins, i2c_exchange, i2c_delay};
 
 struct spi_pins { int clock, data, select, receive; };
 static struct spi_pins selected_spi;
@@ -253,6 +260,7 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_SHIFT595:
     case CL_CIRCUIT_SHIFT165:
     case CL_CIRCUIT_SEGMENT595:
+    case CL_CIRCUIT_SEGMENT595_POINT:
     case CL_CIRCUIT_KEYPAD4:
     case CL_CIRCUIT_TMP36_DECI_C:
     case CL_CIRCUIT_TMP36_MV:
@@ -277,22 +285,29 @@ int clcircuit(int service, int a, int b, int c, int d)
             return crisp_pcf8574_write(&bus, c, d);
         return d ? INVALID : crisp_pcf8574_read(&bus, c);
     case CL_CIRCUIT_LCD_INIT:
+    case CL_CIRCUIT_LCD_BEGIN:
         lcd_ready = 0;
-        lcd_pins.scl = a;
-        lcd_pins.sda = b;
-        lcd.address = c;
+        lcd_stdout = 0;
+        if (service == CL_CIRCUIT_LCD_BEGIN && (a > 16383 || c > 1))
+            return INVALID;
+        lcd_geometry = service == CL_CIRCUIT_LCD_INIT || c == 0 ? CRISP_LCD_16X2 : CRISP_LCD_20X4;
+        lcd_pins.scl = service == CL_CIRCUIT_LCD_INIT ? a : a / 128;
+        lcd_pins.sda = service == CL_CIRCUIT_LCD_INIT ? b : a % 128;
+        lcd.address = service == CL_CIRCUIT_LCD_INIT ? c : b;
         lcd.backlight = d;
         status = crisp_hd44780_init(&lcd);
         lcd_ready = status == 0;
         return status;
+    case CL_CIRCUIT_LCD_BACKLIGHT:
+        return !lcd_ready || b || c || d ? INVALID : crisp_hd44780_backlight(&lcd, a);
     case CL_CIRCUIT_LCD_SEEK:
-        return !lcd_ready || c || d ? INVALID : crisp_hd44780_seek(&lcd, a, b);
+        return !lcd_ready || c || d ? INVALID : crisp_hd44780_seek_geometry(&lcd, lcd_geometry, a, b);
     case CL_CIRCUIT_LCD_PUT:
         return !lcd_ready || b || c || d ? INVALID : crisp_hd44780_put(&lcd, a);
     case CL_CIRCUIT_LCD_CLEAR:
         return !lcd_ready || a || b || c || d ? INVALID : crisp_hd44780_clear(&lcd);
     case CL_CIRCUIT_LCD_STDOUT:
-        if (b || c || d || a > 1 || (a && !lcd_ready)) return INVALID;
+        if (b || c || d || a > 1 || (a && (!lcd_ready || oled_stdout))) return INVALID;
         if (a)
             lcd_stdout_error = 0;
         lcd_stdout = a;
@@ -334,6 +349,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         return select_spi(a, b, c, d);
     case CL_CIRCUIT_MATRIX_INIT:
         return b || c || d ? INVALID : crisp_max7219_init(&spi_bus, a);
+    case CL_CIRCUIT_MATRIX_FILL:
+        return b || c || d ? INVALID : crisp_max7219_fill(&spi_bus, a);
     case CL_CIRCUIT_MATRIX_WRITE:
         return c || d ? INVALID : crisp_max7219_write(&spi_bus, a, b);
     case CL_CIRCUIT_MATRIX_PAIR_INIT:
@@ -362,6 +379,37 @@ int clcircuit(int service, int a, int b, int c, int d)
         return crisp_angle_value(&extended, c, d);
     case CL_CIRCUIT_ANGLE_READ:
         return d ? -1 : crisp_as5600_read(&extended, c);
+    case CL_CIRCUIT_OLED_BEGIN:
+        oled.bus = 0;
+        oled_stdout = 0;
+        if (a > 16383 || c > 1 || (!c && d))
+            return INVALID;
+        oled_pins.scl = a / 128;
+        oled_pins.sda = a % 128;
+        return c ? crisp_sh1106_canvas_begin(&oled, &oled_bus, b, d) :
+            crisp_ssd1306_canvas_begin(&oled, &oled_bus, b);
+    case CL_CIRCUIT_OLED_FILL:
+        return b || c || d ? INVALID : crisp_ssd1306_canvas_fill(&oled, a);
+    case CL_CIRCUIT_OLED_PIXEL:
+        return d ? INVALID : crisp_ssd1306_canvas_pixel(&oled, a, b, c);
+    case CL_CIRCUIT_OLED_GLYPH:
+        if (d > 255) return INVALID;
+        octet = (unsigned char)d;
+        return crisp_ssd1306_canvas_text(&oled, a, b, (const char *)&octet, 1, c);
+    case CL_CIRCUIT_OLED_CONSOLE:
+        if (!a && !b && !c && !d) {
+            oled_stdout = 0;
+            return 0;
+        }
+        if (a != 1 || !oled.bus || b >= 128 || c >= 64 || d > 1 || lcd_stdout)
+            return INVALID;
+        oled_x = b;
+        oled_y = c;
+        oled_ink = d;
+        oled_stdout = 1;
+        return 0;
+    case CL_CIRCUIT_OLED_SHOW:
+        return a || b || c || d ? INVALID : crisp_ssd1306_canvas_show(&oled);
     case CL_CIRCUIT_OLED_INIT:
         return d ? INVALID : crisp_ssd1306_init(&extended, c);
     case CL_CIRCUIT_OLED_PUT:
@@ -410,6 +458,13 @@ int clcircuit(int service, int a, int b, int c, int d)
 int crisp_circuit_fputc(int octet, FILE *stream)
 {
     unsigned char value = (unsigned char)octet;
+    if (stream == stdout && oled_stdout) {
+        if (value != '\r' && value != '\n' && oled_x < 128) {
+            clcircuit(CL_CIRCUIT_OLED_GLYPH, oled_x, oled_y, oled_ink, value);
+            oled_x += 8;
+        }
+        return value;
+    }
     if (!lcd_stdout || stream != stdout)
         return fputc(octet, stream);
     if (!lcd_stdout_error && value != '\r' && value != '\n')
@@ -419,7 +474,7 @@ int crisp_circuit_fputc(int octet, FILE *stream)
 
 int crisp_circuit_fputs(const char *text, FILE *stream)
 {
-    if (!lcd_stdout || stream != stdout)
+    if ((!lcd_stdout && !oled_stdout) || stream != stdout)
         return fputs(text, stream);
     while (*text)
         crisp_circuit_fputc((unsigned char)*text++, stream);

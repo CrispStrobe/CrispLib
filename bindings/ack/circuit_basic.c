@@ -173,6 +173,16 @@ void clblcdrestore(int *result)
     *result = cllcdrestore();
 }
 
+void clblcd20put(int *result, const int *octet)
+{
+    *result = cllcd20put(*octet);
+}
+
+void clblcdbacklight(int *result, const int *enabled)
+{
+    *result = cllcdbacklight(*enabled);
+}
+
 void clbrtcreadclock(int *result, const int *sda, const int *scl)
 {
     *result = clrtcreadclock(*scl, *sda);
@@ -338,6 +348,21 @@ void clbmatrixregister(int *result, const int *octet, const int *register_id)
     *result = clmatrixregister(*register_id, *octet);
 }
 
+void clbmatrixfill(int *result, const int *row_mask)
+{
+    *result = clmatrixfill(*row_mask);
+}
+
+void clbmatrixclear(int *result)
+{
+    *result = clmatrixclear();
+}
+
+void clbmatrixrowwithpixel(int *result, const int *ink, const int *column, const int *row_mask)
+{
+    *result = clmatrixrowwithpixel(*row_mask, *column, *ink);
+}
+
 void clbadcselect(int *result, const int *miso, const int *cs, const int *mosi, const int *clk)
 {
     *result = cladcselect(*clk, *mosi, *cs, *miso);
@@ -433,11 +458,6 @@ void clboledpagewrite(int *result, const int *octet, const int *column, const in
     *result = cloledpagewrite(*scl, *sda, *address, *page, *column, *octet);
 }
 
-void clbsh1106begin(int *result, const int *offset, const int *address, const int *sda, const int *scl)
-{
-    *result = clsh1106begin(*scl, *sda, *address, *offset);
-}
-
 void clbssd1306begin(int *result, const int *address, const int *sda, const int *scl)
 {
     *result = clssd1306begin(*scl, *sda, *address);
@@ -456,6 +476,31 @@ void clboledglyph(int *result, const int *octet, const int *ink, const int *y, c
 void clboledshow(int *result)
 {
     *result = cloledshow();
+}
+
+void clboledclear(int *result)
+{
+    *result = cloledclear();
+}
+
+void clboledpixel(int *result, const int *ink, const int *y, const int *x)
+{
+    *result = cloledpixel(*x, *y, *ink);
+}
+
+void clboledcapture(int *result, const int *ink, const int *y, const int *x)
+{
+    *result = cloledcapture(*x, *y, *ink);
+}
+
+void clboledrestore(int *result)
+{
+    *result = cloledrestore();
+}
+
+void clbsh1106begin(int *result, const int *offset, const int *address, const int *sda, const int *scl)
+{
+    *result = clsh1106begin(*scl, *sda, *address, *offset);
 }
 
 void clbbmp280begin(int *result, const int *address, const int *sda, const int *scl)
@@ -701,6 +746,11 @@ void clbsegment595digit(int *result, const int *digit, const int *latch_pin, con
 void clbsegment595clear(int *result, const int *latch_pin, const int *shift_clock, const int *serial_data)
 {
     *result = clsegment595clear(*serial_data, *shift_clock, *latch_pin);
+}
+
+void clbsegment595show(int *result, const int *decimal_point, const int *digit, const int *latch_pin, const int *shift_clock, const int *serial_data)
+{
+    *result = clsegment595show(*serial_data, *shift_clock, *latch_pin, *digit, *decimal_point);
 }
 
 void clbkeypad4scan(int *result, const int *first_column, const int *first_row)

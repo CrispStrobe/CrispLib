@@ -112,7 +112,7 @@ case "$scenario" in
             lcd20) example_define=-DCRISP_LCD20_EXAMPLE ;;
             hd44780)
                 example_define=-DCRISP_LCD16_EXAMPLE
-                peripheral_names='lcd16(begin|clear|cursor)'
+                peripheral_names='lcd16(begin|clear|cursor)|lcdbacklight'
                 ;;
             pcf8574) peripheral_names='pcf8574(read|write|pin|setlatchpin|updatelatch)' ;;
             ds3231) peripheral_names='rtc(setsecond|readclock|second)' ;;
@@ -124,7 +124,7 @@ case "$scenario" in
         ;;
     gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36)
         example_define=-DCRISP_GPIO_PERIPHERALS
-        peripheral_names='shift595(write|setoutput)|shift165(read|input)|segment595(digit|clear)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'
+        peripheral_names='shift595(write|setoutput)|shift165(read|input)|segment595(digit|clear|show)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'
         set -- "$port/gpio-circuit.c" "$core/spi_peripherals.c"
         ;;
     keypad)
@@ -136,7 +136,7 @@ case "$scenario" in
         example_define=-DCRISP_I2C_DISPLAY_SENSORS_ONLY
         case "$scenario" in
             bh1750) peripheral_names='light(begin|sample|lowbyte|highbyte|kilolux|luxremainder)' ;;
-            max7219) peripheral_names='matrix(select|begin|row)' ;;
+            max7219) peripheral_names='matrix(select|begin|row|fill|clear|rowwithpixel)' ;;
             max7219-chain)
                 matrix_pair=-DCRISP_MAX7219_PAIR
                 peripheral_names='matrix(select|pairbegin|pairrow)'

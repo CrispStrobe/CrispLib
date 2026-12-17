@@ -21,6 +21,14 @@ int crisp_max7219_write(const struct crisp_spi_bus *bus, int reg, int value)
 static const unsigned char matrix_registers[] = {12, 15, 9, 11, 10, 1, 2, 3, 4, 5, 6, 7, 8, 12};
 static const unsigned char matrix_defaults[] = {0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
 
+int crisp_max7219_fill(const struct crisp_spi_bus *bus, int row_mask)
+{
+    int row, status = 0;
+    for (row = 1; row <= 8 && !status; ++row)
+        status = crisp_max7219_write(bus, row, row_mask);
+    return status;
+}
+
 int crisp_max7219_init(const struct crisp_spi_bus *bus, int intensity)
 {
     int i, reg, status;
