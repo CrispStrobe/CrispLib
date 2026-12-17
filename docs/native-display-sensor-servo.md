@@ -209,9 +209,21 @@ RP2350 clocks and UART before entering the linked ACK program.
 tools/build-pico-circuit.sh bmp280 /tmp/pico2-bmp280 pico2
 ```
 
-The builder produces a separate ARM ELF and UF2 per language.
-Brickwright uses the ELF in LabWired. The UF2 is the Pico 2 flash artifact.
-The examples were verified in the simulator.
+To build only the two ACK languages, set `CRISPLIB_ACK_ONLY=1`.
+Use the [qualified ACK compiler](circuit-platforms.md#build-native-ack-em-basic-and-ack-pascal-examples-for-pico).
+The Pico SDK builds the RP2350 startup and picotool writes the UF2s.
+
+```sh
+CRISPLIB_ACK_ONLY=1 ACKDIR=/path/to/ack \
+  ACK=/path/to/ack/bin/ack PICO_SDK_PATH=/path/to/pico-sdk \
+  sh tools/build-pico-circuit.sh bmp280 /tmp/pico2-bmp280 pico2
+```
+
+The output directory contains `ack-basic.elf`, `pascal.elf` and
+their companion UF2s. Brickwright uses the ELFs in LabWired. The
+UF2s are for flash loading. All 94 ACK routes passed in the wired
+simulator. Physical testing is pending.
+[Pico 2 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/f744ac403fa35d286dc6a55ea84d7eeaed12d154/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-2-rp2350)
 
 To change a CrispBASIC example, open its Pico 2 version in **Code**, edit
 the source, and choose **Export CrispLib firmware project…** with the Pico 2

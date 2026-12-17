@@ -162,6 +162,11 @@ UF2s, with 47 wired simulator routes in each language. The boot stage
 matches the Raspberry Pi Pico SDK reference.
 [RP2040 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/1c213b3a1f3040373f367cf64a28540c1c9ed631/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-rp2040)
 
+Pico 2 has 46 rebuilt ACK EM BASIC ELFs and 46 rebuilt ACK Pascal ELFs,
+with 47 wired simulator routes in each language. The build records describe
+the RP2350 host and the separately linked ACK payload.
+[RP2350 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/f744ac403fa35d286dc6a55ea84d7eeaed12d154/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-2-rp2350)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
