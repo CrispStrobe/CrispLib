@@ -513,6 +513,16 @@ def render(catalog, basic_available):
                       '[Complete Uno and Nano example](../../examples/circuit/atmega328p/l293d.cow)', '']
         hosted_guide = device['guide'] == 'gpio-peripheral-batch.md'
         lines += coverage_table(key, records)
+        if key in {'gpio', 'pcf8574', '74hc595', '74hc165', 'keypad-4x4'}:
+            lines += [
+                'The digital helpers on this page were tested in editable Circuit programs in all five languages '
+                'and as compiled CrispBASIC firmware on the STC89 simulator. The earlier native gallery records '
+                'above cover the firmware and calls listed in each linked replay.',
+                '',
+                '[Digital helper test results](https://github.com/CrispStrobe/brickwright/blob/main/'
+                'docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#digital-input-and-output-examples)',
+                ''
+            ]
         lines += ['## Wiring and replay' if hosted_guide else '## Wiring and native builds', '']
         label = 'Fixture wiring and replay' if hosted_guide else 'Wiring and firmware examples'
         native = NATIVE.get(key, [(label, '../' + device['guide'])])

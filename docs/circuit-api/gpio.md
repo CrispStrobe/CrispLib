@@ -371,6 +371,10 @@ All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Othe
 
 Physical board measurements are pending.
 
+The digital helpers on this page were tested in editable Circuit programs in all five languages and as compiled CrispBASIC firmware on the STC89 simulator. The earlier native gallery records above cover the firmware and calls listed in each linked replay.
+
+[Digital helper test results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#digital-input-and-output-examples)
+
 ## Wiring and native builds
 
 - [Wiring and firmware examples](../w65c22-gpio-motor.md)

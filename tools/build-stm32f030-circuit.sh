@@ -114,7 +114,7 @@ case "$scenario" in
                 example_define=-DCRISP_LCD16_EXAMPLE
                 peripheral_names='lcd16(begin|clear|cursor)'
                 ;;
-            pcf8574) peripheral_names='pcf8574(read|write)' ;;
+            pcf8574) peripheral_names='pcf8574(read|write|pin|setlatchpin|updatelatch)' ;;
             ds3231) peripheral_names='rtc(setsecond|readclock|second)' ;;
             mcp4725) peripheral_names='dac(read|write|writemillivolts)' ;;
             at24c02) peripheral_names='eeprom(readbyte|writebyte)' ;;
@@ -124,12 +124,12 @@ case "$scenario" in
         ;;
     gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36)
         example_define=-DCRISP_GPIO_PERIPHERALS
-        peripheral_names='shift595write|shift165read|segment595(digit|clear)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'
+        peripheral_names='shift595(write|setoutput)|shift165(read|input)|segment595(digit|clear)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'
         set -- "$port/gpio-circuit.c" "$core/spi_peripherals.c"
         ;;
     keypad)
         example_define=-DCRISP_KEYPAD_EXAMPLE
-        peripheral_names='keypad4scan|delayms'
+        peripheral_names='keypad4(scan|debounce|stablekey|pressedkey|releasedkey|keyascii)|delayms'
         set -- "$port/gpio-circuit.c"
         ;;
     spi-sensors|bh1750|max7219|max7219-chain|mcp3008|as5600|ssd1306)
@@ -158,7 +158,7 @@ case "$scenario" in
         ;;
     gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led)
         example_define=-DCRISP_GPIO_MOTOR_EXAMPLE
-        peripheral_names='gpio(inputpullup|read|output|write)|buttondebounce|ledpulse|delayms'
+        peripheral_names='gpio(inputpullup|read|output|write)|button(debounce|poll|ispressed|event)|ledpulse|delayms'
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/circuit_devices.c"
         ;;
     gpio-motor)
