@@ -15,6 +15,15 @@ Mount two orange three-wire 360° servos on opposite sides of a brick chassis. M
 
 Start with the wheels raised. These examples use 1500 µs as the initial neutral and 50 Hz as the frame rate. Find the stop pulse separately for each servo by adjusting its neutral constant in small steps. The left wheel receives longer pulses for forward motion, and the mirrored right wheel receives shorter ones. If the wheels turn the wrong way for your mounting, invert the appropriate offsets. The timed pivot needs adjustment for the surface and chassis.
 
+## Calibrate a servo on the Pico
+
+With one servo unloaded, connect its signal to GP16 and use the servo supply
+and shared ground described above. Run [calibrate-pico.py](calibrate-pico.py)
+in MicroPython. Enter `1500` to try that pulse for one second, then adjust in
+small steps to find the stop pulse. Record the direction and speed at points
+above and below neutral. Repeat with the other servo and copy the two stop
+values into the rover program.
+
 ## Build and run
 
 - **Pico C with ACK.** From this repository's root, run `ack -mrp2040 -ansi -O -Iinclude -o rover.uf2 examples/circuit/servo-rover/rover.c c/ports/rp2040/servo.c` with the RP2040-enabled ACK toolchain. The C program also builds with the Pico SDK using `examples/circuit/pico-i2c/CMakeLists.txt`, `-DCIRCUIT_GPIO_ONLY=ON`, and `-DPROGRAM_C=/absolute/path/to/rover.c`.
