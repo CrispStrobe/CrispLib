@@ -1,4 +1,5 @@
 ; SPDX-License-Identifier: MIT
+; The first signed code is the shunt drop in 10 microvolt steps. The other word is the raw bus register.
 ; Ina219 snapshot
 to peripheral
   localmake "status (clina219begin 19 18 64)

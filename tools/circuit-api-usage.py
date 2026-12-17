@@ -1,0 +1,83 @@
+"""Device behavior and first experiments for the generated Circuit reference."""
+# SPDX-License-Identifier: MIT
+
+USAGE = {
+    '74hc165': (
+        'The parallel-load pulse captures all eight inputs together. The controller then clocks the stored bits out of QH, leaving the input switches free to change before the next capture.',
+        'Set one input high, read the byte, and check which bit changed. Repeat with the next input to verify the wiring order before decoding a full switch pattern.'),
+    '74hc595': (
+        'The shift clock moves serial data through an internal register. The latch clock copies that register to QA–QH, so the outputs change together after all eight bits arrive.',
+        'Write 165 (binary 10100101) and then 90 (01011010). Observe the two complementary patterns on the eight outputs. Drive OE low and keep the reset input high for normal output.'),
+    'as5600': (
+        'A rotating magnet changes the field measured by the chip. Its raw angle covers a turn in 4096 steps. The position register can represent a separately programmed range.',
+        'Center a diametrically magnetized magnet above the sensor. Check magnet status first, then turn the magnet and read the raw angle. Code 3072 represents 270° from the raw zero.'),
+    'at24c02': (
+        'The chip stores 256 bytes without power. Programming a byte takes longer than reading it, so the write call waits for the device to finish its write cycle.',
+        'Write decimal 91 to offset 7 and read that offset back. Check the address straps and write-protect pin if the read succeeds but the saved byte fails to change.'),
+    'bh1750': (
+        'The sensor integrates light over a measurement interval. The library caches the latest lux word so both byte reads refer to the same measurement.',
+        'Enter continuous measurement mode, refresh a sample, then compute lux as low byte + 256 × high byte. Cover the sensor and refresh again to see the reading fall.'),
+    'bmp280': (
+        'The chip measures pressure and temperature. Factory calibration coefficients convert the raw readings. Both values read from the library come from the same compensated snapshot.',
+        'Start the sensor, sample once, then read the temperature and pressure. Divide the temperature code by 100 for °C and multiply the pressure code by 10 for pascals. The fixture returns 27.50 °C and 98,760 Pa.'),
+    'ds3231': (
+        'A temperature-compensated oscillator keeps the calendar running. The chip stores calendar digits in binary-coded decimal and the library returns ordinary decimal field values.',
+        'Read one snapshot, then obtain hours, minutes, and seconds from it. Check the oscillator-stop flag before trusting the calendar. Take another snapshot a second later; the earlier cached fields remain coherent until refreshed.'),
+    'gpio': (
+        'An output drives an electrical logic level. A pull-up gives an input a defined high level while the switch is open, and the closed switch pulls it to ground. Mechanical contacts can bounce.',
+        'Configure the button as a pull-up input and the LED pin as an output. Read each level, then keep the returned debounce state between samples if one physical press should count once.'),
+    'hd44780': (
+        'The character controller stores character codes in its display memory and draws the glyphs. The I²C backpack translates bus writes into parallel data and control pulses.',
+        'Initialize the display, choose the row and column, then write a string. Row and column are zero-based. The 16×2 example writes CRISP on the first row and OK starting in the third column of the second row.'),
+    'ina219': (
+        'The monitor measures the small signed drop across a shunt and the bus voltage relative to ground. Reversing shunt current reverses the signed measurement. The raw bus register also contains status bits.',
+        'Take one snapshot and read both voltages from it. Use the conversion in the API below before printing raw codes as millivolts. To estimate current, divide the shunt voltage in volts by the actual shunt resistance in ohms.'),
+    'keypad-4x4': (
+        'Each key closes a switch between one row and one column. The scan drives rows in turn and reads the columns to find their intersection.',
+        'Assign all eight wires, scan once with no key held, then press one key and scan again. Use the return map below to translate its position into the legend printed on your keypad.'),
+    'l293d': (
+        'An H-bridge swaps the electrical polarity across the motor. The enable input controls when the bridge drives. Coasting disables drive, while braking commands the bridge to slow the motor.',
+        'Wire the enable and direction inputs, and share ground between the controller and motor supply. Save the handle returned by MotorBegin. Run forward briefly, coast, then reverse; swap the motor leads if the observed forward direction is reversed.'),
+    'led-pwm': (
+        'The LED switches fully on and off during each cycle. Duty is the percentage of each cycle spent high and sets average on-time.',
+        'Wire the LED with a series resistor. Try 25% duty and a 20 ms period. That makes each cycle 5 ms high and 15 ms low. Run enough cycles to see the pattern on the circuit scope.'),
+    'max7219': (
+        'The controller stores eight row bytes and refreshes the matrix itself. A bit in a row byte controls one pixel. In a chain, data for the far device travels through the near device before LOAD latches both commands.',
+        'Select the clock, data, and LOAD pins, initialize brightness, then write byte 255 to light all pixels in one row. Clear that row with 0. Check orientation on the display before drawing letters.'),
+    'mcp3008': (
+        'The converter compares an analog input against VREF and reports one of 1024 codes. Single-ended mode measures a channel against ground; differential mode uses a channel pair.',
+        'Connect ground, VREF, and the four SPI signals. With a knob or voltage source, read one single-ended channel at ground, near half VREF, and near VREF. Expect codes near 0, 512, and 1023 respectively.'),
+    'mcp4725': (
+        'The 12-bit DAC holds the last code written in its output register. Its supply is also its voltage reference, so the ideal output is VDD × code ÷ 4096. Register readback returns the digital code. Measure VOUT to verify the analog voltage.',
+        'Connect SCL, SDA, VDD and GND, and select the address used by your module. Set 0, 2048, and 3072 to get ground, about half VDD, and about three-quarters VDD. On a 3.3 V fixture the latter steps are about 1.65 V and 2.48 V. Watch VOUT with the circuit meter or scope.'),
+    'mpu6050': (
+        'The accelerometer reports specific force, including gravity when at rest. The gyroscope reports angular rate. A burst read captures all axes and the internal temperature together.',
+        'Lay the sensor flat and take a snapshot. Expect roughly one g on the vertical axis and small gyro readings at rest. Tilt or rotate the board and take another snapshot. Use the scale factors below to convert raw readings.'),
+    'pcf8574': (
+        'Each pin shares an output latch and an input sense circuit. Writing 0 drives low. Writing 1 releases the pin to its weak pull-up so a switch or another output can pull it low.',
+        'Write 255 to release all eight pins. Read the byte with a grounded switch open and then closed. Closing the switch on P0 clears bit 0, giving 254 if the other pins stay high.'),
+    'servo': (
+        'A servo interprets the high time of a recurring control pulse as a position command. The rest of the 20 ms frame is low. It takes multiple frames for the shaft to move to the new position.',
+        'Power the servo from an appropriate supply with a common ground. Send a train of 1 ms pulses, then one of 2 ms pulses, and observe the movement. Check the servo specifications before relying on an exact angle.'),
+    'seven-segment': (
+        'Each segment is a separate LED. The 74HC595 holds the segment pattern between writes, so one mask displays a digit without a refresh loop.',
+        'Connect the common cathode to ground and use a resistor for each segment. Display digit 0, then 10 for A. If the letter is distorted, verify the segment-to-output order.'),
+    'sgp30': (
+        'The sensor responds to gases and reports raw hydrogen and ethanol signals. The chip sends a CRC for each word, which the driver checks before accepting the sample.',
+        'Read both channels from the same snapshot. Treat the results as raw sensor signals; compare changes over time under consistent conditions. The raw driver supplies neither calibrated gas concentration nor an air-quality index.'),
+    'sh1106': (
+        'The display stores pixels in 8-pixel-high pages. Its controller RAM is wider than the visible panel. The offset tells the driver where the visible columns begin.',
+        'Set the module offset and I²C address, clear the local buffer, draw text or pixels, and show the frame. If the content is shifted horizontally, check the module offset before changing the drawing coordinates.'),
+    'ssd1306': (
+        'The screen is arranged in eight pages, each eight pixels tall. A byte sets one vertical strip. On buffered targets, drawing updates RAM on the controller running the program until you send the frame.',
+        'Initialize the panel and write 255 to one page and column. The panel should show eight stacked pixels. On a buffered target, draw your text in the local buffer and call show to transfer it to the panel.'),
+    'tcs34725': (
+        'The chip integrates light into clear, red, green, and blue channels. Raw values depend on lighting, gain, and integration time.',
+        'Take a snapshot under steady lighting. Record the clear reading and then compare RGB values for objects under the same lighting. Keep gain and integration fixed if you want to compare runs.'),
+    'tmp36': (
+        'The sensor output rises by 10 mV per °C and is 500 mV at 0 °C. The library converts the ADC code using the reference voltage you supply.',
+        'Connect VOUT to the selected MCP3008 channel and pass the actual ADC reference in millivolts. A result of 750 mV corresponds to 25.0 °C. A result of 400 mV corresponds to −10.0 °C.'),
+    'veml7700': (
+        'The ambient and white channels measure light with different spectral responses. Their raw counts depend on the configured gain and integration time.',
+        'Take a snapshot at a fixed configuration, then cover and uncover the sensor. Compare the readings from the same channel. Apply the conversion for that configuration before labeling a raw count as lux.'),
+}

@@ -1,4 +1,6 @@
 1 REM SPDX-License-Identifier: MIT
+5 REM MCP4725 uses SCL pin 14, SDA pin 15, and 7-bit address 97 (hex 61).
+6 REM Code 2048 is half scale. Reading address 96 checks the missing-device error.
 10 REM MCP4725 DAC
 12 CALL clbviai2cinit(R%)
 13 IF R% <> 0 THEN 900

@@ -1,4 +1,5 @@
 1 REM SPDX-License-Identifier: MIT
+2 REM The raw angle has 4096 steps per turn. Code 3072 represents 270 degrees.
 10 REM Read 270 degrees and magnet magnitude
 11 SCL%=5: SDA%=4: CALL clbi2cinit(SCL%, SDA%, R%)
 12 IF R% <> 0 THEN 920

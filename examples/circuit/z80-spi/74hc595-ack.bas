@@ -1,4 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
+11 REM The clock shifts bits into the register. The latch copies the complete byte to QA through QH.
 15 REM Send a bit pattern to eight LEDs.
 30 A%=9: B%=8: C%=16: D%=165: CALL clbshift595write(A%, B%, C%, D%, R%)
 31 IF R% <> 0 THEN 900

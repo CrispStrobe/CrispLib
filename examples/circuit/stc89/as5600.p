@@ -1,4 +1,5 @@
 { SPDX-License-Identifier: MIT }
+{ The raw angle has 4096 steps per turn. Code 3072 represents 270 degrees. }
 program Peripheral(output);
 label 900;
 var status: integer;

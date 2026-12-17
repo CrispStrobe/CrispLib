@@ -1,4 +1,5 @@
 10 REM PCF8574 expander
+11 REM A 1 releases the pin for input. A 0 drives the pin low. Read back the levels at the pins.
 20 IF FNCircuitPcf8574Write(6, 7, 32, 251) <> 0 THEN GOTO 900
 30 IF FNCircuitPcf8574Read(6, 7, 32) <> 250 THEN GOTO 900
 40 IF FNCircuitPcf8574Read(6, 7, 33) <> -3 THEN GOTO 900

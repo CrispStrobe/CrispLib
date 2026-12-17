@@ -1,4 +1,5 @@
 10 REM Read 270 degrees and magnet magnitude
+11 REM The raw angle has 4096 steps per turn. Code 3072 represents 270 degrees.
 20 result% = FNCircuitAngleRaw(6, 7)
 21 IF result% <> 3072 THEN GOTO 920
 30 result% = FNCircuitAngleFiltered(6, 7)

@@ -1,4 +1,5 @@
 10 REM Read the MCP3008 divider inputs
+11 REM The SPI ADC returns codes 0 to 1023. A single-ended input at half the reference reads about 512.
 20 A%=2: B%=3: C%=6: D%=4: CALL clbadcselect(A%, B%, C%, D%, R%)
 21 IF R% <> 0 THEN 920
 30 A%=0: CALL clbadcreadsingle(A%, R%)

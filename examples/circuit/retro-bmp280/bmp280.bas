@@ -1,4 +1,5 @@
 10 REM Read a compensated BMP280 snapshot
+11 REM Temperature 2750 is 27.50 C. Pressure 9876 is 98760 Pa.
 20 result% = FNCircuitBmp280Begin(14, 15, 119)
 21 IF result% <> 0 THEN GOTO 920
 30 result% = FNCircuitBmp280Sample(14, 15, 119)

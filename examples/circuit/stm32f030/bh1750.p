@@ -1,4 +1,5 @@
 { SPDX-License-Identifier: MIT }
+{ Combine the cached low and high bytes as low + 256 * high to get the light reading in lux. }
 program Peripheral(output);
 label 900;
 var status: integer;

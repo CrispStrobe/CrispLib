@@ -1,4 +1,5 @@
 1 REM SPDX-License-Identifier: MIT
+2 REM The raw angle has 4096 steps per turn. Code 3072 represents 270 degrees.
 10 REM Read 270 degrees and magnet magnitude
 20 result% = FNCircuitAngleRaw(0, 1)
 21 IF result% <> 3072 THEN GOTO 920

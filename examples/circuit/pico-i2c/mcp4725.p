@@ -1,4 +1,6 @@
 { SPDX-License-Identifier: MIT }
+{ MCP4725 uses SCL pin 5, SDA pin 4, and 7-bit address 97 (hex 61). }
+{ Code 2048 is half scale. Reading address 96 checks the missing-device error. }
 program Peripheral(output);
 label 900;
 function crisp_rp2040_i2c_circuit_init(scl, sda: integer): integer; extern;

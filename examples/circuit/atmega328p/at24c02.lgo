@@ -1,4 +1,5 @@
 ; SPDX-License-Identifier: MIT
+; EEPROM offsets are 0 to 255. Write one byte, wait for programming, then read the same offset.
 ; AT24C02 EEPROM
 to peripheral
   if notequalp (cleepromwritebyte 19 18 80 7 91) 0 [print "I2C-ERROR stop]

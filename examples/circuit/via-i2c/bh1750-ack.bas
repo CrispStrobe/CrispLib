@@ -1,4 +1,5 @@
 1 REM SPDX-License-Identifier: MIT
+2 REM Combine the cached low and high bytes as low + 256 * high to get the light reading in lux.
 10 REM Read both bytes of 40,000 lux
 12 CALL clbviai2cinit(R%)
 13 IF R% <> 0 THEN 920

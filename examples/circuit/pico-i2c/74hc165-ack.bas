@@ -1,4 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
+11 REM The controller reads QH after using the active-low load pin to capture all eight inputs.
 15 REM Read eight strapped parallel inputs.
 20 CALL clbrpinit(R%)
 21 IF R% <> 0 THEN 900

@@ -1,4 +1,5 @@
 10 REM Read pressure and temperature from the BMP280
+11 REM Temperature 2750 is 27.50 C. Pressure 9876 is 98760 Pa.
 20 SCL%=6: SDA%=7: ADDRESS%=119
 22 CALL clbbmp280begin(SCL%, SDA%, ADDRESS%, R%)
 24 IF R% <> 0 THEN 920

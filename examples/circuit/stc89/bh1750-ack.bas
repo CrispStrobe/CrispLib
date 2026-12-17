@@ -1,4 +1,5 @@
 10 REM Read both bytes of 40,000 lux
+11 REM Combine the cached low and high bytes as low + 256 * high to get the light reading in lux.
 20 A%=6: B%=7: C%=92: CALL clblightbegin(A%, B%, C%, R%)
 21 IF R% <> 0 THEN 920
 30 A%=6: B%=7: C%=92: CALL clblightsample(A%, B%, C%, R%)

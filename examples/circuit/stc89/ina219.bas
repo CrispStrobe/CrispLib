@@ -1,4 +1,5 @@
 10 REM Ina219 snapshot
+11 REM The first signed code is the shunt drop in 10 microvolt steps. The other word is the raw bus register.
 20 result% = FNCircuitIna219Begin(6, 7, 64)
 21 IF result% <> 0 THEN GOTO 900
 30 result% = FNCircuitIna219Sample(6, 7, 64)

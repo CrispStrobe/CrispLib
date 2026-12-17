@@ -1,4 +1,5 @@
 { SPDX-License-Identifier: MIT }
+{ A 1 releases the pin for input. A 0 drives the pin low. Read back the levels at the pins. }
 program Peripheral;
 label 900, 999;
 procedure via_report(code: integer); extern;

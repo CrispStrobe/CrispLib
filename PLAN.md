@@ -474,6 +474,25 @@ HD44780 20×4 text, SH1106 and SSD1306 framebuffer text, and TCS34725
 measurements. Extend wired coverage across the remaining provider and
 device combinations before advertising their native support.
 
+### Make examples readable before running them
+
+- [x] Generate quick starts with named CrispBASIC arguments and explain
+  positional arguments in CrispLogo, Cowgol, and ACK Pascal. Keep the
+  quick start before the board compatibility table.
+- [x] Explain how each peripheral works and what to wire, run, and observe
+  on its device page. Record units and ranges next to the named API.
+- [x] Audit the 1,274 native Circuit programs and 186 generated gallery
+  programs for literal arguments, missing units, and expected results.
+  Use the scan to prioritize review; it cannot judge a comment's accuracy.
+  Clarify the DAC and representative bus, ADC, and sensor fixtures first.
+- [ ] Review each Circuit lesson in the editable gallery and its native
+  source. Done when the first use of a pin, address, unit, bit mask, or
+  device setting makes its purpose clear, the program says what to
+  observe and where, and the simplest runnable path uses the named API.
+  Keep fault injection in the qualification examples or explain the
+  expected error where it is part of the lesson. Replay changed source on
+  its supported simulator routes and check the visible output.
+
 ### Choose a chip on each Circuit lesson
 
 - [x] Group native firmware and editable variants by lesson. The Chip and Language choices select the corresponding board and program, using the existing qualified wiring and firmware.

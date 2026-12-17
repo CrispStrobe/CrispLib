@@ -1,4 +1,5 @@
 1 REM SPDX-License-Identifier: MIT
+2 REM The first signed code is the shunt drop in 10 microvolt steps. The other word is the raw bus register.
 10 REM Ina219 snapshot
 20 A%=0: B%=1: C%=64: CALL clbina219begin(A%, B%, C%, R%)
 21 IF R% <> 0 THEN 900

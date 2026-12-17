@@ -1,4 +1,5 @@
 { SPDX-License-Identifier: MIT }
+{ The clock shifts bits into the register. The latch copies the complete byte to QA through QH. }
 { Send a bit pattern to eight LEDs. }
 program Peripheral(output);
 label 900, 999;

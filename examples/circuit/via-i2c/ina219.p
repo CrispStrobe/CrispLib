@@ -1,4 +1,5 @@
 { SPDX-License-Identifier: MIT }
+{ The first signed code is the shunt drop in 10 microvolt steps. The other word is the raw bus register. }
 program Sensor;
 label 900, 920, 999;
 var status: integer;

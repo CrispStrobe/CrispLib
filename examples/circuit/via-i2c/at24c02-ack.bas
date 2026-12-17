@@ -1,4 +1,5 @@
 1 REM SPDX-License-Identifier: MIT
+2 REM EEPROM offsets are 0 to 255. Write one byte, wait for programming, then read the same offset.
 10 REM AT24C02 EEPROM
 12 CALL clbviai2cinit(R%)
 13 IF R% <> 0 THEN 900

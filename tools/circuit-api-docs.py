@@ -2,11 +2,14 @@
 # SPDX-License-Identifier: MIT
 import json
 import re
+import runpy
 from pathlib import Path
 
 LABELS = {'ack': 'ACK EM BASIC', 'basic': 'CrispBASIC', 'logo': 'CrispLogo',
           'cowgol': 'Cowgol', 'pascal': 'ACK Pascal'}
 FENCES = {'ack': 'basic', 'basic': 'basic', 'logo': 'logo', 'cowgol': 'cowgol', 'pascal': 'pascal'}
+USAGE = runpy.run_path(str(Path(__file__).with_name('circuit-api-usage.py')))['USAGE']
+
 TICK = chr(96)
 
 ARGUMENTS = {
@@ -203,6 +206,16 @@ def example(key, device, lang, functions):
         lines = ['to demo']
     else:
         lines = []
+    assigned = {}
+    if key == 'mcp4725':
+        comments = [
+            'Uno and Nano use A5 (19) for SCL and A4 (18) for SDA.',
+            'The fixture uses 7-bit address 97 (hex 61).',
+            'Code 2048 is half scale. Expect about 2.5 V on the 5 V fixture.'
+        ]
+        for message in comments:
+            lines.append({'basic': f'REM {message}', 'ack': f'REM {message}', 'logo': f'  ; {message}',
+                          'cowgol': f'# {message}', 'pascal': f'  {{ {message} }}'}[lang])
     for name, *values in examples:
         if name == 'PrintToLcd':
             lines += [f'  print "{values[0]}']
@@ -230,6 +243,22 @@ def example(key, device, lang, functions):
         else:
             args = [(':motor' if lang == 'logo' else 'motor%' if lang == 'basic' else 'motor')
                     if value == 'motor' else value for value in values]
+            params = functions[name]['params']
+            if lang == 'basic':
+                for index, (param, value) in enumerate(zip(params, values)):
+                    if not isinstance(value, int):
+                        continue
+                    variable = param.replace('_', '') + '%'
+                    if assigned.get(variable) != value:
+                        lines.append(f'{variable} = {value}')
+                        assigned[variable] = value
+                    args[index] = variable
+            elif params:
+                roles = ', '.join(f'{param.replace("_", " ")} = {value}'
+                                  for param, value in zip(params, values) if isinstance(value, int))
+                if roles:
+                    lines.append({'logo': f'  ; {roles}', 'cowgol': f'# {roles}',
+                                  'pascal': f'  {{ {roles} }}'}[lang])
             expression = spell(name, lang, args)
         if lang == 'basic':
             lines += [f'result% = {expression}', 'IF result% < 0 THEN ERROR 100, "Circuit call failed"']
@@ -317,9 +346,12 @@ def render(catalog, basic_available):
     functions = {fn['name']: fn for device in catalog.values() for fn in device['functions']}
     records = coverage_records(catalog)
     for key, device in catalog.items():
-        lines = [f"# {device['title']}", '', device['description'], '', device['wiring'], '',
-                 '[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)', '',
-                 *coverage_table(key, records), '## Quick start', '']
+        behavior, first_use = USAGE[key]
+        lines = [f"# {device['title']}", '', device['description'], '',
+                 '## How it works', '', behavior, '',
+                 '## How to use it', '', device['wiring'], '', first_use, '',
+                 '[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)', '']
+        lines += ['## Quick start', '']
         if key == 'sh1106':
             lines += ['Choose your language. The native OLED calls return 0 on success. '
                       'Treat any other status as an error.', '']
@@ -355,6 +387,23 @@ def render(catalog, basic_available):
                       '[native L293D functions](#native-cowgol-l293d-functions).', '']
         for lang, title in LABELS.items():
             lines += [details(title, example(key, device, lang, functions), FENCES[lang]), '']
+        if key == 'mcp4725':
+            lines += [
+                '## Output levels and waveforms', '',
+                'For a percentage, scale it to a whole-number code. For example, '
+                '50% of the code range is about 2048. For a changing output, write a sequence of codes '
+                'at regular intervals and watch the scope. A sine wave uses codes centered around 2048 '
+                'with a peak below 4096. The update interval and number of points determine its frequency.',
+                '',
+                'The Adafruit Arduino example uses a table to generate a sine wave. CircuitPython '
+                'offers a normalized 0–1 value and a raw 12-bit value. Rob Tillaart’s Arduino library '
+                'adds percent and voltage setters and distinguishes cached values, chip readback, and EEPROM. CrispLib uses '
+                'integer codes in all five languages and writes the volatile DAC register.',
+                '',
+                '- [Adafruit Arduino wiring and code walkthrough](https://learn.adafruit.com/mcp4725-12-bit-dac-tutorial/using-with-arduino)',
+                '- [Adafruit sine-wave sketch](https://github.com/adafruit/Adafruit_MCP4725/blob/master/examples/sinewave/sinewave.ino)',
+                '- [CircuitPython MCP4725 API](https://docs.circuitpython.org/projects/mcp4725/en/latest/api.html#adafruit_mcp4725.MCP4725.normalized_value)',
+                '- [Rob Tillaart MCP4725 Arduino API](https://github.com/RobTillaart/MCP4725)', '']
         lines += ['## Functions', '']
         for fn in device['functions']:
             params = fn['params']
@@ -446,6 +495,7 @@ def render(catalog, basic_available):
                       '[Cowgol binding](../../bindings/cowgol/cgen/l293d.coh) · '
                       '[Complete Uno and Nano example](../../examples/circuit/atmega328p/l293d.cow)', '']
         hosted_guide = device['guide'] == 'gpio-peripheral-batch.md'
+        lines += coverage_table(key, records)
         lines += ['## Wiring and replay' if hosted_guide else '## Wiring and native builds', '']
         label = 'Fixture wiring and replay' if hosted_guide else 'Wiring and firmware examples'
         native = NATIVE.get(key, [(label, '../' + device['guide'])])

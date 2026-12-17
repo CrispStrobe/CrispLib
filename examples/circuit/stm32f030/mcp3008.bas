@@ -1,4 +1,5 @@
 1 REM SPDX-License-Identifier: MIT
+2 REM The SPI ADC returns codes 0 to 1023. A single-ended input at half the reference reads about 512.
 10 REM Read the MCP3008 divider inputs
 20 result% = FNCircuitAdcSelect(2, 3, 6, 4)
 21 IF result% <> 0 THEN GOTO 920

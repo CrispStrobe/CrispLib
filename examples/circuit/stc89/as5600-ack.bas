@@ -1,4 +1,5 @@
 10 REM Read 270 degrees and magnet magnitude
+11 REM The raw angle has 4096 steps per turn. Code 3072 represents 270 degrees.
 20 A%=6: B%=7: CALL clbangleraw(A%, B%, R%)
 21 IF R% <> 3072 THEN 920
 30 A%=6: B%=7: CALL clbanglefiltered(A%, B%, R%)

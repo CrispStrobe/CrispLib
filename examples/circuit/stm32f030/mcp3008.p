@@ -1,4 +1,5 @@
 { SPDX-License-Identifier: MIT }
+{ The SPI ADC returns codes 0 to 1023. A single-ended input at half the reference reads about 512. }
 program Peripheral(output);
 label 900;
 var status: integer;

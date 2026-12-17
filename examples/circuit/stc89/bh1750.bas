@@ -1,4 +1,5 @@
 10 REM Read both bytes of 40,000 lux
+11 REM Combine the cached low and high bytes as low + 256 * high to get the light reading in lux.
 20 result% = FNCircuitLightBegin(6, 7, 92)
 21 IF result% <> 0 THEN GOTO 920
 30 result% = FNCircuitLightSample(6, 7, 92)

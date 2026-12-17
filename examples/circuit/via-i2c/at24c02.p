@@ -1,4 +1,5 @@
 { SPDX-License-Identifier: MIT }
+{ EEPROM offsets are 0 to 255. Write one byte, wait for programming, then read the same offset. }
 program Peripheral;
 label 900, 999;
 procedure via_report(code: integer); extern;

@@ -1,4 +1,5 @@
 10 REM Ina219 snapshot
+11 REM The first signed code is the shunt drop in 10 microvolt steps. The other word is the raw bus register.
 20 A%=6: B%=7: C%=64: CALL clbina219begin(A%, B%, C%, R%)
 21 IF R% <> 0 THEN 900
 30 A%=6: B%=7: C%=64: CALL clbina219sample(A%, B%, C%, R%)

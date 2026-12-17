@@ -2,40 +2,17 @@
 
 Configure a pin before using it. A switch wired to ground with a pull-up reads 1 when released and 0 when pressed.
 
+## How it works
+
+An output drives an electrical logic level. A pull-up gives an input a defined high level while the switch is open, and the closed switch pulls it to ground. Mechanical contacts can bounce.
+
+## How to use it
+
 The example uses a button on D2 and an LED with a series resistor on D13. The internal pull-up requires provider support.
 
+Configure the button as a pull-up input and the LED pin as an output. Read each level, then keep the returned debounce state between samples if one physical press should count once.
+
 [Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
-
-## Tested boards and languages
-
-| Execution route | Board profiles | Languages | Scope and evidence |
-| --- | --- | --- | --- |
-| Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030F4, STC89C52RC | All five | Named portable APIs. See below for native-only methods. [Replay and setup](../circuit-platforms.md#circuit-editor-chip-choices) |
-| Native simulator | Raspberry Pi Pico (RP2040) | All five |  [Replay and setup](../pico-gpio-motor.md) |
-| Native simulator | STM32F030F4, STM32G030C6 | All five |  [Replay and setup](../stm32f030-gpio-motor.md) |
-| Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol |  [Replay and setup](../w65c22-gpio-motor.md) |
-| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal |  [Replay and setup](../w65c22-gpio-motor.md) |
-| Native simulator | STC89C52RC | All five | Named Port 1 GPIO, button debounce, Timer 0 delay and L293D. [Replay and setup](../stc89-circuit.md) |
-| Native simulator | micro:bit V2 | All five | Native nRF52833 GPIO, button debounce, LED and L293D. [Replay and setup](../microbit-v2-circuit.md) |
-| Native simulator | Raspberry Pi Pico 2 (RP2350) | All five | GP2 button debounce, GP13 digital output, and a held-button replay. [Replay and setup](../pico-gpio-motor.md) |
-| Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | Standalone raw input, digital LED, and debounced button lessons. Checks the active-low states and LED current. [Replay and setup](../pico-basic-gpio-cards.md) |
-| Native simulator | STM32F030F4, STM32G030C6 | All five | Standalone raw input, digital LED, and debounced button lessons. Checks the active-low states and LED current. [Replay and setup](../stm32-basic-gpio-cards.md) |
-| Native simulator | Uno R3, classic Nano | All five | Standalone button input, digital LED, and debounced button lessons. Checks active-low states and LED current. [Replay and setup](../avr-basic-gpio-cards.md) |
-| Native simulator | STC89C52RC | All five | Standalone button input, digital LED, and debounce on Port 1. [Replay and setup](../stc89-basic-gpio-cards.md) |
-| Native simulator | Z80/CP/M | All five | Standalone button input, digital LED, and debounce through the input buffer and output latch. [Replay and setup](../z80-basic-gpio-cards.md) |
-| Native simulator | 65C02 with W65C22 | All five | Standalone button input, digital LED, and debounce. The PB5 button uses an external pull-up. [Replay and setup](../w65c22-basic-gpio-cards.md) |
-| Native simulator | micro:bit V2 | All five | Standalone button input, digital LED, and debounced button. Checks GPIO state and LED current. [Replay and setup](../microbit-basic-gpio-cards.md) |
-| Native simulator | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350), STM32F030F4, STM32G030C6, Z80/CP/M | All five | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
-| Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
-| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
-| Native simulator | Arduino Uno R3, Arduino Nano (classic) | All five | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults. [Replay and setup](../gpio-motor-workbench.md) |
-| Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults. [Replay and setup](../gpio-motor-workbench.md) |
-| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults. [Replay and setup](../gpio-motor-workbench.md) |
-| Native simulator | micro:bit V2 breakout, STC89C52RC, Z80/CP/M | All five | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, enable at reset and a held button. [Replay and setup](../gpio-motor-workbench.md) |
-
-All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
-
-Physical board measurements are pending.
 
 ## Quick start
 
@@ -76,17 +53,22 @@ Choose your language. A negative return is an error. Read functions return the r
 
 ```basic
 REM USE CRISPLIB gpio
-result% = FNCircuitGpioInputPullup(2)
+pin% = 2
+result% = FNCircuitGpioInputPullup(pin%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
-result% = FNCircuitGpioRead(2)
+result% = FNCircuitGpioRead(pin%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
-result% = FNCircuitGpioOutput(13)
+pin% = 13
+result% = FNCircuitGpioOutput(pin%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
-result% = FNCircuitGpioWrite(13, 1)
+level% = 1
+result% = FNCircuitGpioWrite(pin%, level%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
-result% = FNCircuitDelayMs(50)
+milliseconds% = 50
+result% = FNCircuitDelayMs(milliseconds%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
-result% = FNCircuitGpioWrite(13, 0)
+level% = 0
+result% = FNCircuitGpioWrite(pin%, level%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
 PRINT result%
 END
@@ -99,16 +81,22 @@ END
 
 ```logo
 to demo
+  ; pin = 2
   make "result (clgpioinputpullup 2)
   if :result < 0 [print :result stop]
+  ; pin = 2
   make "result (clgpioread 2)
   if :result < 0 [print :result stop]
+  ; pin = 13
   make "result (clgpiooutput 13)
   if :result < 0 [print :result stop]
+  ; pin = 13, level = 1
   make "result (clgpiowrite 13 1)
   if :result < 0 [print :result stop]
+  ; milliseconds = 50
   make "result (cldelayms 50)
   if :result < 0 [print :result stop]
+  ; pin = 13, level = 0
   make "result (clgpiowrite 13 0)
   if :result < 0 [print :result stop]
   print :result
@@ -126,16 +114,22 @@ include "cowgol.coh";
 include "circuit.coh";
 include "peripherals.coh";
 var result: int16;
+# pin = 2
 result := ClGpioInputPullup(2);
 if result < 0 then ExitWithError(); end if;
+# pin = 2
 result := ClGpioRead(2);
 if result < 0 then ExitWithError(); end if;
+# pin = 13
 result := ClGpioOutput(13);
 if result < 0 then ExitWithError(); end if;
+# pin = 13, level = 1
 result := ClGpioWrite(13, 1);
 if result < 0 then ExitWithError(); end if;
+# milliseconds = 50
 result := ClDelayMs(50);
 if result < 0 then ExitWithError(); end if;
+# pin = 13, level = 0
 result := ClGpioWrite(13, 0);
 if result < 0 then ExitWithError(); end if;
 print_i16(result as uint16); print_nl();
@@ -155,16 +149,22 @@ function ClGpioOutput(pin: integer): integer; extern;
 function ClGpioWrite(pin, level: integer): integer; extern;
 function ClDelayMs(milliseconds: integer): integer; extern;
 begin
+  { pin = 2 }
   result := ClGpioInputPullup(2);
   if result < 0 then halt;
+  { pin = 2 }
   result := ClGpioRead(2);
   if result < 0 then halt;
+  { pin = 13 }
   result := ClGpioOutput(13);
   if result < 0 then halt;
+  { pin = 13, level = 1 }
   result := ClGpioWrite(13, 1);
   if result < 0 then halt;
+  { milliseconds = 50 }
   result := ClDelayMs(50);
   if result < 0 then halt;
+  { pin = 13, level = 0 }
   result := ClGpioWrite(13, 0);
   if result < 0 then halt;
   writeln(result:1)
@@ -310,6 +310,37 @@ Return the next debounce state. Pass the previous return value back as state. Bi
 | ACK Pascal | `result := ClButtonDebounce(state, level, samples);` | `result: integer` |
 
 </details>
+
+## Tested boards and languages
+
+| Execution route | Board profiles | Languages | Scope and evidence |
+| --- | --- | --- | --- |
+| Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030F4, STC89C52RC | All five | Named portable APIs. See below for native-only methods. [Replay and setup](../circuit-platforms.md#circuit-editor-chip-choices) |
+| Native simulator | Raspberry Pi Pico (RP2040) | All five |  [Replay and setup](../pico-gpio-motor.md) |
+| Native simulator | STM32F030F4, STM32G030C6 | All five |  [Replay and setup](../stm32f030-gpio-motor.md) |
+| Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol |  [Replay and setup](../w65c22-gpio-motor.md) |
+| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal |  [Replay and setup](../w65c22-gpio-motor.md) |
+| Native simulator | STC89C52RC | All five | Named Port 1 GPIO, button debounce, Timer 0 delay and L293D. [Replay and setup](../stc89-circuit.md) |
+| Native simulator | micro:bit V2 | All five | Native nRF52833 GPIO, button debounce, LED and L293D. [Replay and setup](../microbit-v2-circuit.md) |
+| Native simulator | Raspberry Pi Pico 2 (RP2350) | All five | GP2 button debounce, GP13 digital output, and a held-button replay. [Replay and setup](../pico-gpio-motor.md) |
+| Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | Standalone raw input, digital LED, and debounced button lessons. Checks the active-low states and LED current. [Replay and setup](../pico-basic-gpio-cards.md) |
+| Native simulator | STM32F030F4, STM32G030C6 | All five | Standalone raw input, digital LED, and debounced button lessons. Checks the active-low states and LED current. [Replay and setup](../stm32-basic-gpio-cards.md) |
+| Native simulator | Uno R3, classic Nano | All five | Standalone button input, digital LED, and debounced button lessons. Checks active-low states and LED current. [Replay and setup](../avr-basic-gpio-cards.md) |
+| Native simulator | STC89C52RC | All five | Standalone button input, digital LED, and debounce on Port 1. [Replay and setup](../stc89-basic-gpio-cards.md) |
+| Native simulator | Z80/CP/M | All five | Standalone button input, digital LED, and debounce through the input buffer and output latch. [Replay and setup](../z80-basic-gpio-cards.md) |
+| Native simulator | 65C02 with W65C22 | All five | Standalone button input, digital LED, and debounce. The PB5 button uses an external pull-up. [Replay and setup](../w65c22-basic-gpio-cards.md) |
+| Native simulator | micro:bit V2 | All five | Standalone button input, digital LED, and debounced button. Checks GPIO state and LED current. [Replay and setup](../microbit-basic-gpio-cards.md) |
+| Native simulator | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350), STM32F030F4, STM32G030C6, Z80/CP/M | All five | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
+| Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
+| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | Continuous button and LED. Repeated press and release, open switch and LED connections, and power-off while the LED is lit. [Replay and setup](../continuous-button-led.md) |
+| Native simulator | Arduino Uno R3, Arduino Nano (classic) | All five | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults. [Replay and setup](../gpio-motor-workbench.md) |
+| Native simulator | Eater 6502 with W65C22 | CrispBASIC, CrispLogo, Cowgol | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults. [Replay and setup](../gpio-motor-workbench.md) |
+| Native simulator | G-Pascal 65C02 with W65C22 | ACK EM BASIC, ACK Pascal | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, a held button, and timer faults. [Replay and setup](../gpio-motor-workbench.md) |
+| Native simulator | micro:bit V2 breakout, STC89C52RC, Z80/CP/M | All five | Combined button debounce, LED PWM and L293D. Checks current, both directions, brake, coast, enable at reset and a held button. [Replay and setup](../gpio-motor-workbench.md) |
+
+All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
+
+Physical board measurements are pending.
 
 ## Wiring and native builds
 

@@ -1,4 +1,5 @@
 { SPDX-License-Identifier: MIT }
+{ EEPROM offsets are 0 to 255. Write one byte, wait for programming, then read the same offset. }
 program Peripheral(output);
 label 900, 910;
 function ClEepromWriteByte(a, b, c, d, e: integer): integer; extern;

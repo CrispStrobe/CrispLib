@@ -1,4 +1,5 @@
 { SPDX-License-Identifier: MIT }
+{ Temperature 2750 is 27.50 C. Pressure 9876 is 98760 Pa. }
 program Peripheral(output);
 label 900;
 var status: integer;

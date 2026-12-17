@@ -1,4 +1,5 @@
 { SPDX-License-Identifier: MIT }
+{ A 1 releases the pin for input. A 0 drives the pin low. Read back the levels at the pins. }
 program Peripheral(output);
 label 900;
 function crisp_rp2040_i2c_circuit_init(scl, sda: integer): integer; extern;

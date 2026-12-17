@@ -1,4 +1,5 @@
 10 REM Read a compensated BMP280 snapshot
+11 REM Temperature 2750 is 27.50 C. Pressure 9876 is 98760 Pa.
 20 PIN%=0: DATA%=1: COUNT%=119: CALL clbbmp280begin(PIN%, DATA%, COUNT%, R%)
 21 IF R% <> 0 THEN 920
 30 PIN%=0: DATA%=1: COUNT%=119: CALL clbbmp280sample(PIN%, DATA%, COUNT%, R%)

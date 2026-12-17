@@ -1,4 +1,5 @@
 1 REM SPDX-License-Identifier: MIT
+2 REM A 1 releases the pin for input. A 0 drives the pin low. Read back the levels at the pins.
 10 REM PCF8574 expander
 12 CALL clbviai2cinit(R%)
 13 IF R% <> 0 THEN 900
