@@ -7,6 +7,8 @@
 #define CRISP_MEASURE_ADC
 #define CRISP_MEASURE_LIGHT
 #define CRISP_MEASURE_TMP36
+#define CRISP_MEASURE_BMP280
+#define CRISP_MEASURE_ANGLE
 #include <crisp/circuit_measurements.h>
 
 static int seen[5], count, fail_at;
@@ -19,6 +21,15 @@ int clcircuit(int service, int a, int b, int c, int d)
     seen[3] = c;
     seen[4] = d;
     return ++count == fail_at ? -3 : 0;
+}
+
+/* Keep the bus oracle independent of the angle conversion. */
+static int angle_reply;
+int crisp_as5600_read(const struct crisp_i2c_bus *bus, int selector)
+{
+    assert(bus == NULL);
+    assert(selector == 0 || selector == 2);
+    return angle_reply;
 }
 
 int main(void)
@@ -71,6 +82,28 @@ int main(void)
     assert(crisp_circuit_lux_part(65535U, 1, 0, 0, 0, 0) == 65);
     assert(crisp_circuit_lux_part(65535U, 1, 1, 0, 0, 0) == 535);
     assert(crisp_circuit_lux_part(65535U, 0, 1, 0, 0, 0) == -1);
+
+    angle_reply = 3072;
+    assert(crisp_angle_value(NULL, 0, 0) == 2700);
+    assert(crisp_angle_value(NULL, 0, 1024) == 1800);
+    assert(crisp_angle_value(NULL, 0, 3072) == 0);
+    angle_reply = 0;
+    assert(crisp_angle_value(NULL, 0, 1) == 3599);
+    angle_reply = 32;
+    assert(crisp_angle_value(NULL, 1, 0) == 1);
+    angle_reply = -3;
+    assert(crisp_angle_value(NULL, 0, 0) == -3);
+    assert(crisp_angle_value(NULL, 1, 0) == -3);
+    assert(clangledegreestenths(19, 18, 4096) == -1);
+    assert(clangledegreestenths(19, 18, 1024) == 0);
+    assert(seen[0] == CL_CIRCUIT_ANGLE_VALUE && seen[1] == 19 && seen[4] == 1024);
+    assert(crisp_bmp280_temperature(2750, 1) == 275);
+    assert(crisp_bmp280_temperature(-1250, 1) == -125);
+    assert(crisp_bmp280_temperature(-275, 1) == -28);
+    assert(crisp_bmp280_temperature(0, 0) == CRISP_MEASUREMENT_UNAVAILABLE);
+    assert(clmpu6050gyrotenthsdps(1) == 0);
+    assert(seen[0] == CL_CIRCUIT_SENSOR_VALUE && seen[1] == 3 && seen[2] == 5 && seen[3] == 0);
+    assert(clmpu6050accelerationmg(3) == CRISP_MEASUREMENT_UNAVAILABLE);
 
     fail_at = count + 2;
     assert(cllcd16text("abc", 3) == -3);

@@ -71,4 +71,68 @@ static int crisp_ina219_convert(unsigned shunt_word, unsigned bus_word, int fiel
 }
 #endif
 
+#ifdef CRISP_MEASURE_ANGLE
+#include <crisp/circuit_devices.h>
+
+static int crisp_angle_value(const struct crisp_i2c_bus *bus, int selector, int zero)
+{
+    int raw;
+
+    if (selector == 1) {
+        if (zero) return -1;
+        raw = crisp_as5600_read(bus, 2);
+        return raw < 0 ? raw : (raw & 32) != 0;
+    }
+    if (selector != 0 || zero < 0 || zero > 4095) return -1;
+    raw = crisp_as5600_read(bus, 0);
+    if (raw < 0) return raw;
+    raw = (raw - zero + 4096) & 4095;
+    return (int)((3600L * raw + 2048L) >> 12);
+}
+#endif
+
+#ifdef CRISP_MEASURE_BMP280
+static int crisp_bmp280_temperature(int centidegrees, int ready)
+{
+    if (!ready) return CRISP_MEASUREMENT_UNAVAILABLE;
+    return centidegrees < 0 ? -((-centidegrees + 5) / 10) : (centidegrees + 5) / 10;
+}
+#endif
+
+#ifdef CRISP_MEASURE_SENSOR
+#include <crisp/i2c_sensors.h>
+
+/* Keep intermediate values within a 16-bit unsigned word. This also
+ * lets compact firmware avoid wide division helpers on small stacks. */
+static int crisp_sensor_convert(int kind, int field, int view, unsigned word)
+{
+    unsigned magnitude, result;
+    int negative;
+
+    if (kind == CRISP_SENSOR_TCS34725 && field >= 0 && field <= 3 && view >= 0 && view <= 1)
+        return (int)(view ? word % 1000U : word / 1000U);
+    /* 0.0672 lux per count is exactly 42/625. */
+    if (kind == CRISP_SENSOR_VEML7700 && field == 0 && !view)
+        return (int)(word / 625U * 42U + (word % 625U * 42U + 312U) / 625U);
+    if (kind != CRISP_SENSOR_MPU6050) return -1;
+    if (field < 0 || field > 6 || view) return CRISP_MEASUREMENT_UNAVAILABLE;
+    negative = word >= 32768U;
+    magnitude = negative ? 65535U - word + 1U : word;
+    if (field < 3) {
+        /* Scale by 125/2048 and round by splitting the product at bit 8. */
+        result = (magnitude / 256U * 125U +
+            (magnitude % 256U * 125U + 1024U) / 256U) / 8U;
+    } else if (field == 3) {
+        /* In tenths of a degree, the offset is 365.3 and the divider is 34. */
+        int quotient = (int)(magnitude / 34U);
+        unsigned remainder = magnitude % 34U;
+        return negative ? 365 - quotient - (remainder >= 28U) :
+            365 + quotient + (remainder >= 7U);
+    } else {
+        result = magnitude / 131U * 10U + (magnitude % 131U * 10U + 65U) / 131U;
+    }
+    return negative ? -(int)result : (int)result;
+}
+#endif
+
 #endif

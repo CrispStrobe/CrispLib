@@ -383,6 +383,16 @@ void clbanglemagnitude(int *result, const int *sda, const int *scl)
     *result = clanglemagnitude(*scl, *sda);
 }
 
+void clbangledegreestenths(int *result, const int *zero_code, const int *sda, const int *scl)
+{
+    *result = clangledegreestenths(*scl, *sda, *zero_code);
+}
+
+void clbanglemagnetpresent(int *result, const int *sda, const int *scl)
+{
+    *result = clanglemagnetpresent(*scl, *sda);
+}
+
 void clboledpagebegin(int *result, const int *address, const int *sda, const int *scl)
 {
     *result = cloledpagebegin(*scl, *sda, *address);
@@ -438,6 +448,16 @@ void clbbmp280pressure(int *result)
     *result = clbmp280pressure();
 }
 
+void clbbmp280temperaturetenthsc(int *result)
+{
+    *result = clbmp280temperaturetenthsc();
+}
+
+void clbbmp280pressuretenthshpa(int *result)
+{
+    *result = clbmp280pressuretenthshpa();
+}
+
 void clbservopulse(int *result, const int *frames, const int *pulse, const int *pin)
 {
     *result = clservopulse(*pin, *pulse, *frames);
@@ -471,6 +491,16 @@ void clbtcs34725greenbyte(int *result, const int *byte_index)
 void clbtcs34725bluebyte(int *result, const int *byte_index)
 {
     *result = cltcs34725bluebyte(*byte_index);
+}
+
+void clbtcs34725countthousands(int *result, const int *color_channel)
+{
+    *result = cltcs34725countthousands(*color_channel);
+}
+
+void clbtcs34725countremainder(int *result, const int *color_channel)
+{
+    *result = cltcs34725countremainder(*color_channel);
 }
 
 void clbina219begin(int *result, const int *address, const int *sda, const int *scl)
@@ -558,6 +588,21 @@ void clbmpu6050gyrozbyte(int *result, const int *byte_index)
     *result = clmpu6050gyrozbyte(*byte_index);
 }
 
+void clbmpu6050accelerationmg(int *result, const int *axis)
+{
+    *result = clmpu6050accelerationmg(*axis);
+}
+
+void clbmpu6050gyrotenthsdps(int *result, const int *axis)
+{
+    *result = clmpu6050gyrotenthsdps(*axis);
+}
+
+void clbmpu6050temperaturetenthsc(int *result)
+{
+    *result = clmpu6050temperaturetenthsc();
+}
+
 void clbveml7700begin(int *result, const int *address, const int *sda, const int *scl)
 {
     *result = clveml7700begin(*scl, *sda, *address);
@@ -576,6 +621,11 @@ void clbveml7700ambientbyte(int *result, const int *byte_index)
 void clbveml7700whitebyte(int *result, const int *byte_index)
 {
     *result = clveml7700whitebyte(*byte_index);
+}
+
+void clbveml7700lux(int *result)
+{
+    *result = clveml7700lux();
 }
 
 void clbsgp30sample(int *result, const int *address, const int *sda, const int *scl)

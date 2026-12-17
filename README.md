@@ -75,6 +75,10 @@ a program you can try in the simulator.
 
 <!-- circuit-device-reference:end -->
 
+The device references show how to read named measurements such as lux,
+angle, acceleration, temperature and pressure, with examples in all five
+Circuit languages.
+
 [Language setup and tested quick starts](docs/circuit-api/README.md)
 
 - [Choose a board and find build instructions](docs/circuit-platforms.md)

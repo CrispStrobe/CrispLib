@@ -10,7 +10,7 @@ USAGE = {
         'Write 165 (binary 10100101) and then 90 (01011010). Observe the two complementary patterns on the eight outputs. Drive OE low and keep the reset input high for normal output.'),
     'as5600': (
         'A rotating magnet changes the field measured by the chip. Its raw angle covers a turn in 4096 steps. The position register can represent a separately programmed range.',
-        'Center a diametrically magnetized magnet above the sensor. Check magnet status first, then turn the magnet and read the raw angle. Code 3072 represents 270° from the raw zero.'),
+        'Center a diametrically magnetized magnet above the sensor. Check magnet status first, then turn the magnet and read the raw angle. Code 3072 represents 270° from the raw zero. AngleDegreesTenths accepts the raw code of a different mechanical zero. Use AngleMagnetPresent to check detection before using the angle.'),
     'at24c02': (
         'The chip stores 256 bytes without power. Programming a byte takes longer than reading it, so the write call waits for the device to finish its write cycle.',
         'Write decimal 91 to offset 7 and read that offset back. Check the address straps and write-protect pin if the read succeeds but the saved byte fails to change.'),
@@ -19,7 +19,7 @@ USAGE = {
         'Enter continuous measurement mode, refresh a sample, then compute lux as low byte + 256 × high byte. Cover the sensor and refresh again to see the reading fall.'),
     'bmp280': (
         'The chip measures pressure and temperature. Factory calibration coefficients convert the raw readings. Both values read from the library come from the same compensated snapshot.',
-        'Start the sensor, sample once, then read the temperature and pressure. Divide the temperature code by 100 for °C and multiply the pressure code by 10 for pascals. The fixture returns 27.50 °C and 98,760 Pa.'),
+        'Start the sensor, sample once, then read the temperature and pressure. Read Bmp280TemperatureTenthsC and Bmp280PressureTenthsHpa. Divide each by 10 for °C and hPa. The fixture returns −12.5 °C and 987.6 hPa. When using the legacy temperature code, subtract 4000 before dividing by 100 for °C.'),
     'ds3231': (
         'A temperature-compensated oscillator keeps the calendar running. The chip stores calendar digits in binary-coded decimal and the library returns ordinary decimal field values.',
         'Read one snapshot, then obtain hours, minutes, and seconds from it. Check the oscillator-stop flag before trusting the calendar. Take another snapshot a second later; the earlier cached fields remain coherent until refreshed.'),
@@ -52,7 +52,7 @@ USAGE = {
         'Connect SCL, SDA, VDD and GND, and select the address used by your module. Set 0, 2048, and 3072 to get ground, about half VDD, and about three-quarters VDD. On a 3.3 V fixture the latter steps are about 1.65 V and 2.48 V. Watch VOUT with the circuit meter or scope.'),
     'mpu6050': (
         'The accelerometer reports specific force, including gravity when at rest. The gyroscope reports angular rate. A burst read captures all axes and the internal temperature together.',
-        'Lay the sensor flat and take a snapshot. Expect roughly one g on the vertical axis and small gyro readings at rest. Tilt or rotate the board and take another snapshot. Use the scale factors below to convert raw readings.'),
+        'Lay the sensor flat and take a snapshot. Expect roughly one g on the vertical axis and small gyro readings at rest. Tilt or rotate the board and take another snapshot. Use Mpu6050AccelerationMg, Mpu6050GyroTenthsDps and Mpu6050TemperatureTenthsC after sampling. 1000 mg equals one g. The converted calls use the ranges selected by Mpu6050Begin.'),
     'pcf8574': (
         'Each pin shares an output latch and an input sense circuit. Writing 0 drives low. Writing 1 releases the pin to its weak pull-up so a switch or another output can pull it low.',
         'Write 255 to release all eight pins. Read the byte with a grounded switch open and then closed. Closing the switch on P0 clears bit 0, giving 254 if the other pins stay high.'),
@@ -73,11 +73,11 @@ USAGE = {
         'Initialize the panel and write 255 to one page and column. The panel should show eight stacked pixels. On a buffered target, draw your text in the local buffer and call show to transfer it to the panel.'),
     'tcs34725': (
         'The chip integrates light into clear, red, green, and blue channels. Raw values depend on lighting, gain, and integration time.',
-        'Take a snapshot under steady lighting. Record the clear reading and then compare RGB values for objects under the same lighting. Keep gain and integration fixed if you want to compare runs.'),
+        'Take a snapshot under steady lighting. Record the clear reading and then compare RGB values for objects under the same lighting. Keep gain and integration fixed if you want to compare runs. For each channel, multiply the thousands of counts by 1000 and add the remainder. For example, 65 and 535 represent 65,535 counts.'),
     'tmp36': (
         'The sensor output rises by 10 mV per °C and is 500 mV at 0 °C. The library converts the ADC code using the reference voltage you supply.',
         'Connect VOUT to the selected MCP3008 channel and pass the actual ADC reference in millivolts. A result of 750 mV corresponds to 25.0 °C. A result of 400 mV corresponds to −10.0 °C.'),
     'veml7700': (
         'The ambient and white channels measure light with different spectral responses. Their raw counts depend on the configured gain and integration time.',
-        'Take a snapshot at a fixed configuration, then cover and uncover the sensor. Compare the readings from the same channel. Apply the conversion for that configuration before labeling a raw count as lux.'),
+        'Take a snapshot at a fixed configuration, then cover and uncover the sensor. Compare the readings from the same channel. Call Veml7700Lux after Veml7700Begin and Veml7700Sample for nominal whole lux. The default 1× gain and 100 ms integration use 0.0672 lux per count. The white channel remains a raw count.'),
 }

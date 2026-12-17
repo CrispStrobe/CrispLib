@@ -93,8 +93,39 @@ int main(void)
         assert(fake.phase == 3 && sample.count == 0);
         assert(crisp_sensor_byte(&sample, 0, 0) == CRISP_SENSOR_INVALID);
     }
+    sample.kind = CRISP_SENSOR_TCS34725;
+    sample.count = 4;
+    sample.words[0] = 32768U;
+    sample.words[3] = 65535U;
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_TCS34725, 0, 0) == 32);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_TCS34725, 0, 1) == 768);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_TCS34725, 3, 0) == 65);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_TCS34725, 3, 1) == 535);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_VEML7700, 0, 0) == CRISP_SENSOR_INVALID);
+
+    sample.kind = CRISP_SENSOR_VEML7700;
+    sample.count = 2;
+    sample.words[0] = 40000U;
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_VEML7700, 0, 0) == 2688);
+
+    sample.kind = CRISP_SENSOR_MPU6050;
+    sample.count = 7;
+    sample.words[0] = 4096U;
+    sample.words[1] = 57344U; /* -8192 */
+    sample.words[2] = 32768U; /* -32768 */
+    sample.words[3] = 20400U;
+    sample.words[4] = 62916U; /* -2620 */
+    sample.words[5] = 6550U;
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_MPU6050, 0, 0) == 250);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_MPU6050, 1, 0) == -500);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_MPU6050, 2, 0) == -2000);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_MPU6050, 3, 0) == 965);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_MPU6050, 4, 0) == -200);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_MPU6050, 5, 0) == 500);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_MPU6050, 7, 0) == CRISP_MEASUREMENT_UNAVAILABLE);
     assert(crisp_sensor_read(&bus, CRISP_SENSOR_TCS34725, 0x29, &sample) == CRISP_SENSOR_NOT_READY);
     assert(sample.count == 0);
+    assert(crisp_sensor_value(&sample, CRISP_SENSOR_MPU6050, 5, 0) == CRISP_MEASUREMENT_UNAVAILABLE);
     assert(crisp_sensor_read(&bus, CRISP_SENSOR_VEML7700, 0x11, &sample) == CRISP_SENSOR_INVALID);
     return 0;
 }

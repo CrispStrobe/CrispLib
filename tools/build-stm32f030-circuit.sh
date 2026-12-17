@@ -89,7 +89,7 @@ case "$scenario" in
         ;;
     bmp280)
         example_define=-DCRISP_BMP280_FIXED32
-        peripheral_names='bmp280(begin|sample|temperaturecode|pressure)'
+        peripheral_names='bmp280(begin|sample|temperaturecode|pressure|temperaturetenthsc|pressuretenthshpa)'
         set -- "$port/bmp280-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c"
         ;;
     tcs34725)
@@ -100,8 +100,8 @@ case "$scenario" in
         example_define=-DCRISP_SENSOR_SNAPSHOTS_EXAMPLE
         case "$scenario" in
             ina219) peripheral_names='ina219(begin|sample|shuntbyte|busbyte|busmillivolts|shunttenthsmv|currentmilliamps|powermilliwatts)' ;;
-            mpu6050) peripheral_names='mpu6050(begin|sample|accelxbyte|accelybyte|gyroybyte)' ;;
-            veml7700) peripheral_names='veml7700(begin|sample|ambientbyte|whitebyte)' ;;
+            mpu6050) peripheral_names='mpu6050(begin|sample|accelxbyte|accelybyte|gyroybyte|accelerationmg|gyrotenthsdps|temperaturetenthsc)' ;;
+            veml7700) peripheral_names='veml7700(begin|sample|ambientbyte|whitebyte|lux)' ;;
             sgp30) peripheral_names='sgp30(sample|hydrogenbyte|ethanolbyte)' ;;
         esac
         set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
@@ -142,7 +142,7 @@ case "$scenario" in
                 peripheral_names='matrix(select|pairbegin|pairrow)'
                 ;;
             mcp3008) peripheral_names='adc(select|readsingle|readdifferential|readmillivolts)' ;;
-            as5600) peripheral_names='angle(raw|filtered|magnitude)' ;;
+            as5600) peripheral_names='angle(raw|filtered|magnitude|degreestenths|magnetpresent)' ;;
             ssd1306) peripheral_names='oledpage(begin|write)' ;;
         esac
         set -- "$port/spi-sensor-circuit.c" "$core/i2c_gpio.c" "$core/spi_peripherals.c" "$core/circuit_devices.c" $matrix_pair

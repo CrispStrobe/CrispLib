@@ -343,6 +343,24 @@ to clanglemagnitude :scl :sda
   output (clcircuit 29 :scl :sda 4 0)
 end
 
+to clangledegreestenths :scl :sda :zero_code
+  if :scl < 0 [output -1]
+  if :scl > 127 [output -1]
+  if :sda < 0 [output -1]
+  if :sda > 127 [output -1]
+  if :zero_code < 0 [output -1]
+  if :zero_code > 4095 [output -1]
+  output (clcircuit 64 :scl :sda 0 :zero_code)
+end
+
+to clanglemagnetpresent :scl :sda
+  if :scl < 0 [output -1]
+  if :scl > 127 [output -1]
+  if :sda < 0 [output -1]
+  if :sda > 127 [output -1]
+  output (clcircuit 64 :scl :sda 1 0)
+end
+
 to cloledpagebegin :scl :sda :address
   output (clcircuit 30 :scl :sda :address 0)
 end
@@ -403,6 +421,14 @@ to clbmp280pressure
   output (clcircuit 34 1 0 0 0)
 end
 
+to clbmp280temperaturetenthsc
+  output (clcircuit 65 0 0 0 0)
+end
+
+to clbmp280pressuretenthshpa
+  output (clcircuit 34 1 0 0 0)
+end
+
 to clservopulse :pin :pulse :frames
   output (clcircuit 35 :pin :pulse :frames 0)
 end
@@ -437,6 +463,18 @@ end
 
 to cltcs34725bluebyte :byte_index
   output (clcircuit 38 3 :byte_index 0 0)
+end
+
+to cltcs34725countthousands :color_channel
+  if :color_channel < 0 [output -1]
+  if :color_channel > 3 [output -1]
+  output (clcircuit 63 1 :color_channel 0 0)
+end
+
+to cltcs34725countremainder :color_channel
+  if :color_channel < 0 [output -1]
+  if :color_channel > 3 [output -1]
+  output (clcircuit 63 1 :color_channel 1 0)
 end
 
 to clina219begin :scl :sda :address
@@ -527,6 +565,22 @@ to clmpu6050gyrozbyte :byte_index
   output (clcircuit 38 6 :byte_index 0 0)
 end
 
+to clmpu6050accelerationmg :axis
+  if :axis < 0 [output difference -32767 1]
+  if :axis > 2 [output difference -32767 1]
+  output (clcircuit 63 3 :axis 0 0)
+end
+
+to clmpu6050gyrotenthsdps :axis
+  if :axis < 0 [output difference -32767 1]
+  if :axis > 2 [output difference -32767 1]
+  output (clcircuit 63 3 (:axis + 4) 0 0)
+end
+
+to clmpu6050temperaturetenthsc
+  output (clcircuit 63 3 3 0 0)
+end
+
 to clveml7700begin :scl :sda :address
   if :scl < 0 [output -1]
   if :scl > 127 [output -1]
@@ -549,6 +603,10 @@ end
 
 to clveml7700whitebyte :byte_index
   output (clcircuit 38 1 :byte_index 0 0)
+end
+
+to clveml7700lux
+  output (clcircuit 63 4 0 0 0)
 end
 
 to clsgp30sample :scl :sda :address

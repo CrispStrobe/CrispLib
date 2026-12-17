@@ -13,6 +13,9 @@ USAGE = runpy.run_path(str(Path(__file__).with_name('circuit-api-usage.py')))['U
 TICK = chr(96)
 
 ARGUMENTS = {
+    'axis': 'Axis index. Use 0 for X, 1 for Y, or 2 for Z.',
+    'zero_code': 'Raw angle code at the chosen zero position, from 0 to 4095.',
+    'color_channel': 'Use 0 for clear, 1 for red, 2 for green, or 3 for blue.',
     'target_mv': 'Requested DAC voltage in millivolts, between zero and the reference.',
     'measured_mv': 'Measured TMP36 output in millivolts, 0–5500.',
     'shunt_milliohms': 'Actual resistance of the shunt in milliohms, 1–32767.',
@@ -363,7 +366,7 @@ def render(catalog, basic_available):
         else:
             lines += ['Choose your language. A negative return is an error. '
                       'Read functions return the reading directly.', '']
-        if key in {'ina219', 'tmp36'}:
+        if key in {'ina219', 'tmp36', 'mpu6050', 'bmp280'}:
             lines += ['The signed measurement functions document −32768 as the error result. '
                       'Treat other negative results from those functions as valid measurements.', '']
         if key == 'hd44780':

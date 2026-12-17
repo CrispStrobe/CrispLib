@@ -83,6 +83,7 @@ static int read_sensor(unsigned char kind, unsigned char address)
 }
 
 #define CRISP_MEASURE_INA219
+#define CRISP_MEASURE_SENSOR
 #include <crisp/circuit_measurements.h>
 
 int clcircuit(int service, int a, int b, int c, int d)
@@ -96,6 +97,12 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (sensor != CRISP_SENSOR_INA219 || c || d) return a == 0 ? -1 : CRISP_MEASUREMENT_UNAVAILABLE;
         return crisp_ina219_convert(sample[0] * 256U + sample[1],
             sample[2] * 256U + sample[3], a, b);
+    case CL_CIRCUIT_SENSOR_VALUE:
+        if (!sensor || a != sensor || b < 0 || b >= fields[sensor] || d)
+            return a == CRISP_SENSOR_MPU6050 ? CRISP_MEASUREMENT_UNAVAILABLE : -1;
+        if (a == CRISP_SENSOR_MPU6050)
+            return crisp_sensor_convert(a, b, c, sample[2 * b] * 256U + sample[2 * b + 1]);
+        return crisp_sensor_convert(a, b, c, sample[2 * b + 1] * 256U + sample[2 * b]);
     case CL_CIRCUIT_SENSOR_BYTE:
         if (!sensor || a < 0 || a >= fields[sensor] || b < 0 || b > 1 || c || d)
             return CRISP_SENSOR_INVALID;

@@ -41,4 +41,7 @@ int crisp_sensor_byte(const struct crisp_sensor_sample *, int field, int byte);
  * Signed results reserve -32768 for invalid samples or overflow. */
 int crisp_ina219_value(const struct crisp_sensor_sample *, int field, int shunt_milliohms);
 
+/* Physical-unit result from a typed cached sample. */
+int crisp_sensor_value(const struct crisp_sensor_sample *, int kind, int field, int view);
+
 #endif

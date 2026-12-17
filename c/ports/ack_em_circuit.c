@@ -8,6 +8,8 @@
 #define CRISP_MEASURE_ADC
 #define CRISP_MEASURE_DAC
 #define CRISP_MEASURE_LIGHT
+#define CRISP_MEASURE_ANGLE
+#define CRISP_MEASURE_BMP280
 #include <crisp/circuit_gadgets.h>
 #include <crisp/gpio.h>
 #include <crisp/hd44780.h>
@@ -232,7 +234,9 @@ int clcircuit(int service, int a, int b, int c, int d)
         sensors.count = 0;
     /* Narrow values before marshalling, even when the guest has wide ints. */
     if (a < 0 || a > 32767 || b < 0 || b > 32767 || c < 0 || c > 32767 || d < 0 || d > 32767)
-        return INVALID;
+        return service == CL_CIRCUIT_BMP_VALUE ||
+            (service == CL_CIRCUIT_SENSOR_VALUE && a == CRISP_SENSOR_MPU6050) ?
+            CRISP_MEASUREMENT_UNAVAILABLE : INVALID;
 
     pins.scl = a;
     pins.sda = b;
@@ -346,8 +350,10 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_LIGHT_BYTE:
         return !lux_ready || a > 1 || b || c || d ? INVALID :
             (int)(a ? lux >> 8 : lux & 255U);
+    case CL_CIRCUIT_ANGLE_VALUE:
+        return crisp_angle_value(&extended, c, d);
     case CL_CIRCUIT_ANGLE_READ:
-        return d ? INVALID : crisp_as5600_read(&extended, c);
+        return d ? -1 : crisp_as5600_read(&extended, c);
     case CL_CIRCUIT_OLED_INIT:
         return d ? INVALID : crisp_ssd1306_init(&extended, c);
     case CL_CIRCUIT_OLED_PUT:
@@ -364,9 +370,15 @@ int clcircuit(int service, int a, int b, int c, int d)
         status = crisp_bmp280_read(&extended, c, &bmp);
         bmp_ready = status == 0;
         return status;
+    case CL_CIRCUIT_BMP_VALUE:
+        return a || b || c || d ? CRISP_MEASUREMENT_UNAVAILABLE :
+            crisp_bmp280_temperature(bmp.centidegrees, bmp_ready);
     case CL_CIRCUIT_BMP_FIELD:
-        return !bmp_ready || a > 1 || b || c || d ? INVALID :
+        return !bmp_ready || a > 1 || b || c || d ? -1 :
             (a ? (int)bmp.decapascals : bmp.centidegrees + 4000);
+    case CL_CIRCUIT_SENSOR_VALUE:
+        return d ? (a == CRISP_SENSOR_MPU6050 ? CRISP_MEASUREMENT_UNAVAILABLE : -1) :
+            crisp_sensor_value(&sensors, a, b, c);
     case CL_CIRCUIT_INA219_VALUE:
         return c || d ? CRISP_MEASUREMENT_UNAVAILABLE : crisp_ina219_value(&sensors, a, b);
     case CL_CIRCUIT_SENSOR_BYTE:

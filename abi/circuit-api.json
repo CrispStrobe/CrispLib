@@ -1233,9 +1233,10 @@
         18
       ],
       [
-        "AngleMagnetStatus",
+        "AngleDegreesTenths",
         19,
-        18
+        18,
+        0
       ]
     ],
     "functions": [
@@ -1308,6 +1309,60 @@
           "sda",
           4
         ]
+      },
+      {
+        "name": "AngleDegreesTenths",
+        "params": [
+          "scl",
+          "sda",
+          "zero_code"
+        ],
+        "service": "ANGLE_VALUE",
+        "returns": "Read the raw angle relative to the supplied software zero. Returns 0–3599 in tenths of a degree or a negative bus status. Read AngleRaw at the desired zero position to obtain zero_code.",
+        "args": [
+          "scl",
+          "sda",
+          0,
+          "zero_code"
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ],
+          "zero_code": [
+            0,
+            4095
+          ]
+        }
+      },
+      {
+        "name": "AngleMagnetPresent",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "ANGLE_VALUE",
+        "returns": "Return 1 if the chip detects the magnet, 0 if it does not, or a negative bus status. Check AngleMagnetStatus for the magnet strength flags.",
+        "args": [
+          "scl",
+          "sda",
+          1
+        ],
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
       }
     ]
   },
@@ -1517,7 +1572,7 @@
         "Bmp280TemperatureCode"
       ],
       [
-        "Bmp280Pressure"
+        "Bmp280PressureTenthsHpa"
       ]
     ],
     "functions": [
@@ -1555,6 +1610,25 @@
         "params": [],
         "service": "BMP_FIELD",
         "returns": "Return pressure in decapascals. Multiply by 10 for pascals.",
+        "args": [
+          1
+        ]
+      },
+      {
+        "name": "Bmp280TemperatureTenthsC",
+        "params": [],
+        "service": "BMP_VALUE",
+        "returns": "Return the cached temperature in tenths of a degree Celsius, rounded to the nearest tenth. Returns −32768 if a sample is unavailable.",
+        "args": [
+          0
+        ],
+        "invalid": -32768
+      },
+      {
+        "name": "Bmp280PressureTenthsHpa",
+        "params": [],
+        "service": "BMP_FIELD",
+        "returns": "Return the cached pressure in tenths of a hectopascal. A reading of 9876 means 987.6 hPa. Returns a negative status if a sample is unavailable.",
         "args": [
           1
         ]
@@ -1724,6 +1798,44 @@
           3,
           "byte_index"
         ]
+      },
+      {
+        "name": "Tcs34725CountThousands",
+        "params": [
+          "color_channel"
+        ],
+        "service": "SENSOR_VALUE",
+        "returns": "Return the thousands of counts from 0 to 65 from the cached channel. Combine both calls for the full reading. Returns −1 if no color snapshot is ready.",
+        "args": [
+          1,
+          "color_channel",
+          0
+        ],
+        "bounds": {
+          "color_channel": [
+            0,
+            3
+          ]
+        }
+      },
+      {
+        "name": "Tcs34725CountRemainder",
+        "params": [
+          "color_channel"
+        ],
+        "service": "SENSOR_VALUE",
+        "returns": "Return the remaining counts from 0 to 999 from the cached channel. Combine both calls for the full reading. Returns −1 if no color snapshot is ready.",
+        "args": [
+          1,
+          "color_channel",
+          1
+        ],
+        "bounds": {
+          "color_channel": [
+            0,
+            3
+          ]
+        }
       }
     ]
   },
@@ -1913,8 +2025,8 @@
         0
       ],
       [
-        "Mpu6050AccelXByte",
-        1
+        "Mpu6050AccelerationMg",
+        2
       ]
     ],
     "functions": [
@@ -2051,6 +2163,58 @@
           6,
           "byte_index"
         ]
+      },
+      {
+        "name": "Mpu6050AccelerationMg",
+        "params": [
+          "axis"
+        ],
+        "service": "SENSOR_VALUE",
+        "returns": "Return the signed cached reading in milligravity at the default ±2 g range, rounded to the nearest unit. Returns −32768 if unavailable.",
+        "args": [
+          3,
+          "axis",
+          0
+        ],
+        "bounds": {
+          "axis": [
+            0,
+            2
+          ]
+        },
+        "invalid": -32768
+      },
+      {
+        "name": "Mpu6050GyroTenthsDps",
+        "params": [
+          "axis"
+        ],
+        "service": "SENSOR_VALUE",
+        "returns": "Return the signed cached reading in tenths of a degree per second at the default ±250 degrees per second range, rounded to the nearest unit. Returns −32768 if unavailable.",
+        "args": [
+          3,
+          "axis + 4",
+          0
+        ],
+        "bounds": {
+          "axis": [
+            0,
+            2
+          ]
+        },
+        "invalid": -32768
+      },
+      {
+        "name": "Mpu6050TemperatureTenthsC",
+        "params": [],
+        "service": "SENSOR_VALUE",
+        "returns": "Return the signed cached internal sensor temperature in tenths of a degree Celsius, or −32768 if unavailable.",
+        "args": [
+          3,
+          3,
+          0
+        ],
+        "invalid": -32768
       }
     ]
   },
@@ -2078,8 +2242,7 @@
         0
       ],
       [
-        "Veml7700AmbientByte",
-        1
+        "Veml7700Lux"
       ]
     ],
     "functions": [
@@ -2155,6 +2318,17 @@
         "args": [
           1,
           "byte_index"
+        ]
+      },
+      {
+        "name": "Veml7700Lux",
+        "params": [],
+        "service": "SENSOR_VALUE",
+        "returns": "Return nominal whole lux from the cached ambient channel at the default gain of 1 and 100 ms integration. A failed or differently typed snapshot returns −1.",
+        "args": [
+          4,
+          0,
+          0
         ]
       }
     ]

@@ -81,17 +81,17 @@ if [ "$scenario" = sensor-snapshots ]; then
     mv snapshots.cow "$sources/$scenario.cow"
 
     names='tcs34725|ina219|mpu6050|veml7700|sgp30'
-    count=30
+    count=36
     logo_source=$examples/$scenario.lgo
     report=$examples/sensor-report.c
 elif [ "$scenario" = tcs34725 ] || [ "$scenario" = ina219 ] ||
      [ "$scenario" = mpu6050 ] || [ "$scenario" = veml7700 ] || [ "$scenario" = sgp30 ]; then
     names=$scenario
     case "$scenario" in
-        tcs34725) count=6 ;;
+        tcs34725) count=8 ;;
         ina219) count=8 ;;
-        veml7700) count=4 ;;
-        mpu6050) count=9 ;;
+        veml7700) count=5 ;;
+        mpu6050) count=12 ;;
         sgp30) count=3 ;;
     esac
     logo_source=$sources/$scenario.lgo
@@ -102,7 +102,7 @@ elif [ "$scenario" = max7219 ] || [ "$scenario" = mcp3008 ] ||
         max7219) names='matrix'; count=8 ;;
         mcp3008) names='adc(select|readsingle|readdifferential|readmillivolts)[(]'; count=4 ;;
         bh1750) names='light'; count=6 ;;
-        as5600) names='angle'; count=5 ;;
+        as5600) names='angle'; count=7 ;;
         ssd1306) names='oledpage'; count=2 ;;
     esac
     logo_source=$sources/$scenario.lgo
@@ -149,8 +149,8 @@ elif [ "$scenario" = lcd20 ] || [ "$scenario" = oled-text ] || [ "$scenario" = s
             "$sources/$scenario.cow" > display.cow
     fi
 elif [ "$scenario" = bmp280 ]; then
-    names='bmp280(begin|sample|temperaturecode|pressure)[(]'
-    count=4
+    names='bmp280(begin|sample|temperaturecode|pressure|temperaturetenthsc|pressuretenthshpa)[(]'
+    count=6
     logo_source=$sources/$scenario.lgo
     report=$examples/sensor-report.c
     if [ -z "${CRISPBASIC_PROGRAM:-}" ]; then

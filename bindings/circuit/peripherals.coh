@@ -382,6 +382,34 @@ sub ClAngleMagnitude(scl: int16, sda: int16): (result: int16) is
     result := ClCircuit(29, scl, sda, 4, 0);
 end sub;
 
+sub ClAngleDegreesTenths(scl: int16, sda: int16, zero_code: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    if (zero_code < 0) or (zero_code > 4095) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(64, scl, sda, 0, zero_code);
+end sub;
+
+sub ClAngleMagnetPresent(scl: int16, sda: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(64, scl, sda, 1, 0);
+end sub;
+
 sub ClOledPageBegin(scl: int16, sda: int16, address: int16): (result: int16) is
     result := ClCircuit(30, scl, sda, address, 0);
 end sub;
@@ -458,6 +486,14 @@ sub ClBmp280Pressure(): (result: int16) is
     result := ClCircuit(34, 1, 0, 0, 0);
 end sub;
 
+sub ClBmp280TemperatureTenthsC(): (result: int16) is
+    result := ClCircuit(65, 0, 0, 0, 0);
+end sub;
+
+sub ClBmp280PressureTenthsHpa(): (result: int16) is
+    result := ClCircuit(34, 1, 0, 0, 0);
+end sub;
+
 sub ClServoPulse(pin: int16, pulse: int16, frames: int16): (result: int16) is
     result := ClCircuit(35, pin, pulse, frames, 0);
 end sub;
@@ -500,6 +536,22 @@ end sub;
 
 sub ClTcs34725BlueByte(byte_index: int16): (result: int16) is
     result := ClCircuit(38, 3, byte_index, 0, 0);
+end sub;
+
+sub ClTcs34725CountThousands(color_channel: int16): (result: int16) is
+    if (color_channel < 0) or (color_channel > 3) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(63, 1, color_channel, 0, 0);
+end sub;
+
+sub ClTcs34725CountRemainder(color_channel: int16): (result: int16) is
+    if (color_channel < 0) or (color_channel > 3) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(63, 1, color_channel, 1, 0);
 end sub;
 
 sub ClIna219Begin(scl: int16, sda: int16, address: int16): (result: int16) is
@@ -610,6 +662,26 @@ sub ClMpu6050GyroZByte(byte_index: int16): (result: int16) is
     result := ClCircuit(38, 6, byte_index, 0, 0);
 end sub;
 
+sub ClMpu6050AccelerationMg(axis: int16): (result: int16) is
+    if (axis < 0) or (axis > 2) then
+        result := -32768;
+        return;
+    end if;
+    result := ClCircuit(63, 3, axis, 0, 0);
+end sub;
+
+sub ClMpu6050GyroTenthsDps(axis: int16): (result: int16) is
+    if (axis < 0) or (axis > 2) then
+        result := -32768;
+        return;
+    end if;
+    result := ClCircuit(63, 3, axis + 4, 0, 0);
+end sub;
+
+sub ClMpu6050TemperatureTenthsC(): (result: int16) is
+    result := ClCircuit(63, 3, 3, 0, 0);
+end sub;
+
 sub ClVeml7700Begin(scl: int16, sda: int16, address: int16): (result: int16) is
     if (scl < 0) or (scl > 127) then
         result := -1;
@@ -640,6 +712,10 @@ end sub;
 
 sub ClVeml7700WhiteByte(byte_index: int16): (result: int16) is
     result := ClCircuit(38, 1, byte_index, 0, 0);
+end sub;
+
+sub ClVeml7700Lux(): (result: int16) is
+    result := ClCircuit(63, 4, 0, 0, 0);
 end sub;
 
 sub ClSgp30Sample(scl: int16, sda: int16, address: int16): (result: int16) is

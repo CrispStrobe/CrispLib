@@ -163,8 +163,8 @@ case "$scenario" in
         ;;
     bmp280)
         programs=$scenario
-        names='bmp280(begin|sample|temperaturecode|pressure)'
-        count=4
+        names='bmp280(begin|sample|temperaturecode|pressure|temperaturetenthsc|pressuretenthshpa)'
+        count=6
         define=-DCRISP_STC89_BMP280
         i2c_define=-DCRISP_STC89_I2C
         i2c_device="-DCRISP_STC89_FAST_I2C -DCRISP_BMP280_DECODER_ONLY -DCRISP_BMP280_FIXED32 -DCRISP_BMP280_COMPENSATION_EXPORT"
@@ -195,10 +195,10 @@ case "$scenario" in
         programs=$scenario
         names="$scenario[a-z]+"
         case "$scenario" in
-            tcs34725) sensor=1; count=6 ;;
+            tcs34725) sensor=1; count=8 ;;
             ina219) sensor=2; count=8 ;;
-            mpu6050) sensor=3; count=9 ;;
-            veml7700) sensor=4; count=4; transfer=i2c-transfer; i2c_device=-DCRISP_STC89_FAST_I2C ;;
+            mpu6050) sensor=3; count=12 ;;
+            veml7700) sensor=4; count=5; transfer=i2c-transfer; i2c_device=-DCRISP_STC89_FAST_I2C ;;
             sgp30) sensor=5; count=3 ;;
         esac
         define="-DCRISP_STC89_SENSOR=$sensor"
@@ -246,7 +246,7 @@ case "$scenario" in
                 i2c_device=-DCRISP_I2C_BH1750_ONLY ;;
             as5600)
                 names='angle[a-z]+'
-                count=5
+                count=7
                 i2c_device=-DCRISP_I2C_AS5600_ONLY ;;
             ssd1306)
                 names='oledpage(begin|write)'

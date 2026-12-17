@@ -4,6 +4,8 @@
 #define CRISP_MEASURE_ADC
 #define CRISP_MEASURE_DAC
 #define CRISP_MEASURE_LIGHT
+#define CRISP_MEASURE_ANGLE
+#define CRISP_MEASURE_BMP280
 #include <crisp/circuit_gadgets.h>
 #include <crisp/hd44780.h>
 #include <crisp/i2c_sensors.h>
@@ -134,7 +136,9 @@ int clcircuit(int service, int a, int b, int c, int d)
         sensors.count = 0;
     if (!board_ready || a < 0 || a > 32767 || b < 0 || b > 32767 ||
         c < 0 || c > 32767 || d < 0 || d > 32767)
-        return CRISP_I2C_GPIO_INVALID;
+        return service == CL_CIRCUIT_BMP_VALUE ||
+            (service == CL_CIRCUIT_SENSOR_VALUE && a == CRISP_SENSOR_MPU6050) ?
+            CRISP_MEASUREMENT_UNAVAILABLE : CRISP_I2C_GPIO_INVALID;
 
     switch (service) {
 #ifdef CRISP_RP2040_OLED
@@ -234,14 +238,20 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_RTC_FIELD:
         return !rtc_ready || a >= CRISP_RTC_FIELDS || b || c || d ?
             CRISP_I2C_GPIO_INVALID : rtc_fields[a];
+    case CL_CIRCUIT_BMP_VALUE:
+        return a || b || c || d ? CRISP_MEASUREMENT_UNAVAILABLE :
+            crisp_bmp280_temperature(bmp.centidegrees, bmp_ready);
     case CL_CIRCUIT_BMP_FIELD:
-        return !bmp_ready || a > 1 || b || c || d ? CRISP_I2C_GPIO_INVALID :
+        return !bmp_ready || a > 1 || b || c || d ? -1 :
             (a ? (int)bmp.decapascals : bmp.centidegrees + 4000);
     case CL_CIRCUIT_LIGHT_LUX_PART:
         return crisp_circuit_lux_part(lux, lux_ready, a, b, c, d);
     case CL_CIRCUIT_LIGHT_BYTE:
         return !lux_ready || a > 1 || b || c || d ? CRISP_I2C_GPIO_INVALID :
             (int)(a ? lux >> 8 : lux & 255U);
+    case CL_CIRCUIT_SENSOR_VALUE:
+        return d ? (a == CRISP_SENSOR_MPU6050 ? CRISP_MEASUREMENT_UNAVAILABLE : -1) :
+            crisp_sensor_value(&sensors, a, b, c);
     case CL_CIRCUIT_INA219_VALUE:
         return c || d ? CRISP_MEASUREMENT_UNAVAILABLE : crisp_ina219_value(&sensors, a, b);
     case CL_CIRCUIT_SENSOR_BYTE:
@@ -309,8 +319,10 @@ int clcircuit(int service, int a, int b, int c, int d)
         status = crisp_bh1750_lux(&bus, c, &lux);
         lux_ready = status == 0;
         return status;
+    case CL_CIRCUIT_ANGLE_VALUE:
+        return crisp_angle_value(&bus, c, d);
     case CL_CIRCUIT_ANGLE_READ:
-        return d ? CRISP_I2C_GPIO_INVALID : crisp_as5600_read(&bus, c);
+        return d ? -1 : crisp_as5600_read(&bus, c);
     case CL_CIRCUIT_OLED_INIT:
         return d ? CRISP_I2C_GPIO_INVALID : crisp_ssd1306_init(&bus, c);
     case CL_CIRCUIT_DAC_WRITE:

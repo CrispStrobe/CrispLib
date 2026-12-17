@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* Native BMP280 services. Ports supply SCL/SDA and bind the I²C bus. */
+#define CRISP_MEASURE_BMP280
+#include <crisp/circuit_measurements.h>
 #include <crisp/circuit.h>
 #include <crisp/circuit_devices.h>
 
@@ -16,6 +18,9 @@ int clcircuit(int service, int a, int b, int c, int d)
     switch (service) {
     case CL_CIRCUIT_WAIT:
         return !bus.delay_ms || a < 0 || b || c || d ? -1 : bus.delay_ms(bus.context, a);
+    case CL_CIRCUIT_BMP_VALUE:
+        return a || b || c || d ? CRISP_MEASUREMENT_UNAVAILABLE :
+            crisp_bmp280_temperature(sample.centidegrees, sample_valid);
     case CL_CIRCUIT_BMP_FIELD:
         if (!sample_valid || (a != 0 && a != 1) || b || c || d) return -1;
         return a ? (int)sample.decapascals : sample.centidegrees + 4000;

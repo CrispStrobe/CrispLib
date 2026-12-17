@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/circuit_devices.h>
+#ifdef CRISP_I2C_AS5600_ONLY
+#define CRISP_MEASURE_ANGLE
+#include <crisp/circuit_measurements.h>
+#endif
 
 static int exchange(void *context, int address, const unsigned char *output,
     int write_count, unsigned char *input, int read_count)
@@ -49,6 +53,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         return status;
     }
 #elif defined(CRISP_I2C_AS5600_ONLY)
+    if (service == CL_CIRCUIT_ANGLE_VALUE && a == SCL && b == SDA)
+        return crisp_angle_value(&bus, c, d);
     if (service == CL_CIRCUIT_ANGLE_READ && a == SCL && b == SDA && !d)
         return crisp_as5600_read(&bus, c);
 #else

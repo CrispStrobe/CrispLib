@@ -89,7 +89,7 @@ case "$program" in
         ;;
     bmp280)
         lesson_source=$lib/examples/circuit/retro-bmp280
-        standalone_names='bmp280(begin|sample|temperaturecode|pressure)'
+        standalone_names='bmp280(begin|sample|temperaturecode|pressure|temperaturetenthsc|pressuretenthshpa)'
         set -- -DCRISP_BMP280_ONLY -DCRISP_BMP280_FIXED32 "$port/bmp280-circuit.c" "$core/circuit_devices.c"
         ;;
     pcf8574|hd44780|ds3231|mcp4725|at24c02)

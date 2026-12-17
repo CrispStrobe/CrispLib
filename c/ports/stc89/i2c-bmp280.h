@@ -53,8 +53,13 @@ static int bmp_read(unsigned char address)
     ((scl) == SCL && (sda) == SDA && ((address) == 0x76 || (address) == 0x77))
 
 #ifdef __SDCC_mcs51
+#define CRISP_MEASURE_BMP280
+#include <crisp/circuit_measurements.h>
 int clcircuit(int service, int a, int b, int c, int d)
 {
+    if (service == CL_CIRCUIT_BMP_VALUE)
+        return a || b || c || d ? CRISP_MEASUREMENT_UNAVAILABLE :
+            crisp_bmp280_temperature(bmp_sample.centidegrees, bmp_valid);
     if (service == CL_CIRCUIT_BMP_FIELD) {
         if (!bmp_valid || (a != 0 && a != 1) || b || c || d)
             return -1;

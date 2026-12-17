@@ -38,8 +38,8 @@ case "$scenario" in
 esac
 case "$scenario" in
     bmp280)
-        names='bmp280(begin|sample|temperaturecode|pressure)'
-        count=4
+        names='bmp280(begin|sample|temperaturecode|pressure|temperaturetenthsc|pressuretenthshpa)'
+        count=6
         define=-DCRISP_BMP280_EXTERNAL_COMPENSATION
         lesson=bmp280
         set -- "$port/bmp280-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c"

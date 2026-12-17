@@ -76,7 +76,42 @@ def render_function(fn, operands):
 
     values = {**{p: parameter(p) for p in params}, **dict(zip('abcd', map(expr, operands))),
               'wide_bus': 'scl% * 256 + sda%', 'bus': 'scl% * 128 + sda%'}
-    if service in TRANSPORT:
+    if name == 'AngleDegreesTenths':
+        body = ['LOCAL rawAngle%', 'rawAngle%=FNclangle(scl% * 128 + sda%, 0)',
+                'IF rawAngle% < 0 THEN =rawAngle%',
+                '=(((rawAngle%-zerocode%+4096) MOD 4096)*3600+2048) DIV 4096']
+    elif name == 'AngleMagnetPresent':
+        body = ['LOCAL magnetBits%', 'magnetBits%=FNclangle(scl% * 128 + sda%, 2)',
+                'IF magnetBits% < 0 THEN =magnetBits%',
+                '=magnetBits% DIV 32 MOD 2']
+    elif name == 'Bmp280TemperatureTenthsC':
+        body = ['LOCAL centidegrees%', 'centidegrees%=FNclbmpfield(0)',
+                'IF centidegrees% < 0 THEN =-32768',
+                'centidegrees%=centidegrees%-4000',
+                'IF centidegrees% < 0 THEN =-((5-centidegrees%) DIV 10)',
+                '=(centidegrees%+5) DIV 10']
+    elif service == 'SENSOR_VALUE':
+        kind, field, view, _ = operands
+        field = expr(field)
+        body = ['LOCAL sampleField%, wordValue%, denominator%',
+                f'IF clSensorKind% <> {kind} OR clSensorReady% = 0 THEN ={fn.get("invalid", -1)}',
+                f'sampleField%={field}',
+                'wordValue%=FNclsensorbyte(sampleField%,1)*256+FNclsensorbyte(sampleField%,0)']
+        if kind == 1:
+            body += [f'=wordValue% {"MOD" if view else "DIV"} 1000']
+        elif kind == 4:
+            body += ['=(672*wordValue%+5000) DIV 10000']
+        else:
+            body += ['IF wordValue% >= 32768 THEN wordValue%=wordValue%-65536']
+            if name == 'Mpu6050AccelerationMg':
+                body += ['wordValue%=wordValue%*1000', 'denominator%=16384']
+            elif name == 'Mpu6050TemperatureTenthsC':
+                body += ['wordValue%=wordValue%*10+124202', 'denominator%=340']
+            else:
+                body += ['wordValue%=wordValue%*10', 'denominator%=131']
+            body += ['IF wordValue% < 0 THEN =-((denominator% DIV 2-wordValue%) DIV denominator%)',
+                     '=(wordValue%+denominator% DIV 2) DIV denominator%']
+    elif service in TRANSPORT:
         callee, args = TRANSPORT[service]
         body = []
         if service in {'LCD_CLEAR', 'LCD_SEEK', 'LCD_PUT'}:

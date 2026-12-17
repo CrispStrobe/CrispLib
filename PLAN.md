@@ -531,6 +531,15 @@ when it can meet the same contract.
 | TCS34725 | Return coherent RGBC channels without manual byte assembly and expose gain and integration. Include a repeatable color-comparison example. Derived lux and color temperature need a defined calibration model before inclusion. |
 | INA219 | Return signed shunt voltage and bus voltage in named units. Add current and power with explicit shunt resistance and overflow checks. Preserve raw register access and qualify reversed current and bus status bits. |
 
+- [x] Add physical-unit and full-width results for AS5600, BMP280, MPU6050,
+  VEML7700 and TCS34725. Use software zero, fixed-point units and a typed sample
+  under the existing default configuration. Exercise all five languages on
+  wired Uno and Pico fixtures, and the five CrispBASIC programs as native
+  STC89 firmware in the simulator.
+- [ ] Qualify adjustable motion ranges and optical gain and integration
+  against fixtures that model those settings. Extend native replay for the
+  remaining board and language routes.
+
 #### Motion, environmental and timing APIs
 
 | Device | Completion target |

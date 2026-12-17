@@ -402,6 +402,21 @@ int clanglemagnitude(int scl, int sda)
     return clcircuit(CL_CIRCUIT_ANGLE_READ, scl, sda, 4, 0);
 }
 
+int clangledegreestenths(int scl, int sda, int zero_code)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    if (zero_code < 0 || zero_code > 4095) return -1;
+    return clcircuit(CL_CIRCUIT_ANGLE_VALUE, scl, sda, 0, zero_code);
+}
+
+int clanglemagnetpresent(int scl, int sda)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_ANGLE_VALUE, scl, sda, 1, 0);
+}
+
 int cloledpagebegin(int scl, int sda, int address)
 {
     return clcircuit(CL_CIRCUIT_OLED_INIT, scl, sda, address, 0);
@@ -465,6 +480,16 @@ int clbmp280pressure(void)
     return clcircuit(CL_CIRCUIT_BMP_FIELD, 1, 0, 0, 0);
 }
 
+int clbmp280temperaturetenthsc(void)
+{
+    return clcircuit(CL_CIRCUIT_BMP_VALUE, 0, 0, 0, 0);
+}
+
+int clbmp280pressuretenthshpa(void)
+{
+    return clcircuit(CL_CIRCUIT_BMP_FIELD, 1, 0, 0, 0);
+}
+
 int clservopulse(int pin, int pulse, int frames)
 {
     return clcircuit(CL_CIRCUIT_SERVO, pin, pulse, frames, 0);
@@ -502,6 +527,18 @@ int cltcs34725greenbyte(int byte_index)
 int cltcs34725bluebyte(int byte_index)
 {
     return clcircuit(CL_CIRCUIT_SENSOR_BYTE, 3, byte_index, 0, 0);
+}
+
+int cltcs34725countthousands(int color_channel)
+{
+    if (color_channel < 0 || color_channel > 3) return -1;
+    return clcircuit(CL_CIRCUIT_SENSOR_VALUE, 1, color_channel, 0, 0);
+}
+
+int cltcs34725countremainder(int color_channel)
+{
+    if (color_channel < 0 || color_channel > 3) return -1;
+    return clcircuit(CL_CIRCUIT_SENSOR_VALUE, 1, color_channel, 1, 0);
 }
 
 int clina219begin(int scl, int sda, int address)
@@ -599,6 +636,23 @@ int clmpu6050gyrozbyte(int byte_index)
     return clcircuit(CL_CIRCUIT_SENSOR_BYTE, 6, byte_index, 0, 0);
 }
 
+int clmpu6050accelerationmg(int axis)
+{
+    if (axis < 0 || axis > 2) return -32768;
+    return clcircuit(CL_CIRCUIT_SENSOR_VALUE, 3, axis, 0, 0);
+}
+
+int clmpu6050gyrotenthsdps(int axis)
+{
+    if (axis < 0 || axis > 2) return -32768;
+    return clcircuit(CL_CIRCUIT_SENSOR_VALUE, 3, axis + 4, 0, 0);
+}
+
+int clmpu6050temperaturetenthsc(void)
+{
+    return clcircuit(CL_CIRCUIT_SENSOR_VALUE, 3, 3, 0, 0);
+}
+
 int clveml7700begin(int scl, int sda, int address)
 {
     if (scl < 0 || scl > 127) return -1;
@@ -621,6 +675,11 @@ int clveml7700ambientbyte(int byte_index)
 int clveml7700whitebyte(int byte_index)
 {
     return clcircuit(CL_CIRCUIT_SENSOR_BYTE, 1, byte_index, 0, 0);
+}
+
+int clveml7700lux(void)
+{
+    return clcircuit(CL_CIRCUIT_SENSOR_VALUE, 4, 0, 0, 0);
 }
 
 int clsgp30sample(int scl, int sda, int address)
