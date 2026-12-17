@@ -474,6 +474,93 @@ HD44780 20×4 text, SH1106 and SSD1306 framebuffer text, and TCS34725
 measurements. Extend wired coverage across the remaining provider and
 device combinations before advertising their native support.
 
+### Circuit peripheral feature completion
+
+The completion target for each device is the smallest named API that covers its
+common applications across ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and
+ACK Pascal. Preserve the existing raw calls and their error codes. Use readable
+physical units, names for modes and channels, and a short setup step where it
+saves repeating wiring details. Reuse an existing named or native implementation
+when it can meet the same contract.
+
+- [ ] **Portable value and instance conventions.** Decide how the five
+  languages receive signed values, full-range unsigned 16-bit readings, and
+  wider measurements. Keep one coherent sample per acquisition, with explicit
+  lifetime and error semantics. Done when boundary tests cover negative physical
+  values, 32767/32768/65535, invalidated samples, and two devices on a shared bus.
+  Use wider arithmetic internally or define a split-value result only where the
+  full range cannot fit. Keep sampling and conversion usable on 16-bit targets
+  without requiring floating point or allocation.
+- [ ] **Analog and optical readings.** Deliver the named application values in
+  the first table. Done when scale, rounding, saturation or overflow, and source
+  sample are specified and tested. The DAC, ADC and TMP36 demos expose voltage
+  at the simulated circuit. The optical demos show counts or lux with the
+  configured range stated. Include an absent-device or failed-conversion case
+  for each affected driver.
+- [ ] **Motion, environmental and timing APIs.** Deliver the second table.
+  Done when range and unit tests cover both signs, saturation, configured
+  settings, timing and stop behavior. Verify both telemetry and visible
+  actuation where the simulator models them. Advertise sustained timing only
+  on providers that can implement it. Keep the existing finite-pulse calls
+  available for other providers.
+- [ ] **Displays, digital expansion, clock and storage.** Deliver the third
+  table. Done when gallery examples visibly change pixels, glyphs, outputs or
+  keys, and clock and storage examples demonstrate the corresponding state
+  changes. Test read/modify/write state, boundary coordinates, and invalid input
+  where applicable. Use the existing small-memory or direct-write display paths
+  where a full framebuffer is impractical.
+
+#### Analog and optical readings
+
+| Device | Completion target |
+| --- | --- |
+| MCP4725 | Raw write and read are in place. Add a portable convenience for output in millivolts using explicit reference millivolts. Test rounding and range, and teach both a held output and a short stepped waveform. EEPROM persistence can wait for a startup-output use case. |
+| MCP3008 | Keep single-ended and differential codes. Add voltage conversion using the actual reference and document the channel/pair mapping and endpoint behavior. Teach moving an analog input and checking the code and voltage. |
+| TMP36 | Add a named temperature result in tenths of a degree Celsius. Accept a measured millivolt value so built-in ADCs can reuse the conversion, and retain the MCP3008 reading path. Test below, at, and above zero. |
+| BH1750 | Offer a direct whole-lux result covering the full unsigned range. Keep continuous high-resolution as the default. Add alternate modes only with a documented measurement-time or range requirement. |
+| VEML7700 | Return lux from ambient data using a known gain and integration time. Keep white-channel counts and expose gain and integration controls only where both the driver and simulator can verify them. |
+| TCS34725 | Return coherent RGBC channels without manual byte assembly and expose gain and integration. Include a repeatable color-comparison example. Derived lux and color temperature need a defined calibration model before inclusion. |
+| INA219 | Return signed shunt voltage and bus voltage in named units. Add current and power with explicit shunt resistance and overflow checks. Preserve raw register access and qualify reversed current and bus status bits. |
+
+#### Motion, environmental and timing APIs
+
+| Device | Completion target |
+| --- | --- |
+| AS5600 | Add a named angular result and magnet-presence/strength checks. Teach mechanical zero in software and verify rollover across a full turn. Leave irreversible sensor programming outside the portable API. |
+| MPU6050 | Return coherent acceleration, angular rate and temperature in documented fixed-point units. Keep selectable ranges coupled to scaling, and qualify stationary and moving fixtures. Motion interrupts and DMP integration can wait for applications that need them. |
+| BMP280 | Keep the compensated snapshot. Make temperature and pressure units clear and easy to consume, with useful sampling presets when verified. Pressure-to-altitude is a separate calculation that requires a sea-level reference. |
+| SGP30 | Expose full-width raw readings as the base feature. Add a distinct air-quality mode when the model can reproduce initialization, one-second sampling, warm-up, and baseline behavior. Preserve raw signals as raw readings. |
+| LED PWM | Keep the finite pulse API. Add persistent duty and explicit stop on providers that can schedule it while the program runs. Verify 0%, 25% and 100% behavior and release on program stop. |
+| L293D | Keep named direction, coast and brake. Add bounded speed and change direction through a disabled state. Verify both sustained speed where provided and safe stop, power-down and reversal. |
+| RC servo | Keep finite frames. Support microsecond pulse widths and a convenience position mapping with explicit endpoint calibration on capable providers. Qualify center, endpoints, hold and release. |
+
+#### Displays, digital expansion, clock and storage
+
+| Device | Completion target |
+| --- | --- |
+| GPIO and buttons | Preserve named GPIO. Offer pressed, released and change events from a pollable debouncer with caller-owned state, explicit polarity, and timing. Test bounce, long hold, and two independent buttons. |
+| PCF8574 | Preserve entire-port access. Add masked and per-pin helpers that preserve the output latch and release inputs on write. Verify that an externally pulled-low input cannot corrupt an unrelated output update. |
+| 74HC595 | Keep byte writes. Add a pin-update helper using a known output shadow. Qualify latch timing and output order. Add a chained write when a working multi-chip circuit can prove it. |
+| 74HC165 | Keep one coherent byte capture. Add named bit access and a button-scan recipe. Add multiple-register capture when a working multi-chip fixture can prove load, order and clocking. |
+| 4×4 keypad | Qualify arbitrary row and column wiring across supported providers, label keys with an application-supplied map, and offer debounced press/release events. Retain the multiple-key result for boards without reliable anti-ghosting. |
+| Seven-segment | The current fixture is a single 74HC595-driven digit. Complete the digit, decimal point and blank API for that wiring. Treat multiplexed multi-digit displays as a separate fixture with a measured refresh contract. |
+| HD44780 | Make cursor, clear, text and backlight consistent for the two supported sizes and backpack. Prove wrap/clipping behavior and keep begin/configuration explicit. Character definitions and display shifts are optional extensions. |
+| MAX7219 | Build pixel, clear and drawing helpers on the existing row and paired-matrix support. Qualify pixel orientation, both panel positions, brightness and a visible scrolling example. General chains can follow a requirement beyond two panels. |
+| SSD1306 | Provide a common clear/text/pixel/show entry point wherever native buffering is qualified. Retain and document direct page writes for low-memory routes and verify bounds for both. |
+| SH1106 | Match the high-level drawing contract with SSD1306 while retaining controller-specific addressing and offset. Verify right-edge clipping and visible column alignment. |
+| DS3231 | Add whole-date/time read and set application calls and expose oscillator status and temperature. Verify midnight, leap day, range errors, and validity. Add alarms and square-wave output when the simulator and example exercise the interrupt pin. |
+| AT24C02 | Add bounded sequential block read and write with page-safe writes and completion polling. Verify data beyond page boundaries, across restarts, and at the end of memory. Specify progress on a partial failure. |
+
+A slice is complete when its named calls, argument units, return values, setup
+and examples are documented on the device page. All five language programs
+must load from Brickwright, pass the wired simulator on the advertised routes,
+and demonstrate the result on the display, scope, widget, or console. Run
+provider contract tests for supported transports and record actual simulator
+coverage per board and language. Distinguish hosted simulation, native firmware
+simulation and physical verification. Test error and cleanup paths as well as a
+successful lesson. Use a datasheet for device behavior and retain compatible
+source licenses when code is reused.
+
 ### Make examples readable before running them
 
 - [x] Generate quick starts with named CrispBASIC arguments and explain
