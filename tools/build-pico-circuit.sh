@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY [pico|pico2]" >&2
+    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY [pico|pico2]" >&2
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
@@ -49,8 +49,10 @@ case "$scenario" in
         ;;
 esac
 oled=OFF
+matrix_pair=OFF
+if [ "$scenario" = max7219-chain ]; then matrix_pair=ON; fi
 case "$scenario" in
-    l293d|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|servo|max7219|mcp3008) gpio_only=ON; lcd20=OFF ;;
+    l293d|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|servo|max7219|max7219-chain|mcp3008) gpio_only=ON; lcd20=OFF ;;
     bmp280|peripherals|spi-sensors|sensor-snapshots|pcf8574|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|bh1750|as5600|ssd1306) gpio_only=OFF; lcd20=OFF ;;
     lcd20|hd44780) gpio_only=OFF; lcd20=ON ;;
     oled-text|sh1106-text) gpio_only=OFF; lcd20=OFF; oled=ON ;;
@@ -88,7 +90,7 @@ if [ "$mode" = all ] || [ "$mode" = logo ]; then
     case "$logo_compiler" in /*) ;; *) logo_compiler=$PWD/$logo_compiler ;; esac
     logo_source=$scenario.lgo
     case "$scenario" in
-        gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|sensor-snapshots|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|mcp3008|bh1750|as5600|ssd1306)
+        gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|sensor-snapshots|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306)
             cat "$lib/bindings/circuit/peripherals.lgo" "$lesson_source/$scenario.lgo" > "$work/$logo_source"
             ;;
         *)
@@ -106,7 +108,8 @@ fi
 for consumer in $languages; do
     cmake -S "$examples" -B "$work/$consumer" -G Ninja \
         -DCMAKE_BUILD_TYPE=MinSizeRel -DPICO_BOARD="$board" -DPICO_SDK_PATH="$PICO_SDK_PATH" \
-        -DPROGRAM_C="$work/$consumer.c" -DPICO_NO_PICOTOOL=1 -DCIRCUIT_GPIO_ONLY="$gpio_only" -DCIRCUIT_LCD20="$lcd20" -DCIRCUIT_OLED="$oled"
+        -DPROGRAM_C="$work/$consumer.c" -DPICO_NO_PICOTOOL=1 -DCIRCUIT_GPIO_ONLY="$gpio_only" -DCIRCUIT_LCD20="$lcd20" -DCIRCUIT_OLED="$oled" \
+        -DCIRCUIT_MAX7219_PAIR="$matrix_pair"
     cmake --build "$work/$consumer" --parallel "${PICO_BUILD_JOBS:-2}"
     if [ "$board" = pico2 ]; then
         "${PICO_OBJCOPY:-arm-none-eabi-objcopy}" --strip-debug \
@@ -137,13 +140,14 @@ set -- "$port/i2c_bare.c" "$port/spi_gpio.c" "$port/i2c_circuit.c" "$port/servo.
     "$core/gpio.c" "$core/i2c_sensors.c"
 ack_binding=
 pascal_runtime=
+if [ "$matrix_pair" = ON ]; then set -- -DCRISP_MAX7219_PAIR=1 "$@"; fi
 if [ "$board" = pico2 ]; then set -- -DCRISP_RP2350_ACK=1 "$@"; fi
 case "$scenario" in
     l293d)
         set -- -DCRISP_RP2040_L293D=1 "$@" "$core/l293d_circuit.c"
         ack_binding=$lib/bindings/ack/l293d_basic.c
         ;;
-    pcf8574|hd44780|ds3231|mcp4725|at24c02|max7219|mcp3008|bh1750|as5600|ssd1306)
+    pcf8574|hd44780|ds3231|mcp4725|at24c02|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306)
         set -- -DCRISP_ACK_BUS "$@" "$core/circuit_api.c"
         if [ "$scenario" = hd44780 ]; then
             set -- "$@" "$core/circuit_text.c" "$lib/bindings/ack/circuit_text_basic.c"
