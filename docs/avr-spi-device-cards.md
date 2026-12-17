@@ -76,6 +76,12 @@ CrispBASIC, CrispLogo, Cowgol, or ACK Pascal. Start Sim mode. The first
 matrix shows one pixel in its last row at intensity 4. The second shows
 two pixels in its first row and one in its last row at intensity 2.
 
+To edit the example, open **Code → Examples library** and search for the
+same title. Choose a language and select **Run in Circuit**. This route
+uses the Circuit simulator’s GPIO provider. The example runs on Uno, classic
+Nano, Mega, Pico RP2040, ESP8266, micro:bit, STM32F030, and STC89C52RC.
+The 3.3 V fixtures add a 74HCT245 between the controller and the 5 V matrix inputs.
+
 | Connection | Wire it to |
 | --- | --- |
 | D11 | DIN on the first matrix |
@@ -100,6 +106,9 @@ words with one rising edge on LOAD.
 
 Use the [AVR compiler and ACK setup](atmega328p-i2c-peripherals.md#build-and-replay).
 The same five HEX files run on either board.
+For edited CrispBASIC source, export the matching **Two MAX7219 matrices**
+firmware profile for Uno or Nano. Use the [ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
+to build and load the edited program.
 
 ```sh
 tools/build-atmega328p-circuit.sh /tmp/avr-matrix-pair max7219-chain
