@@ -85,6 +85,7 @@ a program you can try in the simulator.
 - [Run the combined I²C and SPI workbenches on STC89](docs/stc89-i2c-workbenches.md)
 - [Practice I²C bus recovery with PCF8574 on ten boards](docs/i2c-bus-recovery.md)
 - [Find build records and simulator results for 2,070 native gallery images across all five languages](docs/circuit-platforms.md#native-gallery-build-records)
+- [Run two cascaded MAX7219 matrices on Uno or Nano in Circuit](docs/avr-spi-device-cards.md#two-max7219-matrices)
 - [Stop an active peripheral on any of the ten native board profiles](docs/circuit-platforms.md#stop-and-restart-a-running-peripheral)
 - [Try the combined shift-register, display, and TMP36 example on STC89](docs/stc89-gpio-peripherals.md#combined-digital-and-analog-workbench)
 - [Export, rebuild, and reload CrispBASIC firmware](docs/circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)

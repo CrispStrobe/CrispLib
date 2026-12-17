@@ -67,3 +67,38 @@ For an edited CrispBASIC program, open the matching circuit and choose **Export
 CrispLib firmware project…** with the corresponding board and device profile.
 Build the extracted ZIP with `sh build.sh` and load `build/crispbasic-result.json`
 back into the same Code project. [Complete ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
+
+## Two MAX7219 matrices
+
+In **Circuit → Examples**, search for **Two MAX7219 matrices**. Choose
+**Arduino Uno** or **Arduino Nano**, then choose ACK EM BASIC,
+CrispBASIC, CrispLogo, Cowgol, or ACK Pascal. Start Sim mode. The first
+matrix shows one pixel in its last row at intensity 4. The second shows
+two pixels in its first row and one in its last row at intensity 2.
+
+| Connection | Wire it to |
+| --- | --- |
+| D11 | DIN on the first matrix |
+| DOUT on the first matrix | DIN on the second matrix |
+| D13 | CLK on both matrices |
+| D10 | LOAD on both matrices |
+| 5 V and ground | Both matrices |
+
+The controller shifts the second matrix's 16-bit word first, then the
+first matrix's word, and raises LOAD to apply both. Send a no-op word
+for a matrix whose registers should hold their values.
+[MAX7219 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf)
+
+The gallery runs five prebuilt Intel HEX files. Editable language
+sources and build recipes for this card are pending. The example uses
+the native AVR simulator. Disconnect the first matrix's DOUT to see
+the first display keep running while the second stays in shutdown.
+
+From Brickwright, run the wired checks for all five languages and both
+boards.
+
+```sh
+node scripts/verify-crisplib-avr-max7219-chain.mjs
+```
+
+[Gallery firmware, board pin, and simulator results](https://github.com/CrispStrobe/brickwright/blob/213e687f7d85339068666c1716f71cb861ceb687/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#two-max7219-matrices-on-uno-and-nano)

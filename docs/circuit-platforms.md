@@ -179,6 +179,12 @@ ACK Pascal HEX files, with 47 wired simulator routes in each language.
 The images fit the 8 KiB code limit and the ACK RAM profiles.
 [STC89C52RC ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/77d19fc561707d05c8aa5e8bf4fb86079c1279be/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stc89c52rc)
 
+The two-panel MAX7219 Uno/Nano gallery card adds five prebuilt HEX
+images and ten wired routes. All ten connected replays and ten
+disconnected-DOUT cases passed.
+[Wiring and use](avr-spi-device-cards.md#two-max7219-matrices) ·
+[Simulator results](https://github.com/CrispStrobe/brickwright/blob/213e687f7d85339068666c1716f71cb861ceb687/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#two-max7219-matrices-on-uno-and-nano)
+
 ### Build a native CrispLogo example
 
 Use a native `logoc` built with `LOGO_ENABLE_CIRCUIT=ON`. The continuous
