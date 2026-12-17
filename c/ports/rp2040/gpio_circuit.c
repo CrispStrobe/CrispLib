@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_DIGITAL_BITS
+#define CRISP_DIGITAL_BUTTON
+#define CRISP_DIGITAL_KEYS
+#include <crisp/circuit_digital.h>
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
 #include "circuit_backend.h"
@@ -91,6 +95,8 @@ static int motor(int enable, int first, int second, int command)
 int crisp_rp2040_gpio_service(int service, int a, int b, int c, int d)
 {
     switch (service) {
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
     case CL_CIRCUIT_MODE:
         return c || d ? -1 : set_mode(a, b);
     case CL_CIRCUIT_WRITE:
@@ -102,6 +108,8 @@ int crisp_rp2040_gpio_service(int service, int a, int b, int c, int d)
         if (b || c || d) return -1;
         wait_from(TIMER_LOW, (unsigned long)a * 1000UL);
         return 0;
+    case CL_CIRCUIT_BUTTON_POLL:
+        return crisp_gpio_button_poll(!available(a) || GPIO_CTRL(a) != GPIO_FUNC_SIO ? -1 : (GPIO_IN & (1UL << a)) != 0, b, c, d);
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
     case CL_CIRCUIT_PWM:

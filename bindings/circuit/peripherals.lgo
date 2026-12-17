@@ -29,6 +29,26 @@ to clbuttondebounce :state :level :samples
   output (clcircuit 5 :state :level :samples 0)
 end
 
+to clbuttonpoll :pin :active_level :samples :state
+  if :pin < 0 [output -1]
+  if :pin > 127 [output -1]
+  if :active_level < 0 [output -1]
+  if :active_level > 1 [output -1]
+  if :samples < 1 [output -1]
+  if :samples > 255 [output -1]
+  if :state < 0 [output -1]
+  if :state > 509 [output -1]
+  output (clcircuit 67 :pin :active_level :samples :state)
+end
+
+to clbuttonispressed :state
+  output (clcircuit 66 3 :state 0 0)
+end
+
+to clbuttonevent :previous_state :current_state
+  output (clcircuit 66 4 :previous_state :current_state 0)
+end
+
 to clledpulse :pin :duty :period :cycles
   output (clcircuit 6 :pin :duty :period :cycles)
 end
@@ -75,6 +95,18 @@ end
 
 to clpcf8574write :scl :sda :address :octet
   output (clcircuit 9 :scl :sda :address :octet)
+end
+
+to clpcf8574pin :port_value :bit_index
+  output (clcircuit 66 0 :port_value :bit_index 0)
+end
+
+to clpcf8574setlatchpin :latch_value :bit_index :level
+  output (clcircuit 66 1 :latch_value :bit_index :level)
+end
+
+to clpcf8574updatelatch :latch_value :update_mask :high_bits
+  output (clcircuit 66 2 :latch_value :update_mask :high_bits)
 end
 
 to cllcd16begin :scl :sda :address :backlight
@@ -637,6 +669,10 @@ to clshift595write :serial_data :shift_clock :latch_pin :octet
   output (clcircuit 48 :serial_data :shift_clock :latch_pin :octet)
 end
 
+to clshift595setoutput :latch_value :bit_index :level
+  output (clcircuit 66 1 :latch_value :bit_index :level)
+end
+
 to clshift165read :serial_data :shift_clock :load_pin
   if :serial_data < 0 [output -1]
   if :serial_data > 127 [output -1]
@@ -645,6 +681,10 @@ to clshift165read :serial_data :shift_clock :load_pin
   if :load_pin < 0 [output -1]
   if :load_pin > 127 [output -1]
   output (clcircuit 49 :serial_data :shift_clock :load_pin 0)
+end
+
+to clshift165input :port_value :bit_index
+  output (clcircuit 66 0 :port_value :bit_index 0)
 end
 
 to clsegment595digit :serial_data :shift_clock :latch_pin :digit
@@ -699,6 +739,28 @@ to clkeypad4scancolumns :c0 :c1 :c2 :c3
   if :c3 < 0 [output -1]
   if :c3 > 127 [output -1]
   output (clcircuit 54 :c0 :c1 :c2 :c3)
+end
+
+to clkeypad4debounce :key_state :scan_result :samples
+  if :scan_result < -2 [output -1]
+  if :scan_result > 16 [output -1]
+  output (clcircuit 66 5 :key_state (:scan_result + 2) :samples)
+end
+
+to clkeypad4stablekey :key_state
+  output (clcircuit 66 6 :key_state 0 0)
+end
+
+to clkeypad4pressedkey :previous_state :current_state
+  output (clcircuit 66 7 :previous_state :current_state 0)
+end
+
+to clkeypad4releasedkey :previous_state :current_state
+  output (clcircuit 66 8 :previous_state :current_state 0)
+end
+
+to clkeypad4keyascii :key_position
+  output (clcircuit 66 9 :key_position 0 0)
 end
 
 to cltmp36millivolts :channel :reference_mv

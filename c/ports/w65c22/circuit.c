@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_DIGITAL_BITS
+#define CRISP_DIGITAL_BUTTON
+#define CRISP_DIGITAL_KEYS
+#include <crisp/circuit_digital.h>
 #include <limits.h>
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
@@ -202,6 +206,8 @@ int clcircuit(int service, int a, int b, int c, int d)
 #endif
     mask = mask_for(a);
     switch (service) {
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
     case CL_CIRCUIT_MODE:
         #ifdef CRISP_W65C22_GADGETS
         /* The keypad's column pull-ups are external. */
@@ -223,6 +229,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         return !mask || b || c || d ? -1 : (PORT_B & mask) != 0;
     case CL_CIRCUIT_WAIT:
         return b || c || d ? -1 : wait_ms(a);
+    case CL_CIRCUIT_BUTTON_POLL:
+        return crisp_gpio_button_poll(!mask ? -1 : (PORT_B & mask) != 0, b, c, d);
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
     case CL_CIRCUIT_PWM:

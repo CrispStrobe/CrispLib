@@ -78,6 +78,9 @@ case "$scenario" in
         runtime=basic-gpio
         names='gpio(inputpullup|output|read|write)|buttondebounce|ledpulse|delayms'
         count=7
+        case "$scenario" in
+            gpio-input|gpio|button-led) names="$names|button(poll|ispressed|event)"; count=10 ;;
+        esac
         define=
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
         ;;
@@ -85,6 +88,11 @@ case "$scenario" in
         runtime=gpio-peripherals
         names='shift595write|shift165read|segment595(digit|clear)|keypad4scan|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms'
         count=11
+        case "$scenario" in
+            74hc595) names="$names|shift595setoutput"; count=12 ;;
+            74hc165) names="$names|shift165input"; count=12 ;;
+            keypad) names="$names|keypad4(debounce|stablekey|pressedkey|releasedkey|keyascii)"; count=16 ;;
+        esac
         define=-DCRISP_AVR_GPIO_PERIPHERALS
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$core/spi_peripherals.c"
         ;;
@@ -104,6 +112,10 @@ case "$scenario" in
         runtime=i2c-peripherals
         names='pcf8574(read|write)|delayms|lcd16(begin|clear|cursor|put)|lcd(capture|restore)|rtc(setsecond|readclock|second|temperaturecode)|dac(write|read|writemillivolts)|eeprom(writebyte|readbyte)'
         count=18
+        if [ "$scenario" = pcf8574 ]; then
+            names="$names|pcf8574(pin|setlatchpin|updatelatch)"
+            count=21
+        fi
         define=-DCRISP_LCD20_EXAMPLE
         set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
         ;;

@@ -95,7 +95,7 @@ case "$program" in
     pcf8574|hd44780|ds3231|mcp4725|at24c02)
         set -- "$port/i2c-circuit.c" "$core/i2c_peripherals.c" "$core/pcf8574.c" "$core/hd44780.c"
         case "$program" in
-            pcf8574) standalone_names='pcf8574(read|write)' ;;
+            pcf8574) standalone_names='pcf8574(read|write|pin|setlatchpin|updatelatch)' ;;
             hd44780)
                 standalone_names='lcd16(begin|clear|cursor|put)|lcd(capture|restore)'
                 display_define=-DCRISP_LCD16_EXAMPLE

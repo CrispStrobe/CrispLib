@@ -3,6 +3,8 @@
  * profile. Reuse the LCD driver and share one scratch frame for the
  * expander, DAC, seconds register and EEPROM transactions. */
 #define CRISP_MEASURE_DAC
+#define CRISP_DIGITAL_BITS
+#include <crisp/circuit_digital.h>
 #include <crisp/circuit_measurements.h>
 #include <crisp/hd44780.h>
 
@@ -28,6 +30,8 @@ int clcircuit(int service, int a, int b, int c, int d)
 {
     int status;
     switch (service) {
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
     case CL_CIRCUIT_WAIT:
         return a < 0 || b || c || d ? -1 : wait_ms(a);
     case CL_CIRCUIT_LCD_SEEK:

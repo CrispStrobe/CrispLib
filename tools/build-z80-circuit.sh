@@ -118,7 +118,7 @@ elif [ "$scenario" = i2c-peripherals ]; then
 elif [ "$scenario" = pcf8574 ] || [ "$scenario" = hd44780 ] ||
      [ "$scenario" = ds3231 ] || [ "$scenario" = mcp4725 ] || [ "$scenario" = at24c02 ]; then
     case "$scenario" in
-        pcf8574) names='pcf8574(read|write)[(]'; count=2 ;;
+        pcf8574) names='pcf8574(read|write|pin|setlatchpin|updatelatch)[(]'; count=5 ;;
         hd44780) names='(lcd16(begin|clear|cursor|put)|lcd(capture|restore))[(]'; count=6 ;;
         ds3231) names='rtc(setsecond|readclock|second)[(]'; count=3 ;;
         mcp4725) names='dac(write|read|writemillivolts)[(]'; count=3 ;;
@@ -176,17 +176,17 @@ elif [ "$scenario" = gpio-input ] || [ "$scenario" = gpio-output ] ||
         sources=$work/continuous
         python3 "$lib/tools/prepare-continuous-button.py" "$examples" "$sources"
     fi
-    names='(gpio(input|output|read|write)|buttondebounce|ledpulse|delayms)[(]'
-    count=7
+    names='(gpio(input|output|read|write)|button(debounce|poll|ispressed|event)|ledpulse|delayms)[(]'
+    count=10
     logo_source=$sources/$scenario.lgo
     report=$examples/gpio-report.c
 elif [ "$gpio_fixture" = yes ] || [ "$scenario" = keypad ]; then
     if [ "$gpio_fixture" = yes ]; then
-        names='(shift595write|shift165read|segment595(digit|clear)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms)[(]'
-        count=10
+        names='(shift595(write|setoutput)|shift165(read|input)|segment595(digit|clear)|adc(select|readmillivolts)|tmp36(millivolts|temperature|frommillivolts)|delayms)[(]'
+        count=12
     else
-        names='(keypad4scan|delayms)[(]'
-        count=2
+        names='(keypad4(scan|debounce|stablekey|pressedkey|releasedkey|keyascii)|delayms)[(]'
+        count=7
     fi
     logo_source=$sources/$scenario.lgo
     report=

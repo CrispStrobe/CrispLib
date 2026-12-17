@@ -10,6 +10,10 @@
 #define CRISP_MEASURE_BMP280
 #define CRISP_MEASURE_ANGLE
 #include <crisp/circuit_measurements.h>
+#define CRISP_DIGITAL_BITS
+#define CRISP_DIGITAL_BUTTON
+#define CRISP_DIGITAL_KEYS
+#include <crisp/circuit_digital.h>
 
 static int seen[5], count, fail_at;
 
@@ -30,6 +34,45 @@ int crisp_as5600_read(const struct crisp_i2c_bus *bus, int selector)
     assert(bus == NULL);
     assert(selector == 0 || selector == 2);
     return angle_reply;
+}
+
+static void check_digital_controls(void)
+{
+    int pending, stable;
+
+    assert(clbuttonpoll(2, 0, 3, 0) == 0);
+    assert(seen[0] == CL_CIRCUIT_BUTTON_POLL && seen[1] == 2 &&
+        seen[2] == 0 && seen[3] == 3 && seen[4] == 0);
+    assert(clkeypad4debounce(0, -2, 3) == 0);
+    assert(seen[0] == CL_CIRCUIT_DIGITAL_VALUE && seen[1] == CRISP_DIGITAL_KEYPAD_DEBOUNCE &&
+        seen[2] == 0 && seen[3] == 0 && seen[4] == 3);
+
+    assert(crisp_circuit_digital(CRISP_DIGITAL_BIT, 165, 0, 0) == 1);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_BIT, 165, 1, 0) == 0);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_BIT, 165, 7, 0) == 1);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_BIT, 165, 8, 0) == -1);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_SET_BIT, 165, 1, 1) == 167);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_MASK, 255, 12, 8) == 251);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_BUTTON_LEVEL, 509, 0, 0) == 1);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_BUTTON_EVENT, 0, 2, 0) == 0);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_BUTTON_EVENT, 0, 1, 0) == 1);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_BUTTON_EVENT, 1, 0, 0) == 2);
+
+    pending = crisp_keypad_debounce(0, 12, 2);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_KEYPAD_STABLE, pending, 0, 0) == 0);
+    assert(crisp_keypad_debounce(pending, 0, 2) == 0);
+    assert(crisp_keypad_debounce(pending, 1, 2) == -1);
+    stable = crisp_keypad_debounce(pending, 12, 2);
+    assert(stable == 10);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_KEYPAD_PRESSED, 0, stable, 0) == 10);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_KEYPAD_ASCII, stable, 0, 0) == 56);
+    assert(crisp_keypad_debounce(stable, 0, 2) == stable);
+    pending = crisp_keypad_debounce(stable, 18, 2);
+    assert(crisp_keypad_debounce(pending, 18, 2) == 16);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_KEYPAD_PRESSED, stable, 16, 0) == 16);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_KEYPAD_RELEASED, stable, 16, 0) == 10);
+    assert(crisp_keypad_debounce(4623, 18, 16) == 16);
+    assert(crisp_circuit_digital(CRISP_DIGITAL_KEYPAD_STABLE, 4624, 0, 0) == -1);
 }
 
 int main(void)
@@ -113,5 +156,6 @@ int main(void)
     assert(cloledtext(126, 61, 1, "XY", 2) == 0);
     assert(count == fail_at + 1 && seen[0] == CL_CIRCUIT_OLED_GLYPH &&
         seen[1] == 126 && seen[2] == 61 && seen[4] == 'X');
+    check_digital_controls();
     return 0;
 }

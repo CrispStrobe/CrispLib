@@ -111,6 +111,13 @@ def render_function(fn, operands):
                 body += ['wordValue%=wordValue%*10', 'denominator%=131']
             body += ['IF wordValue% < 0 THEN =-((denominator% DIV 2-wordValue%) DIV denominator%)',
                      '=(wordValue%+denominator% DIV 2) DIV denominator%']
+    elif service == 'DIGITAL_VALUE':
+        body = [f'=FNcldigital({", ".join(map(expr, operands))})']
+    elif service == 'BUTTON_POLL':
+        body = ['LOCAL raw%', 'raw%=FNdigitalRead(pin%)',
+                'IF raw% < 0 THEN =raw%',
+                'IF raw%=activelevel% THEN =FNcldebounce(state%, 1, samples%)',
+                '=FNcldebounce(state%, 0, samples%)']
     elif service in TRANSPORT:
         callee, args = TRANSPORT[service]
         body = []

@@ -61,6 +61,9 @@ case "$scenario" in
         programs=$scenario
         names='gpio(inputpullup|output|read|write)|buttondebounce|delayms|ledpulse'
         count=7
+        case "$scenario" in
+            gpio-input|gpio) names="$names|button(poll|ispressed|event)"; count=10 ;;
+        esac
         define=-DCRISP_STC89_LED_PWM
         set -- "$port/gpio-circuit.c" "$core/gpio.c"
         ;;
@@ -76,8 +79,8 @@ case "$scenario" in
         names='shift595write|shift165read|segment595(digit|clear)|delayms'
         count=5
         case "$scenario" in
-            74hc595) names='shift595write'; count=1 ;;
-            74hc165) names='shift165read'; count=1 ;;
+            74hc595) names='shift595(write|setoutput)'; count=2 ;;
+            74hc165) names='shift165(read|input)'; count=2 ;;
             seven-segment) names='segment595(digit|clear)|delayms'; count=3 ;;
         esac
         define=-DCRISP_STC89_SHIFT
@@ -92,8 +95,8 @@ case "$scenario" in
         ;;
     keypad)
         programs=$scenario
-        names='keypad4scan|delayms'
-        count=2
+        names='keypad4(scan|debounce|stablekey|pressedkey|releasedkey|keyascii)|delayms'
+        count=7
         define=-DCRISP_STC89_KEYPAD
         set -- "$port/gpio-circuit.c"
         ;;
@@ -110,8 +113,8 @@ case "$scenario" in
         ;;
     pcf8574)
         programs=$scenario
-        names='pcf8574(read|write)'
-        count=2
+        names='pcf8574(read|write|pin|setlatchpin|updatelatch)'
+        count=5
         define='-DCRISP_STC89_PCF8574'
         i2c_define=-DCRISP_STC89_I2C
         set -- "$port/gpio-circuit.c" "$core/pcf8574.c"

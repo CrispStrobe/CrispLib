@@ -10,7 +10,7 @@ Each key closes a switch between one row and one column. The scan drives rows in
 
 Connect R0–R3 to D2–D5 and C0–C3 to D6–D9. The columns use input pull-ups. The example holds R2/C1.
 
-Assign all eight wires, scan once with no key held, then press one key and scan again. Use the return map below to translate its position into the legend printed on your keypad.
+Assign all eight wires in row and column order. Start with state 0 and call Keypad4Debounce on each scan, including scans with no key held. Keep the last successful state. Compare the old and new states with Keypad4PressedKey and Keypad4ReleasedKey. With a 5 ms interval, a threshold of 3 requires three matching scans. Keypad4KeyAscii maps position 10 to ASCII 56 (the character 8). For a different legend, index a row-major list of your own labels.
 
 [Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
 
@@ -25,8 +25,17 @@ Choose your language. A negative return is an error. Read functions return the r
 10 FIRSTROW%=2: FIRSTCOLUMN%=6
 20 CALL clbkeypad4scan(FIRSTROW%, FIRSTCOLUMN%, RESULT%)
 30 IF RESULT% < 0 THEN 9000
-40 PRINT RESULT%
-50 END
+40 KEYSTATE%=0: SCANRESULT%=RESULT%: SAMPLES%=1
+50 CALL clbkeypad4debounce(KEYSTATE%, SCANRESULT%, SAMPLES%, RESULT%)
+60 IF RESULT% < 0 THEN 9000
+70 KEYSTATE%=RESULT%
+80 CALL clbkeypad4stablekey(KEYSTATE%, RESULT%)
+90 IF RESULT% < 0 THEN 9000
+100 KEYPOSITION%=RESULT%
+110 CALL clbkeypad4keyascii(KEYPOSITION%, RESULT%)
+120 IF RESULT% < 0 THEN 9000
+130 PRINT RESULT%
+140 END
 9000 PRINT RESULT%
 9010 END
 ```
@@ -42,6 +51,14 @@ firstrow% = 2
 firstcolumn% = 6
 result% = FNCircuitKeypad4Scan(firstrow%, firstcolumn%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
+keystate% = 0
+samples% = 1
+result% = FNCircuitKeypad4Debounce(keystate%, result%, samples%)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitKeypad4StableKey(result%)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitKeypad4KeyAscii(result%)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
 PRINT result%
 END
 ```
@@ -55,6 +72,13 @@ END
 to demo
   ; first row = 2, first column = 6
   make "result (clkeypad4scan 2 6)
+  if :result < 0 [print :result stop]
+  ; key state = 0, samples = 1
+  make "result (clkeypad4debounce 0 :result 1)
+  if :result < 0 [print :result stop]
+  make "result (clkeypad4stablekey :result)
+  if :result < 0 [print :result stop]
+  make "result (clkeypad4keyascii :result)
   if :result < 0 [print :result stop]
   print :result
 end
@@ -74,6 +98,13 @@ var result: int16;
 # first row = 2, first column = 6
 result := ClKeypad4Scan(2, 6);
 if result < 0 then ExitWithError(); end if;
+# key state = 0, samples = 1
+result := ClKeypad4Debounce(0, result, 1);
+if result < 0 then ExitWithError(); end if;
+result := ClKeypad4StableKey(result);
+if result < 0 then ExitWithError(); end if;
+result := ClKeypad4KeyAscii(result);
+if result < 0 then ExitWithError(); end if;
 print_i16(result as uint16); print_nl();
 ```
 
@@ -86,9 +117,19 @@ print_i16(result as uint16); print_nl();
 program demo(output);
 var result: integer;
 function ClKeypad4Scan(firstrow, firstcolumn: integer): integer; extern;
+function ClKeypad4Debounce(keystate, scanresult, samples: integer): integer; extern;
+function ClKeypad4StableKey(keystate: integer): integer; extern;
+function ClKeypad4KeyAscii(keyposition: integer): integer; extern;
 begin
   { first row = 2, first column = 6 }
   result := ClKeypad4Scan(2, 6);
+  if result < 0 then halt;
+  { key state = 0, samples = 1 }
+  result := ClKeypad4Debounce(0, result, 1);
+  if result < 0 then halt;
+  result := ClKeypad4StableKey(result);
+  if result < 0 then halt;
+  result := ClKeypad4KeyAscii(result);
   if result < 0 then halt;
   writeln(result:1)
 end.
@@ -162,6 +203,105 @@ Scan the configured rows with the four logical column GPIOs. Return 0 for no key
 
 </details>
 
+### Keypad4Debounce(key_state, scan_result, samples)
+
+Debounce one scan using 1–16 consecutive samples. Start at state 0 and keep the returned state. A scan result of −2 discards pending samples and retains the stable key. A scan error of −1 returns −1. Poll regularly with a fixed threshold.
+
+- `key_state` — Packed keypad state. Initialize to 0 and keep the result of each successful scan.
+- `scan_result` — Raw keypad position, 0 for no key, or −2 for an ambiguous scan.
+- `samples` — Number of consecutive matching readings, 1–255.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbkeypad4debounce(KEYSTATE%, SCANRESULT%, SAMPLES%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitKeypad4Debounce(keystate%, scanresult%, samples%)` | `result%` |
+| CrispLogo | `make "result (clkeypad4debounce :key_state :scan_result :samples)` | `:result` |
+| Cowgol | `result := ClKeypad4Debounce(key_state, scan_result, samples);` | `result: int16` |
+| ACK Pascal | `result := ClKeypad4Debounce(key_state, scan_result, samples);` | `result: integer` |
+
+</details>
+
+### Keypad4StableKey(key_state)
+
+Return the debounced row-major key position, 0 for no key or 1–16 for a held key. Returns −1 for invalid state.
+
+- `key_state` — Packed keypad state. Initialize to 0 and keep the result of each successful scan.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbkeypad4stablekey(KEYSTATE%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitKeypad4StableKey(keystate%)` | `result%` |
+| CrispLogo | `make "result (clkeypad4stablekey :key_state)` | `:result` |
+| Cowgol | `result := ClKeypad4StableKey(key_state);` | `result: int16` |
+| ACK Pascal | `result := ClKeypad4StableKey(key_state);` | `result: integer` |
+
+</details>
+
+### Keypad4PressedKey(previous_state, current_state)
+
+Return the new key position when the stable key changes, or 0 if no key was pressed. Returns −1 for invalid state.
+
+- `previous_state` — State held immediately before the latest scan or poll.
+- `current_state` — Packed state returned by the latest scan or poll.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbkeypad4pressedkey(PREVIOUSSTATE%, CURRENTSTATE%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitKeypad4PressedKey(previousstate%, currentstate%)` | `result%` |
+| CrispLogo | `make "result (clkeypad4pressedkey :previous_state :current_state)` | `:result` |
+| Cowgol | `result := ClKeypad4PressedKey(previous_state, current_state);` | `result: int16` |
+| ACK Pascal | `result := ClKeypad4PressedKey(previous_state, current_state);` | `result: integer` |
+
+</details>
+
+### Keypad4ReleasedKey(previous_state, current_state)
+
+Return the previous key position when the stable key changes, or 0 if no key was released. Returns −1 for invalid state.
+
+- `previous_state` — State held immediately before the latest scan or poll.
+- `current_state` — Packed state returned by the latest scan or poll.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbkeypad4releasedkey(PREVIOUSSTATE%, CURRENTSTATE%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitKeypad4ReleasedKey(previousstate%, currentstate%)` | `result%` |
+| CrispLogo | `make "result (clkeypad4releasedkey :previous_state :current_state)` | `:result` |
+| Cowgol | `result := ClKeypad4ReleasedKey(previous_state, current_state);` | `result: int16` |
+| ACK Pascal | `result := ClKeypad4ReleasedKey(previous_state, current_state);` | `result: integer` |
+
+</details>
+
+### Keypad4KeyAscii(key_position)
+
+Translate the usual keypad layout 123A / 456B / 789C / *0#D to ASCII. Returns 0 for no key and −1 for an invalid position. For a different legend, look up the position in your own key map.
+
+- `key_position` — Row-major position from 1–16, or 0 for no key.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbkeypad4keyascii(KEYPOSITION%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitKeypad4KeyAscii(keyposition%)` | `result%` |
+| CrispLogo | `make "result (clkeypad4keyascii :key_position)` | `:result` |
+| Cowgol | `result := ClKeypad4KeyAscii(key_position);` | `result: int16` |
+| ACK Pascal | `result := ClKeypad4KeyAscii(key_position);` | `result: integer` |
+
+</details>
+
 ## Tested boards and languages
 
 | Execution route | Board profiles | Languages | Scope and evidence |
@@ -190,5 +330,8 @@ Physical board measurements are pending.
 
 - [Shared C implementation](../../include/crisp/circuit_gadgets.h)
 - [CrispBASIC implementation](../../bindings/basic/gpio-peripherals.bas)
+
+[Digital helper implementation](../../include/crisp/circuit_digital.h) · [CrispBASIC digital helpers](../../bindings/basic/digital-controls.bas)
+
 
 [Native C declarations](../../include/crisp/circuit_api.h) · [Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)

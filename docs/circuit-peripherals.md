@@ -97,8 +97,27 @@ instances by passing the bus and address on each operation. The SPI selector is 
 | 48 | SER, SRCLK, RCLK, byte | Shift and latch an eight-bit value on a 74HC595. |
 | 49 | QH, CLK, /SH/LD | Capture the 74HC165 inputs and return the byte. |
 | 50 | SER, SRCLK, RCLK, digit | Write a seven-segment digit 0–15 through a 74HC595. Operand 16 clears it. |
-| 51 | first row pin, first column pin | Scan a 4×4 switch matrix. Return 0 for no key or 1–16 for a single key. |
+| 51 | first row pin, first column pin | Scan a 4×4 switch matrix. Return 0 for no key, 1–16 for a single key, or −2 for an ambiguous scan. |
 | 52 | channel, VREF in millivolts | Read TMP36 output through the selected MCP3008. Return millivolts. |
+| 53 | R0, R1, R2, R3 | Select an explicit keypad row list where the provider supports it. |
+| 54 | C0, C1, C2, C3 | Scan the configured rows with an explicit keypad column list. |
+| 55 | near intensity, far intensity | Initialize two chained MAX7219 panels. |
+| 56 | register, near value, far value | Send both MAX7219 values and latch them together. |
+| 57 | SCL × 128 + SDA, address, output mV, reference mV | Write the nearest representable MCP4725 output voltage. |
+| 58 | channel, reference mV | Read a single-ended MCP3008 input in millivolts. |
+| 59 | part | Read BH1750 thousands of lux (0) or the remaining lux (1). |
+| 60 | field, shunt milliohms | Read a converted INA219 result. |
+| 61 | ADC channel, reference mV | Read a TMP36 through the selected MCP3008 and convert to tenths of a degree Celsius. |
+| 62 | measured millivolts | Convert a TMP36 voltage to tenths of a degree Celsius. |
+| 63 | sensor kind, field, view | Extract a converted result or decimal part from a sensor snapshot. |
+| 64 | SCL, SDA, selector, zero code | Read AS5600 angle in tenths of a degree (0) or magnet presence (1). |
+| 65 | None | Read cached BMP280 temperature in tenths of a degree Celsius. |
+| 66 | helper, value A, value B, value C | Apply a digital bit or state helper without reading or writing a physical pin. |
+| 67 | pin, active level, sample count, previous state | Read one GPIO sample, normalize its polarity, and return the updated button state. |
+
+The selectors and argument encoding for operation 66 are defined in the
+[digital helper header](../include/crisp/circuit_digital.h) and applied by the
+[named bindings](../abi/circuit-api.json).
 
 Command success is 0. Read operations return their documented value.
 `-1` denotes invalid arguments, `-5` unavailable EM transport, `-3` an

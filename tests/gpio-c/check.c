@@ -32,6 +32,20 @@ int main(void)
     assert(crisp_gpio_debounce(INT_MAX, 0, 255) == -1);
     assert(crisp_gpio_debounce(0, 0, INT_MAX) == -1);
 
+    /* Active-low and active-high buttons keep independent state. */
+    state = crisp_gpio_button_poll(0, 0, 2, 0);
+    assert(state == 2);
+    assert(crisp_gpio_button_poll(0, 1, 2, 0) == 0);
+    assert(crisp_gpio_button_poll(1, 0, 2, state) == 0);
+    state = crisp_gpio_button_poll(0, 0, 2, state);
+    assert(state == 1);
+    for (sample = 0; sample < 100; ++sample)
+        assert(crisp_gpio_button_poll(0, 0, 2, state) == 1);
+    assert(crisp_gpio_button_poll(1, 0, 2, state) == 3);
+    assert(crisp_gpio_button_poll(1, 0, 2, 3) == 0);
+    assert(crisp_gpio_button_poll(-3, 0, 2, 0) == -3);
+    assert(crisp_gpio_button_poll(0, 2, 2, 0) == -1);
+
     /* Compare the narrow calculation with an independent wide product. */
     for (period = 1; period <= 32767; ++period) {
         for (duty = 0; duty <= 100; ++duty)

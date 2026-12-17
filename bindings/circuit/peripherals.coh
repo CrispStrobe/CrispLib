@@ -30,6 +30,34 @@ sub ClButtonDebounce(state: int16, level: int16, samples: int16): (result: int16
     result := ClCircuit(5, state, level, samples, 0);
 end sub;
 
+sub ClButtonPoll(pin: int16, active_level: int16, samples: int16, state: int16): (result: int16) is
+    if (pin < 0) or (pin > 127) then
+        result := -1;
+        return;
+    end if;
+    if (active_level < 0) or (active_level > 1) then
+        result := -1;
+        return;
+    end if;
+    if (samples < 1) or (samples > 255) then
+        result := -1;
+        return;
+    end if;
+    if (state < 0) or (state > 509) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(67, pin, active_level, samples, state);
+end sub;
+
+sub ClButtonIsPressed(state: int16): (result: int16) is
+    result := ClCircuit(66, 3, state, 0, 0);
+end sub;
+
+sub ClButtonEvent(previous_state: int16, current_state: int16): (result: int16) is
+    result := ClCircuit(66, 4, previous_state, current_state, 0);
+end sub;
+
 sub ClLedPulse(pin: int16, duty: int16, period: int16, cycles: int16): (result: int16) is
     result := ClCircuit(6, pin, duty, period, cycles);
 end sub;
@@ -76,6 +104,18 @@ end sub;
 
 sub ClPcf8574Write(scl: int16, sda: int16, address: int16, octet: int16): (result: int16) is
     result := ClCircuit(9, scl, sda, address, octet);
+end sub;
+
+sub ClPcf8574Pin(port_value: int16, bit_index: int16): (result: int16) is
+    result := ClCircuit(66, 0, port_value, bit_index, 0);
+end sub;
+
+sub ClPcf8574SetLatchPin(latch_value: int16, bit_index: int16, level: int16): (result: int16) is
+    result := ClCircuit(66, 1, latch_value, bit_index, level);
+end sub;
+
+sub ClPcf8574UpdateLatch(latch_value: int16, update_mask: int16, high_bits: int16): (result: int16) is
+    result := ClCircuit(66, 2, latch_value, update_mask, high_bits);
 end sub;
 
 sub ClLcd16Begin(scl: int16, sda: int16, address: int16, backlight: int16): (result: int16) is
@@ -758,6 +798,10 @@ sub ClShift595Write(serial_data: int16, shift_clock: int16, latch_pin: int16, oc
     result := ClCircuit(48, serial_data, shift_clock, latch_pin, octet);
 end sub;
 
+sub ClShift595SetOutput(latch_value: int16, bit_index: int16, level: int16): (result: int16) is
+    result := ClCircuit(66, 1, latch_value, bit_index, level);
+end sub;
+
 sub ClShift165Read(serial_data: int16, shift_clock: int16, load_pin: int16): (result: int16) is
     if (serial_data < 0) or (serial_data > 127) then
         result := -1;
@@ -772,6 +816,10 @@ sub ClShift165Read(serial_data: int16, shift_clock: int16, load_pin: int16): (re
         return;
     end if;
     result := ClCircuit(49, serial_data, shift_clock, load_pin, 0);
+end sub;
+
+sub ClShift165Input(port_value: int16, bit_index: int16): (result: int16) is
+    result := ClCircuit(66, 0, port_value, bit_index, 0);
 end sub;
 
 sub ClSegment595Digit(serial_data: int16, shift_clock: int16, latch_pin: int16, digit: int16): (result: int16) is
@@ -860,6 +908,30 @@ sub ClKeypad4ScanColumns(c0: int16, c1: int16, c2: int16, c3: int16): (result: i
         return;
     end if;
     result := ClCircuit(54, c0, c1, c2, c3);
+end sub;
+
+sub ClKeypad4Debounce(key_state: int16, scan_result: int16, samples: int16): (result: int16) is
+    if (scan_result < -2) or (scan_result > 16) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(66, 5, key_state, scan_result + 2, samples);
+end sub;
+
+sub ClKeypad4StableKey(key_state: int16): (result: int16) is
+    result := ClCircuit(66, 6, key_state, 0, 0);
+end sub;
+
+sub ClKeypad4PressedKey(previous_state: int16, current_state: int16): (result: int16) is
+    result := ClCircuit(66, 7, previous_state, current_state, 0);
+end sub;
+
+sub ClKeypad4ReleasedKey(previous_state: int16, current_state: int16): (result: int16) is
+    result := ClCircuit(66, 8, previous_state, current_state, 0);
+end sub;
+
+sub ClKeypad4KeyAscii(key_position: int16): (result: int16) is
+    result := ClCircuit(66, 9, key_position, 0, 0);
 end sub;
 
 sub ClTmp36Millivolts(channel: int16, reference_mv: int16): (result: int16) is

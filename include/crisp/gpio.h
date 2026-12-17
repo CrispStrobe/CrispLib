@@ -6,6 +6,8 @@
  * pass the previous result, the current 0/1 input and the same threshold
  * (1..255 samples). The result's low bit is the debounced level. A return
  * value of -1 indicates invalid input. Keep one state per input. */
+/* Normalize an electrical input and take one caller-owned debounce step. */
+int crisp_gpio_button_poll(int raw, int active_level, int samples, int state);
 int crisp_gpio_debounce(int state, int level, int samples);
 
 /* Return the high time in whole milliseconds, rounded to the nearest

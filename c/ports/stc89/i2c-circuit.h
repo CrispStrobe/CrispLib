@@ -8,6 +8,11 @@
 #include <crisp/circuit_measurements.h>
 #endif
 
+#ifdef CRISP_STC89_PCF8574
+#define CRISP_DIGITAL_BITS
+#include <crisp/circuit_digital.h>
+#endif
+
 #define SCL 6
 #define SDA 7
 #define SCL_MASK 0x40
@@ -352,6 +357,10 @@ int clcircuit(int service, int a, int b, int c, int d)
         code = crisp_dac_code_mv(c, d);
         return code < 0 ? code : crisp_mcp4725_write(&registers, b, code);
     }
+#endif
+#ifdef CRISP_STC89_PCF8574
+    if (service == CL_CIRCUIT_DIGITAL_VALUE)
+        return crisp_circuit_digital(a, b, c, d);
 #endif
     if (a != SCL || b != SDA)
         return CRISP_I2C_GPIO_INVALID;

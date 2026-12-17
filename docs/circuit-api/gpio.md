@@ -8,9 +8,9 @@ An output drives an electrical logic level. A pull-up gives an input a defined h
 
 ## How to use it
 
-The example uses a button on D2 and an LED with a series resistor on D13. The internal pull-up requires provider support.
+The quick start reads a button on D2. Connect the button between D2 and ground. The internal pull-up requires provider support.
 
-Configure the button as a pull-up input and the LED pin as an output. Read each level, then keep the returned debounce state between samples if one physical press should count once.
+Configure the button as a pull-up input and use active level 0. Start with state 0 and keep a separate state for each button. To debounce, try polling every 5 ms with a threshold of 3 samples. Keep the new state only after a successful call, and pass both the old and new states to ButtonEvent. A hold produces one press event. The quick start waits briefly and prints 1 for a pressed button or 0 for a released button.
 
 [Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
 
@@ -25,23 +25,17 @@ Choose your language. A negative return is an error. Read functions return the r
 10 PIN%=2
 20 CALL clbgpioinputpullup(PIN%, RESULT%)
 30 IF RESULT% < 0 THEN 9000
-40 PIN%=2
-50 CALL clbgpioread(PIN%, RESULT%)
+40 MILLISECONDS%=10
+50 CALL clbdelayms(MILLISECONDS%, RESULT%)
 60 IF RESULT% < 0 THEN 9000
-70 PIN%=13
-80 CALL clbgpiooutput(PIN%, RESULT%)
+70 PIN%=2: ACTIVELEVEL%=0: SAMPLES%=1: STATE%=0
+80 CALL clbbuttonpoll(PIN%, ACTIVELEVEL%, SAMPLES%, STATE%, RESULT%)
 90 IF RESULT% < 0 THEN 9000
-100 PIN%=13: LEVEL%=1
-110 CALL clbgpiowrite(PIN%, LEVEL%, RESULT%)
+100 STATE%=RESULT%
+110 CALL clbbuttonispressed(STATE%, RESULT%)
 120 IF RESULT% < 0 THEN 9000
-130 MILLISECONDS%=50
-140 CALL clbdelayms(MILLISECONDS%, RESULT%)
-150 IF RESULT% < 0 THEN 9000
-160 PIN%=13: LEVEL%=0
-170 CALL clbgpiowrite(PIN%, LEVEL%, RESULT%)
-180 IF RESULT% < 0 THEN 9000
-190 PRINT RESULT%
-200 END
+130 PRINT RESULT%
+140 END
 9000 PRINT RESULT%
 9010 END
 ```
@@ -56,19 +50,15 @@ REM USE CRISPLIB gpio
 pin% = 2
 result% = FNCircuitGpioInputPullup(pin%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
-result% = FNCircuitGpioRead(pin%)
-IF result% < 0 THEN ERROR 100, "Circuit call failed"
-pin% = 13
-result% = FNCircuitGpioOutput(pin%)
-IF result% < 0 THEN ERROR 100, "Circuit call failed"
-level% = 1
-result% = FNCircuitGpioWrite(pin%, level%)
-IF result% < 0 THEN ERROR 100, "Circuit call failed"
-milliseconds% = 50
+milliseconds% = 10
 result% = FNCircuitDelayMs(milliseconds%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
-level% = 0
-result% = FNCircuitGpioWrite(pin%, level%)
+activelevel% = 0
+samples% = 1
+state% = 0
+result% = FNCircuitButtonPoll(pin%, activelevel%, samples%, state%)
+IF result% < 0 THEN ERROR 100, "Circuit call failed"
+result% = FNCircuitButtonIsPressed(result%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
 PRINT result%
 END
@@ -84,20 +74,13 @@ to demo
   ; pin = 2
   make "result (clgpioinputpullup 2)
   if :result < 0 [print :result stop]
-  ; pin = 2
-  make "result (clgpioread 2)
+  ; milliseconds = 10
+  make "result (cldelayms 10)
   if :result < 0 [print :result stop]
-  ; pin = 13
-  make "result (clgpiooutput 13)
+  ; pin = 2, active level = 0, samples = 1, state = 0
+  make "result (clbuttonpoll 2 0 1 0)
   if :result < 0 [print :result stop]
-  ; pin = 13, level = 1
-  make "result (clgpiowrite 13 1)
-  if :result < 0 [print :result stop]
-  ; milliseconds = 50
-  make "result (cldelayms 50)
-  if :result < 0 [print :result stop]
-  ; pin = 13, level = 0
-  make "result (clgpiowrite 13 0)
+  make "result (clbuttonispressed :result)
   if :result < 0 [print :result stop]
   print :result
 end
@@ -117,20 +100,13 @@ var result: int16;
 # pin = 2
 result := ClGpioInputPullup(2);
 if result < 0 then ExitWithError(); end if;
-# pin = 2
-result := ClGpioRead(2);
+# milliseconds = 10
+result := ClDelayMs(10);
 if result < 0 then ExitWithError(); end if;
-# pin = 13
-result := ClGpioOutput(13);
+# pin = 2, active level = 0, samples = 1, state = 0
+result := ClButtonPoll(2, 0, 1, 0);
 if result < 0 then ExitWithError(); end if;
-# pin = 13, level = 1
-result := ClGpioWrite(13, 1);
-if result < 0 then ExitWithError(); end if;
-# milliseconds = 50
-result := ClDelayMs(50);
-if result < 0 then ExitWithError(); end if;
-# pin = 13, level = 0
-result := ClGpioWrite(13, 0);
+result := ClButtonIsPressed(result);
 if result < 0 then ExitWithError(); end if;
 print_i16(result as uint16); print_nl();
 ```
@@ -144,28 +120,20 @@ print_i16(result as uint16); print_nl();
 program demo(output);
 var result: integer;
 function ClGpioInputPullup(pin: integer): integer; extern;
-function ClGpioRead(pin: integer): integer; extern;
-function ClGpioOutput(pin: integer): integer; extern;
-function ClGpioWrite(pin, level: integer): integer; extern;
 function ClDelayMs(milliseconds: integer): integer; extern;
+function ClButtonPoll(pin, activelevel, samples, state: integer): integer; extern;
+function ClButtonIsPressed(state: integer): integer; extern;
 begin
   { pin = 2 }
   result := ClGpioInputPullup(2);
   if result < 0 then halt;
-  { pin = 2 }
-  result := ClGpioRead(2);
+  { milliseconds = 10 }
+  result := ClDelayMs(10);
   if result < 0 then halt;
-  { pin = 13 }
-  result := ClGpioOutput(13);
+  { pin = 2, active level = 0, samples = 1, state = 0 }
+  result := ClButtonPoll(2, 0, 1, 0);
   if result < 0 then halt;
-  { pin = 13, level = 1 }
-  result := ClGpioWrite(13, 1);
-  if result < 0 then halt;
-  { milliseconds = 50 }
-  result := ClDelayMs(50);
-  if result < 0 then halt;
-  { pin = 13, level = 0 }
-  result := ClGpioWrite(13, 0);
+  result := ClButtonIsPressed(result);
   if result < 0 then halt;
   writeln(result:1)
 end.
@@ -311,6 +279,67 @@ Return the next debounce state. Pass the previous return value back as state. Bi
 
 </details>
 
+### ButtonPoll(pin, active_level, samples, state)
+
+Read the GPIO and debounce one sample. Pass 0 for a pressed-low switch or 1 for a pressed-high switch. Start with state 0, keep the returned state for the next poll, and use the same sample threshold at a regular interval. Returns a negative status on error.
+
+- `pin` — Circuit pin number for the board.
+- `active_level` — Electrical level when the button is pressed, 0 or 1.
+- `samples` — Number of consecutive matching readings, 1–255.
+- `state` — Packed state returned by the previous debounce call.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbbuttonpoll(PIN%, ACTIVELEVEL%, SAMPLES%, STATE%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitButtonPoll(pin%, activelevel%, samples%, state%)` | `result%` |
+| CrispLogo | `make "result (clbuttonpoll :pin :active_level :samples :state)` | `:result` |
+| Cowgol | `result := ClButtonPoll(pin, active_level, samples, state);` | `result: int16` |
+| ACK Pascal | `result := ClButtonPoll(pin, active_level, samples, state);` | `result: integer` |
+
+</details>
+
+### ButtonIsPressed(state)
+
+Return 1 if the debounced button is pressed, 0 if released, or −1 for invalid state.
+
+- `state` — Packed state returned by the previous debounce call.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbbuttonispressed(STATE%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitButtonIsPressed(state%)` | `result%` |
+| CrispLogo | `make "result (clbuttonispressed :state)` | `:result` |
+| Cowgol | `result := ClButtonIsPressed(state);` | `result: int16` |
+| ACK Pascal | `result := ClButtonIsPressed(state);` | `result: integer` |
+
+</details>
+
+### ButtonEvent(previous_state, current_state)
+
+Compare two consecutive states. Returns 1 for a press, 2 for a release, 0 for no change, or −1 for invalid state.
+
+- `previous_state` — State held immediately before the latest scan or poll.
+- `current_state` — Packed state returned by the latest scan or poll.
+
+<details>
+<summary>See calls in each language</summary>
+
+| Language | Example call | Result |
+| --- | --- | --- |
+| ACK EM BASIC | `CALL clbbuttonevent(PREVIOUSSTATE%, CURRENTSTATE%, RESULT%)` | `RESULT%` |
+| CrispBASIC | `result% = FNCircuitButtonEvent(previousstate%, currentstate%)` | `result%` |
+| CrispLogo | `make "result (clbuttonevent :previous_state :current_state)` | `:result` |
+| Cowgol | `result := ClButtonEvent(previous_state, current_state);` | `result: int16` |
+| ACK Pascal | `result := ClButtonEvent(previous_state, current_state);` | `result: integer` |
+
+</details>
+
 ## Tested boards and languages
 
 | Execution route | Board profiles | Languages | Scope and evidence |
@@ -345,5 +374,8 @@ Physical board measurements are pending.
 ## Wiring and native builds
 
 - [Wiring and firmware examples](../w65c22-gpio-motor.md)
+
+[Digital helper implementation](../../include/crisp/circuit_digital.h) · [CrispBASIC digital helpers](../../bindings/basic/digital-controls.bas)
+
 
 [Native C declarations](../../include/crisp/circuit_api.h) · [Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)

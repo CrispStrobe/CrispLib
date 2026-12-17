@@ -13,6 +13,17 @@ USAGE = runpy.run_path(str(Path(__file__).with_name('circuit-api-usage.py')))['U
 TICK = chr(96)
 
 ARGUMENTS = {
+    'active_level': 'Electrical level when the button is pressed, 0 or 1.',
+    'previous_state': 'State held immediately before the latest scan or poll.',
+    'current_state': 'Packed state returned by the latest scan or poll.',
+    'port_value': 'Previously sampled byte, 0–255.',
+    'latch_value': 'Last byte written to the output latch, 0–255.',
+    'bit_index': 'Bit number from 0 (least significant) to 7.',
+    'update_mask': 'Byte with a 1 for each output bit to change.',
+    'high_bits': 'Byte containing the requested values for the masked bits.',
+    'key_state': 'Packed keypad state. Initialize to 0 and keep the result of each successful scan.',
+    'scan_result': 'Raw keypad position, 0 for no key, or −2 for an ambiguous scan.',
+    'key_position': 'Row-major position from 1–16, or 0 for no key.',
     'axis': 'Axis index. Use 0 for X, 1 for Y, or 2 for Z.',
     'zero_code': 'Raw angle code at the chosen zero position, from 0 to 4095.',
     'color_channel': 'Use 0 for clear, 1 for red, 2 for green, or 3 for blue.',
@@ -231,7 +242,8 @@ def example(key, device, lang, functions):
                 lines += [f'TEXT$="{values[0]}"', 'CALL clblcd16text(TEXT$, RESULT%)']
             else:
                 refs = [ack_var(param) for param in functions[name]['params']]
-                assignments = [f'{ref}={value}' for ref, value in zip(refs, values) if value != 'motor']
+                assignments = [f'{ref}={"RESULT%" if value == "result" else value}'
+                               for ref, value in zip(refs, values) if value != 'motor']
                 if assignments:
                     lines += [': '.join(assignments)]
                 lines += [spell(name, lang, refs)]
@@ -247,8 +259,8 @@ def example(key, device, lang, functions):
             else:
                 expression = spell(name, lang, [f'"{message}"'])
         else:
-            args = [(':motor' if lang == 'logo' else 'motor%' if lang == 'basic' else 'motor')
-                    if value == 'motor' else value for value in values]
+            args = [(f':{value}' if lang == 'logo' else f'{value}%' if lang == 'basic' else value)
+                    if value in ('motor', 'result') else value for value in values]
             params = functions[name]['params']
             if lang == 'basic':
                 for index, (param, value) in enumerate(zip(params, values)):
@@ -511,6 +523,9 @@ def render(catalog, basic_available):
             lines += ['', '## Library source', '',
                       '- [Shared C implementation](../../include/crisp/circuit_gadgets.h)',
                       f'- [CrispBASIC implementation]({basic_source})']
+        if key in {'gpio', 'pcf8574', '74hc595', '74hc165', 'keypad-4x4'}:
+            lines += ['', '[Digital helper implementation](../../include/crisp/circuit_digital.h) · '
+                      '[CrispBASIC digital helpers](../../bindings/basic/digital-controls.bas)', '']
         lines += ['', '[Native C declarations](../../include/crisp/circuit_api.h) · '
                       '[Board provider ABI](../circuit-peripherals.md#how-the-operation-ids-work)', '']
         yield f'docs/circuit-api/{key}.md', '\n'.join(lines)

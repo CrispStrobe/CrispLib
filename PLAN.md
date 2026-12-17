@@ -554,6 +554,17 @@ when it can meet the same contract.
 
 #### Displays, digital expansion, clock and storage
 
+- [x] Add debounced button polling and events, latch-preserving PCF8574
+  output updates, per-bit 74HC595 output and 74HC165 input helpers, and
+  keypad key states, events, and character lookup. Put the API and executable
+  five-language quick starts on each device page. Verify the gallery calls
+  on wired Uno and Pico and compile and replay CrispBASIC for all five
+  devices in the native STC89 simulator.
+- [ ] Extend qualification of these new calls to every supported native
+  board and consumer. Use wired fixtures to exercise arbitrary keypad pin
+  lists, keypad ambiguity followed by a released state, multi-chip shift
+  order, and the PCF8574 interrupt wherever the provider supports it.
+
 | Device | Completion target |
 | --- | --- |
 | GPIO and buttons | Preserve named GPIO. Offer pressed, released and change events from a pollable debouncer with caller-owned state, explicit polarity, and timing. Test bounce, long hold, and two independent buttons. |

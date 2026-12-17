@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_DIGITAL_BITS
+#define CRISP_DIGITAL_BUTTON
+#define CRISP_DIGITAL_KEYS
+#include <crisp/circuit_digital.h>
 #include <stdint.h>
 #include <crisp/circuit.h>
 #include <crisp/circuit_devices.h>
@@ -134,6 +138,8 @@ int crisp_stm32f030_circuit_init(void)
 int clcircuit(int service, int a, int b, int c, int d)
 {
     switch (service) {
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
 #ifdef CRISP_GPIO_PERIPHERALS
     case CL_CIRCUIT_SHIFT595:
     case CL_CIRCUIT_SHIFT165:
@@ -178,6 +184,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         wait_from(micros(), (uint32_t)a * 1000U);
         return 0;
 #if !defined(CRISP_GPIO_PERIPHERALS) && !defined(CRISP_KEYPAD_EXAMPLE)
+    case CL_CIRCUIT_BUTTON_POLL:
+        return crisp_gpio_button_poll(!available(a) ? -1 : (GPIO_INPUT & PIN(a)) != 0, b, c, d);
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
     case CL_CIRCUIT_PWM:

@@ -165,6 +165,7 @@ int clcircuit(int service, int a, int b, int c, int d)
         return crisp_gpio_peripheral_service(service, a, b, c, d);
     case CL_CIRCUIT_MODE:
     case CL_CIRCUIT_WRITE:
+    case CL_CIRCUIT_BUTTON_POLL:
     case CL_CIRCUIT_READ:
     case CL_CIRCUIT_PWM:
         if (uses_i2c(a) || uses_spi(a))
@@ -185,6 +186,7 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (bus.delay_ms)
             return b || c || d ? CRISP_I2C_GPIO_INVALID : bus.delay_ms(bus.context, a);
         return crisp_rp2040_gpio_service(service, a, b, c, d);
+    case CL_CIRCUIT_DIGITAL_VALUE:
     case CL_CIRCUIT_DEBOUNCE:
         return crisp_rp2040_gpio_service(service, a, b, c, d);
     case CL_CIRCUIT_SPI_PINS:

@@ -38,6 +38,25 @@ int clbuttondebounce(int state, int level, int samples)
     return clcircuit(CL_CIRCUIT_DEBOUNCE, state, level, samples, 0);
 }
 
+int clbuttonpoll(int pin, int active_level, int samples, int state)
+{
+    if (pin < 0 || pin > 127) return -1;
+    if (active_level < 0 || active_level > 1) return -1;
+    if (samples < 1 || samples > 255) return -1;
+    if (state < 0 || state > 509) return -1;
+    return clcircuit(CL_CIRCUIT_BUTTON_POLL, pin, active_level, samples, state);
+}
+
+int clbuttonispressed(int state)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 3, state, 0, 0);
+}
+
+int clbuttonevent(int previous_state, int current_state)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 4, previous_state, current_state, 0);
+}
+
 int clledpulse(int pin, int duty, int period, int cycles)
 {
     return clcircuit(CL_CIRCUIT_PWM, pin, duty, period, cycles);
@@ -96,6 +115,21 @@ int clpcf8574read(int scl, int sda, int address)
 int clpcf8574write(int scl, int sda, int address, int octet)
 {
     return clcircuit(CL_CIRCUIT_PCF_WRITE, scl, sda, address, octet);
+}
+
+int clpcf8574pin(int port_value, int bit_index)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 0, port_value, bit_index, 0);
+}
+
+int clpcf8574setlatchpin(int latch_value, int bit_index, int level)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 1, latch_value, bit_index, level);
+}
+
+int clpcf8574updatelatch(int latch_value, int update_mask, int high_bits)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 2, latch_value, update_mask, high_bits);
 }
 
 int cllcd16begin(int scl, int sda, int address, int backlight)
@@ -708,12 +742,22 @@ int clshift595write(int serial_data, int shift_clock, int latch_pin, int octet)
     return clcircuit(CL_CIRCUIT_SHIFT595, serial_data, shift_clock, latch_pin, octet);
 }
 
+int clshift595setoutput(int latch_value, int bit_index, int level)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 1, latch_value, bit_index, level);
+}
+
 int clshift165read(int serial_data, int shift_clock, int load_pin)
 {
     if (serial_data < 0 || serial_data > 127) return -1;
     if (shift_clock < 0 || shift_clock > 127) return -1;
     if (load_pin < 0 || load_pin > 127) return -1;
     return clcircuit(CL_CIRCUIT_SHIFT165, serial_data, shift_clock, load_pin, 0);
+}
+
+int clshift165input(int port_value, int bit_index)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 0, port_value, bit_index, 0);
 }
 
 int clsegment595digit(int serial_data, int shift_clock, int latch_pin, int digit)
@@ -756,6 +800,32 @@ int clkeypad4scancolumns(int c0, int c1, int c2, int c3)
     if (c2 < 0 || c2 > 127) return -1;
     if (c3 < 0 || c3 > 127) return -1;
     return clcircuit(CL_CIRCUIT_KEYPAD4_COLS, c0, c1, c2, c3);
+}
+
+int clkeypad4debounce(int key_state, int scan_result, int samples)
+{
+    if (scan_result < -2 || scan_result > 16) return -1;
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 5, key_state, scan_result + 2, samples);
+}
+
+int clkeypad4stablekey(int key_state)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 6, key_state, 0, 0);
+}
+
+int clkeypad4pressedkey(int previous_state, int current_state)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 7, previous_state, current_state, 0);
+}
+
+int clkeypad4releasedkey(int previous_state, int current_state)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 8, previous_state, current_state, 0);
+}
+
+int clkeypad4keyascii(int key_position)
+{
+    return clcircuit(CL_CIRCUIT_DIGITAL_VALUE, 9, key_position, 0, 0);
 }
 
 int cltmp36millivolts(int channel, int reference_mv)

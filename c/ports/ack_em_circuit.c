@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_DIGITAL_BITS
+#define CRISP_DIGITAL_BUTTON
+#define CRISP_DIGITAL_KEYS
+#include <crisp/circuit_digital.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -244,6 +248,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     extended.exchange = i2c_exchange;
     extended.delay_ms = i2c_delay;
     switch (service) {
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
     case CL_CIRCUIT_SHIFT595:
     case CL_CIRCUIT_SHIFT165:
     case CL_CIRCUIT_SEGMENT595:
@@ -255,6 +261,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_WRITE: return c || d ? INVALID : write_pin(a, b);
     case CL_CIRCUIT_READ: return b || c || d ? INVALID : request(WIRE_READ, a, 0, 0, 0);
     case CL_CIRCUIT_WAIT: return b || c || d ? INVALID : wait_ms(a);
+    case CL_CIRCUIT_BUTTON_POLL:
+        return crisp_gpio_button_poll(request(WIRE_READ, a, 0, 0, 0), b, c, d);
     case CL_CIRCUIT_DEBOUNCE: return d ? INVALID : crisp_gpio_debounce(a, b, c);
     case CL_CIRCUIT_PWM: return pulse_train(a, b, c, d);
     case CL_CIRCUIT_MOTOR: return motor(a, b, c, d);

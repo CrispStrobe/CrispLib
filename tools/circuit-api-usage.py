@@ -4,10 +4,10 @@
 USAGE = {
     '74hc165': (
         'The parallel-load pulse captures all eight inputs together. The controller then clocks the stored bits out of QH, leaving the input switches free to change before the next capture.',
-        'Set one input high, read the byte, and check which bit changed. Repeat with the next input to verify the wiring order before decoding a full switch pattern.'),
+        'Set one input high and capture the port. Use Shift165Input to inspect any input from that capture. If you move a switch, call Shift165Read again to obtain its new level. The quick start reads 165 (binary 10100101) and prints 1 because parallel input A, bit 0, is high.'),
     '74hc595': (
         'The shift clock moves serial data through an internal register. The latch clock copies that register to QA–QH, so the outputs change together after all eight bits arrive.',
-        'Write 165 (binary 10100101) and then 90 (01011010). Observe the two complementary patterns on the eight outputs. Drive OE low and keep the reset input high for normal output.'),
+        'Drive OE low and keep reset high. Write 165 (binary 10100101) and retain that byte in your program. Set bit 1 with Shift595SetOutput to get 167 (binary 10100111), then write the new byte. Only QB changes. Keep the last successfully written byte if you want to update more outputs later.'),
     'as5600': (
         'A rotating magnet changes the field measured by the chip. Its raw angle covers a turn in 4096 steps. The position register can represent a separately programmed range.',
         'Center a diametrically magnetized magnet above the sensor. Check magnet status first, then turn the magnet and read the raw angle. Code 3072 represents 270° from the raw zero. AngleDegreesTenths accepts the raw code of a different mechanical zero. Use AngleMagnetPresent to check detection before using the angle.'),
@@ -25,7 +25,7 @@ USAGE = {
         'Read one snapshot, then obtain hours, minutes, and seconds from it. Check the oscillator-stop flag before trusting the calendar. Take another snapshot a second later; the earlier cached fields remain coherent until refreshed.'),
     'gpio': (
         'An output drives an electrical logic level. A pull-up gives an input a defined high level while the switch is open, and the closed switch pulls it to ground. Mechanical contacts can bounce.',
-        'Configure the button as a pull-up input and the LED pin as an output. Read each level, then keep the returned debounce state between samples if one physical press should count once.'),
+        'Configure the button as a pull-up input and use active level 0. Start with state 0 and keep a separate state for each button. To debounce, try polling every 5 ms with a threshold of 3 samples. Keep the new state only after a successful call, and pass both the old and new states to ButtonEvent. A hold produces one press event. The quick start waits briefly and prints 1 for a pressed button or 0 for a released button.'),
     'hd44780': (
         'The character controller stores character codes in its display memory and draws the glyphs. The I²C backpack translates bus writes into parallel data and control pulses.',
         'Initialize the display, choose the row and column, then write a string. Row and column are zero-based. The 16×2 example writes CRISP on the first row and OK starting in the third column of the second row.'),
@@ -34,7 +34,7 @@ USAGE = {
         'Take one snapshot and read both voltages from it. Use the conversion in the API below before printing raw codes as millivolts. To estimate current, divide the shunt voltage in volts by the actual shunt resistance in ohms.'),
     'keypad-4x4': (
         'Each key closes a switch between one row and one column. The scan drives rows in turn and reads the columns to find their intersection.',
-        'Assign all eight wires, scan once with no key held, then press one key and scan again. Use the return map below to translate its position into the legend printed on your keypad.'),
+        'Assign all eight wires in row and column order. Start with state 0 and call Keypad4Debounce on each scan, including scans with no key held. Keep the last successful state. Compare the old and new states with Keypad4PressedKey and Keypad4ReleasedKey. With a 5 ms interval, a threshold of 3 requires three matching scans. Keypad4KeyAscii maps position 10 to ASCII 56 (the character 8). For a different legend, index a row-major list of your own labels.'),
     'l293d': (
         'An H-bridge swaps the electrical polarity across the motor. The enable input controls when the bridge drives. Coasting disables drive, while braking commands the bridge to slow the motor.',
         'Wire the enable and direction inputs, and share ground between the controller and motor supply. Save the handle returned by MotorBegin. Run forward briefly, coast, then reverse; swap the motor leads if the observed forward direction is reversed.'),
@@ -55,7 +55,7 @@ USAGE = {
         'Lay the sensor flat and take a snapshot. Expect roughly one g on the vertical axis and small gyro readings at rest. Tilt or rotate the board and take another snapshot. Use Mpu6050AccelerationMg, Mpu6050GyroTenthsDps and Mpu6050TemperatureTenthsC after sampling. 1000 mg equals one g. The converted calls use the ranges selected by Mpu6050Begin.'),
     'pcf8574': (
         'Each pin shares an output latch and an input sense circuit. Writing 0 drives low. Writing 1 releases the pin to its weak pull-up so a switch or another output can pull it low.',
-        'Write 255 to release all eight pins. Read the byte with a grounded switch open and then closed. Closing the switch on P0 clears bit 0, giving 254 if the other pins stay high.'),
+        'Write 255 to release all eight pins. Try Pcf8574Pin on a snapshot with the switch at P0 open and closed. Keep a separate variable for the last successfully written latch, since a grounded switch makes the sampled pin read low while its latch stays high. The quick start clears P2 in the saved latch (251), writes the result, and reads P2 back as 0. Pcf8574UpdateLatch can change several outputs in one write.'),
     'servo': (
         'A servo interprets the high time of a recurring control pulse as a position command. The rest of the 20 ms frame is low. It takes multiple frames for the shaft to move to the new position.',
         'Power the servo from an appropriate supply with a common ground. Send a train of 1 ms pulses, then one of 2 ms pulses, and observe the movement. Check the servo specifications before relying on an exact angle.'),

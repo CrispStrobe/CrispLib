@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_DIGITAL_BUTTON
+#include <crisp/circuit_digital.h>
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
 #ifdef CRISP_Z80_GPIO_MOTOR
@@ -67,6 +69,8 @@ static int pulse_train(int duty, int period, int cycles)
 int clcircuit(int service, int a, int b, int c, int d)
 {
     switch (service) {
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
     case CL_CIRCUIT_MODE:
         if (c || d) return -1;
         if (a == BUTTON_PIN && b == 0) return 0;
@@ -84,6 +88,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         return 0;
     case CL_CIRCUIT_WAIT:
         return b || c || d ? -1 : wait_ms(0, a);
+    case CL_CIRCUIT_BUTTON_POLL:
+        return crisp_gpio_button_poll(a != BUTTON_PIN ? -1 : (crisp_latch_read() & BUTTON_MASK) != 0, b, c, d);
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
 #ifdef CRISP_Z80_GPIO_MOTOR

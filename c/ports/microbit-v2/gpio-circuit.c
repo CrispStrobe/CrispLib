@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_DIGITAL_BITS
+#define CRISP_DIGITAL_BUTTON
+#define CRISP_DIGITAL_KEYS
+#include <crisp/circuit_digital.h>
 #include <stdint.h>
 #include <crisp/circuit.h>
 #include <crisp/gpio.h>
@@ -267,6 +271,8 @@ int clcircuit(int service, int a, int b, int c, int d)
 {
     struct pin pin;
     switch (service) {
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
 #ifdef CRISP_MICROBIT_KEYPAD
     case CL_CIRCUIT_KEYPAD4_ROWS:
         return keypad_rows(a, b, c, d);
@@ -309,6 +315,10 @@ int clcircuit(int service, int a, int b, int c, int d)
             return -1;
         write_pin(pin, b);
         return 0;
+    case CL_CIRCUIT_BUTTON_POLL:
+        pin = edge_pin(a);
+        if (!pin.port) return -1;
+        return crisp_gpio_button_poll((REG(pin.port + GPIO_IN) & bit(pin)) != 0, b, c, d);
     case CL_CIRCUIT_READ:
         pin = edge_pin(a);
         if (!pin.port || b || c || d)

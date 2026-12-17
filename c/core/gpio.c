@@ -20,6 +20,13 @@ int crisp_gpio_debounce(int state, int level, int samples)
     return count * 2 + stable;
 }
 
+int crisp_gpio_button_poll(int raw, int active_level, int samples, int state)
+{
+    if (raw < 0) return raw;
+    if (raw > 1 || active_level < 0 || active_level > 1) return -1;
+    return crisp_gpio_debounce(state, raw == active_level, samples);
+}
+
 int crisp_gpio_pwm_on_ms(int period_ms, int duty_percent)
 {
     if (period_ms < 1 || duty_percent < 0 || duty_percent > 100)

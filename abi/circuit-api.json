@@ -2,7 +2,7 @@
   "gpio": {
     "title": "GPIO and buttons",
     "description": "Configure a pin before using it. A switch wired to ground with a pull-up reads 1 when released and 0 when pressed.",
-    "wiring": "The example uses a button on D2 and an LED with a series resistor on D13. The internal pull-up requires provider support.",
+    "wiring": "The quick start reads a button on D2. Connect the button between D2 and ground. The internal pull-up requires provider support.",
     "basic": "gpio-debounce",
     "guide": "w65c22-gpio-motor.md",
     "example": [
@@ -11,26 +11,19 @@
         2
       ],
       [
-        "GpioRead",
-        2
-      ],
-      [
-        "GpioOutput",
-        13
-      ],
-      [
-        "GpioWrite",
-        13,
-        1
-      ],
-      [
         "DelayMs",
-        50
+        10
       ],
       [
-        "GpioWrite",
-        13,
+        "ButtonPoll",
+        2,
+        0,
+        1,
         0
+      ],
+      [
+        "ButtonIsPressed",
+        "result"
       ]
     ],
     "functions": [
@@ -104,6 +97,61 @@
         ],
         "service": "DEBOUNCE",
         "returns": "Return the next debounce state. Pass the previous return value back as state. Bit 0 is the stable level. Initialize state to the first reading and sample at regular intervals. Samples is the number of consecutive matching reads, from 1 to 255."
+      },
+      {
+        "name": "ButtonPoll",
+        "params": [
+          "pin",
+          "active_level",
+          "samples",
+          "state"
+        ],
+        "service": "BUTTON_POLL",
+        "returns": "Read the GPIO and debounce one sample. Pass 0 for a pressed-low switch or 1 for a pressed-high switch. Start with state 0, keep the returned state for the next poll, and use the same sample threshold at a regular interval. Returns a negative status on error.",
+        "bounds": {
+          "pin": [
+            0,
+            127
+          ],
+          "active_level": [
+            0,
+            1
+          ],
+          "samples": [
+            1,
+            255
+          ],
+          "state": [
+            0,
+            509
+          ]
+        }
+      },
+      {
+        "name": "ButtonIsPressed",
+        "params": [
+          "state"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Return 1 if the debounced button is pressed, 0 if released, or −1 for invalid state.",
+        "args": [
+          3,
+          "state"
+        ]
+      },
+      {
+        "name": "ButtonEvent",
+        "params": [
+          "previous_state",
+          "current_state"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Compare two consecutive states. Returns 1 for a press, 2 for a release, 0 for no change, or −1 for invalid state.",
+        "args": [
+          4,
+          "previous_state",
+          "current_state"
+        ]
       }
     ]
   },
@@ -306,10 +354,28 @@
         255
       ],
       [
+        "Pcf8574SetLatchPin",
+        255,
+        2,
+        0
+      ],
+      [
+        "Pcf8574Write",
+        19,
+        18,
+        32,
+        "result"
+      ],
+      [
         "Pcf8574Read",
         19,
         18,
         32
+      ],
+      [
+        "Pcf8574Pin",
+        "result",
+        2
       ]
     ],
     "functions": [
@@ -333,6 +399,52 @@
         ],
         "service": "PCF_WRITE",
         "returns": "Replace the entire eight-bit latch with an octet from 0 to 255. Returns 0."
+      },
+      {
+        "name": "Pcf8574Pin",
+        "params": [
+          "port_value",
+          "bit_index"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Return the selected input bit from a port reading, or −1 for invalid input.",
+        "args": [
+          0,
+          "port_value",
+          "bit_index"
+        ]
+      },
+      {
+        "name": "Pcf8574SetLatchPin",
+        "params": [
+          "latch_value",
+          "bit_index",
+          "level"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Return the updated latch byte with only the selected bit changed. Write the returned byte to the expander and retain it for the next update. Use a latch value that your program wrote, since a sampled pin can differ from its latch. Returns −1 for invalid input.",
+        "args": [
+          1,
+          "latch_value",
+          "bit_index",
+          "level"
+        ]
+      },
+      {
+        "name": "Pcf8574UpdateLatch",
+        "params": [
+          "latch_value",
+          "update_mask",
+          "high_bits"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Return an updated latch byte. Bits set in update_mask take their values from high_bits. Other bits retain their old values. Returns −1 for invalid input.",
+        "args": [
+          2,
+          "latch_value",
+          "update_mask",
+          "high_bits"
+        ]
       }
     ]
   },
@@ -2423,6 +2535,23 @@
       [
         "DelayMs",
         600
+      ],
+      [
+        "Shift595SetOutput",
+        165,
+        1,
+        1
+      ],
+      [
+        "Shift595Write",
+        11,
+        13,
+        10,
+        "result"
+      ],
+      [
+        "DelayMs",
+        600
       ]
     ],
     "functions": [
@@ -2454,6 +2583,22 @@
             255
           ]
         }
+      },
+      {
+        "name": "Shift595SetOutput",
+        "params": [
+          "latch_value",
+          "bit_index",
+          "level"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Return a new latch byte with one output bit changed. Pass it to Shift595Write to update the hardware. Returns −1 for invalid input.",
+        "args": [
+          1,
+          "latch_value",
+          "bit_index",
+          "level"
+        ]
       }
     ]
   },
@@ -2468,6 +2613,11 @@
         12,
         13,
         10
+      ],
+      [
+        "Shift165Input",
+        "result",
+        0
       ]
     ],
     "functions": [
@@ -2494,6 +2644,20 @@
             127
           ]
         }
+      },
+      {
+        "name": "Shift165Input",
+        "params": [
+          "port_value",
+          "bit_index"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Return one input bit from a previously captured Shift165Read byte, or −1 for invalid input.",
+        "args": [
+          0,
+          "port_value",
+          "bit_index"
+        ]
       }
     ]
   },
@@ -2608,6 +2772,20 @@
         "Keypad4Scan",
         2,
         6
+      ],
+      [
+        "Keypad4Debounce",
+        0,
+        "result",
+        1
+      ],
+      [
+        "Keypad4StableKey",
+        "result"
+      ],
+      [
+        "Keypad4KeyAscii",
+        "result"
       ]
     ],
     "functions": [
@@ -2687,6 +2865,80 @@
             127
           ]
         }
+      },
+      {
+        "name": "Keypad4Debounce",
+        "params": [
+          "key_state",
+          "scan_result",
+          "samples"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Debounce one scan using 1–16 consecutive samples. Start at state 0 and keep the returned state. A scan result of −2 discards pending samples and retains the stable key. A scan error of −1 returns −1. Poll regularly with a fixed threshold.",
+        "args": [
+          5,
+          "key_state",
+          "scan_result + 2",
+          "samples"
+        ],
+        "bounds": {
+          "scan_result": [
+            -2,
+            16
+          ]
+        }
+      },
+      {
+        "name": "Keypad4StableKey",
+        "params": [
+          "key_state"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Return the debounced row-major key position, 0 for no key or 1–16 for a held key. Returns −1 for invalid state.",
+        "args": [
+          6,
+          "key_state"
+        ]
+      },
+      {
+        "name": "Keypad4PressedKey",
+        "params": [
+          "previous_state",
+          "current_state"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Return the new key position when the stable key changes, or 0 if no key was pressed. Returns −1 for invalid state.",
+        "args": [
+          7,
+          "previous_state",
+          "current_state"
+        ]
+      },
+      {
+        "name": "Keypad4ReleasedKey",
+        "params": [
+          "previous_state",
+          "current_state"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Return the previous key position when the stable key changes, or 0 if no key was released. Returns −1 for invalid state.",
+        "args": [
+          8,
+          "previous_state",
+          "current_state"
+        ]
+      },
+      {
+        "name": "Keypad4KeyAscii",
+        "params": [
+          "key_position"
+        ],
+        "service": "DIGITAL_VALUE",
+        "returns": "Translate the usual keypad layout 123A / 456B / 789C / *0#D to ASCII. Returns 0 for no key and −1 for an invalid position. For a different legend, look up the position in your own key map.",
+        "args": [
+          9,
+          "key_position"
+        ]
       }
     ]
   },

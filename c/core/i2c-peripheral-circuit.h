@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /* Include in a board provider that defines SCL and SDA. */
 #define CRISP_MEASURE_DAC
+#define CRISP_DIGITAL_BITS
+#include <crisp/circuit_digital.h>
 #include <crisp/circuit_measurements.h>
 #include <crisp/circuit.h>
 #include <crisp/hd44780.h>
@@ -45,6 +47,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     if (!bus.exchange || a < 0 || b < 0 || c < 0 || d < 0)
         return CRISP_I2C_GPIO_INVALID;
     switch (service) {
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
     case CL_CIRCUIT_WAIT:
         return b || c || d ? CRISP_I2C_GPIO_INVALID : bus.delay_ms(bus.context, a);
 #if defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE)

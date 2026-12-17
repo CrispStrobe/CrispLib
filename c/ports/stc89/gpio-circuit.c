@@ -223,6 +223,22 @@ static int setup_adc(int clk, int mosi, int cs, int miso)
 #include <crisp/circuit_gadgets.h>
 #endif
 
+#if !defined(CRISP_STC89_I2C) && !defined(CRISP_STC89_SPI) && !defined(CRISP_STC89_SERVO)
+#ifdef CRISP_STC89_SHIFT
+#define CRISP_DIGITAL_BITS
+#endif
+#ifdef CRISP_STC89_KEYPAD
+#define CRISP_DIGITAL_KEYS
+#endif
+#if !defined(CRISP_STC89_SHIFT) && !defined(CRISP_STC89_ADC) && !defined(CRISP_STC89_KEYPAD)
+#define CRISP_DIGITAL_BUTTON
+#endif
+#if defined(CRISP_DIGITAL_BITS) || defined(CRISP_DIGITAL_BUTTON) || defined(CRISP_DIGITAL_KEYS)
+#define CRISP_STC89_DIGITAL_VALUES
+#include <crisp/circuit_digital.h>
+#endif
+#endif
+
 #ifdef CRISP_STC89_I2C
 #include "i2c-circuit.h"
 #elif defined(CRISP_STC89_SPI)
@@ -231,6 +247,10 @@ static int setup_adc(int clk, int mosi, int cs, int miso)
 int clcircuit(int service, int a, int b, int c, int d)
 {
     switch (service) {
+#ifdef CRISP_STC89_DIGITAL_VALUES
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
+#endif
 #ifdef CRISP_STC89_SHIFT
     case CL_CIRCUIT_SHIFT595:
         return crisp_shift595(a, b, c, d);
@@ -266,6 +286,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         return c || d ? -1 : gadget_write(a, b);
     case CL_CIRCUIT_READ:
         return b || c || d ? -1 : gadget_read(a);
+    case CL_CIRCUIT_BUTTON_POLL:
+        return crisp_gpio_button_poll(gadget_read(a), b, c, d);
     case CL_CIRCUIT_DEBOUNCE:
         return d ? -1 : crisp_gpio_debounce(a, b, c);
 #if defined(CRISP_STC89_LED_PWM) || defined(CRISP_STC89_GPIO_MOTOR)

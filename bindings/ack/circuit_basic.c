@@ -38,6 +38,21 @@ void clbbuttondebounce(int *result, const int *samples, const int *level, const 
     *result = clbuttondebounce(*state, *level, *samples);
 }
 
+void clbbuttonpoll(int *result, const int *state, const int *samples, const int *active_level, const int *pin)
+{
+    *result = clbuttonpoll(*pin, *active_level, *samples, *state);
+}
+
+void clbbuttonispressed(int *result, const int *state)
+{
+    *result = clbuttonispressed(*state);
+}
+
+void clbbuttonevent(int *result, const int *current_state, const int *previous_state)
+{
+    *result = clbuttonevent(*previous_state, *current_state);
+}
+
 void clbledpulse(int *result, const int *cycles, const int *period, const int *duty, const int *pin)
 {
     *result = clledpulse(*pin, *duty, *period, *cycles);
@@ -96,6 +111,21 @@ void clbpcf8574read(int *result, const int *address, const int *sda, const int *
 void clbpcf8574write(int *result, const int *octet, const int *address, const int *sda, const int *scl)
 {
     *result = clpcf8574write(*scl, *sda, *address, *octet);
+}
+
+void clbpcf8574pin(int *result, const int *bit_index, const int *port_value)
+{
+    *result = clpcf8574pin(*port_value, *bit_index);
+}
+
+void clbpcf8574setlatchpin(int *result, const int *level, const int *bit_index, const int *latch_value)
+{
+    *result = clpcf8574setlatchpin(*latch_value, *bit_index, *level);
+}
+
+void clbpcf8574updatelatch(int *result, const int *high_bits, const int *update_mask, const int *latch_value)
+{
+    *result = clpcf8574updatelatch(*latch_value, *update_mask, *high_bits);
 }
 
 void clblcd16begin(int *result, const int *backlight, const int *address, const int *sda, const int *scl)
@@ -648,9 +678,19 @@ void clbshift595write(int *result, const int *octet, const int *latch_pin, const
     *result = clshift595write(*serial_data, *shift_clock, *latch_pin, *octet);
 }
 
+void clbshift595setoutput(int *result, const int *level, const int *bit_index, const int *latch_value)
+{
+    *result = clshift595setoutput(*latch_value, *bit_index, *level);
+}
+
 void clbshift165read(int *result, const int *load_pin, const int *shift_clock, const int *serial_data)
 {
     *result = clshift165read(*serial_data, *shift_clock, *load_pin);
+}
+
+void clbshift165input(int *result, const int *bit_index, const int *port_value)
+{
+    *result = clshift165input(*port_value, *bit_index);
 }
 
 void clbsegment595digit(int *result, const int *digit, const int *latch_pin, const int *shift_clock, const int *serial_data)
@@ -676,6 +716,31 @@ void clbkeypad4setrows(int *result, const int *r3, const int *r2, const int *r1,
 void clbkeypad4scancolumns(int *result, const int *c3, const int *c2, const int *c1, const int *c0)
 {
     *result = clkeypad4scancolumns(*c0, *c1, *c2, *c3);
+}
+
+void clbkeypad4debounce(int *result, const int *samples, const int *scan_result, const int *key_state)
+{
+    *result = clkeypad4debounce(*key_state, *scan_result, *samples);
+}
+
+void clbkeypad4stablekey(int *result, const int *key_state)
+{
+    *result = clkeypad4stablekey(*key_state);
+}
+
+void clbkeypad4pressedkey(int *result, const int *current_state, const int *previous_state)
+{
+    *result = clkeypad4pressedkey(*previous_state, *current_state);
+}
+
+void clbkeypad4releasedkey(int *result, const int *current_state, const int *previous_state)
+{
+    *result = clkeypad4releasedkey(*previous_state, *current_state);
+}
+
+void clbkeypad4keyascii(int *result, const int *key_position)
+{
+    *result = clkeypad4keyascii(*key_position);
 }
 
 void clbtmp36millivolts(int *result, const int *reference_mv, const int *channel)

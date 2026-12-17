@@ -69,7 +69,9 @@ enum crisp_circuit_service {
     CL_CIRCUIT_TMP36_FROM_MV, /* measured millivolts */
     CL_CIRCUIT_SENSOR_VALUE, /* sensor kind, field, view, 0 */
     CL_CIRCUIT_ANGLE_VALUE, /* scl, sda, 0=angle or 1=magnet, software zero */
-    CL_CIRCUIT_BMP_VALUE /* signed temperature in tenths of a degree Celsius */
+    CL_CIRCUIT_BMP_VALUE /* signed temperature in tenths of a degree Celsius */,
+    CL_CIRCUIT_DIGITAL_VALUE, /* operation, three caller-owned scalar values */
+    CL_CIRCUIT_BUTTON_POLL /* pin, active level, sample threshold, previous state */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: MIT */
+#define CRISP_DIGITAL_BITS
+#define CRISP_DIGITAL_KEYS
+#include <crisp/circuit_digital.h>
 #include "board.h"
 #define CRISP_MEASURE_ADC
 #include <crisp/circuit_gadgets.h>
@@ -49,6 +52,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     }
 #endif
     switch (service) {
+    case CL_CIRCUIT_DIGITAL_VALUE:
+        return crisp_circuit_digital(a, b, c, d);
 #ifdef CRISP_Z80_KEYPAD
     case CL_CIRCUIT_MODE:
         if (c || d) return -1;
