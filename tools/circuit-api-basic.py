@@ -24,6 +24,13 @@ TRANSPORT = {
     'MATRIX_PAIR_INIT': ('clmatrixpairinit', ('clCircuitSpi', 'a', 'b')),
     'MATRIX_PAIR_WRITE': ('clmatrixpairreg', ('clCircuitSpi', 'a', 'b', 'c')),
     'ADC_READ': ('cladcread', ('clCircuitSpi', 'a', 'b')),
+    'NRF24_BEGIN': ('clnrfbegin', ('clCircuitSpi', 'a', 'b', 'c')),
+    'NRF24_CHANNEL': ('clnrfchannel', ('clCircuitSpi', 'a')),
+    'NRF24_LISTEN': ('clnrflisten', ('clCircuitSpi', 'a')),
+    'NRF24_SEND': ('clnrfsend', ('clCircuitSpi', 'a', 'b')),
+    'NRF24_AVAILABLE': ('clnrfavailable', ('clCircuitSpi',)),
+    'NRF24_READ': ('clnrfread', ('clCircuitSpi',)),
+    'NRF24_CARRIER': ('clnrfcarrier', ('clCircuitSpi',)),
     'LIGHT_START': ('cllightstart', ('bus', 'address')),
     'ANGLE_READ': ('clangle', ('bus', 'c')),
     'OLED_INIT': ('cloledinit', ('bus', 'address')),
@@ -131,7 +138,8 @@ def render_function(fn, operands):
         body = []
         if service in {'LCD_CLEAR', 'LCD_SEEK', 'LCD_PUT'}:
             body.append('IF NOT clLcdReady% THEN =-1')
-        if service in {'MATRIX_INIT', 'MATRIX_WRITE', 'MATRIX_FILL', 'MATRIX_PAIR_INIT', 'MATRIX_PAIR_WRITE', 'ADC_READ'}:
+        if service in {'MATRIX_INIT', 'MATRIX_WRITE', 'MATRIX_FILL', 'MATRIX_PAIR_INIT', 'MATRIX_PAIR_WRITE', 'ADC_READ',
+                       'NRF24_BEGIN', 'NRF24_CHANNEL', 'NRF24_LISTEN', 'NRF24_SEND', 'NRF24_AVAILABLE', 'NRF24_READ', 'NRF24_CARRIER'}:
             body.append('IF NOT clCircuitSpiReady% THEN =-1')
         body.append(f'=FN{callee}({", ".join(values.get(arg, parameter(arg)) for arg in args)})')
     elif service == 'DAC_MV':

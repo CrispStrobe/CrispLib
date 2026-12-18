@@ -817,3 +817,48 @@ void clbtmp36frommillivolts(int *result, const int *measured_mv)
 {
     *result = cltmp36frommillivolts(*measured_mv);
 }
+
+void clbnrfselect(int *result, const int *miso, const int *cs, const int *mosi, const int *clk)
+{
+    *result = clnrfselect(*clk, *mosi, *cs, *miso);
+}
+
+void clbnrfbegin(int *result, const int *payload_size, const int *rf_channel, const int *ce)
+{
+    *result = clnrfbegin(*ce, *rf_channel, *payload_size);
+}
+
+void clbnrfsetchannel(int *result, const int *rf_channel)
+{
+    *result = clnrfsetchannel(*rf_channel);
+}
+
+void clbnrflisten(int *result, const int *enabled)
+{
+    *result = clnrflisten(*enabled);
+}
+
+void clbnrfsend(int *result, const int *octet)
+{
+    *result = clnrfsend(*octet);
+}
+
+void clbnrfsendnoack(int *result, const int *octet)
+{
+    *result = clnrfsendnoack(*octet);
+}
+
+void clbnrfavailable(int *result)
+{
+    *result = clnrfavailable();
+}
+
+void clbnrfread(int *result)
+{
+    *result = clnrfread();
+}
+
+void clbnrfcarrierdetect(int *result)
+{
+    *result = clnrfcarrierdetect();
+}

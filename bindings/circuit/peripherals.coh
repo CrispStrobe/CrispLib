@@ -1114,6 +1114,70 @@ sub ClTmp36FromMillivolts(measured_mv: int16): (result: int16) is
     result := ClCircuit(62, measured_mv, 0, 0, 0);
 end sub;
 
+sub ClNrfSelect(clk: int16, mosi: int16, cs: int16, miso: int16): (result: int16) is
+    result := ClCircuit(22, clk, mosi, cs, miso);
+end sub;
+
+sub ClNrfBegin(ce: int16, rf_channel: int16, payload_size: int16): (result: int16) is
+    if (ce < 0) or (ce > 126) then
+        result := -1;
+        return;
+    end if;
+    if (rf_channel < 0) or (rf_channel > 125) then
+        result := -1;
+        return;
+    end if;
+    if (payload_size < 1) or (payload_size > 32) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(74, ce, rf_channel, payload_size, 0);
+end sub;
+
+sub ClNrfSetChannel(rf_channel: int16): (result: int16) is
+    if (rf_channel < 0) or (rf_channel > 125) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(75, rf_channel, 0, 0, 0);
+end sub;
+
+sub ClNrfListen(enabled: int16): (result: int16) is
+    if (enabled < 0) or (enabled > 1) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(76, enabled, 0, 0, 0);
+end sub;
+
+sub ClNrfSend(octet: int16): (result: int16) is
+    if (octet < 0) or (octet > 255) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(77, octet, 0, 0, 0);
+end sub;
+
+sub ClNrfSendNoAck(octet: int16): (result: int16) is
+    if (octet < 0) or (octet > 255) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(77, octet, 1, 0, 0);
+end sub;
+
+sub ClNrfAvailable(): (result: int16) is
+    result := ClCircuit(78, 0, 0, 0, 0);
+end sub;
+
+sub ClNrfRead(): (result: int16) is
+    result := ClCircuit(79, 0, 0, 0, 0);
+end sub;
+
+sub ClNrfCarrierDetect(): (result: int16) is
+    result := ClCircuit(80, 0, 0, 0, 0);
+end sub;
+
 # Write a zero-terminated string, clipping at the edge of the display.
 sub ClOledText(x: int16, y: int16, ink: int16, text: [uint8]): (status: int16) is
     if (x < 0) or (x >= 128) or (y < 0) or (y >= 64) or (ink < 0) or (ink > 1) then

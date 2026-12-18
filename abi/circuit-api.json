@@ -3294,5 +3294,150 @@
         "invalid": -32768
       }
     ]
+  },
+  "nrf24": {
+    "title": "nRF24L01+ 2.4 GHz radio",
+    "description": "Select the SPI pins and CE pin once, then tune channels, listen for packets, and send or receive payload bytes.",
+    "wiring": "Connect SCK, MOSI, CSN, MISO, and CE, plus 3.3 V power and ground. Both radios must share the same RF channel and pipe address to exchange packets.",
+    "basic": "nrf24",
+    "guide": "circuit-peripherals.md",
+    "example": [
+      [
+        "NrfSelect",
+        13,
+        11,
+        10,
+        12
+      ],
+      [
+        "NrfBegin",
+        9,
+        76,
+        1
+      ],
+      [
+        "NrfSendNoAck",
+        65
+      ]
+    ],
+    "functions": [
+      {
+        "name": "NrfSelect",
+        "params": [
+          "clk",
+          "mosi",
+          "cs",
+          "miso"
+        ],
+        "service": "SPI_PINS",
+        "returns": "Select the four SPI pins (SCK, MOSI, CSN, MISO). Returns 0."
+      },
+      {
+        "name": "NrfBegin",
+        "params": [
+          "ce",
+          "rf_channel",
+          "payload_size"
+        ],
+        "service": "NRF24_BEGIN",
+        "returns": "Configure the CE pin, tune the RF channel (0–125), set static payload size (1–32 bytes), and power up the radio. Returns 0.",
+        "bounds": {
+          "ce": [
+            0,
+            126
+          ],
+          "rf_channel": [
+            0,
+            125
+          ],
+          "payload_size": [
+            1,
+            32
+          ]
+        }
+      },
+      {
+        "name": "NrfSetChannel",
+        "params": [
+          "rf_channel"
+        ],
+        "service": "NRF24_CHANNEL",
+        "returns": "Tune the transceiver to RF channel 0–125 (2400 + channel MHz). Returns 0.",
+        "bounds": {
+          "rf_channel": [
+            0,
+            125
+          ]
+        }
+      },
+      {
+        "name": "NrfListen",
+        "params": [
+          "enabled"
+        ],
+        "service": "NRF24_LISTEN",
+        "returns": "Start (1) or stop (0) listening in PRIM_RX mode. Returns 0.",
+        "bounds": {
+          "enabled": [
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "name": "NrfSend",
+        "params": [
+          "octet"
+        ],
+        "service": "NRF24_SEND",
+        "returns": "Transmit one payload byte with auto-acknowledgment. Returns 0 on ACK, or a negative status on MAX_RT or error.",
+        "args": [
+          "octet",
+          0
+        ],
+        "bounds": {
+          "octet": [
+            0,
+            255
+          ]
+        }
+      },
+      {
+        "name": "NrfSendNoAck",
+        "params": [
+          "octet"
+        ],
+        "service": "NRF24_SEND",
+        "returns": "Transmit one payload byte without requesting an acknowledgment (W_TX_PAYLOAD_NOACK). Returns 0.",
+        "args": [
+          "octet",
+          1
+        ],
+        "bounds": {
+          "octet": [
+            0,
+            255
+          ]
+        }
+      },
+      {
+        "name": "NrfAvailable",
+        "params": [],
+        "service": "NRF24_AVAILABLE",
+        "returns": "Return 1 when a received packet is waiting in the RX FIFO, 0 when empty, or a negative status on error."
+      },
+      {
+        "name": "NrfRead",
+        "params": [],
+        "service": "NRF24_READ",
+        "returns": "Read and dequeue one payload byte (0–255) from the RX FIFO, or a negative status if empty or on error."
+      },
+      {
+        "name": "NrfCarrierDetect",
+        "params": [],
+        "service": "NRF24_CARRIER",
+        "returns": "Return 1 if the Received Power Detector (RPD) latched a carrier on the active channel, 0 otherwise, or a negative status on error."
+      }
+    ]
   }
 }

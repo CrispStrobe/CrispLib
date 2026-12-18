@@ -882,3 +882,53 @@ to cltmp36frommillivolts :measured_mv
   if :measured_mv > 5500 [output difference -32767 1]
   output (clcircuit 62 :measured_mv 0 0 0)
 end
+
+to clnrfselect :clk :mosi :cs :miso
+  output (clcircuit 22 :clk :mosi :cs :miso)
+end
+
+to clnrfbegin :ce :rf_channel :payload_size
+  if :ce < 0 [output -1]
+  if :ce > 126 [output -1]
+  if :rf_channel < 0 [output -1]
+  if :rf_channel > 125 [output -1]
+  if :payload_size < 1 [output -1]
+  if :payload_size > 32 [output -1]
+  output (clcircuit 74 :ce :rf_channel :payload_size 0)
+end
+
+to clnrfsetchannel :rf_channel
+  if :rf_channel < 0 [output -1]
+  if :rf_channel > 125 [output -1]
+  output (clcircuit 75 :rf_channel 0 0 0)
+end
+
+to clnrflisten :enabled
+  if :enabled < 0 [output -1]
+  if :enabled > 1 [output -1]
+  output (clcircuit 76 :enabled 0 0 0)
+end
+
+to clnrfsend :octet
+  if :octet < 0 [output -1]
+  if :octet > 255 [output -1]
+  output (clcircuit 77 :octet 0 0 0)
+end
+
+to clnrfsendnoack :octet
+  if :octet < 0 [output -1]
+  if :octet > 255 [output -1]
+  output (clcircuit 77 :octet 1 0 0)
+end
+
+to clnrfavailable
+  output (clcircuit 78 0 0 0 0)
+end
+
+to clnrfread
+  output (clcircuit 79 0 0 0 0)
+end
+
+to clnrfcarrierdetect
+  output (clcircuit 80 0 0 0 0)
+end
