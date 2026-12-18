@@ -23,7 +23,7 @@ runs:
           /overlay/scratch-gui/static/ack-wasm-cpm/manifest.json
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       with:
-        repository: CrispStrobe/bw-board
+        repository: CrispStrobe/cw-board
         ref: b63701e58f47b949503a0779eb8453bab3262c91
         path: .tools/bw-board
         persist-credentials: false
