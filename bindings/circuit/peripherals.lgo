@@ -201,6 +201,14 @@ to clrtcyear
   output (clcircuit 15 6 0 0 0)
 end
 
+to clrtcselect :scl :sda
+  if :scl < 0 [output -1]
+  if :scl > 127 [output -1]
+  if :sda < 0 [output -1]
+  if :sda > 127 [output -1]
+  output (clcircuit 73 :scl :sda 0 0)
+end
+
 to clrtcsetdatetime :year :month :day :hour :minute :second
   if :year < 2000 [output -1]
   if :year > 2099 [output -1]

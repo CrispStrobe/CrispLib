@@ -76,7 +76,8 @@ enum crisp_circuit_service {
     CL_CIRCUIT_MATRIX_FILL, /* row mask, 0, 0, 0 */
     CL_CIRCUIT_LCD_BACKLIGHT, /* on, 0, 0, 0 */
     CL_CIRCUIT_OLED_PIXEL, /* x, y, ink, 0 */
-    CL_CIRCUIT_RTC_DATETIME /* year since 2000, month/day, hour, minute/second */
+    CL_CIRCUIT_RTC_DATETIME, /* year since 2000, month/day, hour, minute/second */
+    CL_CIRCUIT_RTC_SELECT /* scl, sda, 0, 0 */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

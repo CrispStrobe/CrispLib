@@ -71,6 +71,8 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_LCD_CLEAR:
         return !lcd_ready || a || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_clear(&lcd);
 #ifdef CRISP_CIRCUIT_CALENDAR
+    case CL_CIRCUIT_RTC_SELECT:
+        return a == SCL && b == SDA && !c && !d ? 0 : CRISP_I2C_GPIO_INVALID;
     case CL_CIRCUIT_RTC_DATETIME:
         if (a > 99 || b > 415 || c > 23 || d > 3839)
             return CRISP_I2C_GPIO_INVALID;

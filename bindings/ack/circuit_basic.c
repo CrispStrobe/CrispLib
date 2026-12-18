@@ -223,6 +223,11 @@ void clbrtcyear(int *result)
     *result = clrtcyear();
 }
 
+void clbrtcselect(int *result, const int *sda, const int *scl)
+{
+    *result = clrtcselect(*scl, *sda);
+}
+
 void clbrtcsetdatetime(int *result, const int *second, const int *minute, const int *hour, const int *day, const int *month, const int *year)
 {
     *result = clrtcsetdatetime(*year, *month, *day, *hour, *minute, *second);

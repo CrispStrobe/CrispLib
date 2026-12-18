@@ -163,24 +163,47 @@ static int read_serial_reply(unsigned char *input, int count)
     return 0;
 }
 
+enum i2c_frame_operation {
+    I2C_FRAME_BEGIN = 256, I2C_FRAME_PAIR, I2C_FRAME_OCTET, I2C_FRAME_COMMIT
+};
+
+static int i2c_extended_write(int pins, int address, const unsigned char *output,
+    int write_count, int read_count)
+{
+    int i, status;
+    status = request(WIRE_I2C_TRANSFER, pins, I2C_FRAME_BEGIN,
+        address * 256U + write_count * 16U + read_count, 0);
+    for (i = 0; !status && i + 1 < write_count; i += 2)
+        status = request(WIRE_I2C_TRANSFER, pins, I2C_FRAME_PAIR,
+            output[i] * 256U + output[i + 1], 0);
+    if (!status && i < write_count)
+        status = request(WIRE_I2C_TRANSFER, pins, I2C_FRAME_OCTET, output[i], 0);
+    return status ? status : request(WIRE_I2C_TRANSFER, pins, I2C_FRAME_COMMIT, 0, 0);
+}
+
 static int i2c_exchange(void *context, int address, const unsigned char *output,
     int write_count, unsigned char *input, int read_count)
 {
     const struct pin_pair *pins = context;
-    int status;
+    int bus, status;
     unsigned first = 0, second = 0;
     if (pins->scl > 127 || pins->sda > 127 || pins->scl == pins->sda ||
-        address < 8 || address > 119 || write_count < 0 || write_count > 3 ||
-        read_count < 0 || read_count > 15 || (!write_count && !read_count) ||
+        address < 8 || address > 119 || write_count < 0 || write_count > 9 ||
+        read_count < 0 || read_count > 15 ||
         (write_count && !output) || (read_count && !input))
         return INVALID;
+    bus = pins->scl * 128 + pins->sda;
+    if (write_count > 3 || (!write_count && !read_count)) {
+        status = i2c_extended_write(bus, address, output, write_count, read_count);
+        return status ? status : read_serial_reply(input, read_count);
+    }
     if (write_count) first = output[0];
     if (write_count > 1) second = output[1];
     if (write_count == 3) {
         first = first * 256U + second;
         second = output[2];
     }
-    status = request(WIRE_I2C_TRANSFER, pins->scl * 128 + pins->sda,
+    status = request(WIRE_I2C_TRANSFER, bus,
         address * 64 + write_count * 16 + read_count, first, second);
     return status ? status : read_serial_reply(input, read_count);
 }
@@ -191,7 +214,8 @@ struct spi_pins { int clock, data, select, receive; };
 static struct spi_pins selected_spi;
 static int spi_ready;
 static unsigned char rtc_fields[CRISP_RTC_FIELDS];
-static int rtc_ready;
+static int rtc_ready, rtc_bus_ready;
+static struct pin_pair rtc_pins;
 static unsigned lux;
 static int lux_ready;
 static struct crisp_bmp280_sample bmp;
@@ -312,6 +336,17 @@ int clcircuit(int service, int a, int b, int c, int d)
             lcd_stdout_error = 0;
         lcd_stdout = a;
         return lcd_stdout_error;
+    case CL_CIRCUIT_RTC_SELECT:
+        if (a > 127 || b > 127 || a == b || c || d) return INVALID;
+        rtc_pins = pins;
+        rtc_bus_ready = 1;
+        return 0;
+    case CL_CIRCUIT_RTC_DATETIME:
+        if (!rtc_bus_ready || a > 99 || b > 415 || c > 23 || d > 3839)
+            return INVALID;
+        extended.context = &rtc_pins;
+        return crisp_ds3231_set_datetime(&extended, 2000 + a, b / 32,
+            b % 32, 0, c, d / 64, d % 64);
     case CL_CIRCUIT_RTC_SNAPSHOT:
         if (c || d) return INVALID;
         status = crisp_ds3231_snapshot(&extended, rtc_fields);

@@ -45,6 +45,7 @@
     "FNCircuitRtcDay": "",
     "FNCircuitRtcMonth": "",
     "FNCircuitRtcYear": "",
+    "FNCircuitRtcSelect": "ii",
     "FNCircuitRtcSetDateTime": "iiiiii",
     "FNCircuitRtcSetSecond": "iii",
     "FNCircuitRtcSetMinute": "iii",

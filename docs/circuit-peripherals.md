@@ -119,6 +119,18 @@ instances by passing the bus and address on each operation. The SPI selector is 
 | 70 | enabled | Write the HD44780 backpack backlight output with enable low. |
 | 71 | x, y, ink | Modify one buffered OLED pixel. |
 | 72 | year since 2000, packed month/day, hour, packed minute/second | Write the full DS3231 date and time, with calculated weekday, on a fixed native bus. |
+| 73 | SCL, SDA | Select the bus for the complete calendar write. |
+
+The hosted I²C bridge keeps short transfers in their existing request
+format. Extended writes use headers 256–259 in the reserved address
+range. Begin supplies the address and two byte counts in a single
+word (address × 256 + write count × 16 + read count). Pair and octet
+requests append data. Commit consumes the complete frame and produces
+one bus transaction. Both counts zero request a write-address-only
+probe. The limits are nine write octets and fifteen read octets.
+The staging buffer belongs to the current run and pin pair. Rejected,
+incomplete, or abandoned frames leave the bus untouched.
+
 
 The selectors and argument encoding for operation 66 are defined in the
 [digital helper header](../include/crisp/circuit_digital.h) and applied by the

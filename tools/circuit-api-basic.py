@@ -8,6 +8,8 @@ TRANSPORT = {
     'LCD_CLEAR': ('cllcdclear', ('clLcdPins', 'clLcdAddress', 'clLcdBacklight')),
     'LCD_SEEK': ('cllcdcursor', ('clLcdPins', 'clLcdAddress', 'clLcdBacklight', 'clLcdGeometry', 'row', 'column')),
     'LCD_PUT': ('cllcdput', ('clLcdPins', 'clLcdAddress', 'clLcdBacklight', 'octet')),
+    'RTC_SELECT': ('clrtcselect', ('scl', 'sda')),
+    'RTC_DATETIME': ('clrtcsetdatetime', ('year', 'month', 'day', 'hour', 'minute', 'second')),
     'RTC_SNAPSHOT': ('clrtcsnapshot', ('bus',)),
     'RTC_FIELD': ('clrtcfield', ('a',)),
     'RTC_SET': ('clrtcset', ('bus', 'c', 'd')),
@@ -48,7 +50,7 @@ TRANSPORT = {
 
 def available(fn):
     return fn['service'] not in {
-        'LCD_STDOUT', 'OLED_CONSOLE', 'KEYPAD4_ROWS', 'KEYPAD4_COLS', 'RTC_DATETIME'
+        'LCD_STDOUT', 'OLED_CONSOLE', 'KEYPAD4_ROWS', 'KEYPAD4_COLS'
     }
 
 

@@ -1,19 +1,28 @@
 REM SPDX-License-Identifier: MIT
-REM Requires i2c-transfer.bas. Read decoded fields before the next serial transfer.
+REM Requires i2c-transfer.bas. Retain a coherent snapshot across other bus calls.
 DEF FNclrtcsnapshot(pins%)
 LOCAL status%, field%, value%
+clRtcReady% = 0
 status% = FNcli2cx(pins%, &68, 1, 7, 0, 0)
 IF status% THEN =status%
+IF clRtcAllocated% = 0 THEN
+    DIM clRtcFields%(6)
+    clRtcAllocated% = 1
+ENDIF
 FOR field% = 0 TO 6
-    value% = FNclrtcfield(field%)
+    value% = FNclrtcdecode(field%, FNserialByte(field%))
     IF value% < 0 THEN =value%
+    clRtcFields%(field%) = value%
 NEXT field%
+clRtcReady% = 1
 =0
 
 DEF FNclrtcfield(field%)
-LOCAL raw%, value%, pm%
-IF field% < 0 OR field% > 6 THEN =-1
-raw% = FNserialByte(field%)
+IF clRtcReady% = 0 OR field% < 0 OR field% > 6 THEN =-1
+=clRtcFields%(field%)
+
+DEF FNclrtcdecode(field%, raw%)
+LOCAL value%, pm%
 CASE field% OF
 WHEN 0,1: value%=FNclrtcbcd(raw% AND &7F)
 WHEN 2:
@@ -70,3 +79,43 @@ IF status% THEN =status%
 raw% = FNserialByte(0)
 IF property% = 0 THEN =raw% DIV 128
 =FNcli2cx(pins%, &68, 2, 0, &0F, (raw% AND &7F) OR 3)
+
+DEF FNclrtcselect(scl%, sda%)
+IF scl% = sda% THEN =-1
+clRtcPins% = scl% * 128 + sda%
+clRtcBusReady% = 1
+=0
+
+DEF FNclrtcdays(month%, leap%)
+IF month% = 2 THEN =28 + leap%
+IF month% = 4 OR month% = 6 OR month% = 9 OR month% = 11 THEN =30
+=31
+
+DEF FNclrtcpack(value%)
+=(value% DIV 10) * 16 + value% MOD 10
+
+DEF FNclrtcsetdatetime(year%, month%, day%, hour%, minute%, second%)
+LOCAL offset%, leap%, days%, monthIndex%, weekday%, status%
+IF clRtcBusReady% = 0 THEN =-1
+offset% = year% - 2000
+leap% = 0
+IF offset% MOD 4 = 0 THEN leap% = 1
+IF day% > FNclrtcdays(month%, leap%) THEN =-1
+days% = offset% * 365 + (offset% + 3) DIV 4 + day% - 1
+monthIndex% = 1
+WHILE monthIndex% < month%
+    days% = days% + FNclrtcdays(monthIndex%, leap%)
+    monthIndex% = monthIndex% + 1
+ENDWHILE
+weekday% = (days% + 6) MOD 7 + 1
+status% = FNcli2cframebegin(clRtcPins%, &68, 8, 0)
+IF status% THEN =status%
+status% = FNcli2cframepair(clRtcPins%, 0, FNclrtcpack(second%))
+IF status% THEN =status%
+status% = FNcli2cframepair(clRtcPins%, FNclrtcpack(minute%), FNclrtcpack(hour%))
+IF status% THEN =status%
+status% = FNcli2cframepair(clRtcPins%, weekday%, FNclrtcpack(day%))
+IF status% THEN =status%
+status% = FNcli2cframepair(clRtcPins%, FNclrtcpack(month%), FNclrtcpack(offset%))
+IF status% THEN =status%
+=FNcli2cframecommit(clRtcPins%)

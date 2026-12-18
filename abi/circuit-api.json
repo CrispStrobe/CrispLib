@@ -634,18 +634,26 @@
     "guide": "stm32-i2c-peripherals.md",
     "example": [
       [
+        "RtcSelect",
+        19,
+        18
+      ],
+      [
+        "RtcSetDateTime",
+        2024,
+        2,
+        29,
+        12,
+        34,
+        56
+      ],
+      [
         "RtcReadClock",
         19,
         18
       ],
       [
-        "RtcHour"
-      ],
-      [
-        "RtcMinute"
-      ],
-      [
-        "RtcSecond"
+        "RtcDay"
       ]
     ],
     "functions": [
@@ -722,6 +730,25 @@
         ]
       },
       {
+        "name": "RtcSelect",
+        "params": [
+          "scl",
+          "sda"
+        ],
+        "service": "RTC_SELECT",
+        "returns": "Choose the I²C pins for RtcSetDateTime without reading or writing the clock. On the native STM32 calendar the pins must match the fixed bus. Returns 0 or a negative status.",
+        "bounds": {
+          "scl": [
+            0,
+            127
+          ],
+          "sda": [
+            0,
+            127
+          ]
+        }
+      },
+      {
         "name": "RtcSetDateTime",
         "params": [
           "year",
@@ -732,7 +759,7 @@
           "second"
         ],
         "service": "RTC_DATETIME",
-        "returns": "Set a complete Gregorian date and 24-hour time on the native board’s fixed DS3231 bus. Weekdays use Sunday = 1. Returns 0 or a negative status. This call requires a native Circuit provider with an eight-byte write. The STM32F030 and STM32G030 firmware builders include it. Check the oscillator-stop flag separately when using a provider that exposes it.",
+        "returns": "Set a complete Gregorian date and 24-hour time in one I²C write. Weekdays use Sunday = 1. In the hosted simulator call RtcSelect first. The native STM32 calendar uses its fixed I²C bus by default. Returns 0 or a negative status. Check the oscillator-stop flag separately where supported.",
         "args": [
           "year - 2000",
           "month * 32 + day",

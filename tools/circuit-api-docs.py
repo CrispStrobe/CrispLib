@@ -347,6 +347,15 @@ def render(catalog, basic_available):
             lines += ['On the 16×2 display, the first row shows CRISP. The second row shows OK '
                       'starting in the third column. Set the cursor before each whole-string write. '
                       'The program also prints a result on its console.', '']
+        if key == 'ds3231':
+            lines += [
+                'On the hosted Uno fixture, A5 (19) is SCL and A4 (18) is SDA. '
+                'Choose the bus with RtcSelect, set 29 February 2024 at 12:34:56, '
+                'then capture a snapshot with RtcReadClock. The example prints 29 from RtcDay. '
+                'The snapshot stays available while you read other I²C devices. The hosted calendar '
+                'was replayed with all five languages on Uno, Nano, Mega, Pico, ESP8266, micro:bit, '
+                'STM32F030 and STC89.', ''
+            ]
         if key == 'sh1106':
             lines += ['The example uses a 7-bit address of 0x3C and visible column offset 2. '
                       'The clear, pixel, glyph, text and show functions are shared with '
@@ -391,7 +400,7 @@ def render(catalog, basic_available):
             lines += [
                 'Build the five demo images with ' + inline('tools/build-stm32f030-circuit.sh ds3231-calendar OUTPUT stm32f030') +
                 '. Pass ' + inline('stm32g030') + ' for the G030. Load the resulting firmware on the '
-                'DS3231 or I²C peripherals fixture. The hosted quick start above uses the byte-oriented clock calls.', ''
+                'DS3231 or I²C peripherals fixture.', ''
             ]
         if key == 'at24c02':
             lines += [

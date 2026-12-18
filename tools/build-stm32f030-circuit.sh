@@ -118,7 +118,7 @@ case "$scenario" in
             ds3231) peripheral_names='rtc(setsecond|readclock|second)' ;;
             ds3231-calendar)
                 example_define=-DCRISP_CIRCUIT_CALENDAR
-                peripheral_names='rtc(setdatetime|readclock|second|minute|hour|day|month|year|weekday)'
+                peripheral_names='rtc(select|setdatetime|readclock|second|minute|hour|day|month|year|weekday)'
                 ;;
             mcp4725) peripheral_names='dac(read|write|writemillivolts)' ;;
             at24c02) peripheral_names='eeprom(readbyte|writebyte)' ;;

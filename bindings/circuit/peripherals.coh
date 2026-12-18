@@ -226,6 +226,18 @@ sub ClRtcYear(): (result: int16) is
     result := ClCircuit(15, 6, 0, 0, 0);
 end sub;
 
+sub ClRtcSelect(scl: int16, sda: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(73, scl, sda, 0, 0);
+end sub;
+
 sub ClRtcSetDateTime(year: int16, month: int16, day: int16, hour: int16, minute: int16, second: int16): (result: int16) is
     if (year < 2000) or (year > 2099) then
         result := -1;

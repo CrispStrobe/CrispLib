@@ -83,8 +83,8 @@ show how to write LCD and OLED text, switch the LCD backlight, clear a matrix,
 and light a decimal point. Each page has examples in ACK EM BASIC, CrispBASIC,
 CrispLogo, Cowgol and ACK Pascal.
 
-The DS3231 page includes native STM32 programs that set the date and time in
-one call. The AT24C02C page documents bounded native C block transfers and
+The DS3231 page includes hosted Circuit examples and native STM32 programs
+that set the date and time in one call. The AT24C02C page documents bounded native C block transfers and
 how to check how many bytes completed.
 
 [Language setup and tested quick starts](docs/circuit-api/README.md)

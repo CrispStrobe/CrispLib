@@ -235,6 +235,13 @@ int clrtcyear(void)
     return clcircuit(CL_CIRCUIT_RTC_FIELD, 6, 0, 0, 0);
 }
 
+int clrtcselect(int scl, int sda)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_RTC_SELECT, scl, sda, 0, 0);
+}
+
 int clrtcsetdatetime(int year, int month, int day, int hour, int minute, int second)
 {
     if (year < 2000 || year > 2099) return -1;

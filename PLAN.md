@@ -585,12 +585,18 @@ when it can meet the same contract.
   driver. Define the completed byte count and preserve the unread suffix on a
   failed read. Verify page crossings, the final byte, a protected chip, missing
   addresses, and write-completion polling.
-- [ ] Bring the calendar setter and EEPROM block calls to the remaining
-  native and hosted consumers. Provide a bounded I²C frame transport for
-  longer writes and address-only probes, define buffer or string ownership
-  for each language, and replay the new operations through the editable
-  Circuit and Code examples. Cover power-cycle readback and partial failure
-  on each newly qualified route.
+- [x] Add a bounded hosted I²C frame transport for up to nine outgoing
+  bytes and fifteen incoming bytes, including write-address probes.
+  Keep incomplete frames local to the run. Verify that only commit
+  touches the bus, and qualify the DS3231 calendar in the five hosted
+  languages across all eight editable controller profiles.
+- [ ] Add EEPROM block bindings to the five Circuit languages using the
+  qualified frame transport. Define buffer or string ownership and
+  progress on failure. Add a visible Circuit and Code example with
+  two-page readback, missing-address handling, and power-cycle replay.
+  Keep model timing and real-device write-cycle qualification explicit.
+- [ ] Bring these calendar and EEPROM calls to more native providers,
+  then qualify them with their own wire and firmware fixtures.
 
 
 | Device | Completion target |
