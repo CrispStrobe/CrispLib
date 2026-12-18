@@ -73,7 +73,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: 639315ee34f8ea3d818cbcced64212614311d4b4
           path: checkouts/brickwright
           sparse-checkout: |
@@ -98,7 +98,7 @@ jobs:
       - name: Check out the deployed Code-tab worker and both SDK copies
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: 25f4a8be75c6f19d2a3abe4f1da577d83598a4ab
           path: checkouts/installed-brickwright
           sparse-checkout: |
@@ -111,13 +111,13 @@ jobs:
       - name: Check out the deployed CRC-8 Code-tab worker
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: f3d2082dd3290ff2fc1caa35c31a5a72706d27f0
           path: checkouts/installed-crc8
       - name: Check out the deployed calendar Code-tab worker
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: ff5f02df969a9171248174f7dbd84fcfe94f9b9b
           path: checkouts/installed-calendar
           sparse-checkout: |
@@ -130,7 +130,7 @@ jobs:
       - name: Check out the deployed GCD Code-tab worker
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: 00ce49b208a0fe62e7232f8e9cf56819518f1ae9
           path: checkouts/installed-gcd
           sparse-checkout: |
@@ -143,7 +143,7 @@ jobs:
       - name: Check out the deployed hexadecimal-encoder Code-tab worker
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: b1bbc4a1c0c336172651f3160d4561854c0427c3
           path: checkouts/installed-hex-encode
           sparse-checkout: |
@@ -156,7 +156,7 @@ jobs:
       - name: Check out the deployed population-count Code-tab worker
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: bdc50bbbf563b6712b5a2d53dae050808ff3ec5b
           path: checkouts/installed-popcount16
           sparse-checkout: |
@@ -169,7 +169,7 @@ jobs:
       - name: Check out the folded population-count consumer head
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: 55ade9c177fd36f134c565d23bc3761ba6b7e292
           path: checkouts/installed-folded
           sparse-checkout: |
@@ -182,7 +182,7 @@ jobs:
       - name: Check out the integer square root consumer head
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: 62df384ba5f6628f6581904b9504e0b4b3931fc7
           path: checkouts/installed-isqrt
           sparse-checkout: |
@@ -195,7 +195,7 @@ jobs:
       - name: Check out the Gregorian date validation worker
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: 837e16879549a9696a9896347230ba33874ba29c
           path: checkouts/installed-dates
           sparse-checkout: |
@@ -208,7 +208,7 @@ jobs:
       - name: Check out the deployed packed BCD worker
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: 4b12828e93f0de13a88826b1c57919421ae67a82
           path: checkouts/installed-bcd
           sparse-checkout: |
@@ -221,7 +221,7 @@ jobs:
       - name: Check out the ceiling division worker
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: CrispStrobe/brickwright
+          repository: CrispStrobe/crispwright
           ref: 69b530d4aeea0011ac579cfad133c10b23d34c9c
           path: checkouts/installed-ceildiv
           sparse-checkout: |
