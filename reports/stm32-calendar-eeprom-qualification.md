@@ -44,5 +44,9 @@ linker settings as the calendar build. The native harness reports
 [serial contract test](../tests/serial-c/check.c) covers polling timeout,
 bounds, reported progress and unchanged read suffix after a failed transfer.
 
+On both board simulators, the EEPROM retained the written bytes at
+offsets 7–17 and 253–255 when the simulated fixture was powered off
+and on again.
+
 These results apply to the wired simulators. The calendar call is included
 by the two native calendar builds. The EEPROM block API is native C.
