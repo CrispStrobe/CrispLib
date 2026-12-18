@@ -30,6 +30,7 @@ Each page links to the board recipes available for that device.
 | Light and color | [BH1750 light sensor](bh1750.md), [VEML7700 light sensor](veml7700.md), [TCS34725 color sensor](tcs34725.md) |
 | Position and motion | [AS5600 angle sensor](as5600.md), [MPU6050 motion sensor](mpu6050.md) |
 | Environmental sensors | [TMP36 temperature](tmp36.md), [BMP280 pressure and temperature](bmp280.md), [SGP30 raw gas signals](sgp30.md) |
+| Radio | [nRF24L01+ 2.4 GHz radio](nrf24.md) |
 
 ## Use the named functions in your code
 

@@ -19,6 +19,7 @@
 #include <crisp/hd44780.h>
 #include <crisp/i2c_peripherals.h>
 #include <crisp/i2c_sensors.h>
+#include <crisp/nrf24.h>
 #include <crisp/spi_peripherals.h>
 #include <crisp/ssd1306_canvas.h>
 
@@ -221,6 +222,17 @@ static int lux_ready;
 static struct crisp_bmp280_sample bmp;
 static int bmp_ready;
 static struct crisp_sensor_sample sensors;
+static struct crisp_nrf24_radio nrf24_radio;
+static int nrf24_ce_pin = -1;
+static int nrf24_ready;
+
+static int nrf24_set_ce(void *context, int level)
+{
+    (void)context;
+    if (nrf24_ce_pin < 0)
+        return INVALID;
+    return write_pin(nrf24_ce_pin, level ? 1 : 0);
+}
 
 static int spi_transfer(void *context, const unsigned char *output, unsigned char *input, int count)
 {
@@ -228,6 +240,12 @@ static int spi_transfer(void *context, const unsigned char *output, unsigned cha
     int status;
     if (!spi_ready || !output || (input && pins->receive == 127))
         return INVALID;
+    if (count == 1) {
+        status = request(WIRE_SPI_TRANSFER, pins->clock * 128 + pins->data,
+            pins->select * 128 + pins->receive,
+            (unsigned)output[0] * 256U + 0xFFU, 256);
+        return status || !input ? status : read_serial_reply(input, 1);
+    }
     if (count == 4 && !input && pins->receive == 127 && output[0] == output[2] && output[0] < 16)
         return request(WIRE_SPI_TRANSFER, pins->clock * 128 + pins->data,
             pins->select * 128 + pins->receive, (unsigned)output[0] * 256U + output[1],
@@ -484,6 +502,43 @@ int clcircuit(int service, int a, int b, int c, int d)
     case CL_CIRCUIT_SERVO:
         status = crisp_servo_duty(b);
         return status < 0 || d ? INVALID : pulse_train(a, status, 20, c);
+    case CL_CIRCUIT_NRF24_BEGIN:
+        if (!spi_ready || a > 126 || b > CRISP_NRF24_MAX_CHANNEL || c < 1 || c > CRISP_NRF24_MAX_PAYLOAD || d)
+            return INVALID;
+        nrf24_ready = 0;
+        nrf24_ce_pin = a;
+        status = request(WIRE_MODE, a, 1, 0, 0);
+        if (status) return status;
+        nrf24_radio.spi = spi_bus;
+        nrf24_radio.ce_context = 0;
+        nrf24_radio.set_ce = nrf24_set_ce;
+        nrf24_radio.delay_us = 0;
+        status = crisp_nrf24_init(&nrf24_radio, b, c);
+        if (status) return status;
+        status = crisp_nrf24_write_reg(&nrf24_radio, CRISP_NRF24_REG_RX_PW_P0, c);
+        if (status) return status;
+        status = crisp_nrf24_enable_dynamic_ack(&nrf24_radio, 1);
+        if (status) return status;
+        nrf24_ready = 1;
+        return 0;
+    case CL_CIRCUIT_NRF24_CHANNEL:
+        return !nrf24_ready || b || c || d ? INVALID : crisp_nrf24_set_channel(&nrf24_radio, a);
+    case CL_CIRCUIT_NRF24_LISTEN:
+        if (!nrf24_ready || a > 1 || b || c || d) return INVALID;
+        return a ? crisp_nrf24_start_listening(&nrf24_radio) : crisp_nrf24_stop_listening(&nrf24_radio);
+    case CL_CIRCUIT_NRF24_SEND:
+        if (!nrf24_ready || a > 255 || b > 1 || c || d) return INVALID;
+        octet = (unsigned char)a;
+        return b ? crisp_nrf24_send_no_ack(&nrf24_radio, &octet, 1) :
+            crisp_nrf24_send(&nrf24_radio, &octet, 1);
+    case CL_CIRCUIT_NRF24_AVAILABLE:
+        return !nrf24_ready || a || b || c || d ? INVALID : crisp_nrf24_available(&nrf24_radio, 0);
+    case CL_CIRCUIT_NRF24_READ:
+        if (!nrf24_ready || a || b || c || d) return INVALID;
+        status = crisp_nrf24_read(&nrf24_radio, &octet, 1);
+        return status < 1 ? INVALID : (int)octet;
+    case CL_CIRCUIT_NRF24_CARRIER:
+        return !nrf24_ready || a || b || c || d ? INVALID : crisp_nrf24_carrier_detect(&nrf24_radio);
     default: return INVALID;
     }
 }

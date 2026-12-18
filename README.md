@@ -72,6 +72,7 @@ a program you can try in the simulator.
 | Light and color | [BH1750 light sensor](docs/circuit-api/bh1750.md), [VEML7700 light sensor](docs/circuit-api/veml7700.md), [TCS34725 color sensor](docs/circuit-api/tcs34725.md) |
 | Position and motion | [AS5600 angle sensor](docs/circuit-api/as5600.md), [MPU6050 motion sensor](docs/circuit-api/mpu6050.md) |
 | Environmental sensors | [TMP36 temperature](docs/circuit-api/tmp36.md), [BMP280 pressure and temperature](docs/circuit-api/bmp280.md), [SGP30 raw gas signals](docs/circuit-api/sgp30.md) |
+| Radio | [nRF24L01+ 2.4 GHz radio](docs/circuit-api/nrf24.md) |
 
 <!-- circuit-device-reference:end -->
 

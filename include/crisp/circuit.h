@@ -77,7 +77,14 @@ enum crisp_circuit_service {
     CL_CIRCUIT_LCD_BACKLIGHT, /* on, 0, 0, 0 */
     CL_CIRCUIT_OLED_PIXEL, /* x, y, ink, 0 */
     CL_CIRCUIT_RTC_DATETIME, /* year since 2000, month/day, hour, minute/second */
-    CL_CIRCUIT_RTC_SELECT /* scl, sda, 0, 0 */
+    CL_CIRCUIT_RTC_SELECT, /* scl, sda, 0, 0 */
+    CL_CIRCUIT_NRF24_BEGIN, /* ce, rf_channel, payload_size, 0 */
+    CL_CIRCUIT_NRF24_CHANNEL, /* rf_channel, 0, 0, 0 */
+    CL_CIRCUIT_NRF24_LISTEN, /* enabled (0=stop, 1=start), 0, 0, 0 */
+    CL_CIRCUIT_NRF24_SEND, /* octet, no_ack (0=auto-ack, 1=no-ack), 0, 0 */
+    CL_CIRCUIT_NRF24_AVAILABLE, /* 0, 0, 0, 0 -> 1 if packet ready, 0 if empty */
+    CL_CIRCUIT_NRF24_READ, /* 0, 0, 0, 0 -> received octet 0..255 */
+    CL_CIRCUIT_NRF24_CARRIER /* 0, 0, 0, 0 -> 1 if carrier detected, 0 otherwise */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

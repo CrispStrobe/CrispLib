@@ -31,7 +31,8 @@
         "ina219",
         "mpu6050",
         "veml7700",
-        "sgp30"
+        "sgp30",
+        "nrf24"
       ],
       "languages": [
         "ack",

@@ -932,3 +932,55 @@ int cltmp36frommillivolts(int measured_mv)
     if (measured_mv < 0 || measured_mv > 5500) return -32768;
     return clcircuit(CL_CIRCUIT_TMP36_FROM_MV, measured_mv, 0, 0, 0);
 }
+
+int clnrfselect(int clk, int mosi, int cs, int miso)
+{
+    return clcircuit(CL_CIRCUIT_SPI_PINS, clk, mosi, cs, miso);
+}
+
+int clnrfbegin(int ce, int rf_channel, int payload_size)
+{
+    if (ce < 0 || ce > 126) return -1;
+    if (rf_channel < 0 || rf_channel > 125) return -1;
+    if (payload_size < 1 || payload_size > 32) return -1;
+    return clcircuit(CL_CIRCUIT_NRF24_BEGIN, ce, rf_channel, payload_size, 0);
+}
+
+int clnrfsetchannel(int rf_channel)
+{
+    if (rf_channel < 0 || rf_channel > 125) return -1;
+    return clcircuit(CL_CIRCUIT_NRF24_CHANNEL, rf_channel, 0, 0, 0);
+}
+
+int clnrflisten(int enabled)
+{
+    if (enabled < 0 || enabled > 1) return -1;
+    return clcircuit(CL_CIRCUIT_NRF24_LISTEN, enabled, 0, 0, 0);
+}
+
+int clnrfsend(int octet)
+{
+    if (octet < 0 || octet > 255) return -1;
+    return clcircuit(CL_CIRCUIT_NRF24_SEND, octet, 0, 0, 0);
+}
+
+int clnrfsendnoack(int octet)
+{
+    if (octet < 0 || octet > 255) return -1;
+    return clcircuit(CL_CIRCUIT_NRF24_SEND, octet, 1, 0, 0);
+}
+
+int clnrfavailable(void)
+{
+    return clcircuit(CL_CIRCUIT_NRF24_AVAILABLE, 0, 0, 0, 0);
+}
+
+int clnrfread(void)
+{
+    return clcircuit(CL_CIRCUIT_NRF24_READ, 0, 0, 0, 0);
+}
+
+int clnrfcarrierdetect(void)
+{
+    return clcircuit(CL_CIRCUIT_NRF24_CARRIER, 0, 0, 0, 0);
+}
