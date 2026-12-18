@@ -33,6 +33,9 @@ ARGUMENTS = {
     'measured_mv': 'Measured TMP36 output in millivolts, 0–5500.',
     'shunt_milliohms': 'Actual resistance of the shunt in milliohms, 1–32767.',
     'scl': 'Circuit pin number for the I²C clock.', 'sda': 'Circuit pin number for I²C data.',
+    'year': 'Full Gregorian year, 2000–2099.', 'month': 'Calendar month, 1–12.',
+    'day': 'Day of the month, within the selected month and year.',
+    'hour': 'Hour in 24-hour time, 0–23.', 'minute': 'Minute, 0–59.', 'second': 'Second, 0–59.',
     'address': 'Unshifted 7-bit I²C address.', 'pin': 'Circuit pin number for the board.',
     'level': 'Digital level, 0 or 1.', 'milliseconds': 'Delay in milliseconds, 0–32767.',
     'period': 'Length of one PWM cycle in milliseconds.', 'duty': 'High-time percentage, 0–100.',
@@ -368,6 +371,60 @@ def render(catalog, basic_available):
                       '[native L293D functions](#native-cowgol-l293d-functions).', '']
         for lang, title in LABELS.items():
             lines += [details(title, example(key, device, lang, functions), FENCES[lang]), '']
+        if key == 'ds3231':
+            lines += [
+                '## Set the calendar on STM32', '',
+                'The native example passes year, month, day, hour, minute and second as ordinary '
+                'numbers. It rejects February 29 in 2023, sets 23:58:59 on February 29 in 2024, '
+                'and reads back all seven fields, including weekday 5 (Thursday). The set call '
+                'uses the fixed clock bus. Pass SCL 0 and SDA 1 to RtcReadClock on these boards.', '',
+                'After commissioning a clock, read it back before clearing the oscillator-stop '
+                'flag. The underlying [C driver](../../include/crisp/i2c_peripherals.h) can also '
+                'accept an application-supplied weekday. A transport failure after a write starts '
+                'can leave some values changed. Read the clock before relying on its contents.', '',
+            ]
+            demo = Path(__file__).resolve().parents[1] / 'examples/circuit/stm32f030'
+            for lang, suffix in [('ack', '-ack.bas'), ('basic', '.bas'), ('logo', '.lgo'),
+                                 ('cowgol', '.cow'), ('pascal', '.p')]:
+                source = (demo / ('ds3231-calendar' + suffix)).read_text().rstrip()
+                lines += [details(LABELS[lang], source, FENCES[lang]), '']
+            lines += [
+                'Build the five demo images with ' + inline('tools/build-stm32f030-circuit.sh ds3231-calendar OUTPUT stm32f030') +
+                '. Pass ' + inline('stm32g030') + ' for the G030. Load the resulting firmware on the '
+                'DS3231 or I²C peripherals fixture. The hosted quick start above uses the byte-oriented clock calls.', ''
+            ]
+        if key == 'at24c02':
+            lines += [
+                '## Transfer a block from native C', '',
+                'Use the [native C driver](../../include/crisp/i2c_peripherals.h) to save or load '
+                'an array of bytes. The chip holds 256 bytes. The driver splits writes at the '
+                'eight-byte page boundary and polls for the device to acknowledge the next write '
+                'address. Reads may cross pages. The example starts at offset 7 and spans two pages.', '',
+                '```c',
+                'unsigned char settings[] = {42, 18, 200};',
+                'unsigned char readback[sizeof(settings)];',
+                'int done, status;',
+                'status = crisp_at24c02_write_block(&bus, 0x50, 7, settings, sizeof(settings), &done);',
+                'if (status == 0)',
+                '    status = crisp_at24c02_read_block(&bus, 0x50, 7, readback, sizeof(readback), &done);',
+                '```', '',
+                'Both functions take the same arguments in the same order.', '',
+                '- ' + inline('bus') + ' points to a configured I²C transport.',
+                '- ' + inline('address') + ' is the 7-bit device address, 0x50–0x57.',
+                '- ' + inline('word') + ' is the zero-based byte offset.',
+                '- ' + inline('data') + ' points to the destination for a read or the source for a write.',
+                '- ' + inline('length') + ' is the number of bytes, from 0 to the remaining capacity.',
+                '- ' + inline('bytes_done') + ' points to a separate integer for the completed byte count.', '',
+                'Both calls return 0 on success and set ' + inline('done') + ' to the number of bytes '
+                'completed for that call. A failed read leaves the suffix untouched. A failed write '
+                'can leave its last page partly changed. Before retrying, verify that page. '
+                'The chip can acknowledge writes with WP asserted, so compare readback when '
+                'stored content matters. Empty transfers are valid through offset 256.', '',
+                'Connect a bus that supports an address-only write probe and transfers of up to nine '
+                'write octets and eight read octets. ' + inline('crisp_i2c_gpio_bind') + ' provides this '
+                'transport. These buffer calls are native C APIs. The five Circuit bindings on '
+                'this page use byte reads and writes.', ''
+            ]
         if key == 'mcp4725':
             lines += [
                 '## Output levels and waveforms', '',

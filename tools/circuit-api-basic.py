@@ -48,7 +48,7 @@ TRANSPORT = {
 
 def available(fn):
     return fn['service'] not in {
-        'LCD_STDOUT', 'OLED_CONSOLE', 'KEYPAD4_ROWS', 'KEYPAD4_COLS'
+        'LCD_STDOUT', 'OLED_CONSOLE', 'KEYPAD4_ROWS', 'KEYPAD4_COLS', 'RTC_DATETIME'
     }
 
 

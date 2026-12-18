@@ -108,12 +108,12 @@ static int exchange(void *context, int address, const unsigned char *output,
     const struct crisp_i2c_gpio *bus = context;
     int i, status;
     if (address < 8 || address > 119 || write_count < 0 || write_count > MAX_BYTES ||
-        read_count < 0 || read_count > MAX_BYTES || (!write_count && !read_count) ||
+        read_count < 0 || read_count > MAX_BYTES ||
         (write_count && !output) || (read_count && !input))
         return CRISP_I2C_GPIO_INVALID;
 
     status = start(bus);
-    if (!status && write_count) {
+    if (!status && (write_count || !read_count)) {
         status = write_byte(bus, address * 2);
         for (i = 0; !status && i < write_count; ++i)
             status = write_byte(bus, output[i]);

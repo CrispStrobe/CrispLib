@@ -1,0 +1,17 @@
+; SPDX-License-Identifier: MIT
+; Set 29 February at 23:58:59, then read the fixed PA0/PA1 bus.
+to calendar
+  if notequalp (clrtcsetdatetime 2023 2 29 23 58 59) -1 [print "I2C-ERROR stop]
+  if notequalp (clrtcsetdatetime 2024 2 29 23 58 59) 0 [print "I2C-ERROR stop]
+  if notequalp (clrtcreadclock 0 1) 0 [print "I2C-ERROR stop]
+  if notequalp (clrtcyear) 24 [print "I2C-ERROR stop]
+  if notequalp (clrtcmonth) 2 [print "I2C-ERROR stop]
+  if notequalp (clrtcday) 29 [print "I2C-ERROR stop]
+  if notequalp (clrtchour) 23 [print "I2C-ERROR stop]
+  if notequalp (clrtcminute) 58 [print "I2C-ERROR stop]
+  if notequalp (clrtcsecond) 59 [print "I2C-ERROR stop]
+  if notequalp (clrtcweekday) 5 [print "I2C-ERROR stop]
+  print "I2C-OK
+end
+
+calendar

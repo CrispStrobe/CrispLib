@@ -4,6 +4,8 @@
 
 /* Exchange uses a repeated START between write/read phases. Buffers belong
  * to the caller; a zero length permits a null pointer for that buffer.
+ * Block-write transports support both lengths zero as a write-address-only
+ * probe and return -3 for NACK. Other transports may reject that probe.
  * Return zero for success or a negative transport status. */
 struct crisp_i2c_bus {
     void *context;
@@ -23,6 +25,12 @@ int crisp_ds3231_decode(unsigned char raw[CRISP_RTC_FIELDS]);
  * weekday is 1..7 and year is 0..99 for 2000..2099. */
 int crisp_ds3231_snapshot(const struct crisp_i2c_bus *, unsigned char fields[CRISP_RTC_FIELDS]);
 int crisp_ds3231_set_field(const struct crisp_i2c_bus *, int field, int value);
+/* Set 2000..2099 in one transfer of eight octets, including register pointer.
+ * Weekday 0 calculates Sunday = 1, or pass your own weekday 1..7. Reject invalid Gregorian dates before
+ * I/O. A transfer failure may leave a partially changed clock. The
+ * oscillator-stop flag is preserved and can be acknowledged separately. */
+int crisp_ds3231_set_datetime(const struct crisp_i2c_bus *, int year, int month,
+    int day, int weekday, int hour, int minute, int second);
 int crisp_ds3231_oscillator_stopped(const struct crisp_i2c_bus *);
 int crisp_ds3231_clear_oscillator_flag(const struct crisp_i2c_bus *);
 int crisp_ds3231_temperature(const struct crisp_i2c_bus *, int *quarters);
@@ -36,5 +44,17 @@ int crisp_mcp4725_read(const struct crisp_i2c_bus *, int address);
  * after the transfer was acknowledged. Read back when verification matters. */
 int crisp_at24c02_write(const struct crisp_i2c_bus *, int address, int word, int value);
 int crisp_at24c02_read(const struct crisp_i2c_bus *, int address, int word);
+
+/* Block transfers accept 0..256 bytes within the device. An empty transfer
+ * permits a null buffer and offset 256. bytes_done is required and separate
+ * from the buffer. A failed read leaves the unreported suffix unchanged.
+ * A write counts a page only once it ACKs the readiness probe. A failed
+ * page may have changed; the WP pin still requires readback to verify data.
+ * The bus must support up to eight read octets, nine write octets, and the
+ * address-only probe. The caller serializes access during the operation. */
+int crisp_at24c02_read_block(const struct crisp_i2c_bus *, int address,
+    int word, unsigned char *data, int length, int *bytes_done);
+int crisp_at24c02_write_block(const struct crisp_i2c_bus *, int address,
+    int word, const unsigned char *data, int length, int *bytes_done);
 
 #endif

@@ -168,6 +168,12 @@ int main(void)
     assert(cloledpixel(127, 63, 1) == 0);
     assert(seen[0] == CL_CIRCUIT_OLED_PIXEL && seen[1] == 127 && seen[2] == 63 && seen[3] == 1);
     assert(cloledpixel(128, 63, 1) == -1);
+    assert(clrtcsetdatetime(2024, 2, 29, 23, 58, 59) == 0);
+    assert(seen[0] == CL_CIRCUIT_RTC_DATETIME && seen[1] == 24 &&
+        seen[2] == 93 && seen[3] == 23 && seen[4] == 3771);
+    fail_at = count;
+    assert(clrtcsetdatetime(2100, 2, 29, 23, 58, 59) == -1 && count == fail_at);
+    assert(clrtcsetdatetime(2024, 2, 29, 23, 58, 60) == -1 && count == fail_at);
     check_digital_controls();
     return 0;
 }

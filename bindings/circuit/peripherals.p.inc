@@ -43,6 +43,7 @@ function ClRtcWeekday: integer; extern;
 function ClRtcDay: integer; extern;
 function ClRtcMonth: integer; extern;
 function ClRtcYear: integer; extern;
+function ClRtcSetDateTime(year, month, day, hour, minute, second: integer): integer; extern;
 function ClRtcSetSecond(scl, sda, value: integer): integer; extern;
 function ClRtcSetMinute(scl, sda, value: integer): integer; extern;
 function ClRtcSetHour(scl, sda, value: integer): integer; extern;

@@ -106,7 +106,7 @@ case "$scenario" in
         esac
         set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_gpio.c" "$core/i2c_sensors.c"
         ;;
-    lcd20|i2c-peripherals|pcf8574|hd44780|ds3231|mcp4725|at24c02)
+    lcd20|i2c-peripherals|pcf8574|hd44780|ds3231|ds3231-calendar|mcp4725|at24c02)
         example_define=-DCRISP_I2C_PERIPHERALS_EXAMPLE
         case "$scenario" in
             lcd20) example_define=-DCRISP_LCD20_EXAMPLE ;;
@@ -116,6 +116,10 @@ case "$scenario" in
                 ;;
             pcf8574) peripheral_names='pcf8574(read|write|pin|setlatchpin|updatelatch)' ;;
             ds3231) peripheral_names='rtc(setsecond|readclock|second)' ;;
+            ds3231-calendar)
+                example_define=-DCRISP_CIRCUIT_CALENDAR
+                peripheral_names='rtc(setdatetime|readclock|second|minute|hour|day|month|year|weekday)'
+                ;;
             mcp4725) peripheral_names='dac(read|write|writemillivolts)' ;;
             at24c02) peripheral_names='eeprom(readbyte|writebyte)' ;;
         esac

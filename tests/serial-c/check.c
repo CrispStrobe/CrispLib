@@ -14,6 +14,9 @@ struct script {
     int delay;
     int fail_count;
     unsigned char sent[32][3];
+    unsigned char frame[9];
+    int probe_count;
+    int busy_probes;
     unsigned char reply[8];
 };
 
@@ -22,12 +25,23 @@ static int exchange(void *context, int address, const unsigned char *output,
 {
     struct script *state = context;
     int slot = state->calls++;
-    assert(slot < 32 && write_count <= 2 && read_count <= 8);
+    assert(slot < 32 && write_count <= 9 && read_count <= 8);
     state->address = address;
     state->send_count = write_count;
     state->read_count = read_count;
-    if (write_count)
-        memcpy(state->sent[slot], output, (size_t)write_count);
+    if (write_count) {
+        memcpy(state->sent[slot], output, (size_t)(write_count < 3 ? write_count : 3));
+        memcpy(state->frame, output, (size_t)write_count);
+    }
+    if (!write_count && !read_count) {
+        ++state->probe_count;
+        if (state->busy_probes) {
+            --state->busy_probes;
+            return -3;
+        }
+    }
+    if (state->fail_count && state->calls == state->fail_count)
+        return -4;
     if (read_count && !state->status)
         memcpy(input, state->reply, (size_t)read_count);
     return state->status;
@@ -94,6 +108,74 @@ static void test_rtc(const struct crisp_i2c_bus *bus, struct script *test)
     assert(crisp_ds3231_temperature(bus, &quarters) == -3 && quarters == -41);
 }
 
+static void test_calendar(const struct crisp_i2c_bus *bus, struct script *test)
+{
+    static const unsigned char expected[] = {0, 0x59, 0x58, 0x23, 0x04, 0x29, 0x02, 0x24};
+
+    memset(test, 0, sizeof(*test));
+    assert(crisp_ds3231_set_datetime(bus, 2023, 2, 29, 4, 23, 58, 59) == -1);
+    assert(crisp_ds3231_set_datetime(bus, 2024, 4, 31, 4, 23, 58, 59) == -1);
+    assert(crisp_ds3231_set_datetime(bus, 2100, 1, 1, 1, 0, 0, 0) == -1);
+    assert(crisp_ds3231_set_datetime(bus, 1999, 12, 31, 5, 23, 59, 59) == -1);
+    assert(crisp_ds3231_set_datetime(bus, 2024, 2, 29, 8, 23, 58, 59) == -1);
+    assert(crisp_ds3231_set_datetime(bus, 2024, 2, 29, 4, 24, 58, 59) == -1);
+    assert(crisp_ds3231_set_datetime(bus, 2024, 2, 29, 4, 23, 60, 59) == -1);
+    assert(test->calls == 0);
+    assert(crisp_ds3231_set_datetime(bus, 2024, 2, 29, 4, 23, 58, 59) == 0);
+    assert(test->calls == 1 && test->address == 0x68 && test->read_count == 0);
+    assert(test->send_count == (int)sizeof(expected));
+    assert(memcmp(test->frame, expected, sizeof(expected)) == 0);
+    assert(crisp_ds3231_set_datetime(bus, 2024, 2, 29, 0, 23, 58, 59) == 0);
+    assert(test->frame[4] == 5); /* Thursday */
+    assert(crisp_ds3231_set_datetime(bus, 2000, 1, 1, 0, 0, 0, 0) == 0);
+    assert(test->frame[4] == 7); /* Saturday */
+    assert(crisp_ds3231_set_datetime(bus, 2099, 12, 31, 0, 0, 0, 0) == 0);
+    assert(test->frame[4] == 5); /* Thursday */
+    test->status = -3;
+    assert(crisp_ds3231_set_datetime(bus, 2000, 2, 29, 2, 0, 0, 0) == -3);
+}
+
+static void test_eeprom_blocks(const struct crisp_i2c_bus *bus, struct script *test)
+{
+    static const unsigned char data[] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
+    unsigned char output[sizeof(data)];
+    int done;
+
+    memset(test, 0, sizeof(*test));
+    assert(crisp_at24c02_write_block(bus, 0x50, 255, data, 2, &done) == -1 && done == 0);
+    assert(crisp_at24c02_read_block(bus, 0x50, -1, output, 1, &done) == -1 && done == 0);
+    assert(crisp_at24c02_write_block(bus, 0x57, 256, NULL, 0, &done) == 0 && done == 0);
+    assert(crisp_at24c02_read_block(bus, 0x50, 256, NULL, 1, &done) == -1 && done == 0);
+    assert(test->calls == 0);
+
+    test->busy_probes = 2;
+    assert(crisp_at24c02_write_block(bus, 0x57, 7, data, sizeof(data), &done) == 0);
+    assert(done == (int)sizeof(data) && test->calls == 8);
+    assert(test->delay == 2 && test->probe_count == 5);
+    assert(test->sent[0][0] == 7 && test->sent[0][1] == 10);
+    assert(test->sent[4][0] == 8 && test->sent[4][1] == 11);
+    assert(test->sent[6][0] == 16 && test->sent[6][1] == 19 && test->sent[6][2] == 20);
+
+    memset(test, 0, sizeof(*test));
+    test->fail_count = 3;
+    assert(crisp_at24c02_write_block(bus, 0x50, 7, data, sizeof(data), &done) == -4);
+    assert(done == 1 && test->calls == 3);
+
+    memset(test, 0, sizeof(*test));
+    test->busy_probes = 10;
+    assert(crisp_at24c02_write_block(bus, 0x50, 255, data, 1, &done) == -3);
+    assert(done == 0 && test->probe_count == 6 && test->delay == 5);
+
+    memset(test, 0, sizeof(*test));
+    memset(output, 0x55, sizeof(output));
+    memcpy(test->reply, data, sizeof(test->reply));
+    test->fail_count = 2;
+    assert(crisp_at24c02_read_block(bus, 0x50, 245, output, sizeof(output), &done) == -4);
+    assert(done == 8 && test->sent[0][0] == 245 && test->sent[1][0] == 253);
+    assert(memcmp(output, data, 8) == 0);
+    assert(output[8] == 0x55 && output[10] == 0x55);
+}
+
 static void test_memory_dac(const struct crisp_i2c_bus *bus, struct script *test)
 {
     memset(test, 0, sizeof(*test));
@@ -150,6 +232,8 @@ int main(void)
     static const struct crisp_i2c_bus i2c = {&state, exchange, delay_ms};
     static const struct crisp_spi_bus spi = {&state, transfer};
     test_rtc(&i2c, &state);
+    test_calendar(&i2c, &state);
+    test_eeprom_blocks(&i2c, &state);
     test_memory_dac(&i2c, &state);
     test_spi(&spi, &state);
     return 0;

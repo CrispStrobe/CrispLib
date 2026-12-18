@@ -722,6 +722,51 @@
         ]
       },
       {
+        "name": "RtcSetDateTime",
+        "params": [
+          "year",
+          "month",
+          "day",
+          "hour",
+          "minute",
+          "second"
+        ],
+        "service": "RTC_DATETIME",
+        "returns": "Set a complete Gregorian date and 24-hour time on the native board’s fixed DS3231 bus. Weekdays use Sunday = 1. Returns 0 or a negative status. This call requires a native Circuit provider with an eight-byte write. The STM32F030 and STM32G030 firmware builders include it. Check the oscillator-stop flag separately when using a provider that exposes it.",
+        "args": [
+          "year - 2000",
+          "month * 32 + day",
+          "hour",
+          "minute * 64 + second"
+        ],
+        "bounds": {
+          "year": [
+            2000,
+            2099
+          ],
+          "month": [
+            1,
+            12
+          ],
+          "day": [
+            1,
+            31
+          ],
+          "hour": [
+            0,
+            23
+          ],
+          "minute": [
+            0,
+            59
+          ],
+          "second": [
+            0,
+            59
+          ]
+        }
+      },
+      {
         "name": "RtcSetSecond",
         "params": [
           "scl",

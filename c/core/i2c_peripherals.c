@@ -101,6 +101,47 @@ int crisp_ds3231_set_field(const struct crisp_i2c_bus *bus, int field, int value
     return write_pair(bus, DS3231_ADDRESS, field, value / 10 * 16 + value % 10);
 }
 
+/* Count from 2000-01-01 (Saturday). An unsigned 16-bit count fits
+ * every date through 2099, including 25 leap days. */
+static int weekday_for_date(int year, int month, int day)
+{
+    static const unsigned short before_month[] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
+    unsigned offset = (unsigned)(year - 2000);
+    unsigned days = offset * 365U + (offset + 3U) / 4U;
+    days += before_month[month - 1] + (month > 2 && offset % 4U == 0) + (unsigned)(day - 1);
+    return (int)((days + 6U) % 7U) + 1;
+}
+
+int crisp_ds3231_set_datetime(const struct crisp_i2c_bus *bus, int year, int month,
+    int day, int weekday, int hour, int minute, int second)
+{
+    static const unsigned char days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    unsigned char frame[CRISP_RTC_FIELDS + 1];
+    int i, month_days;
+
+    if (!TRANSFER_READY(bus) || year < 2000 || year > 2099 ||
+        !field_valid(CRISP_RTC_MONTH, month) || weekday < 0 || weekday > 7 ||
+        !field_valid(CRISP_RTC_HOURS, hour) || !field_valid(CRISP_RTC_MINUTES, minute) ||
+        !field_valid(CRISP_RTC_SECONDS, second))
+        return -1;
+
+    month_days = days[month - 1] + (month == 2 && year % 4 == 0);
+    if (day < 1 || day > month_days)
+        return -1;
+
+    frame[0] = 0;
+    frame[1] = (unsigned char)second;
+    frame[2] = (unsigned char)minute;
+    frame[3] = (unsigned char)hour;
+    frame[4] = (unsigned char)(weekday ? weekday : weekday_for_date(year, month, day));
+    frame[5] = (unsigned char)day;
+    frame[6] = (unsigned char)month;
+    frame[7] = (unsigned char)(year - 2000);
+    for (i = 1; i <= CRISP_RTC_FIELDS; ++i)
+        frame[i] = (unsigned char)(frame[i] / 10 * 16 + frame[i] % 10);
+    return TRANSFER(bus, DS3231_ADDRESS, frame, CRISP_RTC_FIELDS + 1, 0, 0);
+}
+
 int crisp_ds3231_oscillator_stopped(const struct crisp_i2c_bus *bus)
 {
     unsigned char value;
@@ -171,4 +212,82 @@ int crisp_at24c02_read(const struct crisp_i2c_bus *bus, int address, int word)
     status = read_registers(bus, address, word, &value, 1);
     return status ? status : value;
 }
+
+#define AT24C02_PAGE_BYTES 8
+#define AT24C02_NACK (-3)
+
+static int at24c02_range(int address, int word, int length)
+{
+    return address >= 0x50 && address <= 0x57 &&
+        word >= 0 && word <= 256 && length >= 0 && length <= 256 - word;
+}
+
+int crisp_at24c02_read_block(const struct crisp_i2c_bus *bus, int address,
+    int word, unsigned char *data, int length, int *bytes_done)
+{
+    unsigned char chunk[AT24C02_PAGE_BYTES];
+    int size, status, i;
+    if (!bytes_done)
+        return -1;
+    *bytes_done = 0;
+    if (!at24c02_range(address, word, length) ||
+        (length && (!TRANSFER_READY(bus) || !data)))
+        return -1;
+    while (*bytes_done < length) {
+        size = length - *bytes_done;
+        if (size > AT24C02_PAGE_BYTES)
+            size = AT24C02_PAGE_BYTES;
+        status = read_registers(bus, address, word + *bytes_done, chunk, size);
+        if (status)
+            return status;
+        for (i = 0; i < size; ++i)
+            data[*bytes_done + i] = chunk[i];
+        *bytes_done += size;
+    }
+    return 0;
+}
+
+static int at24c02_wait_ready(const struct crisp_i2c_bus *bus, int address)
+{
+    int ms, status;
+    for (ms = 0; ; ++ms) {
+        status = TRANSFER(bus, address, 0, 0, 0, 0);
+        if (status != AT24C02_NACK || ms == 5)
+            return status;
+        status = WAIT(bus, 1);
+        if (status)
+            return status;
+    }
+}
+
+int crisp_at24c02_write_block(const struct crisp_i2c_bus *bus, int address,
+    int word, const unsigned char *data, int length, int *bytes_done)
+{
+    unsigned char frame[1 + AT24C02_PAGE_BYTES];
+    int offset, size, remaining, status, i;
+    if (!bytes_done)
+        return -1;
+    *bytes_done = 0;
+    if (!at24c02_range(address, word, length) ||
+        (length && (!TRANSFER_READY(bus) || !WAIT_READY(bus) || !data)))
+        return -1;
+    while (*bytes_done < length) {
+        offset = word + *bytes_done;
+        size = AT24C02_PAGE_BYTES - offset % AT24C02_PAGE_BYTES;
+        remaining = length - *bytes_done;
+        if (size > remaining)
+            size = remaining;
+        frame[0] = (unsigned char)offset;
+        for (i = 0; i < size; ++i)
+            frame[i + 1] = data[*bytes_done + i];
+        status = TRANSFER(bus, address, frame, size + 1, 0, 0);
+        if (!status)
+            status = at24c02_wait_ready(bus, address);
+        if (status)
+            return status;
+        *bytes_done += size;
+    }
+    return 0;
+}
+
 #endif

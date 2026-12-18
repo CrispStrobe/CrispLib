@@ -70,6 +70,13 @@ int clcircuit(int service, int a, int b, int c, int d)
         return !lcd_ready || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_backlight(&lcd, a);
     case CL_CIRCUIT_LCD_CLEAR:
         return !lcd_ready || a || b || c || d ? CRISP_I2C_GPIO_INVALID : crisp_hd44780_clear(&lcd);
+#ifdef CRISP_CIRCUIT_CALENDAR
+    case CL_CIRCUIT_RTC_DATETIME:
+        if (a > 99 || b > 415 || c > 23 || d > 3839)
+            return CRISP_I2C_GPIO_INVALID;
+        return crisp_ds3231_set_datetime(&bus, 2000 + a, b / 32,
+            b % 32, 0, c, d / 64, d % 64);
+#endif
     case CL_CIRCUIT_RTC_FIELD:
         return !rtc_ready || a >= CRISP_RTC_FIELDS || b || c || d ? CRISP_I2C_GPIO_INVALID : rtc[a];
     case CL_CIRCUIT_EEPROM_READ:

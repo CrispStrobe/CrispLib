@@ -118,6 +118,7 @@ instances by passing the bus and address on each operation. The SPI selector is 
 | 69 | row mask | Write the same eight-bit pattern to all eight MAX7219 rows. |
 | 70 | enabled | Write the HD44780 backpack backlight output with enable low. |
 | 71 | x, y, ink | Modify one buffered OLED pixel. |
+| 72 | year since 2000, packed month/day, hour, packed minute/second | Write the full DS3231 date and time, with calculated weekday, on a fixed native bus. |
 
 The selectors and argument encoding for operation 66 are defined in the
 [digital helper header](../include/crisp/circuit_digital.h) and applied by the

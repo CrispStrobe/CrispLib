@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+sub Check(good: uint8) is
+    if good == 0 then
+        bw_print_text("I2C ERROR");
+        ExitWithError();
+    end if;
+end sub;
+
+# Set 29 February at 23:58:59, then read the fixed PA0/PA1 bus.
+if ClRtcSetDateTime(2023, 2, 29, 23, 58, 59) != -1 then Check(0); end if;
+if ClRtcSetDateTime(2024, 2, 29, 23, 58, 59) != 0 then Check(0); end if;
+if ClRtcReadClock(0, 1) != 0 then Check(0); end if;
+if (ClRtcYear() != 24) or (ClRtcMonth() != 2) or (ClRtcDay() != 29) then Check(0); end if;
+if (ClRtcHour() != 23) or (ClRtcMinute() != 58) or (ClRtcSecond() != 59) then Check(0); end if;
+if ClRtcWeekday() != 5 then Check(0); end if;
+bw_print_text("I2C OK");

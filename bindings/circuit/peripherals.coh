@@ -226,6 +226,34 @@ sub ClRtcYear(): (result: int16) is
     result := ClCircuit(15, 6, 0, 0, 0);
 end sub;
 
+sub ClRtcSetDateTime(year: int16, month: int16, day: int16, hour: int16, minute: int16, second: int16): (result: int16) is
+    if (year < 2000) or (year > 2099) then
+        result := -1;
+        return;
+    end if;
+    if (month < 1) or (month > 12) then
+        result := -1;
+        return;
+    end if;
+    if (day < 1) or (day > 31) then
+        result := -1;
+        return;
+    end if;
+    if (hour < 0) or (hour > 23) then
+        result := -1;
+        return;
+    end if;
+    if (minute < 0) or (minute > 59) then
+        result := -1;
+        return;
+    end if;
+    if (second < 0) or (second > 59) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(72, year - 2000, month * 32 + day, hour, minute * 64 + second);
+end sub;
+
 sub ClRtcSetSecond(scl: int16, sda: int16, value: int16): (result: int16) is
     result := ClCircuit(16, scl, sda, 0, value);
 end sub;

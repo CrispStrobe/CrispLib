@@ -48,6 +48,7 @@ int clrtcweekday(void);
 int clrtcday(void);
 int clrtcmonth(void);
 int clrtcyear(void);
+int clrtcsetdatetime(int year, int month, int day, int hour, int minute, int second);
 int clrtcsetsecond(int scl, int sda, int value);
 int clrtcsetminute(int scl, int sda, int value);
 int clrtcsethour(int scl, int sda, int value);

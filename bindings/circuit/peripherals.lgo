@@ -201,6 +201,22 @@ to clrtcyear
   output (clcircuit 15 6 0 0 0)
 end
 
+to clrtcsetdatetime :year :month :day :hour :minute :second
+  if :year < 2000 [output -1]
+  if :year > 2099 [output -1]
+  if :month < 1 [output -1]
+  if :month > 12 [output -1]
+  if :day < 1 [output -1]
+  if :day > 31 [output -1]
+  if :hour < 0 [output -1]
+  if :hour > 23 [output -1]
+  if :minute < 0 [output -1]
+  if :minute > 59 [output -1]
+  if :second < 0 [output -1]
+  if :second > 59 [output -1]
+  output (clcircuit 72 (:year - 2000) (:month * 32 + :day) :hour (:minute * 64 + :second))
+end
+
 to clrtcsetsecond :scl :sda :value
   output (clcircuit 16 :scl :sda 0 :value)
 end
