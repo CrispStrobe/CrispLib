@@ -1,7 +1,7 @@
 # Native GPIO and L293D on micro:bit V2
 
 The CrispLib provider uses the nRF52833 at 64 MHz and the six signal
-terminals exposed by Brickwright's micro:bit V2 edge-connector breakout.
+terminals exposed by CrispWright's micro:bit V2 edge-connector breakout.
 The GPIO API uses the edge numbers in the left column. RTC0 supplies
 foreground delays from the 32.768 kHz clock.
 
@@ -62,8 +62,8 @@ sh tools/build-microbit-v2-circuit.sh /tmp/microbit-circuit
 
 With the requested environment variables set, the output directory contains
 `button-led.hex` and `l293d.hex` for each selected language. Replay each
-language directory using the [LabWired WASM build from `fa992f35`](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-fa992f35)
-and the [bw-board breakout revision `ff6ce353`](https://github.com/CrispStrobe/bw-board/commit/ff6ce353c0d005473a31ce4dfd52d6345aff0fb8).
+language directory using the [LabWired WASM build from `fa992f35`](https://github.com/CrispStrobe/cw-board/releases/tag/labwired-wasm-fa992f35)
+and the [bw-board breakout revision `ff6ce353`](https://github.com/CrispStrobe/cw-board/commit/ff6ce353c0d005473a31ce4dfd52d6345aff0fb8).
 
 ```sh
 node examples/circuit/microbit-v2/replay.mjs \
@@ -74,8 +74,8 @@ In **Circuit → Examples**, choose **CrispLib Continuous button and LED** or
 **CrispLib L293D motor**. Select **micro:bit** and a language, then
 switch to **Sim mode**. All ten cards opened their schematics and passed
 the button, LED, or motor checks in local Chromium with LabWired `2edfa4d6`,
-using the qualified Brickwright `94f2dc3c` GUI bundle, bw-board `8318abe9`,
+using the qualified CrispWright `94f2dc3c` GUI bundle, bw-board `8318abe9`,
 and bw-circuit-ui `cc1ff08`. The motor replay checked forward, reverse,
 brake, coast, and enable-pin release after leaving Sim mode.
-[Gallery replay and checks](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay) ·
+[Gallery replay and checks](https://github.com/CrispStrobe/crispwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay) ·
 [Hosted rollout](../PLAN.md#qualify-native-microbit-gpio-and-motor-control)

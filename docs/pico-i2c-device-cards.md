@@ -1,6 +1,6 @@
 # Individual I²C devices on Pico and Pico 2
 
-Use a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c)
+Use a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c)
 for these cards while the hosted release is being qualified. In that build,
 open **Circuit → Examples** and search for the part number.
 Choose **Pico** or **Pico 2** and one of the five languages. The card opens a
@@ -37,7 +37,7 @@ function. CrispLogo uses the same LCD cursor operations and sends strings with
 ## Build and replay
 
 Set up the [Pico SDK and compilers](pico-gpio-peripherals.md#build-and-replay).
-Brickwright loads UF2 for Pico and ARM ELF for Pico 2. The Pico 2 build also writes UF2.
+CrispWright loads UF2 for Pico and ARM ELF for Pico 2. The Pico 2 build also writes UF2.
 
 ```sh
 for device in pcf8574 hd44780 ds3231 mcp4725 at24c02; do
@@ -46,7 +46,7 @@ for device in pcf8574 hd44780 ds3231 mcp4725 at24c02; do
 done
 ```
 
-Run the verifier from Brickwright. It compares two cold boots, holds SCL and
+Run the verifier from CrispWright. It compares two cold boots, holds SCL and
 SDA low in separate runs, and removes the target device to check address NACK.
 It checks both idle rail voltages, open-drain pin release, the I²C timing, and
 the device behavior shown above. Testing covers the wired simulator.

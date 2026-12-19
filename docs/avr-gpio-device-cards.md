@@ -1,6 +1,6 @@
 # Individual GPIO peripherals on Uno R3 and classic Nano
 
-Open **Circuit → Examples** in a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c). Search for the part, choose **Uno** or **Nano**, and select a language. Run the circuit and open the serial console. A successful check prints `BUS OK` or `BUS-OK`. Both boards use the same 16 MHz ATmega328P firmware and separate circuit files.
+Open **Circuit → Examples** in a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c). Search for the part, choose **Uno** or **Nano**, and select a language. Run the circuit and open the serial console. A successful check prints `BUS OK` or `BUS-OK`. Both boards use the same 16 MHz ATmega328P firmware and separate circuit files.
 
 | Device API | Arduino pins | What to look for |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ tools/build-atmega328p-circuit.sh /tmp/avr-tmp36 tmp36
 tools/build-atmega328p-ack-circuit.sh tmp36 /tmp/avr-tmp36
 ```
 
-Run the verifier from Brickwright. It compares two cold boots and uses live
+Run the verifier from CrispWright. It compares two cold boots and uses live
 temperature or keypad changes and device-specific bad inputs where the circuit
 has a readable peripheral.
 

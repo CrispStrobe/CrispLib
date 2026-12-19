@@ -1,6 +1,6 @@
 # Individual I²C devices on Uno R3 and classic Nano
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples** and search for the part number. Choose **Arduino Uno**
 or **Arduino Nano**, then select a language. Start the simulator and open the
 serial console. Success prints `I2C OK`, or `I2C-OK` in CrispLogo.
@@ -43,7 +43,7 @@ tools/build-atmega328p-circuit.sh /tmp/avr-pcf8574 pcf8574
 tools/build-atmega328p-ack-circuit.sh pcf8574 /tmp/avr-pcf8574
 ```
 
-From Brickwright, pass one of the emitted language images to the verifier.
+From CrispWright, pass one of the emitted language images to the verifier.
 It compares two cold boots, holds SCL and SDA low in separate runs, and removes
 the addressed peripheral to confirm address NACK. It also checks idle voltage,
 open-drain pin release, standard-mode I²C timing, and the behavior in the

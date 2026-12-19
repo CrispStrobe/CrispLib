@@ -3,11 +3,11 @@
 The example uses a single Raspberry Pi Pico to drive a MAX7219 LED
 matrix, read an MCP3008 ADC, and operate BH1750, AS5600, and SSD1306
 devices. The same five language sources build as UF2 for Pico and as ELF
-and UF2 for Pico 2. Qualification covers Brickwright’s wired simulators.
+and UF2 for Pico 2. Qualification covers CrispWright’s wired simulators.
 
 ## Wired circuit
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples**, choose **CrispLib SPI and I²C peripherals**,
 and select **Pico** or **Pico 2** and a language. Start the simulation
 and open the serial console.
@@ -51,7 +51,7 @@ tools/build-pico-circuit.sh spi-sensors /tmp/pico2-spi pico2
 | Cowgol | [spi-sensors.cow](../examples/circuit/pico-i2c/spi-sensors.cow) |
 | ACK Pascal | [spi-sensors.p](../examples/circuit/pico-i2c/spi-sensors.p) |
 
-Run the verifier from Brickwright. To edit CrispBASIC and rebuild, choose
+Run the verifier from CrispWright. To edit CrispBASIC and rebuild, choose
 the matching Pico or Pico 2 SPI and I²C profile in **Export CrispLib firmware
 project…**. [ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
@@ -67,7 +67,7 @@ at the right edge and last address. It checks SPI select and clock
 timing, I²C repeated START and ACK/NACK, and a disconnected MISO replay
 in which the ADC still transmits 512 and the example rejects the
 value received at the Pico.
-[Replay evidence and UF2 hashes](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-pico-spi-and-sensor-firmware)
+[Replay evidence and UF2 hashes](https://github.com/CrispStrobe/crispwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-pico-spi-and-sensor-firmware)
 
 ## Calling the provider
 

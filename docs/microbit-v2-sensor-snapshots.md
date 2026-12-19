@@ -51,18 +51,18 @@ both SGP30 CRC checks, and high-impedance idle lines. The SGP30 wait was
 The replay and gallery use the published LabWired TIMER clock correction
 and the bw-board GPIO bridge that samples direction and output together.
 All 30 electrical cases and five Chromium gallery runs passed against
-the published WebAssembly. The provider checks passed and Brickwright main
+the published WebAssembly. The provider checks passed and CrispWright main
 pins both providers. A wired CLI replay with bw-board `8318abe9` and
 LabWired `2edfa4d6` passed the same 30 cases across the five languages.
 It checked two cold boots per language, a wrong device ID, a sensor
 that stayed unready, and each SGP30 checksum fault independently.
-[Current engine assets](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-2edfa4d6)
-[Brickwright gallery source](https://github.com/CrispStrobe/brickwright/commit/6598eb9db643d6d12d286069b63a545b76bd43fe) ·
-[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263)
+[Current engine assets](https://github.com/CrispStrobe/cw-board/releases/tag/labwired-wasm-2edfa4d6)
+[CrispWright gallery source](https://github.com/CrispStrobe/crispwright/commit/6598eb9db643d6d12d286069b63a545b76bd43fe) ·
+[Combined hosted build](https://github.com/CrispStrobe/crispwright/actions/runs/49027466263)
 [LabWired TIMER source](https://github.com/CrispStrobe/labwired-core/commit/8a0518796446d5953e83a28c3a10738c6eacb11b) ·
-[bw-board GPIO release candidate](https://github.com/CrispStrobe/bw-board/commit/bc3681964458d9653661708383f084ba69412a71)
+[bw-board GPIO release candidate](https://github.com/CrispStrobe/cw-board/commit/bc3681964458d9653661708383f084ba69412a71)
 
-In a Brickwright checkout with those simulator revisions and prepared
+In a CrispWright checkout with those simulator revisions and prepared
 GUI assets, replay the firmware with this command.
 
 ```sh
@@ -77,8 +77,8 @@ and choose **micro:bit** and a language.
 Switch to **Sim**, reveal the right pane if it is hidden, and select
 **Controller**. The serial console shows `SENSOR OK` when the readings
 match the example circuit. All five cards passed in local Chromium with
-LabWired `2edfa4d6`, using the qualified Brickwright `94f2dc3c` GUI bundle,
+LabWired `2edfa4d6`, using the qualified CrispWright `94f2dc3c` GUI bundle,
 bw-board `8318abe9`, and bw-circuit-ui `cc1ff08`. The replay checked the
 serial message, both released I²C lines, and the complete SGP30 read.
-[Original LabWired release](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-8a051879) ·
-[bw-board release evidence](https://github.com/CrispStrobe/bw-board/actions/runs/49015803146)
+[Original LabWired release](https://github.com/CrispStrobe/cw-board/releases/tag/labwired-wasm-8a051879) ·
+[bw-board release evidence](https://github.com/CrispStrobe/cw-board/actions/runs/49015803146)

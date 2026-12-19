@@ -2,7 +2,7 @@
 
 For examples with one device per circuit, see the [retro GPIO device cards](retro-gpio-device-cards.md).
 
-In Brickwright, open **Circuit → Examples** and choose **CrispLib Shift registers,
+In CrispWright, open **Circuit → Examples** and choose **CrispLib Shift registers,
 display, and analog input** or **CrispLib 4×4 keypad**. Select **Z80** and a
 language to load a native CP/M COM program. The wired fixture
 contains a 7.3728 MHz Z80, 64 KiB of RAM, an output latch at port `0x40`,
@@ -42,7 +42,7 @@ returns.
 [74HCT244 data sheet](https://www.ti.com/product/SN74HCT244) ·
 [2N7000 data sheet](https://www.onsemi.com/pdf/datasheet/nds7002a-d.pdf)
 
-## Edit and rebuild from Brickwright
+## Edit and rebuild from CrispWright
 
 Open the matching Circuit example, then paste the CrispBASIC source from
 the source table into the Code Editor. In Code's **…** menu, choose
@@ -51,7 +51,7 @@ fixture, such as **Z80/CP/M · 4×4 keypad**. The ZIP contains your exact source
 the build inputs and the reference wiring.
 
 Extract it and run `sh build.sh` with CrispBASIC, Node.js, and CP/M-capable ACK, with `ACK` and `ACKDIR` set.
-In the same Brickwright project, choose **Load rebuilt CrispLib
+In the same CrispWright project, choose **Load rebuilt CrispLib
 firmware…**, select `build/crispbasic-result.json`, and start Sim. The
 import checks that the current draft and circuit match the ones exported.
 
@@ -66,7 +66,7 @@ import checks that the current draft and circuit match the ones exported.
 | ACK Pascal | [gpio-peripherals.p](../examples/circuit/z80-spi/gpio-peripherals.p) | [keypad.p](../examples/circuit/z80-spi/keypad.p) |
 
 Set the compilers up as in the [Z80 SPI guide](z80-spi-sensors.md#build-and-replay).
-Run the build from the CrispLib checkout and the replay from Brickwright.
+Run the build from the CrispLib checkout and the replay from CrispWright.
 
 ```sh
 for fixture in gpio-peripherals keypad; do

@@ -1,6 +1,6 @@
 # Individual SPI and I²C devices on Z80 / CP/M
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples** and search for the part number. Choose **Z80** and one of the five languages. Start the simulator and open the
 serial console. Success prints `BUS OK` or `BUS-OK` in CrispLogo.
 
@@ -58,7 +58,7 @@ a separate COM image in the output directory.
 tools/build-z80-circuit.sh mcp3008 /tmp/z80-mcp3008
 ```
 
-From Brickwright, pass one of the emitted images to the verifier.
+From CrispWright, pass one of the emitted images to the verifier.
 It compares two cold boots and checks the SPI device behavior in the
 table. For I²C devices it checks idle voltage, timing, wire traffic,
 an address NACK, and a separate run with each bus line held low.

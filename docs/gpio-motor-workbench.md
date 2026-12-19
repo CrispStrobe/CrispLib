@@ -1,4 +1,4 @@
-# GPIO and motor timing in Brickwright
+# GPIO and motor timing in CrispWright
 
 Open **Circuit → Examples → CrispLib GPIO and motor timing**. Choose a
 board and a language, then start Sim. Wait for **PRESS** in the
@@ -69,13 +69,13 @@ matching board's **GPIO, button, LED PWM and motor** recipe, and build
 the ZIP. Load the firmware result back into the same circuit.
 [Export and import instructions](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-The [wired replayer](https://github.com/CrispStrobe/brickwright/blob/feat/crisplib-pico2-dedicated-i2c/scripts/verify-crisplib-via-firmware.mjs)
+The [wired replayer](https://github.com/CrispStrobe/crispwright/blob/feat/crisplib-pico2-dedicated-i2c/scripts/verify-crisplib-via-firmware.mjs)
 checks both directions, brake and coast, LED current and pulse width, a
 held button, and timer faults during an LED pulse and forward motion.
 Use its `--gallery` option for the native Circuit fixtures.
 [Compiler inputs, firmware hashes, and replay results](../reports/gpio-motor-workbench-qualification.md)
 
-The [micro:bit, STC89 and Z80 replay](https://github.com/CrispStrobe/brickwright/blob/feat/crisplib-pico2-dedicated-i2c/scripts/verify-crisplib-gpio-motor-wired.mjs)
+The [micro:bit, STC89 and Z80 replay](https://github.com/CrispStrobe/crispwright/blob/feat/crisplib-pico2-dedicated-i2c/scripts/verify-crisplib-gpio-motor-wired.mjs)
 measures LED current, PWM and both motor directions. It also checks
 enable at reset, enable before direction changes, and motor inactivity
 while the button is held. [Qualification results](../reports/gpio-motor-ten-boards-qualification.md)

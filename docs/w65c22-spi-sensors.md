@@ -7,18 +7,18 @@ The five examples share a 1 MHz W65C22. The MAX7219 LED matrix and
 MCP3008 ADC use SPI mode 0. The BH1750 light sensor, AS5600 magnetic
 angle sensor, and SSD1306 display use I²C. The examples build to ROM
 images for both the Eater and G-Pascal memory maps. Qualification uses
-Brickwright's wired simulator. Physical-board testing is deferred.
+CrispWright's wired simulator. Physical-board testing is deferred.
 
 ## Open and wire the circuit
 
-In Brickwright's Circuits editor, open **Examples** and search for
+In CrispWright's Circuits editor, open **Examples** and search for
 **CrispLib SPI and I²C peripherals**. Choose **6502 Breadboard** and a language.
 Run it to draw the LED matrix pattern and write the OLED pixels.
 The gallery board mirrors the VIA across `$6000–$7FFF`, so both ROM
 maps reach the same peripheral. The ACK examples report through PA1,
 which the CLI replay decodes. The editable **Run in Circuit** examples
 in the Code editor use the Uno host bridge for these devices.
-[Gallery circuit and ROMs](https://github.com/CrispStrobe/brickwright/tree/main/overlay/scratch-gui/native-examples/crisplib-via-spi-sensors) ·
+[Gallery circuit and ROMs](https://github.com/CrispStrobe/crispwright/tree/main/overlay/scratch-gui/native-examples/crisplib-via-spi-sensors) ·
 [Code editor and target coverage](circuit-platforms.md)
 
 | VIA signal | CrispLib pin | Connection |
@@ -107,7 +107,7 @@ Build from the CrispLib checkout. [W65C22 compiler setup](w65c22-i2c.md#build-an
 tools/build-w65c22-i2c-examples.sh /tmp/crisplib-via-spi-roms spi-sensors
 ```
 
-From Brickwright with its pinned packages installed, run the wired
+From CrispWright with its pinned packages installed, run the wired
 simulator for all five images.
 
 ```sh
@@ -125,4 +125,4 @@ conversion time against the 1.2 ms limit, the I²C responses and NACKs,
 the OLED framebuffer, and the final idle state of both buses.
 Append `--gallery` to replay the same image on the circuit extracted
 from the Circuits editor example.
-[Brickwright verification and ROM hashes](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-65c02-spi-and-i%C2%B2c-peripherals)
+[CrispWright verification and ROM hashes](https://github.com/CrispStrobe/crispwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-65c02-spi-and-i%C2%B2c-peripherals)

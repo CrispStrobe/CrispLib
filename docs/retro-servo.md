@@ -1,6 +1,6 @@
 # RC servo on 65C02 and Z80/CP/M
 
-In Brickwright, open **Circuit → Examples → CrispLib RC servo**. Choose
+In CrispWright, open **Circuit → Examples → CrispLib RC servo**. Choose
 **65C02** or **Z80** and a language, then start the simulation. The program
 moves the servo toward the low endpoint, then back toward the high endpoint.
 
@@ -41,7 +41,7 @@ tools/build-w65c22-gpio-peripherals.sh /tmp/via-servo servo
 tools/build-z80-circuit.sh servo /tmp/z80-servo
 ```
 
-With Brickwright's pinned packages installed, run the wired simulator replay.
+With CrispWright's pinned packages installed, run the wired simulator replay.
 Use `gpascal` for the ACK ROMs and `eater` for the other three 65C02 images.
 
 ```sh
@@ -53,4 +53,4 @@ node scripts/verify-crisplib-retro-servo.mjs z80 /tmp/z80-servo/crispbasic.com
 The test checks two cold boots and one disconnected signal. It measures
 pulse width, frame period, shaft movement, and the final low state. On the
 W65C22, the replay also stalls Timer 1 and checks that the output goes low.
-[Brickwright simulator evidence](https://github.com/CrispStrobe/brickwright/blob/feat/crisplib-pico2-dedicated-i2c/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#rc-servo-on-65c02-and-z80cpm)
+[CrispWright simulator evidence](https://github.com/CrispStrobe/crispwright/blob/feat/crisplib-pico2-dedicated-i2c/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#rc-servo-on-65c02-and-z80cpm)

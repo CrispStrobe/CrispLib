@@ -1,6 +1,6 @@
 # Individual GPIO peripherals on Pico and Pico 2
 
-Open **Circuit → Examples** in a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c). Search for the part, choose **Pico** or **Pico 2**, and select a language. Run the circuit and open the serial console. A successful check prints `BUS OK` or `BUS-OK`.
+Open **Circuit → Examples** in a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c). Search for the part, choose **Pico** or **Pico 2**, and select a language. Run the circuit and open the serial console. A successful check prints `BUS OK` or `BUS-OK`.
 
 | Device API | Pico GPIO | What to look for |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ tools/build-pico-circuit.sh seven-segment /tmp/pico-segment pico
 tools/build-pico-circuit.sh seven-segment /tmp/pico2-segment pico2
 ```
 
-From Brickwright, pass one of the emitted language images to the wired simulator
+From CrispWright, pass one of the emitted language images to the wired simulator
 verifier. The verifier compares two independent power-on runs. It checks segment
 current and display timing, shift order, live analog and keypad changes, or the
 device-specific fault cases. See the table for expected behavior.

@@ -4,7 +4,7 @@ ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal have native CP/M
 examples for MAX7219, MCP3008, BH1750, AS5600, and SSD1306. All five execute
 8080-compatible machine code on the 7.3728 MHz Z80 in the wired simulator.
 
-## Run in Brickwright
+## Run in CrispWright
 
 Open **Circuit → Examples**, search for **CrispLib SPI and I²C peripherals**,
 choose **Z80** and a language, then select **Sim mode** (▶). The gallery loads the matching
@@ -57,7 +57,7 @@ data during the mixed-bus workload. From CrispLib run
 tools/build-z80-spi-sensors.sh /tmp/crisplib-z80-spi-build
 ```
 
-From Brickwright with the pinned bw-board and bw-circuit-ui installed run
+From CrispWright with the pinned bw-board and bw-circuit-ui installed run
 
 ```sh
 for consumer in ack-basic crispbasic logo cowgol pascal; do
@@ -71,4 +71,4 @@ matrix frames and all eight final rows, seven ADC frames with fixed
 voltages, the BH1750 conversion interval, AS5600 repeated starts and
 register reads, and SSD1306 panel state and image bytes. Removing MISO
 must make the program reject the first ADC measurement.
-[Wired fixture](https://github.com/CrispStrobe/brickwright/blob/main/overlay/scratch-gui/native-examples/crisplib-z80-spi-sensors/circuit.json)
+[Wired fixture](https://github.com/CrispStrobe/crispwright/blob/main/overlay/scratch-gui/native-examples/crisplib-z80-spi-sensors/circuit.json)

@@ -1,6 +1,6 @@
 # Combined I²C and SPI workbenches on STC89
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples**. Pick a workbench, choose **STC89C52RC** and
 a language, then start the simulator. The board uses a 22.1184 MHz
 oscillator in 12T mode and 8 KiB program flash.
@@ -54,7 +54,7 @@ CrispLib firmware project…** and choose the matching STC89 recipe.
 Build the extracted ZIP and import `build/crispbasic-result.json` into
 the same project. [ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-From the Brickwright checkout, run the wired replay on the rebuilt image.
+From the CrispWright checkout, run the wired replay on the rebuilt image.
 Use `--compact` for the Cowgol I²C peripheral image.
 
 ```sh

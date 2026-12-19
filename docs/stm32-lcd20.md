@@ -1,6 +1,6 @@
 # Print text on an HD44780 character LCD
 
-In Brickwright, open **Circuit → Examples** and search for **20×4 LCD
+In CrispWright, open **Circuit → Examples** and search for **20×4 LCD
 text**. Choose STM32F030 or STM32G030 and a language, then switch to
 **Sim mode**. The display shows four strings. The last, `EDGE!`, ends at
 column 19 on row 3. These examples use native firmware in all five
@@ -54,7 +54,7 @@ for target in stm32f030 stm32g030; do
   tools/build-stm32f030-circuit.sh lcd20 "/tmp/lcd20-$target" "$target"
 done
 
-# In Brickwright
+# In CrispWright
 for target in stm32f030 stm32g030; do
   for consumer in ack-basic crispbasic logo cowgol pascal; do
     node scripts/verify-crisplib-lcd20-firmware.mjs \

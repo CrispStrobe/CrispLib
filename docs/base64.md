@@ -36,12 +36,12 @@ Use a separate writable `cl_size` object for `written`. Failures set it to zero 
 | Cowgol | `(status, written) := ClBase64Decode(&src[0], n, &dst[0], cap);` | Caller-owned byte arrays, unsigned 16-bit lengths |
 | CrispBASIC | `FNclb64put(index,byte)`, then `FNclb64read(capacity,field)` | Up to 124 encoded bytes, 93 decoded bytes |
 | CrispLogo | `clb64put index byte`, then `clb64read capacity field` | Same staging and limits as CrispBASIC |
-| Brickwright JavaScript | `crispLib.base64DecodeInto(text, output)` | String into a supplied `Uint8Array`. Returns the byte count. |
-| Brickwright Python | `from crisplib import base64_decode_into`, then `base64_decode_into(text, output)` | String into an existing list. Returns the byte count. |
+| CrispWright JavaScript | `crispLib.base64DecodeInto(text, output)` | String into a supplied `Uint8Array`. Returns the byte count. |
+| CrispWright Python | `from crisplib import base64_decode_into`, then `base64_decode_into(text, output)` | String into an existing list. Returns the byte count. |
 
-BASIC and Logo stage a request sequentially starting at index zero. Use `put(-1,0)` to start an empty request. Read field −1 for the count or fields 0 through count−1 for byte values. A short capacity returns −2 and permits a retry. Each Brickwright console accepts up to 65,532 encoded characters, producing at most 49,149 bytes. The C API is reentrant. The staged frontends keep one current request per runtime.
+BASIC and Logo stage a request sequentially starting at index zero. Use `put(-1,0)` to start an empty request. Read field −1 for the count or fields 0 through count−1 for byte values. A short capacity returns −2 and permits a retry. Each CrispWright console accepts up to 65,532 encoded characters, producing at most 49,149 bytes. The C API is reentrant. The staged frontends keep one current request per runtime.
 
-[ACK and Cowgol examples and measurements](base64-ack-cowgol.md) · [BASIC and Logo build and call examples](base64-basic-logo.md) · [Brickwright worker API](brickwright.md)
+[ACK and Cowgol examples and measurements](base64-ack-cowgol.md) · [BASIC and Logo build and call examples](base64-basic-logo.md) · [CrispWright worker API](brickwright.md)
 
 ## Verification
 

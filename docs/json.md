@@ -24,8 +24,8 @@ String spans exclude the opening and closing quotes. Escapes remain in their ori
 | Cowgol | `ClJsonTokens(&src[0], n, cap)` | `ClJsonTokenField(&src[0], n, index, field)` |
 | CrispBASIC | `FNcljsontokens(n, cap)` | `FNcljsonfield(index, field)` |
 | CrispLogo | `cljsontokens n cap` | `cljsonfield index field` |
-| Brickwright JavaScript | `crispLib.jsonTokens(text, cap)` | `crispLib.jsonTokenField(text, index, field)` |
-| Brickwright Python | `crisplib.json_tokens(text, cap)` | `crisplib.json_token_field(text, index, field)` |
+| CrispWright JavaScript | `crispLib.jsonTokens(text, cap)` | `crispLib.jsonTokenField(text, index, field)` |
+| CrispWright Python | `crisplib.json_tokens(text, cap)` | `crisplib.json_token_field(text, index, field)` |
 
 Field selectors are 0 for kind, 1 for start, 2 for end and 3 for direct children. A field lookup on an explicit input reparses it with the full 12-token budget. C callers reading several fields can call `cl_json_parse(data, length, output, capacity)` once and read the resulting `cl_json_token` records directly. Give it room for `capacity` records in storage disjoint from the source. A failure preserves all output, and success preserves slots past the returned count. A null source is accepted with length zero. The output pointer may be null with zero capacity.
 
@@ -54,6 +54,6 @@ The parser uses an automatic array of twelve jsmn tokens, a parser record and fi
 | EM22, CP/M-80, DOS86 | 4 | 6 | 96 |
 | EM44, Linux i386, Linux x86-64 | 4 | 12 | 192 |
 
-These object sizes account for declared storage. Peak call-stack usage also includes frame overhead, nested calls and any language adapter. An ACK BASIC caller supplies integer elements and its adapter packs them into a local 127-byte buffer. The sequential BASIC and Logo interfaces retain a 127-byte staging buffer. See the [archive measurements](json-ack-cowgol.md) for the cost of linking the provider and the [Brickwright guide](brickwright.md) for the worker interface.
+These object sizes account for declared storage. Peak call-stack usage also includes frame overhead, nested calls and any language adapter. An ACK BASIC caller supplies integer elements and its adapter packs them into a local 127-byte buffer. The sequential BASIC and Logo interfaces retain a 127-byte staging buffer. See the [archive measurements](json-ack-cowgol.md) for the cost of linking the provider and the [CrispWright guide](brickwright.md) for the worker interface.
 
 For a C program, compile with the SDK's `include` directory and link `c/core/json.c` from the original SDK layout. The provider includes the vendored header by relative path. The linked program needs the original MIT notices for CrispLib and jsmn. [Source inventory and rebuild checks](../licenses/README.md)

@@ -62,10 +62,10 @@ the result. CP/M and DOS have an exact CRLF output expectation.
 | `wasm` | same SDK → C, Emscripten 4.0.23 | generated application Wasm and JS loader in Node 24.22.3 |
 | `em44` | Cowgol EM44 and ACK C | ACK full EM interpreter |
 | `em22` | Cowgol EM22 and ACK C | ACK full EM interpreter |
-| `em44-wasm`, `em22-wasm` | Cowgol EM44 / EM22 and ACK C | Brickwright's packaged full EM interpreter compiled to Wasm, isolated worker in Node |
+| `em44-wasm`, `em22-wasm` | Cowgol EM44 / EM22 and ACK C | CrispWright's packaged full EM interpreter compiled to Wasm, isolated worker in Node |
 | `linux386` | Cowgol EM44 and ACK C → static Linux i386 ELF | QEMU user mode 10.0.13 |
-| `cpm` | Cowgol EM22 and ACK C → CP/M .COM | Brickwright's packaged ACK 8080 emulator through its worker API in Node |
-| `msdos86` | Cowgol EM22 and ACK C → MS-DOS .COM | Brickwright's DOS debug bench in Node, 8086 mode, normal exit 0 |
+| `cpm` | Cowgol EM22 and ACK C → CP/M .COM | CrispWright's packaged ACK 8080 emulator through its worker API in Node |
+| `msdos86` | Cowgol EM22 and ACK C → MS-DOS .COM | CrispWright's DOS debug bench in Node, 8086 mode, normal exit 0 |
 
 Cgen used the Linux x86-64 [SDK 0.1.0 release](https://github.com/CrispStrobe/cowgol/releases/tag/cowgol-sdk-v0.1.0),
 whose archive SHA-256 is `44c51aa85db8c1b27f0a56e9d44f857a1eaf15faa02d5e0df110210b85412cbc`.
@@ -75,10 +75,10 @@ Linux Actions artifact `15860094022`, SHA-256 `1f3e0901753d0369ea7d49a612a2481bb
 All seven ACK-backed Cowgol routes also passed with an independently built and
 relocated compiler, full EM interpreter and target libraries from that same
 revision using Clang 19.1.7.
-Brickwright's [f0db9860 checkout](https://github.com/CrispStrobe/brickwright/tree/f0db9860741b5e24f65a94802cdb37a703de16b0)
+CrispWright's [f0db9860 checkout](https://github.com/CrispStrobe/crispwright/tree/f0db9860741b5e24f65a94802cdb37a703de16b0)
 supplied both emulator entry points. Its CP/M runner verifies the package
 assets against its manifest (SHA-256 `9f1dfd52c60370381ce4e70827e2d4cfb372578dff0e95234cfe20cef4fca1d9`).
-The DOS bench used [bw-board b63701e5](https://github.com/CrispStrobe/bw-board/tree/b63701e58f47b949503a0779eb8453bab3262c91).
+The DOS bench used [bw-board b63701e5](https://github.com/CrispStrobe/cw-board/tree/b63701e58f47b949503a0779eb8453bab3262c91).
 These runs exercise the emulation backends. IDE package selection, browser
 UI execution and physical boards need separate evidence.
 

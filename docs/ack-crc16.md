@@ -32,7 +32,7 @@ Each program prints `CRC16 OK`. The checked packed-buffer interface caps a call 
 
 ## Executed matrix
 
-On 2026-12-05 the five rows below each passed on seven execution routes. The columns give **complete linked test-image bytes** for the native compiler run, including startup, language I/O runtime and the tests. The EM images also passed in Brickwright's full EM interpreter compiled to Wasm, driven from Node. The number of bytes can change with source path, debug records or toolchain settings. Separate module, heap and stack budgets are still open.
+On 2026-12-05 the five rows below each passed on seven execution routes. The columns give **complete linked test-image bytes** for the native compiler run, including startup, language I/O runtime and the tests. The EM images also passed in CrispWright's full EM interpreter compiled to Wasm, driven from Node. The number of bytes can change with source path, debug records or toolchain settings. Separate module, heap and stack budgets are still open.
 
 | Language and provider | EM44 | EM22 | Linux i386 ELF | 8080 CP/M COM | 8086 DOS COM |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -44,7 +44,7 @@ On 2026-12-05 the five rows below each passed on seven execution routes. The col
 
 The C tests cover null arguments and output preservation. The same Pascal caller checks both providers against fixed results, including the split after `1234` (`5349`), ASCII `123456789` (`29b1`), the byte sequence `00 80 ff` (`c9f4`) and a full block of `00` through `0f` (`3b37`). It checks empty input, an invalid state, counts of −1 and 17, and four guard words surrounding the three output variables. Modula-2 also passes a packed block containing high bytes. BASIC exercises its integer-by-reference calling convention on the canonical and binary vectors. All three foreign frontends and standalone Pascal also stream every octet from 0 through 255 and require the shared reference result `3fbd`. Two separate EM22 links must fail with the expected diagnostic, one for an omitted C provider and one for an EM44 provider.
 
-The native EM runs used ACK's full interpreter. QEMU user mode 10.0.13 ran the Linux i386 ELF programs. ACK's 8080 emulator ran the CP/M programs and Brickwright's 8086 DOS bench ran the DOS programs. On CP/M the check compares exact guest console output, including CR/LF. The other targets also supply an exit status. The native ACK driver compiled every program, including those subsequently executed under Node/Wasm.
+The native EM runs used ACK's full interpreter. QEMU user mode 10.0.13 ran the Linux i386 ELF programs. ACK's 8080 emulator ran the CP/M programs and CrispWright's 8086 DOS bench ran the DOS programs. On CP/M the check compares exact guest console output, including CR/LF. The other targets also supply an exit status. The native ACK driver compiled every program, including those subsequently executed under Node/Wasm.
 
 ## Reproduction
 
@@ -59,7 +59,7 @@ python3 tools/test-ack.py --ack "$ACKDIR" \
 
 The native tests used the [ACK Linux SDK artifact](https://github.com/CrispStrobe/ack/actions/runs/47364995067/artifacts/15860094022) at commit `734ac2999c30323dda7d699130ee4fa4abbd3ff5`. Its tar archive SHA-256 is `1f3e0901753d0369ea7d49a612a2481bbcf364022eb8ea7c944433eebb9cac1a`. The CP/M emulator was built from that same revision. A second local run rebuilt ACK and its platform runtimes from that pin using Clang and reproduced all 35 results, all listed image sizes, and both link refusals. The [CI workflow](../.github/workflows/ack.yml) builds the SDK from pinned source. It selects the platform C, Pascal, Modula-2 and ACK BASIC runtime at link time.
 
-The Node replays used Brickwright commit `f0db9860741b5e24f65a94802cdb37a703de16b0` and bw-board commit `b63701e58f47b949503a0779eb8453bab3262c91`. Brickwright's EM runner manifest identifies ACK commit `d4a11b4828d5b6a0f500d9d63bfef38641b0eb4f`. Its `stage-em-int.wasm` SHA-256 is `1a8b424d065090cb4aa0d45a74516a6dcaeef0da5f069092d081601856793e6a`. These fixtures exercise the existing compiler, language startup and runner interfaces. [Pinned runner setup](../.github/actions/setup-crc-runners/action.yml).
+The Node replays used CrispWright commit `f0db9860741b5e24f65a94802cdb37a703de16b0` and bw-board commit `b63701e58f47b949503a0779eb8453bab3262c91`. CrispWright's EM runner manifest identifies ACK commit `d4a11b4828d5b6a0f500d9d63bfef38641b0eb4f`. Its `stage-em-int.wasm` SHA-256 is `1a8b424d065090cb4aa0d45a74516a6dcaeef0da5f069092d081601856793e6a`. These fixtures exercise the existing compiler, language startup and runner interfaces. [Pinned runner setup](../.github/actions/setup-crc-runners/action.yml).
 
 ## Editable Pascal checksum on ACK EM44
 

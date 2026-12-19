@@ -23,8 +23,8 @@ Start with a checksum of zero. For each octet in transmission order, replace the
 | Cowgol | Include `"crc8.coh"` for the selected backend and call `state := ClCrc8Update(state, octet);`. The signed 16-bit interface carries every byte and the error result. |
 | CrispBASIC | `state%=FNclcrc8(state%,octet%)`. Select `--allow-crisplib-crc8` for compilation. `CRISPLIB_CRC8_ROOT` selects the supplier for an interpreter Wasm build. Native BBCSDL uses the supplied DEF FN and SYS shim. |
 | CrispLogo | `make "state crispcrc8 :state :octet`. Set `CRISPLIB_CRC8_ROOT` for the host build or use `--with-crisplib-crc8` for the browser build. |
-| Brickwright JavaScript | `state = crispLib.crc8Update(state, octet);` works in the offline Code tab. |
-| Brickwright Python | `from crisplib import crc8_update` then `state = crc8_update(state, octet)`. |
+| CrispWright JavaScript | `state = crispLib.crc8Update(state, octet);` works in the offline Code tab. |
+| CrispWright Python | `from crisplib import crc8_update` then `state = crc8_update(state, octet)`. |
 
 The C provider uses unsigned intermediate arithmetic and a fixed eight-iteration loop. The standalone Pascal provider feeds the input bits into a separate register update using multiplication, division remainders and comparisons that fit a 16-bit integer. Neither implementation needs a table, heap allocation or global state.
 

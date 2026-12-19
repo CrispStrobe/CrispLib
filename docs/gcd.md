@@ -13,8 +13,8 @@ The original MIT C89 and classical Pascal providers use Euclidean division on no
 | Cowgol | `ClGCD(84, 30)` | Include `gcd.coh` from the Cgen, EM22 or EM44 binding directory. Its signed 32-bit arguments are validated before narrowing on EM22. |
 | CrispBASIC | `PRINT ;FNclgcd(84,30)` | Use `--allow-crisplib-gcd --emit-c` for rich or compact compiled output. Set `CRISPLIB_GCD_ROOT` when building the restricted interpreter. |
 | CrispLogo | `print crispgcd 84 30` | Set `CRISPLIB_GCD_ROOT` for the interpreter/compiler build or select `--with-crisplib-gcd` for the packaged browser interpreter. |
-| Brickwright JavaScript | `crispLib.gcd(84, 30)` | Available in the installed Code-tab worker. |
-| Brickwright Python | `from crisplib import gcd`, then `gcd(84, 30)` | The Skulpt worker uses the same freestanding Wasm provider as JavaScript. |
+| CrispWright JavaScript | `crispLib.gcd(84, 30)` | Available in the installed Code-tab worker. |
+| CrispWright Python | `from crisplib import gcd`, then `gcd(84, 30)` | The Skulpt worker uses the same freestanding Wasm provider as JavaScript. |
 
 The BBC BASIC and Logo rich numeric routes return −1 for fractional operands. Their compact compilers apply their own integer-expression rules. Logo uses its usual numeric-word conversion. Invalid text produces a language error. JavaScript requires integer-valued Numbers, and Python requires integers. In both workers strings, booleans and fractional values cause a type error. JavaScript BigInt is outside its accepted input type.
 

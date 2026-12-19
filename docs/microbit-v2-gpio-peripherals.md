@@ -2,7 +2,7 @@
 
 For examples with one device per circuit, see the [STM32 and micro:bit device cards](stm32-microbit-gpio-device-cards.md).
 
-In Brickwright, open **Circuit → Examples** and choose **CrispLib Shift registers,
+In CrispWright, open **Circuit → Examples** and choose **CrispLib Shift registers,
 display, and analog input** or **CrispLib 4×4 keypad**. Select **micro:bit**
 and a language, then run in **Sim mode**.
 Each card includes a wired breakout, schematic preview, and an nRF52833
@@ -127,7 +127,7 @@ the archive, and use **Load rebuilt CrispLib firmware** from that project.
 
 ## Simulator replay
 
-Run from the Brickwright checkout with its installed Labwired package.
+Run from the CrispWright checkout with its installed Labwired package.
 The keypad trace checks the row order, one low row at a time, the column
 pull-ups, idle rows, key release, and rejection of a second closed contact.
 The other replay checks the 165 bit order, the 595 latch and LED branch

@@ -43,7 +43,7 @@ within 8 ms of the transition.
 
 ACK compiler and runtime revision
 `1f67e15f3`. bw-board revision `1732efc66d93919d5079f5d321301d58312ecdbd`.
-The emu8051 WebAssembly image came from Brickwright revision
+The emu8051 WebAssembly image came from CrispWright revision
 `b617a62fb2bf329095ee42b43e45a7a7978ac4a7` and had SHA-256
 `013f7498fee877751be39ebe82129609916b1a57d39660905794bd392a3b0c7f`.
 The firmware occupies code addresses `0x0000–0x0186`. Its Intel HEX file

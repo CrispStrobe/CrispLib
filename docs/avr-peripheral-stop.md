@@ -1,6 +1,6 @@
 # Stop a running peripheral on Uno and Nano
 
-In the Brickwright Circuits Editor, open **Examples**, search for the device
+In the CrispWright Circuits Editor, open **Examples**, search for the device
 and **Stop**, and select Uno or classic Nano. The cards offer ACK EM BASIC,
 CrispBASIC, CrispLogo, Cowgol, and ACK Pascal.
 
@@ -49,7 +49,7 @@ without the `-stop` suffix.
 python3 tools/prepare-peripheral-stop.py examples/circuit/atmega328p /tmp/servo-source servo
 ```
 
-From Brickwright, run the wired replay on a shipped image. It checks continued
+From CrispWright, run the wired replay on a shipped image. It checks continued
 operation, Stop while a pin is driven, pin release, and another complete
 operation on restart.
 

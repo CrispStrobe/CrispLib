@@ -1,6 +1,6 @@
 # Shift registers, keypad, display, and TMP36
 
-Open **Circuit → Examples** in Brickwright and search for the part. On the Uno R3 fixture, choose ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, or ACK Pascal. The same programs are available from the Code editor under the **Circuit** target.
+Open **Circuit → Examples** in CrispWright and search for the part. On the Uno R3 fixture, choose ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, or ACK Pascal. The same programs are available from the Code editor under the **Circuit** target.
 
 | Device API | Fixture wiring and expected response |
 | --- | --- |
@@ -31,7 +31,7 @@ difference from the nominal 750 mV. Change **Bench temperature** to see
 the output follow the environment when the part has no temperature
 override.
 
-The hosted examples use Brickwright's wired Circuit runtime. Uno R3 and
+The hosted examples use CrispWright's wired Circuit runtime. Uno R3 and
 classic Nano also have native ATmega328P examples in all five languages.
 [AVR pin maps, build commands, and replay](atmega328p-gpio-peripherals.md)
 
@@ -61,9 +61,9 @@ read the 595 latch and LED branch current, check 165 bit order, compare all
 and measure MCP3008 input and reference while changing the TMP36 from
 25 °C to −10 °C.
 
-Run the suite from Brickwright with the SDK checkout and Chromium available.
+Run the suite from CrispWright with the SDK checkout and Chromium available.
 The script uses the installed simulator packages and the offline compilers.
-[Fixture and replay code](https://github.com/CrispStrobe/brickwright/blob/main/scripts/verify-crisplib-circuit.mjs)
+[Fixture and replay code](https://github.com/CrispStrobe/crispwright/blob/main/scripts/verify-crisplib-circuit.mjs)
 
 ```bash
 CRISPLIB_SDK_DIR=/path/to/CrispLib \

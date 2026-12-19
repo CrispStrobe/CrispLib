@@ -1,6 +1,6 @@
 # Individual I²C sensors on STM32F030 and STM32G030
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples** and search for the part number. Choose
 **STM32F030** or **STM32G030**, then select a language. Start the simulator
 and open the serial console. INA219, MPU6050, VEML7700, and SGP30 report
@@ -45,7 +45,7 @@ tools/build-stm32f030-circuit.sh mpu6050 /tmp/stm32f030-mpu6050 stm32f030
 tools/build-stm32f030-circuit.sh mpu6050 /tmp/stm32g030-mpu6050 stm32g030
 ```
 
-From Brickwright, pass one of the emitted language images to the verifier.
+From CrispWright, pass one of the emitted language images to the verifier.
 It compares two cold boots and checks register traffic, returned data, clock
 timing, sensor voltage, and pin release. Each device also runs with an
 address NACK, held SCL, and held SDA. MPU6050 adds a wrong ID, and SGP30

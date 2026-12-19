@@ -1,6 +1,6 @@
 # Basic GPIO examples on Z80/CP/M
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c), open **Circuit → Examples**. Select a lesson, **Z80**, and one of the five languages. The two button examples prompt for a press and a release in the serial console.
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c), open **Circuit → Examples**. Select a lesson, **Z80**, and one of the five languages. The two button examples prompt for a press and a release in the serial console.
 
 | Lesson | API | Pin | What to look for |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ delays adds a small amount to the requested pulse timing.
 tools/build-z80-circuit.sh pwm-stop /tmp/z80-pwm-stop
 ```
 
-Run the verifier from Brickwright. It checks circuit signals and LED current
+Run the verifier from CrispWright. It checks circuit signals and LED current
 as the compiled program runs. For button lessons it also checks an open switch
 connection. For output lessons it checks that breaking the LED connection
 removes current while the pin continues driving.

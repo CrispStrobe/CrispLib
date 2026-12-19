@@ -1,6 +1,6 @@
 # Individual I²C sensors on micro:bit V2
 
-Open **Circuit → Examples** in a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c).
+Open **Circuit → Examples** in a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c).
 Search for the part number, choose **micro:bit V2**, and select a language.
 Start the simulator and open the serial console.
 Success prints `SENSOR OK` or `SENSOR-OK` in CrispLogo.
@@ -42,7 +42,7 @@ directory under the output directory.
 tools/build-microbit-v2-circuit.sh /tmp/microbit-tcs34725 tcs34725
 ```
 
-From Brickwright, pass one of the emitted language images to the verifier.
+From CrispWright, pass one of the emitted language images to the verifier.
 It compares two cold boots and holds each bus line low in turn. It also
 makes the modeled device refuse its address while the bus stays wired,
 then checks the returned address NACK. The replay checks both idle rail

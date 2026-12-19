@@ -6,8 +6,8 @@ qualification result names all three.
 
 | Route | Firmware or runtime | Measured peripheral support |
 | --- | --- | --- |
-| Brickwright **Run in Circuit**, wired Uno | CrispBASIC browser interpreter, plus ACK EM BASIC, CrispLogo, Cowgol and ACK Pascal programs compiled to EM44 | The [Circuit qualification matrix](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) covers all five consumers. Device, wire and clock behavior are simulated. |
-| CrispBASIC named board target | Host WebAssembly with target-specific logical GPIO | Useful for checking pin names and scripts. Electrical circuits use Brickwright's Circuit host or a board simulator. [Named board targets](https://github.com/CrispStrobe/crispbasic/blob/main/BOARD-TARGETS.md) |
+| CrispWright **Run in Circuit**, wired Uno | CrispBASIC browser interpreter, plus ACK EM BASIC, CrispLogo, Cowgol and ACK Pascal programs compiled to EM44 | The [Circuit qualification matrix](../PLAN.md#circuit-peripherals-for-the-five-language-consumers) covers all five consumers. Device, wire and clock behavior are simulated. |
+| CrispBASIC named board target | Host WebAssembly with target-specific logical GPIO | Useful for checking pin names and scripts. Electrical circuits use CrispWright's Circuit host or a board simulator. [Named board targets](https://github.com/CrispStrobe/crispbasic/blob/main/BOARD-TARGETS.md) |
 | Pico/RP2040 firmware | CrispBASIC and ACK Pascal as flash UF2, and Cowgol as a native SRAM image. | All three L293D examples passed at 3.3 V GPIO logic. All five consumers also passed the [native Pico SPI and I²C device replays](#native-pico-i2c-and-spi). |
 | Uno R3 and classic Nano firmware | Native 16 MHz ATmega328P images for all five languages | All five pass named L293D control and [native SPI and I²C](atmega328p-spi-sensors.md). |
 | micro:bit V2 firmware | Native nRF52833 images from all five languages | Wired GPIO, debounce, LED and L293D, plus three native bus fixtures. [GPIO and motor](microbit-v2-circuit.md) · [3.3 V I²C sensors](microbit-v2-sensor-snapshots.md) · [5 V I²C peripherals](microbit-v2-i2c-peripherals.md) · [Mixed SPI and I²C](microbit-v2-spi-sensors.md) |
@@ -38,15 +38,15 @@ gallery routes. Each language has 414 images and 470 routes across
 Uno, classic Nano, micro:bit V2, Pico, Pico 2, STC89C52RC, STM32F030,
 STM32G030, Eater 65C02 and Z80 CP/M. The records tie each image hash to
 the compiler and CrispLib revisions used for its build.
-[Per-image revisions and SHA-256 records](https://github.com/CrispStrobe/brickwright/blob/77d19fc561707d05c8aa5e8bf4fb86079c1279be/scripts/data/crisplib-native-builds.json)
+[Per-image revisions and SHA-256 records](https://github.com/CrispStrobe/crispwright/blob/77d19fc561707d05c8aa5e8bf4fb86079c1279be/scripts/data/crisplib-native-builds.json)
 
-Brickwright’s Circuit qualification branch records how all 92 native
+CrispWright’s Circuit qualification branch records how all 92 native
 Uno/Nano ACK EM BASIC and ACK Pascal images and all 46 native STC89
 CrispLogo images were built. Each record links the image hash to the
 compiler and CrispLib revisions. The AVR and STC89 replays covered shift
 registers, displays, keypad, standalone SPI and I²C devices, combined
 workbenches, and the five PCF8574 recovery routes.
-[Wired replay results and build records](https://github.com/CrispStrobe/brickwright/blob/fe1fdd33ed7e8a416d944e6abf222723346c24f8/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#remaining-avr-and-stc89-native-device-firmware)
+[Wired replay results and build records](https://github.com/CrispStrobe/crispwright/blob/fe1fdd33ed7e8a416d944e6abf222723346c24f8/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#remaining-avr-and-stc89-native-device-firmware)
 
 The installed CrispBASIC compiler `73240a9` rebuilt all 46 native
 CrispBASIC images on each of Pico, Pico 2, and micro:bit V2. The boards
@@ -54,14 +54,14 @@ use UF2, ELF, and Intel HEX, respectively. The 141 simulator routes
 include standalone displays, sensors, shift registers, keypad,
 motor, and servo, plus the combined workbenches, Stop cards, and
 PCF8574 recovery.
-[Build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/a8555b5b57b0de6efa280d02c3fa8f66316206bd/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-pico-and-microbit)
+[Build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/a8555b5b57b0de6efa280d02c3fa8f66316206bd/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-pico-and-microbit)
 
 The same compiler pin rebuilt all 46 native CrispBASIC images on each
 of STM32F030F4 and STM32G030C6. Each board has 47 verified simulator
 routes, including the shared PCF8574 recovery schematic. The
 qualification notes record the checks for each board's flash limit,
 reset vector, and initial stack pointer.
-[STM32 build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/8fb6b7dfeb4186e8920bac2b6e2dbe611c38346a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-stm32)
+[STM32 build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/8fb6b7dfeb4186e8920bac2b6e2dbe611c38346a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-stm32)
 
 The Z80 CP/M and Eater 65C02 galleries each have 46 rebuilt CrispBASIC
 images and 47 wired simulator routes, including the shared PCF8574
@@ -69,121 +69,121 @@ recovery schematic. Z80 programs load at `$0100`. Eater images are
 32 KiB ROMs with reset vectors in ROM and a W65C22 at `$6000`.
 Both L293D examples passed a build and import from the Code Editor's
 firmware ZIP.
-[Z80 and 65C02 build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/98c018e48e3d70045958dc5afd13dd20d26de84f/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-z80-and-65c02)
+[Z80 and 65C02 build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/98c018e48e3d70045958dc5afd13dd20d26de84f/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-z80-and-65c02)
 
 Uno and classic Nano share 46 rebuilt CrispBASIC images across 94
 wired routes. STC89C52RC uses 46 further images across 47 routes.
 These complete the build records for 414 CrispBASIC images and 470
 wired routes on the qualification branch. All three L293D examples
 passed the Code Editor's export, external build, and import checks.
-[Uno, Nano, and STC89 build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/effac6e1b3718623f17eeabf221a3497431ad7a4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-uno-nano-and-stc89)
+[Uno, Nano, and STC89 build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/effac6e1b3718623f17eeabf221a3497431ad7a4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crispbasic-device-rebuilds-for-uno-nano-and-stc89)
 
 Uno and classic Nano share 46 rebuilt CrispLogo images across 94
 wired routes. Eater 65C02 has 46 rebuilt ROM images across 47 routes.
 These replays include the eight continuous Stop examples per board
 and the PCF8574 recovery schematic.
-[Uno, Nano, and Eater CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/a1c3f2f12e40fe8a74793fb73c73564c43728d5a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-uno-nano-and-eater)
+[Uno, Nano, and Eater CrispLogo build and replay results](https://github.com/CrispStrobe/crispwright/blob/a1c3f2f12e40fe8a74793fb73c73564c43728d5a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-uno-nano-and-eater)
 
 STM32F030 and STM32G030 each have 46 rebuilt CrispLogo images and 47
 wired simulator routes, including the I²C recovery schematics. These
 are built from CrispLogo main with compact C89 `forever` support.
 The qualification records include reset vectors, flash and static RAM
 usage, and the stack reserved by the linker.
-[STM32 CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/7bcec82b6f684ec98abeef958e37b7b8d6e0de6e/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-stm32)
+[STM32 CrispLogo build and replay results](https://github.com/CrispStrobe/crispwright/blob/7bcec82b6f684ec98abeef958e37b7b8d6e0de6e/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-stm32)
 
 Pico and Pico 2 each have 46 rebuilt CrispLogo images and 47 wired
 simulator routes. Pico uses a checksummed RP2040 UF2, and Pico 2
 uses an RP2350 ELF validated against its flash layout and ARM entry.
 Both sets cover continuous Stop and PCF8574 recovery.
-[Pico and Pico 2 CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/fd6ed360648b03c95ccc16193ac061ab1d0d06bc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-pico-and-pico-2)
+[Pico and Pico 2 CrispLogo build and replay results](https://github.com/CrispStrobe/crispwright/blob/fd6ed360648b03c95ccc16193ac061ab1d0d06bc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-pico-and-pico-2)
 
 micro:bit V2 and Z80 CP/M each have 46 rebuilt CrispLogo images and
 47 wired simulator routes, including Stop and PCF8574 recovery.
 This completes the build records for all 414 CrispLogo images and
 470 wired routes on the qualification branch. The results include
 the nRF52833 reset vector and Z80 CP/M image and port maps.
-[micro:bit V2 and Z80 CrispLogo build and replay results](https://github.com/CrispStrobe/brickwright/blob/52c4e74c6988a4dc00acf8dd5a483f2bfbd7e802/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-microbit-v2-and-z80)
+[micro:bit V2 and Z80 CrispLogo build and replay results](https://github.com/CrispStrobe/crispwright/blob/52c4e74c6988a4dc00acf8dd5a483f2bfbd7e802/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-crisplogo-device-rebuilds-for-microbit-v2-and-z80)
 
 Uno R3 and the ATmega328P Nano share 46 rebuilt Cowgol images across
 94 wired simulator routes. STC89C52RC has 46 images across 47 routes.
 These replays include Stop and PCF8574 recovery. The result records
 each firmware hash and the flash and RAM usage for both MCU families.
-[Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/67fb08d37683bfab6fdc80efb889dc6834c478ec/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-uno-nano-and-stc89)
+[Cowgol build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/67fb08d37683bfab6fdc80efb889dc6834c478ec/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-uno-nano-and-stc89)
 
 STM32F030 and STM32G030 each have 46 rebuilt Cowgol images and 47
 wired simulator routes, including Stop and PCF8574 recovery. The build
 records include the flash and SRAM measurements, reset vectors, and
 initial stack addresses for both chips.
-[STM32 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/522131ce54f94de065addef05d072320cb1b1f83/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-stm32f030-and-stm32g030)
+[STM32 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/522131ce54f94de065addef05d072320cb1b1f83/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-stm32f030-and-stm32g030)
 
 Pico and Pico 2 each have 46 rebuilt Cowgol images and 47 wired
 simulator routes, including Stop and PCF8574 recovery. Pico uses a
 checksummed RP2040 UF2. Pico 2 uses an RP2350 Arm ELF validated
 against its flash and SRAM maps.
-[Pico and Pico 2 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/7f4020abd60d5d2aaeb94a4b636aff80c6dd3f8b/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-pico-and-pico-2)
+[Pico and Pico 2 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/7f4020abd60d5d2aaeb94a4b636aff80c6dd3f8b/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-pico-and-pico-2)
 
 micro:bit V2 and Z80 CP/M each have 46 rebuilt Cowgol images and
 47 wired simulator routes, including Stop and PCF8574 recovery.
 The build records include the nRF52833 reset vector and the Z80
 COM load bounds and latch port map.
-[micro:bit V2 and Z80 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/d0aa7324c3e9edb8c2d219d496bcae0cd0221f0a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-microbit-v2-and-z80)
+[micro:bit V2 and Z80 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/d0aa7324c3e9edb8c2d219d496bcae0cd0221f0a/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-microbit-v2-and-z80)
 
 Eater 65C02 has 46 rebuilt Cowgol ROMs and 47 wired simulator
 routes, including Stop and PCF8574 recovery. The ROMs cover 32 KiB
 and use the W65C22 at `$6000`. This completes build records for 414
 Cowgol images and 470 wired routes on the qualification branch.
-[Eater 65C02 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/ca0f6d97d846c7521e25cc0144253b4db6ff1601/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-eater-65c02)
+[Eater 65C02 Cowgol build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/ca0f6d97d846c7521e25cc0144253b4db6ff1601/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#complete-cowgol-device-rebuilds-for-eater-65c02)
 
 The G-Pascal 65C02 fixture has 46 rebuilt ACK EM BASIC ROMs and
 46 rebuilt ACK Pascal ROMs, with 47 wired simulator routes in each
 language. The ROMs run with the W65C22 at `$7FF0`, including Stop
 and PCF8574 recovery.
-[G-Pascal ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/c8ca150ea15695b4042b1a545c9d3833a2e941cc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-g-pascal-65c02)
+[G-Pascal ACK build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/c8ca150ea15695b4042b1a545c9d3833a2e941cc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-g-pascal-65c02)
 
 Z80 CP/M has 46 rebuilt ACK EM BASIC COM images and 46 rebuilt
 ACK Pascal COM images, with 47 wired simulator routes in each
 language. The COM and BSS bounds are below BDOS. The circuit uses
 the latch at `$40` and the input buffer at `$41` when needed.
-[Z80 CP/M ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/f9e8fc871ce87056e8cdfb4ffab38eaf54bd1dbc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-z80-cpm)
+[Z80 CP/M ACK build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/f9e8fc871ce87056e8cdfb4ffab38eaf54bd1dbc/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-z80-cpm)
 
 micro:bit V2 has 46 rebuilt ACK EM BASIC HEX images and 46 rebuilt
 ACK Pascal HEX images, with 47 wired simulator routes in each
 language. The results record the nRF52833 reset vector, flash and
 SRAM layout, and Stop and PCF8574 recovery.
-[micro:bit V2 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/d42f54a244ae65d165dad60dd3a605fb3db99c55/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-microbit-v2)
+[micro:bit V2 ACK build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/d42f54a244ae65d165dad60dd3a605fb3db99c55/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-microbit-v2)
 
 STM32F030 has 46 rebuilt ACK EM BASIC binaries and 46 rebuilt ACK
 Pascal binaries, with 47 wired simulator routes in each language.
 The build records include the reset vector, flash and SRAM bounds,
 and the Thumb peripheral provider. Both languages passed Stop and
 PCF8574 recovery.
-[STM32F030 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/1e542c6c3bf705b612378580d08405bad94275ea/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32f030)
+[STM32F030 ACK build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/1e542c6c3bf705b612378580d08405bad94275ea/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32f030)
 
 STM32G030 also has 46 rebuilt ACK EM BASIC binaries and 46 rebuilt
 ACK Pascal binaries, with 47 wired simulator routes in each language.
 Both languages passed Stop and PCF8574 recovery.
-[STM32G030 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/05aabd00c8f132fedc10295372fa24438f54a7b4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32g030)
+[STM32G030 ACK build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/05aabd00c8f132fedc10295372fa24438f54a7b4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32g030)
 
 Pico RP2040 has 46 rebuilt ACK EM BASIC UF2s and 46 rebuilt ACK Pascal
 UF2s, with 47 wired simulator routes in each language. The boot stage
 matches the Raspberry Pi Pico SDK reference.
-[RP2040 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/1c213b3a1f3040373f367cf64a28540c1c9ed631/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-rp2040)
+[RP2040 ACK build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/1c213b3a1f3040373f367cf64a28540c1c9ed631/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-rp2040)
 
 Pico 2 has 46 rebuilt ACK EM BASIC ELFs and 46 rebuilt ACK Pascal ELFs,
 with 47 wired simulator routes in each language. The build records describe
 the RP2350 host and the separately linked ACK payload.
-[RP2350 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/f744ac403fa35d286dc6a55ea84d7eeaed12d154/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-2-rp2350)
+[RP2350 ACK build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/f744ac403fa35d286dc6a55ea84d7eeaed12d154/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-2-rp2350)
 
 STC89C52RC has 46 rebuilt ACK EM BASIC HEX files and 46 rebuilt
 ACK Pascal HEX files, with 47 wired simulator routes in each language.
 The images fit the 8 KiB code limit and the ACK RAM profiles.
-[STC89C52RC ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/77d19fc561707d05c8aa5e8bf4fb86079c1279be/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stc89c52rc)
+[STC89C52RC ACK build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/77d19fc561707d05c8aa5e8bf4fb86079c1279be/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stc89c52rc)
 
 The two-panel MAX7219 Uno/Nano gallery card adds five prebuilt HEX
 images and ten wired routes. All ten connected replays and ten
 disconnected-DOUT cases passed.
 [Wiring and use](avr-spi-device-cards.md#two-max7219-matrices) ·
-[Simulator results](https://github.com/CrispStrobe/brickwright/blob/213e687f7d85339068666c1716f71cb861ceb687/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#two-max7219-matrices-on-uno-and-nano)
+[Simulator results](https://github.com/CrispStrobe/crispwright/blob/213e687f7d85339068666c1716f71cb861ceb687/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#two-max7219-matrices-on-uno-and-nano)
 
 ### Build a native CrispLogo example
 
@@ -382,7 +382,7 @@ ACK EM BASIC or ACK Pascal to run on the wired simulator.
 ## Circuit Editor chip choices
 
 In **Circuit → Examples**, open a CrispLib example, pick a chip and one of the
-five languages, and use the green flag. Brickwright moves the wires to the target
+five languages, and use the green flag. CrispWright moves the wires to the target
 pin map and regenerates the source arguments for that board. ACK EM44 and the
 CrispBASIC interpreter drive the virtual GPIO, SPI, and I²C. Native firmware
 uses separate builds and wiring listed in this guide.
@@ -419,7 +419,7 @@ ground with the controller. [TI L293D datasheet](https://www.ti.com/lit/ds/symli
 
 ### Named L293D on Uno R3 and classic Nano
 
-Open **Circuit → Examples** in Brickwright and search for **AVR L293D
+Open **Circuit → Examples** in CrispWright and search for **AVR L293D
 motor control**. Choose Arduino Uno R3 or classic Nano in the Chip
 picker. The two boards run the same 16 MHz ATmega328P HEX image.
 All five languages have published native cards. The ACK EM BASIC and ACK Pascal
@@ -443,7 +443,7 @@ The build produces an ELF and Intel HEX file per language.
 tools/build-atmega328p-circuit.sh /tmp/avr-l293d l293d
 ```
 
-In the Brickwright checkout, replay the file with the board name.
+In the CrispWright checkout, replay the file with the board name.
 The replay checks two cold boots, shaft direction, phase timing,
 enable low during direction changes, and Coast on timer failure.
 The latest ACK timings and build revisions are listed below.
@@ -471,7 +471,7 @@ These gallery examples use the ACK fixture runtime. General BASIC and
 Pascal applications still need ATmega328P registration in the ACK driver
 and qualified language runtimes.
 [ACK motor probe recipe](https://github.com/CrispStrobe/ack/tree/9d377c85326fb50e0194d81d3a62c42b79a94cb2/plat/atmega328p#wired-l293d-motor-probe) ·
-[Wired replay and firmware build records](https://github.com/CrispStrobe/brickwright/blob/6cebc7ed47b2130de7eebb29b0e854acc7df11a7/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-compiler-rebuilds-for-stop-and-motor-examples)
+[Wired replay and firmware build records](https://github.com/CrispStrobe/crispwright/blob/6cebc7ed47b2130de7eebb29b0e854acc7df11a7/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-compiler-rebuilds-for-stop-and-motor-examples)
 
 ### CrispBASIC on Pico and Uno
 
@@ -521,7 +521,7 @@ ack -mrp2040 -.p -Iinclude -o /tmp/l293d-pascal.uf2 examples/circuit/l293d-pico.
 
 ### All five languages on Z80/CP/M
 
-In Brickwright, open **Circuit → Examples** and search for **Z80 L293D
+In CrispWright, open **Circuit → Examples** and search for **Z80 L293D
 motor control**. Open a language card and switch to **Sim mode**. The
 motor runs forward, coasts, reverses, brakes, then coasts again. The
 program reports `MOTOR OK` on the CP/M console. CrispLogo prints
@@ -535,7 +535,7 @@ disabled at power-up until firmware initializes the latch. A 74HC374
 has no reset input. [TI 74HC374 datasheet](https://www.ti.com/lit/ds/symlink/sn74hc374.pdf)
 
 The `.COM` files execute Z80 or compatible 8080 instructions. The
-Brickwright replay loads them at `$0100` and supplies the CP/M console
+CrispWright replay loads them at `$0100` and supplies the CP/M console
 calls through bw-board's BDOS shim. All routes use an interrupt-free
 busy wait tuned for 7.3728 MHz. The measured motor phase includes time
 the language runtime spends processing the calls around that wait.
@@ -551,7 +551,7 @@ The build produces five `.com` files in the requested output directory.
 tools/build-z80-l293d.sh /tmp/z80-l293d
 ```
 
-In the Brickwright checkout, run the wired replay with the corresponding
+In the CrispWright checkout, run the wired replay with the corresponding
 consumer name. It checks cold starts, motor direction, timing, safe
 direction changes, and final coast using the gallery schematic.
 
@@ -672,9 +672,9 @@ The Eater delay requires exclusive access to T1 and uninterrupted polling.
 [Eater example](../examples/circuit/l293d-eater6502.cow) ·
 [Pico and Uno example](../examples/circuit/l293d-pins.cow)
 
-### Replay in Brickwright
+### Replay in CrispWright
 
-Run these commands from a Brickwright checkout with its dependencies installed.
+Run these commands from a CrispWright checkout with its dependencies installed.
 
 ```sh
 node scripts/verify-crisplib-motor-firmware.mjs pico /tmp/l293d-basic.uf2
@@ -697,7 +697,7 @@ Eater, and 6 ms for Uno. The Z80 tolerance is 1 ms for Pascal and Cowgol,
 2 ms for ACK BASIC, 3 ms for CrispBASIC, and 16 ms for compact Logo.
 These windows include compiled procedure overhead. The Eater replay also holds the timer flag low and checks that
 firmware releases the motor and prints `MOTOR ERROR`.
-[Brickwright firmware acceptance results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-l293d-firmware)
+[CrispWright firmware acceptance results](https://github.com/CrispStrobe/crispwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-l293d-firmware)
 
 ## Native Pico GPIO, LED and L293D
 
@@ -772,7 +772,7 @@ and one CS window per transfer. For UART, timer, memory-mapped or port-mapped
 GPIO, qualify a named board and clock before making it available to callers.
 
 To qualify a firmware route, build the exact user example for the target,
-cold-boot the firmware in bw-board or Brickwright's CPU-backed circuit,
+cold-boot the firmware in bw-board or CrispWright's CPU-backed circuit,
 then measure the simulated pin and device outputs. For the L293D, check
 enable low before direction changes, forward and reverse shaft motion,
 and coast and brake. Record the board map and compiler revision. Use the
@@ -784,7 +784,7 @@ deployment.
 
 ## Stop and restart a running peripheral
 
-In Brickwright’s Circuits Editor, search for the device and **Stop**.
+In CrispWright’s Circuits Editor, search for the device and **Stop**.
 PCF8574, DS3231, MCP3008, BH1750, AS5600, SSD1306, BMP280, and RC
 servo all offer each of the ten profiles below in ACK EM BASIC,
 CrispBASIC, CrispLogo, Cowgol, and ACK Pascal.
@@ -803,5 +803,5 @@ device APIs and gives the wiring, firmware build, and replay commands.
 | STC89C52RC | [STC89 Stop guide](stc89-peripheral-stop.md) |
 | 65C02/W65C22 and Z80/CP/M | [65C02 and Z80 Stop guide](retro-peripheral-stop.md) |
 
-The Brickwright qualification branch records all 400 board, device,
-and language combinations. [Simulator results and pinned revisions](https://github.com/CrispStrobe/brickwright/blob/13b07aafbc316d7444424a8214b4baf4454c3fd4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-peripheral-stop-on-uno-and-nano)
+The CrispWright qualification branch records all 400 board, device,
+and language combinations. [Simulator results and pinned revisions](https://github.com/CrispStrobe/crispwright/blob/13b07aafbc316d7444424a8214b4baf4454c3fd4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-peripheral-stop-on-uno-and-nano)

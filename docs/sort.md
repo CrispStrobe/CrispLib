@@ -30,7 +30,7 @@ Compile the [provider](../c/core/sort.c) and add `include/` to the compiler's he
 | ACK BASIC | `CALL clbsort(CLV%(0),CLN%,CLL%,CLH%,S%)` passes the first cell of a 16-element integer array and four integer variables. The adapter handles BASIC’s argument order. |
 | CrispBASIC | The routine at line 62000 sorts a range of the integer array `cldata%()`. It validates the logical count and uses insertion sort in frontend-owned storage. Compilers and the native interpreter call the C ordering primitive. The restricted browser interpreter uses a BASIC comparison. |
 | CrispLogo | `clsort` uses the caller's reader and writer. Each element is a signed high byte and an unsigned low byte, which keeps the full i16 range representable on compact Logo. `clsortlist` in rich Logo preserves the original list and places the result in `clsorted`. |
-| Brickwright JavaScript and Python | `crispLib.sortI16(values, first, limit)` accepts a dense writable array or an Int16Array. `crisplib.sort_i16(values, first, limit)` accepts a Python list. Both validate, call C in Wasm and copy the selected range back. [Worker examples and memory budget](brickwright.md) |
+| CrispWright JavaScript and Python | `crispLib.sortI16(values, first, limit)` accepts a dense writable array or an Int16Array. `crisplib.sort_i16(values, first, limit)` accepts a Python list. Both validate, call C in Wasm and copy the selected range back. [Worker examples and memory budget](brickwright.md) |
 
 See the [ACK and Cowgol examples and measured images](sort-ack-cowgol.md) and [BASIC and Logo examples and build instructions](sort-basic-logo.md).
 

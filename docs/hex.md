@@ -41,8 +41,8 @@ Link `c/core/hex.c` and add `include` to the header search path. The decoder use
 | Cowgol | `(status, written) := ClHexDecode(&src[0], n, &dst[0], cap);` | Caller-owned byte ranges with unsigned 16-bit lengths |
 | CrispBASIC | Set `clhexsrc%()`, `clhexdst%()`, `clhexlen%` and `clhexcap%`, then `GOSUB 60000`. | Integer arrays, zero-based byte positions. Read `clstatus%` and `clwritten%`. |
 | CrispLogo | Define `clhexread` and `clhexwrite`, then call `clhexdecode length capacity`. | The reader supplies integer character codes by index. The writer receives an index and decoded byte. Read `clstatus` and `clwritten`. The reader must be stable across both passes and the writer must support the declared capacity. |
-| Brickwright JavaScript | `const n = crispLib.hexDecodeInto(text, out)` | String to a supplied `Uint8Array`. Returns a count or throws. |
-| Brickwright Python | `n = crisplib.hex_decode_into(text, out)` | String to a supplied mutable list. Returns a count or raises an exception. |
+| CrispWright JavaScript | `const n = crispLib.hexDecodeInto(text, out)` | String to a supplied `Uint8Array`. Returns a count or throws. |
+| CrispWright Python | `n = crisplib.hex_decode_into(text, out)` | String to a supplied mutable list. Returns a count or raises an exception. |
 
 The browser worker bindings accept at most 65,534 input characters and can decode up to 32,767 bytes per call. Their freestanding Wasm provider starts with one 64 KiB memory page and can grow to two. CrispBASIC and CrispLogo accept lengths and capacities through 32,767. Their [frontend guide](hex-basic-logo.md) describes the compiler flags and the routines to include. A caller working with those frontends can start with the runnable [BASIC fixture](../tests/hex-basic/decode.bas) or [Logo fixture](../tests/hex-logo/decode.lgo). The [ACK and Cowgol guide](hex-ack-cowgol.md) includes a complete Pascal program. The [worker guide](brickwright.md) covers installation and error mapping.
 

@@ -59,7 +59,7 @@ once with the unchanged gallery initial state, and once with the high-order
 latch patterns, LED branch current, keypad row release, and temperatures
 above and below zero. This qualification uses the instruction-level AVR
 simulator. Hardware flashing and physical board measurements remain pending.
-[Brickwright replay](https://github.com/CrispStrobe/brickwright/blob/main/scripts/verify-crisplib-avr-gpio-peripherals.mjs)
+[CrispWright replay](https://github.com/CrispStrobe/crispwright/blob/main/scripts/verify-crisplib-avr-gpio-peripherals.mjs)
 
 ```sh
 for board in uno nano; do

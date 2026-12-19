@@ -1,6 +1,6 @@
 # STM32F030 SPI and I²C peripherals
 
-Open **Circuit → Examples** in Brickwright and search for **CrispLib SPI
+Open **Circuit → Examples** in CrispWright and search for **CrispLib SPI
 and I²C peripherals**. Choose **STM32F030** and a language, then switch
 to **Sim mode**. Each example boots a native Cortex-M0 flash image. The
 matrix draws an X, the SSD1306 shows a pixel pattern, and USART1 reports
@@ -75,7 +75,7 @@ calls the same console through `clreport`. The two ACK builds cover these
 embedded language subsets. CrispLogo uses smaller procedures to bound the
 generated C stack on this board.
 
-From the Brickwright checkout with its locked board and circuit dependencies
+From the CrispWright checkout with its locked board and circuit dependencies
 installed, replay the images against the shipped schematic.
 
 ```sh

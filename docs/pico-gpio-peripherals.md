@@ -66,7 +66,7 @@ In the Code editor, **Export CrispLib firmware** offers a shift-register, keypad
 into the same circuit through **Load rebuilt CrispLib firmware**.
 [Export and reimport guide](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-Run the command below from Brickwright. For each image the replay verifies
+Run the command below from CrispWright. For each image the replay verifies
 two identical cold boots with live input changes, the unchanged gallery
 fixture, the MSB strap of the 74HC165 tied low, and MISO tied low at the
 controller. It observes the shift order, latch state and LED currents,

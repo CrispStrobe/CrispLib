@@ -1,6 +1,6 @@
 # Individual SPI and I²C devices on Pico and Pico 2
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples** and search for the part number. Choose **Pico** or
 **Pico 2** and one of the five languages. Start the simulator and open the
 serial console. Success prints `BUS OK`, `BUS-OK` in CrispLogo, or `BUS 0` in ACK EM BASIC.
@@ -49,7 +49,7 @@ tools/build-pico-circuit.sh mcp3008 /tmp/pico-mcp3008 pico
 tools/build-pico-circuit.sh mcp3008 /tmp/pico2-mcp3008 pico2
 ```
 
-From Brickwright, pass one of the five emitted language images to the verifier.
+From CrispWright, pass one of the five emitted language images to the verifier.
 It compares two cold boots and checks the SPI device behavior in the table.
 Each I²C case checks idle voltage, clock timing and wire traffic, plus an
 address NACK and a separate run with each bus line held low. Coverage is for
@@ -87,7 +87,7 @@ Use the same SDK and compiler setup to build the pair programs.
     tools/build-pico-circuit.sh max7219-chain /tmp/pico-matrix-pair pico
     tools/build-pico-circuit.sh max7219-chain /tmp/pico2-matrix-pair pico2
 
-Use the UF2 for Pico and the ELF for Pico 2 in Brickwright.
+Use the UF2 for Pico and the ELF for Pico 2 in CrispWright.
 The wired simulator checks both panels' row data, brightness, and shutdown
 state. Disconnect DOUT and run again to see the same near pixels while the
 far panel stays in shutdown.

@@ -1,6 +1,6 @@
 # Native display, BMP280, and servo examples
 
-Open **Circuit → Examples** in Brickwright and choose the chip and language.
+Open **Circuit → Examples** in CrispWright and choose the chip and language.
 The catalog pairs native firmware with the wiring for the selected board.
 The examples run in ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and
 ACK Pascal.
@@ -60,7 +60,7 @@ tools/build-z80-circuit.sh lcd20 /tmp/z80-lcd20
 tools/build-w65c22-i2c-examples.sh /tmp/via-lcd20 lcd20
 ```
 
-From Brickwright, pass `z80 via lcd20` to the matrix command below to
+From CrispWright, pass `z80 via lcd20` to the matrix command below to
 check both LCD fixtures. The 50 simulator cases check all four rows, an
 address NACK, and release of each bus line after a held-line fault.
 
@@ -97,14 +97,14 @@ tools/build-z80-circuit.sh oled-text /tmp/z80-oled
 tools/build-w65c22-i2c-examples.sh /tmp/via-sh1106 sh1106-text
 ```
 
-Pass `z80 via oled-text sh1106-text` to the Brickwright matrix to run
+Pass `z80 via oled-text sh1106-text` to the CrispWright matrix to run
 the 20 firmware choices. It checks every page byte, the SH1106 offset,
 clipping at the final column, address and data NACK, and release after
 a held clock or data line.
 
 ## HD44780, SSD1306 and SH1106 on STC89C52RC
 
-In Brickwright, open **Circuit → Examples** and choose **STC89C52RC**
+In CrispWright, open **Circuit → Examples** and choose **STC89C52RC**
 on the display card. Each circuit has a schematic and firmware for ACK EM
 BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal.
 
@@ -140,7 +140,7 @@ Cowgol, and ACK Pascal pass strings directly to the display functions.
 | SH1106 | [Source](../examples/circuit/stc89/sh1106-text-ack.bas) | [Source](../examples/circuit/stc89/sh1106-text.bas) | [Source](../examples/circuit/stc89/sh1106-text.lgo) | [Source](../examples/circuit/stc89/sh1106-text.cow) | [Source](../examples/circuit/stc89/sh1106-text.p) |
 
 Pass `lcd20`, `oled-text`, or `sh1106-text` as the second argument to
-`tools/build-stc89-circuit.sh /tmp/stc89-display DEVICE`. From a Brickwright
+`tools/build-stc89-circuit.sh /tmp/stc89-display DEVICE`. From a CrispWright
 checkout, run `node scripts/verify-crisplib-display-sensor-servo-matrix.mjs stc89 lcd20 oled-text sh1106-text`
 to replay those device cards. Code can export an editable CrispBASIC
 project for each display. Follow the ZIP's build instructions, then
@@ -178,7 +178,7 @@ Build either scenario with `tools/build-stc89-circuit.sh /tmp/stc89 DEVICE`,
 where `DEVICE` is `bmp280` or `servo`. To rebuild a CrispBASIC edit,
 export its STC89 firmware ZIP from Code, run the included build script
 and import the result onto the original circuit. Replay the two cards
-from a Brickwright checkout with
+from a CrispWright checkout with
 
 ```sh
 node scripts/verify-crisplib-display-sensor-servo-matrix.mjs stc89 bmp280 servo
@@ -220,21 +220,21 @@ CRISPLIB_ACK_ONLY=1 ACKDIR=/path/to/ack \
 ```
 
 The output directory contains `ack-basic.elf`, `pascal.elf` and
-their companion UF2s. Brickwright uses the ELFs in LabWired. The
+their companion UF2s. CrispWright uses the ELFs in LabWired. The
 UF2s are for flash loading. All 94 ACK routes passed in the wired
 simulator. Physical testing is pending.
-[Pico 2 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/f744ac403fa35d286dc6a55ea84d7eeaed12d154/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-2-rp2350)
+[Pico 2 ACK build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/f744ac403fa35d286dc6a55ea84d7eeaed12d154/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-pico-2-rp2350)
 
 To change a CrispBASIC example, open its Pico 2 version in **Code**, edit
 the source, and choose **Export CrispLib firmware project…** with the Pico 2
 profile. Unzip the project and run `sh build.sh` with the tools listed in
 its README. Return to the same Code Editor project, choose **Load rebuilt
-CrispLib firmware…**, and select `build/crispbasic-result.json`. Brickwright
+CrispLib firmware…**, and select `build/crispbasic-result.json`. CrispWright
 checks the board, source, and wiring before loading the ELF and starts
 the simulation paused. The command-line equivalent sets
 `CRISPBASIC_PROGRAM` to the edited program path when calling the builder.
 
-From the Brickwright checkout, replay all Pico 2 versions and their fault
+From the CrispWright checkout, replay all Pico 2 versions and their fault
 cases with
 
 ```sh
@@ -295,7 +295,7 @@ firmware…** on the matching circuit. All 27 board and device
 export profiles were rebuilt from edited source and replayed the edited
 program on the matching wired simulator.
 
-The Brickwright CLI covers all 150 board, peripheral, and language
+The CrispWright CLI covers all 150 board, peripheral, and language
 combinations of the six boards that offer all five devices with 540 wired simulator cases. It checks display text or framebuffer
 bytes, sensor bus traffic, and measured servo pulses on two cold boots
 per route. Fault cases cover address and page-data NACK, a wrong

@@ -1,6 +1,6 @@
 # I²C bus recovery with PCF8574
 
-In Brickwright, open **Circuit → Examples → CrispLib I²C bus recovery**.
+In CrispWright, open **Circuit → Examples → CrispLib I²C bus recovery**.
 Choose your chip and one of the five CrispLib languages. The lesson has
 native firmware and a wired schematic for Uno, classic Nano, Pico,
 Pico 2, micro:bit V2, STM32F030, STM32G030, STC89C52RC, the 65C02
@@ -47,7 +47,7 @@ after opening the switch. [PCF8574 signatures, return values, and five language 
 
 ## Repeat the wired checks
 
-From the Brickwright checkout that contains the lesson, run the replay
+From the CrispWright checkout that contains the lesson, run the replay
 on a chip and language. The script loads the circuit and firmware paths
 from the same catalogue used by the picker.
 
