@@ -3,7 +3,7 @@
 The example uses a Raspberry Pi Pico to read a BMP280 over I²C and
 drive a servo with timed pulses on one GPIO. ACK EM BASIC, CrispBASIC,
 CrispLogo, Cowgol, and ACK Pascal all build to RP2040 UF2. Qualification
-covers the wired Brickwright simulator.
+covers the wired CrispWright simulator.
 
 ## Circuit and build
 
@@ -14,7 +14,7 @@ The example uses a separate 5 V servo supply and a common ground.
 Use a servo with a 3.3 V-compatible signal input and verify its pulse
 limits before using the endpoints on hardware.
 [BMP280 datasheet](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf) ·
-[Editable Brickwright circuit](https://raw.githubusercontent.com/CrispStrobe/brickwright/main/overlay/scratch-gui/static/code-examples/crisplib-pico-bmp-servo-bench.json)
+[Editable CrispWright circuit](https://raw.githubusercontent.com/CrispStrobe/crispwright/main/overlay/scratch-gui/static/code-examples/crisplib-pico-bmp-servo-bench.json)
 
 Set `PROGRAM=bmp-servo` before following the appropriate Pico build
 commands. The program initializes the I²C bus at startup and prints
@@ -30,15 +30,15 @@ commands. The program initializes the I²C bus at startup and prints
 | Cowgol | [bmp-servo.cow](../examples/circuit/pico-i2c/bmp-servo.cow) |
 | ACK Pascal | [bmp-servo.p](../examples/circuit/pico-i2c/bmp-servo.p) |
 
-In Brickwright, open the JSON using **File → Open circuit…** to
-inspect or edit the wiring. Use the firmware replay from a Brickwright
+In CrispWright, open the JSON using **File → Open circuit…** to
+inspect or edit the wiring. Use the firmware replay from a CrispWright
 checkout to verify the compiled UF2 against the circuit.
 
 ```sh
 node scripts/verify-crisplib-bmp-servo-firmware.mjs /path/to/firmware.uf2
 ```
 
-[Measured behavior and image hashes](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-pico-bmp280-and-servo-firmware)
+[Measured behavior and image hashes](https://github.com/CrispStrobe/crispwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-pico-bmp280-and-servo-firmware)
 
 ## Calling the provider
 

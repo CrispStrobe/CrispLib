@@ -1,6 +1,6 @@
 # Individual SPI and I²C devices on the 65C02 / W65C22
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples** and search for the part number. Choose **6502 Breadboard** and one of the five languages. Start the simulator and open the
 serial console. Success prints `BUS OK` or `BUS-OK` in CrispLogo.
 
@@ -17,7 +17,7 @@ serial console. Success prints `BUS OK` or `BUS-OK` in CrispLogo.
 The fixtures use a 3.3 V W65C22. CrispBASIC, CrispLogo, and Cowgol run
 with the VIA at `$6000` and the ACIA at `$5000` on Eater. ACK EM BASIC
 and ACK Pascal use the G-Pascal VIA at `$7FF0` with the PA1 serial
-output. Brickwright chooses the memory map for the language.
+output. CrispWright chooses the memory map for the language.
 
 | Signal | CrispLib pin | Physical connection |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ a separate 32 KiB ROM in the output directory.
 tools/build-w65c22-i2c-examples.sh /tmp/via-mcp3008 mcp3008
 ```
 
-From Brickwright, pass one of the emitted ROMs and its memory map to
+From CrispWright, pass one of the emitted ROMs and its memory map to
 the verifier. It repeats a cold boot, checks SPI signals and outputs,
 and exercises a disconnected LOAD or MISO. The I²C replays check
 traffic, timing, address NACK, and each held line. Coverage is for

@@ -51,7 +51,7 @@ use `(high − 256) × 256 + low` when `high ≥ 128`.
 
 ## Use the examples
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples**, choose **CrispLib I²C
 sensor snapshots**, and select **Pico** or **Pico 2** and a language.
 Start the simulation and open the serial console. Both boards use GP5
@@ -86,7 +86,7 @@ tools/build-pico-circuit.sh sensor-snapshots /tmp/pico-sensors pico
 tools/build-pico-circuit.sh sensor-snapshots /tmp/pico2-sensors pico2
 ```
 
-From Brickwright, replay the matching firmware. Both suites check the
+From CrispWright, replay the matching firmware. Both suites check the
 color-sensor chip ID and ready flag, both SGP30 CRC bytes, the I²C clock,
 and the gas command-to-read delay. The program reports `SENSOR FAULT`
 and a status code for those invalid replies. Use the matching sensor
@@ -102,8 +102,8 @@ node scripts/verify-crisplib-sensor-snapshots.mjs pico2 /tmp/pico2-sensors/crisp
 [Sensor C implementation](../c/core/i2c_sensors.c) ·
 [C API and selector definitions](../include/crisp/i2c_sensors.h) ·
 [CrispBASIC binding](../bindings/basic/i2c-sensors.bas) ·
-[Uno fixture](https://github.com/CrispStrobe/brickwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-sensor-snapshots-bench.json) ·
-[Pico fixture](https://github.com/CrispStrobe/brickwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-pico-sensor-snapshots-bench.json)
+[Uno fixture](https://github.com/CrispStrobe/crispwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-sensor-snapshots-bench.json) ·
+[Pico fixture](https://github.com/CrispStrobe/crispwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-pico-sensor-snapshots-bench.json)
 
 ## Native STC89 sensor firmware
 
@@ -113,7 +113,7 @@ for individual Circuit examples in all five languages.
 ## Native W65C22 sensor ROMs
 
 The 1 MHz W65C02 reads the same five parts through the W65C22 in
-Brickwright's wired simulator. The Eater ROMs use VIA `$6000` and
+CrispWright's wired simulator. The Eater ROMs use VIA `$6000` and
 the ACIA console. The ACK ROMs use G-Pascal VIA `$7FF0` and the
 PA1 serial console. [W65C22 memory maps and build tools](w65c22-i2c.md)
 
@@ -126,7 +126,7 @@ translation for the modeled SGP30. A bare SGP30 requires a nominal
 [W65C22 datasheet](https://www.westerndesigncenter.com/wdc/documentation/w65c22.pdf) ·
 [SGP30 datasheet](https://sensirion.com/file/datasheet_sgp30)
 
-The wired Brickwright replay measured VEML7700 clock periods of
+The wired CrispWright replay measured VEML7700 clock periods of
 45–91 µs (about 11.0–22.2 kHz) across both VIA maps and all five ROMs.
 That range meets the device's 10 kHz minimum. The replay checks
 configuration writes, register reads, and clocks across byte boundaries.
@@ -159,7 +159,7 @@ bytes and verify that a failed acquisition clears the previous sample.
 
 Build with the environment variables in the
 [W65C22 I²C build guide](w65c22-i2c.md#build-and-replay), then run the
-replays from the Brickwright revision linked below.
+replays from the CrispWright revision linked below.
 
 ```sh
 tools/build-w65c22-i2c-examples.sh /tmp/crisplib-via-sensors sensor-snapshots
@@ -178,13 +178,13 @@ The verifier decodes the I²C traffic, checks the programmed conversion
 delays, and replays incorrect chip ID, pending conversion, and separate
 corruptions of the two SGP30 CRC octets. It also checks that the controller
 releases both lines after each fault.
-[Brickwright verification and ROM hashes](https://github.com/CrispStrobe/brickwright/blob/a0adf97258d37a9dc7f41d4c5751d766dcfdef65/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-65c02-sensor-snapshots)
+[CrispWright verification and ROM hashes](https://github.com/CrispStrobe/crispwright/blob/a0adf97258d37a9dc7f41d4c5751d766dcfdef65/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-65c02-sensor-snapshots)
 
 ## Native STM32 sensor firmware
 
 For a short program with device-specific operations, start with the [TCS34725 quick start](peripheral-apis.md#quick-start-with-the-tcs34725).
 
-In Brickwright, open **Circuit → Examples** and search for **sensor
+In CrispWright, open **Circuit → Examples** and search for **sensor
 snapshots**. Select the STM32F030 or STM32G030 card for your language and
 switch to **Sim mode**. Watch the serial console for `SENSOR OK` after
 the firmware validates all five sensors. The board-specific cards include
@@ -227,7 +227,7 @@ for target in stm32f030 stm32g030; do
   tools/build-stm32f030-circuit.sh sensor-snapshots "/tmp/sensors-$target" "$target"
 done
 
-# In Brickwright
+# In CrispWright
 for target in stm32f030 stm32g030; do
   for consumer in ack-basic crispbasic logo cowgol pascal; do
     node scripts/verify-crisplib-sensor-snapshots.mjs "$target" "/tmp/sensors-$target/$consumer.bin"

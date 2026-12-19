@@ -1,6 +1,6 @@
 # Basic GPIO examples on 65C02 with W65C22
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c), open **Circuit → Examples**. Select a lesson, **6502 Breadboard**, and one of the five languages. The two button examples prompt for a press and a release in the serial console.
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c), open **Circuit → Examples**. Select a lesson, **6502 Breadboard**, and one of the five languages. The two button examples prompt for a press and a release in the serial console.
 
 | Lesson | API | Pin | What to look for |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ so you can exercise the editor's Stop control.
 ## Build and replay
 
 Set up the [65C02 compilers](w65c22-i2c.md#build-and-replay). The builder
-writes five 32 KiB ROMs. Brickwright selects the G-Pascal memory map
+writes five 32 KiB ROMs. CrispWright selects the G-Pascal memory map
 for ACK EM BASIC and ACK Pascal and the Eater memory map for CrispBASIC,
 CrispLogo, and Cowgol. The library uses the same port B pins on both maps.
 Timer 1 supplies millisecond delays at 1 MHz. PWM uses those delays and
@@ -47,7 +47,7 @@ includes the small amount of CPU time needed to re-arm the timer.
 tools/build-w65c22-gpio-peripherals.sh /tmp/via-pwm-stop pwm-stop
 ```
 
-Run the verifier from Brickwright. It checks circuit signals and LED current
+Run the verifier from CrispWright. It checks circuit signals and LED current
 as the compiled program runs. For button lessons it also checks an open switch
 connection. For output lessons it checks that breaking the LED connection
 removes current while the pin continues driving.

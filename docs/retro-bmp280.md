@@ -1,6 +1,6 @@
 # BMP280 on 65C02 and Z80/CP/M
 
-In Brickwright, open **Circuit → Examples → CrispLib BMP280**, then choose
+In CrispWright, open **Circuit → Examples → CrispLib BMP280**, then choose
 **65C02** or **Z80** and a language. The reference circuit models a reading
 of −12.5 °C and 98,760 Pa. The program checks both readings and prints
 `SENSOR OK` after confirming that a read from the unused address reports an
@@ -48,7 +48,7 @@ and load the resulting image back onto that circuit. To use `0x76`, move
 the SDO connection to ground and update the addresses in the sample
 before exporting. [Firmware ZIP and import workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-Run the verifier from Brickwright with the pinned packages installed.
+Run the verifier from CrispWright with the pinned packages installed.
 Use `gpascal` for the ACK ROMs and `eater` for the other three 65C02 images.
 
 ```sh
@@ -60,4 +60,4 @@ node scripts/verify-crisplib-display-sensor-servo.mjs z80 bmp280 /tmp/z80-bmp280
 The simulator replays reading and conversion timing, an unexpected
 chip ID, a missing sensor, and clock or data held low.
 [Compiler pins, image hashes, and timings](../reports/retro-bmp280-qualification.md)
-[Brickwright simulator evidence](https://github.com/CrispStrobe/brickwright/blob/feat/crisplib-pico2-dedicated-i2c/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#bmp280-on-65c02-and-z80cpm)
+[CrispWright simulator evidence](https://github.com/CrispStrobe/crispwright/blob/feat/crisplib-pico2-dedicated-i2c/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#bmp280-on-65c02-and-z80cpm)

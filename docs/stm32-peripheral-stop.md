@@ -1,6 +1,6 @@
 # Stop a running peripheral on STM32F030 or STM32G030
 
-In Brickwright’s Circuits Editor, open **Examples**, search for the device
+In CrispWright’s Circuits Editor, open **Examples**, search for the device
 and **Stop**, and choose **STM32F030** or **STM32G030**. Each card offers
 ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal.
 
@@ -45,7 +45,7 @@ RC servo. To generate editable sources without building the firmware:
 python3 tools/prepare-peripheral-stop.py examples/circuit/stm32f030 /tmp/pcf8574-source pcf8574
 ```
 
-From Brickwright, replay a shipped example through the wired debugger:
+From CrispWright, replay a shipped example through the wired debugger:
 
 ```sh
 node scripts/verify-crisplib-native-stop.mjs stm32f030 pcf8574 crispbasic

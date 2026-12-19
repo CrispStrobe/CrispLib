@@ -1,6 +1,6 @@
 # Native Pico 20×4 character LCD
 
-In Brickwright, open **Circuit → Examples** and search for **Pico 20×4 LCD
+In CrispWright, open **Circuit → Examples** and search for **Pico 20×4 LCD
 text**. Choose a language and switch to **Sim**. The first three rows
 show `CRISPLIB`, `  READY`, and `ROW-THREE`. The last row places
 `EDGE!` in the rightmost five cells.
@@ -42,7 +42,7 @@ before reporting status, including after a display write error.
 Use the [HD44780 device reference](circuit-api/hd44780.md) for the function
 definitions, arguments, and examples by language.
 
-From Brickwright, run
+From CrispWright, run
 `node scripts/verify-crisplib-lcd20-firmware.mjs /tmp/pico-lcd20/cowgol.uf2 pico`.
 The replay checks two cold boots, the four LCD addresses, and the text
 written to the PCF8574 backpack. It also checks the bus and serial result

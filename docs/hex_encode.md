@@ -39,9 +39,9 @@ Compile `c/core/hex_encode.c` with `include` on the include path. Use a separate
 | Cowgol | `(status, written) := ClHexEncode(&src[0], n, &dst[0], cap);` | Caller-owned buffers and 16-bit counts |
 | CrispBASIC | `FNclhexeput(index,byte)` and `FNclhexeread(capacity,field)` | Up to 63 bytes of input, 126 ASCII bytes of output |
 | CrispLogo | `clhexeput index byte` and `clhexeread capacity field` | Same staged request as CrispBASIC |
-| Brickwright JavaScript | `crispLib.hexEncode(Uint8Array.of(0, 128, 255))` | Returns the string `0080ff` |
-| Brickwright Python | `from crisplib import hex_encode`, then `hex_encode([0, 128, 255])` | Returns `"0080ff"`. Accepts bytes, a tuple or a list of octets. |
+| CrispWright JavaScript | `crispLib.hexEncode(Uint8Array.of(0, 128, 255))` | Returns the string `0080ff` |
+| CrispWright Python | `from crisplib import hex_encode`, then `hex_encode([0, 128, 255])` | Returns `"0080ff"`. Accepts bytes, a tuple or a list of octets. |
 
 In BASIC and Logo, start at index zero and append sequentially. Use `put(-1,0)` to start an empty request. A read with field −1 returns the output length. Fields from zero return ASCII values, so encoding byte 175 gives 97 then 102. A capacity failure (−2) permits a retry with the staged bytes. A read past the actual output returns −3. An invalid octet returns −1. Invalid staging order or arguments outside the index, capacity or field domain return −4. Restart an invalidated request at index zero.
 
-The fixed 16-byte ACK output holds eight input bytes. A 16-bit unsigned count can describe at most 32,767 input bytes with 65,534 output bytes. Actual guest storage can impose a smaller limit. Each Brickwright worker accepts 32,767 input bytes and preserves the caller's input. [Execution results and target measurements](../reports/2026-12-05/hex_encode.md)
+The fixed 16-byte ACK output holds eight input bytes. A 16-bit unsigned count can describe at most 32,767 input bytes with 65,534 output bytes. Actual guest storage can impose a smaller limit. Each CrispWright worker accepts 32,767 input bytes and preserves the caller's input. [Execution results and target measurements](../reports/2026-12-05/hex_encode.md)

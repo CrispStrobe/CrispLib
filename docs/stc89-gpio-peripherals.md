@@ -2,7 +2,7 @@
 
 For examples with one device per circuit, see the [retro GPIO device cards](retro-gpio-device-cards.md).
 
-In Brickwright, open **Circuit → Examples**. Choose **Shift registers and
+In CrispWright, open **Circuit → Examples**. Choose **Shift registers and
 seven-segment digit**, **TMP36 temperature**, or **4×4 keypad**, then select
 **STC89C52RC** and a language. The three fixtures keep
 each STC89C52RC firmware image within its 8 KiB flash budget. Run in **Sim mode**
@@ -46,7 +46,7 @@ millivolts to obtain tenths of a degree Celsius.
 | Cowgol | [shift-registers.cow](../examples/circuit/stc89/shift-registers.cow) | [tmp36.cow](../examples/circuit/stc89/tmp36.cow) | [keypad.cow](../examples/circuit/stc89/keypad.cow) |
 | ACK Pascal | [shift-registers.p](../examples/circuit/stc89/shift-registers.p) | [tmp36.p](../examples/circuit/stc89/tmp36.p) | [keypad.p](../examples/circuit/stc89/keypad.p) |
 
-## Edit and rebuild from Brickwright
+## Edit and rebuild from CrispWright
 
 Open the matching Circuit example, then paste the CrispBASIC source from
 the source table into the Code Editor. In Code's **…** menu, choose
@@ -55,7 +55,7 @@ fixture, such as **STC89 · 4×4 keypad**. The ZIP contains your exact source,
 the build inputs and the reference wiring.
 
 Extract it and run `sh build.sh` with CrispBASIC, Node.js, and SDCC and Python 3.
-In the same Brickwright project, choose **Load rebuilt CrispLib
+In the same CrispWright project, choose **Load rebuilt CrispLib
 firmware…**, select `build/crispbasic-result.json`, and start Sim. The
 import checks that the current draft and circuit match the ones exported.
 
@@ -70,7 +70,7 @@ for fixture in shift-registers tmp36 keypad; do
 done
 ```
 
-Run the following from the Brickwright checkout with its installed
+Run the following from the CrispWright checkout with its installed
 8051 simulator. The replay measures the LED currents, the 165 bit order,
 the ADC reference and live temperature, and the keypad row release.
 It also tests an incorrect 165 strap, grounded ADC MISO, and two closed
@@ -92,7 +92,7 @@ done
 
 ## Combined digital and analog workbench
 
-In Brickwright, open **Circuit → Examples → Shift registers, display, and
+In CrispWright, open **Circuit → Examples → Shift registers, display, and
 analog input**, then choose **STC89C52RC** and a language. The program writes
 the pattern `0xA5` to the [74HC595](circuit-api/74hc595.md), reads the same
 pattern from the [74HC165](circuit-api/74hc165.md), displays **A** on the

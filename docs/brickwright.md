@@ -1,4 +1,4 @@
-# Brickwright console workers
+# CrispWright console workers
 
 The JavaScript and Python workers use the same freestanding C89 providers for CRC-8/SMBUS, CRC-16, signed search, bounded sorting, deterministic pseudorandom sequences, hexadecimal decoding and encoding, bounded JSON tokenization, INI lookup, saturating Q8.8 multiplication, strict Base64 decoding and encoding, Gregorian month lengths and date validation, greatest common divisors, 16-bit population counts and [integer square roots](isqrt.md). Each provider is its own Wasm module, and all of them ship inside one ES module. The first call to each algorithm creates its own instance in the worker. Subsequent calls reuse that instance until the Code-tab session ends.
 
@@ -315,12 +315,12 @@ node tools/test-brickwright.mjs --brickwright "$BRICKWRIGHT" \
   --playwright tests/brickwright/node_modules/playwright-core/index.mjs
 ```
 
-With Brickwright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
+With CrispWright revision `639315ee34f8ea3d818cbcced64212614311d4b4`,
 the fixture supplies the generated module to the production session and
 worker builders. To replay an installed worker, use the matching
-CrispLib revision and pass `--integrated` with the corresponding Brickwright
+CrispLib revision and pass `--integrated` with the corresponding CrispWright
 checkout. This checks both installed SDK copies byte for byte before running
-the console fixtures. [Base64 encoder integration](https://github.com/CrispStrobe/brickwright/pull/2315) · [CRC-8 integration](https://github.com/CrispStrobe/brickwright/pull/2317) · [calendar integration](https://github.com/CrispStrobe/brickwright/commit/ff5f02df969a9171248174f7dbd84fcfe94f9b9b) · [GCD integration](https://github.com/CrispStrobe/brickwright/pull/2334)
+the console fixtures. [Base64 encoder integration](https://github.com/CrispStrobe/crispwright/pull/2315) · [CRC-8 integration](https://github.com/CrispStrobe/crispwright/pull/2317) · [calendar integration](https://github.com/CrispStrobe/crispwright/commit/ff5f02df969a9171248174f7dbd84fcfe94f9b9b) · [GCD integration](https://github.com/CrispStrobe/crispwright/pull/2334)
 
 For catalog execution evidence, start a fresh file and export its path in
 `CRISPLIB_EVIDENCE`. Set `WASM_CC` to the same Wasm compiler used to build

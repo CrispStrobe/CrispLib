@@ -1,6 +1,6 @@
 # Individual SPI and I²C devices on Uno R3 and classic Nano
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples** and search for the part number. Choose **Arduino Uno**
 or **Arduino Nano**, then select a language. Start the simulator and open the
 serial console. Success prints `BUS OK`, or `BUS-OK` in CrispLogo.
@@ -52,7 +52,7 @@ tools/build-atmega328p-circuit.sh /tmp/avr-mcp3008 mcp3008
 tools/build-atmega328p-ack-circuit.sh mcp3008 /tmp/avr-mcp3008
 ```
 
-From Brickwright, pass one of the emitted language images to the verifier.
+From CrispWright, pass one of the emitted language images to the verifier.
 It compares two cold boots and checks the SPI device behavior in the table.
 Each I²C device is replayed with an address NACK, held SCL, and held SDA.
 The verifier also checks idle voltage, timing, wire traffic, and pin release.
@@ -115,7 +115,7 @@ tools/build-atmega328p-circuit.sh /tmp/avr-matrix-pair max7219-chain
 tools/build-atmega328p-ack-circuit.sh max7219-chain /tmp/avr-matrix-pair
 ```
 
-From Brickwright, run the wired checks for all five images on both boards.
+From CrispWright, run the wired checks for all five images on both boards.
 With DOUT disconnected, the near panel keeps its pixels and the far
 panel stays in shutdown. The MAX7219 connection has no readback, so the
 program can complete successfully with the wire open.

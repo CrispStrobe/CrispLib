@@ -1,6 +1,6 @@
 # Individual I²C sensors on Pico and Pico 2
 
-Open **Circuit → Examples** in a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c).
+Open **Circuit → Examples** in a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c).
 Search for the part number, choose **Pico** or **Pico 2**, and select a language.
 Start the simulator and open the serial console.
 Success prints `SENSOR OK`, `SENSOR-OK` in CrispLogo, or `SENSOR 0` in ACK EM BASIC.
@@ -42,7 +42,7 @@ tools/build-pico-circuit.sh tcs34725 /tmp/pico-tcs34725 pico
 tools/build-pico-circuit.sh tcs34725 /tmp/pico2-tcs34725 pico2
 ```
 
-From Brickwright, pass one of the emitted language images to the verifier.
+From CrispWright, pass one of the emitted language images to the verifier.
 It compares two cold boots and simulates an address NACK for every sensor.
 The TCS34725, MPU6050, and SGP30 also run the fault cases in the table.
 The verifier checks signal timing, register traffic, returned bytes,

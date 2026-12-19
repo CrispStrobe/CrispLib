@@ -1,6 +1,6 @@
 # Individual I²C sensors on Uno R3 and classic Nano
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples** and search for the part number. Choose **Arduino Uno**
 or **Arduino Nano**, then select a language. Start the simulator and open the
 serial console. Success prints `SENSOR OK`, or `SENSOR-OK` in CrispLogo.
@@ -44,7 +44,7 @@ tools/build-atmega328p-circuit.sh /tmp/avr-tcs34725 tcs34725
 tools/build-atmega328p-ack-circuit.sh tcs34725 /tmp/avr-tcs34725
 ```
 
-From Brickwright, pass one of the emitted language images to the verifier.
+From CrispWright, pass one of the emitted language images to the verifier.
 It compares two cold boots and checks the register traffic, returned data,
 clock timing, sensor-side voltage, and pin release. Each device also runs
 with an address NACK, held SCL, and held SDA. TCS34725 adds wrong ID and

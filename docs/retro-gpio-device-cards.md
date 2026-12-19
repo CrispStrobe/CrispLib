@@ -1,6 +1,6 @@
 # Individual GPIO peripherals on STC89, Z80, and 65C02
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c), open **Circuit → Examples** and search for the part. Choose **STC89C52RC**, **Z80**, or **6502 Breadboard**, then select a language. Run the circuit and open the serial console. A successful check prints `BUS OK` or `BUS-OK`.
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c), open **Circuit → Examples** and search for the part. Choose **STC89C52RC**, **Z80**, or **6502 Breadboard**, then select a language. Run the circuit and open the serial console. A successful check prints `BUS OK` or `BUS-OK`.
 
 | Device API | STC89 Port 1 | Z80 latch and buffer | W65C22 Port B | What to look for |
 | --- | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ tools/build-z80-circuit.sh 74hc165 /tmp/z80-165
 tools/build-w65c22-gpio-peripherals.sh /tmp/via-165 74hc165
 ```
 
-Run the verifier from Brickwright. It checks cold boots, LED or segment
+Run the verifier from CrispWright. It checks cold boots, LED or segment
 currents, the 74HC165 input order, or the TMP36 conversion and injected
 input faults, depending on the selected device.
 

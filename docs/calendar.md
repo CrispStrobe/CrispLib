@@ -11,8 +11,8 @@ The MIT-licensed `crisp.calendar` micro module provides month length and date va
 | Cowgol | `ClDaysInMonth(2000, 2)` | `ClDateValid(2000, 2, 29)` | Include `calendar.coh` from the matching `cgen`, `em22` or `em44` binding directory. |
 | CrispBASIC | `FNcldaysinmonth(2000,2)` | `FNcldatevalid(2000,2,29)` | Pass `--allow-crisplib-calendar` to the compiler. Link the generated application with the C core. The restricted browser interpreter uses a calendar-enabled build. |
 | CrispLogo | `print crispdaysinmonth 2000 2` | `print crispdatevalid 2000 2 29` | Set the CMake option `CRISPLIB_CALENDAR_ROOT` to the SDK for the interpreter and compiler. Use `--with-crisplib-calendar` for the browser package. |
-| Brickwright JavaScript | `crispLib.daysInMonth(2000, 2)` | `crispLib.dateValid(2000, 2, 29)` | Available in the installed JavaScript Code-tab worker. |
-| Brickwright Python | `days_in_month(2000, 2)` | `date_valid(2000, 2, 29)` | Import `days_in_month` and `date_valid` from `crisplib`. Python and JavaScript share one Wasm instance per worker. |
+| CrispWright JavaScript | `crispLib.daysInMonth(2000, 2)` | `crispLib.dateValid(2000, 2, 29)` | Available in the installed JavaScript Code-tab worker. |
+| CrispWright Python | `days_in_month(2000, 2)` | `date_valid(2000, 2, 29)` | Import `days_in_month` and `date_valid` from `crisplib`. Python and JavaScript share one Wasm instance per worker. |
 
 On success, the checked C function returns `CL_OK` and writes one byte. A year or month outside the contract, or a null output pointer, returns `CL_INVALID_ARGUMENT`. A non-null output retains its previous value on failure. C callers with signed native integers can use `cl_calendar_days(year, month)` directly. It returns 28 through 31 on success and zero on domain errors. At a wider boundary, check the original values before casting to either C interface.
 

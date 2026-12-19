@@ -4,7 +4,7 @@ Each device page gives its wiring, function arguments, return values, and
 examples for the five languages. The examples use Circuit pin numbers
 for the selected board. I²C addresses are 7-bit and unshifted.
 
-## Run an example in Brickwright
+## Run an example in CrispWright
 
 Open **Circuit → Examples**, search by part name, and choose a board and
 language. You can also load the same circuit and use **Run in Circuit**
@@ -66,11 +66,11 @@ The device page states the units, scaling, and signedness.
 ## Tested quick starts
 
 The programs linked below ran in ACK EM BASIC, CrispBASIC, CrispLogo,
-Cowgol, and ACK Pascal on Brickwright’s wired Uno R3 simulator in local
+Cowgol, and ACK Pascal on CrispWright’s wired Uno R3 simulator in local
 Chromium. Every run checked the exact console result, power-off state,
 and released GPIO drives. The fixture checks also inspected modeled
 pin timing, rotation, voltages, display bytes, and memory where applicable.
-[Wired replay and assertions](https://github.com/CrispStrobe/brickwright/blob/main/scripts/verify-crisplib-circuit.mjs)
+[Wired replay and assertions](https://github.com/CrispStrobe/crispwright/blob/main/scripts/verify-crisplib-circuit.mjs)
 
 | Device page | What the replay checked | Console result |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ that provider.
   Board-specific calls such as 20×4 initialization and buffered OLED drawing
   require the native provider listed on the device page.
 
-### Export a CrispBASIC firmware project from Brickwright
+### Export a CrispBASIC firmware project from CrispWright
 
 Open your CrispBASIC program in the Code Editor. In the **…** menu, choose
 **Export CrispLib firmware project…**, then choose the board and peripheral.
@@ -147,7 +147,7 @@ profiles, and SSD1306, SH1106, and TCS34725 on both STM32 profiles.
 
 ### Load rebuilt firmware onto your circuit
 
-1. Open the saved circuit and its CrispBASIC draft in Brickwright. Choose
+1. Open the saved circuit and its CrispBASIC draft in CrispWright. Choose
    **Export CrispLib firmware project…** and select a recipe. The chooser
    lists the recipes that match the board on the open circuit.
 2. Extract the ZIP and run `sh build.sh`. With an authored circuit open, the
@@ -162,11 +162,11 @@ and CrispLib provider used by the build. Export and build again after changing
 the source, wiring, board, or installed provider. A rejected import leaves
 the previously loaded firmware and circuit in place.
 
-Save the Brickwright project to keep the BASIC draft, wiring, and firmware
+Save the CrispWright project to keep the BASIC draft, wiring, and firmware
 recipe together. After reopening, the export chooser preselects that recipe
 if it still matches the board. Keep the separately built
 `crispbasic-result.json` if you want to load the same firmware again.
-[Wired editor replay](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#import-a-local-build-onto-the-same-circuit)
+[Wired editor replay](https://github.com/CrispStrobe/crispwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#import-a-local-build-onto-the-same-circuit)
 
 ### Compile a CrispBASIC program
 
@@ -189,7 +189,7 @@ firmware recipes select `cpm8080` or `eater6502`, which already use the
 portable-integer profile.
 
 The `REM USE CRISPLIB` comment selects libraries when you choose **Run in
-Circuit** in Brickwright. For firmware builds the command above supplies
+Circuit** in CrispWright. For firmware builds the command above supplies
 the signatures, and the linked provider supplies the pin and bus behavior.
 Copy pins and addresses from your board's wired example. The CrispBASIC
 L293D example has native simulator coverage on Uno, classic Nano, Pico,

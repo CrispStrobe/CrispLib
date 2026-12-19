@@ -13,8 +13,8 @@ For example, the CRC-16/CCITT-FALSE of the ASCII bytes of `123456789` is `0x29b1
 | Cowgol | `ClPopcount16(41, 177)` | Include `popcount16.coh` for Cgen, EM22 or EM44, then link the C provider for that target. |
 | CrispBASIC | `FNclpopcount16(41,177)` | Use `--allow-crisplib-popcount16` when compiling, or the corresponding interpreter provider. |
 | CrispLogo | `print clpopcount16 41 177` | Select `CRISPLIB_POPCOUNT16_ROOT` for the host, or `--with-crisplib-popcount16` for the browser package. |
-| Brickwright JavaScript | `crispLib.popcount16(41, 177)` | Available in the installed Code-tab console worker. |
-| Brickwright Python | `from crisplib import popcount16`, then `popcount16(41, 177)` | Available in the installed Skulpt console worker. |
+| CrispWright JavaScript | `crispLib.popcount16(41, 177)` | Available in the installed Code-tab console worker. |
+| CrispWright Python | `from crisplib import popcount16`, then `popcount16(41, 177)` | Available in the installed Skulpt console worker. |
 
 In JavaScript and Python, a noninteger, including a boolean, raises a type error. An out-of-range integer returns −1 before the WebAssembly call. The rich Logo and BBC BASIC numeric interfaces return −1 for a fractional octet. Their compact compiler profiles retain their normal integer-expression diagnostics. The C API takes machine integers and checks both before converting to unsigned arithmetic.
 

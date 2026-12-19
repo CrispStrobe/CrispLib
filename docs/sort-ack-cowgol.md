@@ -98,7 +98,7 @@ The Pascal/C and Cowgol fixtures detected an ACK CP/M-80 comparison bug. On the 
 
 The range tests also cover a negative exclusive limit of −32,768 with count and first both zero. On CP/M-80 a standalone Pascal implementation that checked only the relative order of the two bounds accepted this call. Each adapter now rejects negative counts and bounds individually. Both Pascal implementations passed a separate CP/M check over 1,000 triples from ten boundary values.
 
-The tables show complete linked image sizes in bytes. The first table includes the language runtime, validation logic and vector application. EM22 and EM44 ran under both the native and Wasm-hosted full interpreter. Linux i386 ran under QEMU, CP/M-80 in an 8080 emulator and DOS86 in Brickwright's 8086 emulator. Cowgol additionally ran on native Cgen and as a Node-hosted Wasm application.
+The tables show complete linked image sizes in bytes. The first table includes the language runtime, validation logic and vector application. EM22 and EM44 ran under both the native and Wasm-hosted full interpreter. Linux i386 ran under QEMU, CP/M-80 in an 8080 emulator and DOS86 in CrispWright's 8086 emulator. Cowgol additionally ran on native Cgen and as a Node-hosted Wasm application.
 
 | Sort fixture | EM22 | EM44 | Linux i386 | CP/M-80 | DOS86 |
 | --- | ---: | ---: | ---: | ---: | ---: |

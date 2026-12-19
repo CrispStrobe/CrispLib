@@ -1,13 +1,13 @@
 # GPIO, button debounce, LED PWM, and L293D on 65C02
 
 All five examples compile to standalone 32 KiB ROMs for a 1 MHz W65C02.
-The Brickwright command below runs the ROM against the solved Circuit
+The CrispWright command below runs the ROM against the solved Circuit
 netlist and exercises the W65C22 registers, button, LED, L293D, and motor.
 Physical-board testing is deferred.
 
 ## Named L293D motor control
 
-Open **Circuit → Examples** in Brickwright and search for **CrispLib L293D
+Open **Circuit → Examples** in CrispWright and search for **CrispLib L293D
 motor**. Choose **6502 Breadboard** and a language, then switch to **Sim mode**. The ROM
 drives the motor forward, coasts, reverses, brakes, then coasts again.
 The [L293D device reference](circuit-api/l293d.md) documents the functions
@@ -36,7 +36,7 @@ To link the named API into another VIA application, link the
 `CRISP_L293D_PIN_FIRST=8` and `CRISP_L293D_PIN_LAST=15` on the
 driver. Call `crisp_w65c22_circuit_init()` before Begin.
 
-In the Brickwright checkout, replay the ROM against the gallery
+In the CrispWright checkout, replay the ROM against the gallery
 schematic. Use `gpascal` for ACK EM BASIC or ACK Pascal's console,
 and `eater` for the other three. Each replay checks two cold boots,
 every Timer 1 tick, safe direction changes, and Coast after a simulated
@@ -182,14 +182,14 @@ export MOS_EATER_CLANG=/path/to/llvm-mos/bin/mos-eater-clang
 tools/build-w65c22-examples.sh /tmp/crisplib-via-roms
 ```
 
-Run the replay from Brickwright with its pinned bw-board and
+Run the replay from CrispWright with its pinned bw-board and
 bw-circuit-ui dependencies installed. The fixture toggles the switch
 with bouncing edges, measures LED current and pulse time, checks both
 shaft directions and brake, observes every Timer 1 tick, and repeats
 from a cold boot. Two fault runs suppress the flag during PWM and
 during forward drive and check that the outputs return low.
-[Wired fixture](https://github.com/CrispStrobe/brickwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-via-gpio-motor-bench.json) ·
-[Verification results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-65c02-w65c22-gpio-and-motor)
+[Wired fixture](https://github.com/CrispStrobe/crispwright/blob/main/overlay/scratch-gui/static/code-examples/crisplib-via-gpio-motor-bench.json) ·
+[Verification results](https://github.com/CrispStrobe/crispwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-65c02-w65c22-gpio-and-motor)
 
 ```sh
 for rom in crispbasic logo cowgol; do

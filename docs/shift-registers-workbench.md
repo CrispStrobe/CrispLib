@@ -1,4 +1,4 @@
-# Shift registers and seven-segment digit in Brickwright
+# Shift registers and seven-segment digit in CrispWright
 
 Open **Circuit → Examples → CrispLib Shift registers and seven-segment
 digit**. Choose a board and one of ACK EM BASIC, CrispBASIC, CrispLogo,
@@ -46,7 +46,7 @@ project…** and select the board's **Shift registers and seven-segment
 digit** recipe. Build the archive and import its firmware result into the
 same circuit. [Export and import instructions](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-The [wired simulator replay](https://github.com/CrispStrobe/brickwright/blob/feat/crisplib-pico2-dedicated-i2c/scripts/verify-crisplib-gpio-peripherals.mjs)
+The [wired simulator replay](https://github.com/CrispStrobe/crispwright/blob/feat/crisplib-pico2-dedicated-i2c/scripts/verify-crisplib-gpio-peripherals.mjs)
 takes the board profile, the built firmware, and the scenario
 `shift-registers`. It checks the latched pattern, LED current, the
 input bits and the changed input strap.

@@ -45,12 +45,12 @@ tools/build-z80-circuit.sh i2c-peripherals /tmp/crisplib-z80-i2c
 
 ## Run and verify
 
-In a Brickwright build with these examples, open **Circuit → Examples**,
+In a CrispWright build with these examples, open **Circuit → Examples**,
 search for **CrispLib I²C peripherals**, then choose **Z80** and a language.
 Switch to **Sim mode** and open the Controller’s serial console. It
 prints `I2C OK` after the checks pass.
 
-From the Brickwright checkout, run the electrical replay.
+From the CrispWright checkout, run the electrical replay.
 
 ```sh
 for language in ack-basic crispbasic logo cowgol pascal; do
@@ -65,7 +65,7 @@ observed the EEPROM write-cycle delay, and distinguished the writable
 part from the protected part. Four additional cases per language held
 SCL or SDA low, then confirmed that the firmware could retry if the line
 was released. The driver turned both low-side sinks off on a timeout.
-These are Brickwright simulator results.
+These are CrispWright simulator results.
 
 The ACK Pascal build links a small literal-copy routine for the packed
 array passed to the LCD. It produces a 16,078-byte program that fits the
@@ -73,5 +73,5 @@ CP/M transient program area.
 
 Chromium opened and ran all five native programs from their Circuit cards.
 The schematic loaded, the LCD text appeared in the circuit state, and
-the serial console reported `I2C OK`. [Brickwright gallery source](https://github.com/CrispStrobe/brickwright/commit/1cbc6ec3a2e77d74a342ea2af184b16de9a935bd) ·
-[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263)
+the serial console reported `I2C OK`. [CrispWright gallery source](https://github.com/CrispStrobe/crispwright/commit/1cbc6ec3a2e77d74a342ea2af184b16de9a935bd) ·
+[Combined hosted build](https://github.com/CrispStrobe/crispwright/actions/runs/49027466263)

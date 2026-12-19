@@ -82,7 +82,7 @@ matching board recipe in **Export CrispLib firmware project…**, and load
 the rebuilt result into the saved Circuit project.
 [Export and reimport instructions](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-Replay from a Brickwright checkout with dependencies installed.
+Replay from a CrispWright checkout with dependencies installed.
 
 ```sh
 node scripts/verify-crisplib-gpio-motor-firmware.mjs /tmp/pico-gpio-motor/crispbasic.uf2

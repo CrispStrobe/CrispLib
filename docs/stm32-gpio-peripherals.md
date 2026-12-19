@@ -2,7 +2,7 @@
 
 For examples with one device per circuit, see the [STM32 and micro:bit device cards](stm32-microbit-gpio-device-cards.md).
 
-In Brickwright, open **Circuit → Examples** and choose **CrispLib Shift
+In CrispWright, open **Circuit → Examples** and choose **CrispLib Shift
 registers, display, and analog input** or **CrispLib 4×4 keypad**. Select
 **STM32F030** or **STM32G030** and a language. Run the
 firmware in **Sim mode** and open the serial console. A successful run
@@ -72,7 +72,7 @@ the Code editor and select the recipe matching the board and circuit.
 Build the archive and use **Load rebuilt CrispLib firmware** with the
 same circuit. [Export and reimport guide](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-Run the replay below in a Brickwright checkout with its pinned simulator
+Run the replay below in a CrispWright checkout with its pinned simulator
 packages. The shift replay checks bit order, latch state, LED branch
 current, timing, ADC input and reference voltage, and failures with the
 MSB strap or MISO grounded. The keypad replay verifies one low driven row

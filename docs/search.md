@@ -56,14 +56,14 @@ clang -std=c89 -pedantic-errors -Iinclude app.c c/core/search.c -o app
 | Cowgol | `ClI16LowerBound` takes an element pointer and a `uint16` count and returns status, position and found. |
 | CrispBASIC | A BASIC array interface runs across the rich compiler, compact compiler and interpreters. See its guide for capacity and provider selection. |
 | CrispLogo | An indexed Logo reader can represent the whole signed domain using a signed high byte and an unsigned low byte. The rich language also has a list adapter. |
-| Brickwright JavaScript | `crispLib.lowerBoundI16(values, key)` accepts an Array or Int16Array and returns `{position, found}`. |
-| Brickwright Python | `from crisplib import lower_bound_i16` accepts a list or tuple and returns `(position, found)`. |
+| CrispWright JavaScript | `crispLib.lowerBoundI16(values, key)` accepts an Array or Int16Array and returns `{position, found}`. |
+| CrispWright Python | `from crisplib import lower_bound_i16` accepts a list or tuple and returns `(position, found)`. |
 
 [ACK examples and measured images](ack-search.md) · [Cowgol source and replay](search-cowgol.md) · [BASIC and Logo examples](search-basic-logo.md) · [Worker SDK](brickwright.md)
 
 ## Browser memory and cost
 
-Both Brickwright languages call the contiguous C function. Each search
+Both CrispWright languages call the contiguous C function. Each search
 validates and copies up to 32,767 elements into the Wasm module as
 little-endian signed 16-bit values. The copy takes linear time, followed
 by the logarithmic search. This adapter favors a single checked call on

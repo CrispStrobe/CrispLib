@@ -2,7 +2,7 @@
 
 [Combined workbenches on STC89](stc89-i2c-workbenches.md).
 
-Open **Circuit → Examples** in Brickwright and search for the sensor name.
+Open **Circuit → Examples** in CrispWright and search for the sensor name.
 Choose **STC89C52RC** and a language, then start the simulation. On a
 successful read the serial console shows `SENSOR OK`, `SENSOR-OK` in
 CrispLogo, or `SENSOR 0` in ACK EM BASIC.
@@ -47,14 +47,14 @@ for device in tcs34725 ina219 mpu6050 veml7700 sgp30; do
 done
 ```
 
-To build an edited CrispBASIC program, open its circuit in Brickwright,
+To build an edited CrispBASIC program, open its circuit in CrispWright,
 load its source in Code, and choose **Export CrispLib firmware project…**.
 Extract the ZIP and run `sh build.sh`. Choose **Load rebuilt CrispLib
 firmware…** and select `build/crispbasic-result.json` in the same project.
 
 ## Simulated behavior
 
-From a Brickwright checkout, pass the sensor name and the Intel HEX
+From a CrispWright checkout, pass the sensor name and the Intel HEX
 image to the replay. It checks I²C frames, clock timing, bus release,
 sensor-side voltage and the firmware result. Each image runs twice from
 cold boot and once with the sensor withholding its address ACK. The

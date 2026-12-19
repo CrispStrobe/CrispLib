@@ -1,6 +1,6 @@
 # Stop a running peripheral on micro:bit V2
 
-In Brickwright’s Circuits Editor, open **Examples**, search for the device
+In CrispWright’s Circuits Editor, open **Examples**, search for the device
 and **Stop**, and choose **micro:bit V2**. Each card offers ACK EM BASIC,
 CrispBASIC, CrispLogo, Cowgol, and ACK Pascal.
 
@@ -39,10 +39,10 @@ tools/build-microbit-v2-circuit.sh /tmp/microbit-stop pcf8574-stop
 
 Replace `pcf8574` with the device ID from the table, using `servo` for the
 RC servo. The build writes the continuous source under `continuous-source/`
-and the HEX image under each language’s output directory. Brickwright
+and the HEX image under each language’s output directory. CrispWright
 boots the HEX image on its LabWired nRF52833 model.
 
-From Brickwright, replay a shipped example through the wired debugger:
+From CrispWright, replay a shipped example through the wired debugger:
 
 ```sh
 node scripts/verify-crisplib-native-stop.mjs microbit pcf8574 crispbasic

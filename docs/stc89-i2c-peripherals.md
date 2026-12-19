@@ -2,7 +2,7 @@
 
 [Combined workbenches on STC89](stc89-i2c-workbenches.md).
 
-In Brickwright, open **Circuit → Examples** and search for the part number.
+In CrispWright, open **Circuit → Examples** and search for the part number.
 Choose **STC89C52RC** and a language, then switch to **Sim mode**.
 The firmware writes `BUS OK` to the serial console on a successful run.
 The device pages give the named calls, arguments, errors, and examples.
@@ -49,7 +49,7 @@ for device in pcf8574 mcp4725 at24c02 ds3231 hd44780; do
 done
 ```
 
-From Brickwright, pass the device and a built Intel HEX file to the replay.
+From CrispWright, pass the device and a built Intel HEX file to the replay.
 
 ```sh
 node scripts/verify-crisplib-stc89-i2c.mjs pcf8574 /tmp/stc89-pcf8574/crispbasic/pcf8574.ihx

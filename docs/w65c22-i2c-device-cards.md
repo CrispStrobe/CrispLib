@@ -1,6 +1,6 @@
 # Individual 5 V I²C devices on the 65C02 / W65C22
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples** and search for the part number. Choose **6502 Breadboard**
 and one of the five languages. Start the simulator and open the serial
 console. Success prints `I2C OK` or `I2C-OK` in CrispLogo.
@@ -11,7 +11,7 @@ Fit a 4.7 kΩ pull-up to 5 V on each line and share ground.
 
 CrispBASIC, CrispLogo, and Cowgol run with the VIA at `$6000` and the
 ACIA at `$5000` on Eater. ACK EM BASIC and ACK Pascal use the G-Pascal
-VIA at `$7FF0` and the PA1 serial output. Brickwright chooses the memory
+VIA at `$7FF0` and the PA1 serial output. CrispWright chooses the memory
 map when you select a language.
 
 | Device API | Address | What the example does |
@@ -47,7 +47,7 @@ a separate 32 KiB ROM in the output directory.
 tools/build-w65c22-i2c-examples.sh /tmp/via-pcf8574 pcf8574
 ```
 
-From Brickwright, pass one of the emitted ROMs and its memory map to
+From CrispWright, pass one of the emitted ROMs and its memory map to
 the verifier. It repeats a cold boot, injects an address NACK, and holds
 each bus line low in its own run. It checks the device output, bus timing,
 and that the VIA releases both pins. Coverage is for the wired simulator.

@@ -60,7 +60,7 @@ for fixture in gpio-peripherals keypad; do
 done
 ```
 
-Run the replay from Brickwright. Use `gpascal` for ACK EM BASIC
+Run the replay from CrispWright. Use `gpascal` for ACK EM BASIC
 and ACK Pascal and `eater` for the other three languages.
 
 ```sh
@@ -72,7 +72,7 @@ for fixture in gpio-peripherals keypad; do
 done
 ```
 
-To rebuild edited CrispBASIC from Brickwright, open the matching
+To rebuild edited CrispBASIC from CrispWright, open the matching
 Circuit fixture and paste in the CrispBASIC source. From Code's **…**
 menu, choose **Export CrispLib firmware project…** and select the 65C02
 recipe for that fixture. Extract the ZIP and run `sh build.sh` with

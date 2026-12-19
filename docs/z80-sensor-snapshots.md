@@ -62,10 +62,10 @@ language. It checks full I²C responses, repeated starts, NACK and sample
 cache clearing, integration waits, and the 3.3 V idle bus. It also checks
 the TCS34725 device ID and ready flag and corrupts each SGP30 checksum
 independently. The VEML7700 clock periods measured 27.3–46.4 µs. The
-SGP30 command-to-read interval was 25.631 ms. Testing covered the Brickwright
+SGP30 command-to-read interval was 25.631 ms. Testing covered the CrispWright
 simulator. Physical Z80 boards remain unqualified.
 
-From a Brickwright checkout containing this example, run the replay
+From a CrispWright checkout containing this example, run the replay
 against the native binaries.
 
 ```sh
@@ -79,5 +79,5 @@ In a build with the gallery cards, open **Circuit → Examples** and search
 for **CrispLib I²C sensor snapshots**. Choose **Z80** and a language, switch to
 **Sim mode**, and open the Controller’s serial console for `SENSOR OK`.
 Chromium verified the schematic and the serial result for all five cards
-from a local Brickwright build. [Gallery source on Brickwright main](https://github.com/CrispStrobe/brickwright/commit/beb1cf35)
-[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263)
+from a local CrispWright build. [Gallery source on CrispWright main](https://github.com/CrispStrobe/crispwright/commit/beb1cf35)
+[Combined hosted build](https://github.com/CrispStrobe/crispwright/actions/runs/49027466263)

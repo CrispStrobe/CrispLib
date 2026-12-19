@@ -1,6 +1,6 @@
 # Stop a running peripheral on STC89C52RC
 
-In Brickwright’s Circuits Editor, open **Examples**, search for the device
+In CrispWright’s Circuits Editor, open **Examples**, search for the device
 and **Stop**, and choose **STC89C52RC**. Each card offers ACK EM BASIC,
 CrispBASIC, CrispLogo, Cowgol, and ACK Pascal.
 
@@ -47,7 +47,7 @@ without building the images, pass the device ID without `-stop`:
 python3 tools/prepare-peripheral-stop.py examples/circuit/stc89 /tmp/pcf8574-source pcf8574
 ```
 
-From Brickwright, replay a shipped example through the wired debugger:
+From CrispWright, replay a shipped example through the wired debugger:
 
 ```sh
 node scripts/verify-crisplib-native-stop.mjs stc89c52rc pcf8574 crispbasic

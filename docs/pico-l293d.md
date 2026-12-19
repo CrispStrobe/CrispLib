@@ -1,6 +1,6 @@
 # L293D motor control on Raspberry Pi Pico
 
-In Brickwright, open **Circuit → Examples** and search for **CrispLib
+In CrispWright, open **Circuit → Examples** and search for **CrispLib
 L293D**. Choose **Pico** or **Pico 2** and one of the five languages,
 then start the simulation.
 The program coasts for 40 ms, drives forward for 250 ms, coasts for
@@ -47,7 +47,7 @@ tools/build-pico-circuit.sh l293d /tmp/pico-l293d pico
 tools/build-pico-circuit.sh l293d /tmp/pico2-l293d pico2
 ```
 
-Run either replay from Brickwright.
+Run either replay from CrispWright.
 
 ```sh
 node scripts/verify-crisplib-l293d-firmware.mjs /tmp/pico-l293d/cowgol.uf2 pico

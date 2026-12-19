@@ -24,8 +24,8 @@ Each call below decodes the same input byte, written as decimal 66 where conveni
 | Cowgol | `ClBCDDecode(66)` | Include the matching Cgen, EM22 or EM44 `bcd_decode.coh`; link the C provider. |
 | CrispBASIC | `FNclbcddecode(&42)` | Compile with `--emit-c --allow-crisplib-bcd-decode`. For a browser interpreter build set `CRISPLIB_BCD_DECODE_ROOT` to the SDK. |
 | CrispLogo | `print clbcddecode 66` | Set `CRISPLIB_BCD_DECODE_ROOT` for the CMake build or select `--with-crisplib-bcd-decode` when building the browser interpreter. The JavaScript export is self-contained. |
-| Brickwright JavaScript | `crispLib.bcdDecode(0x42)` | The Code-tab worker loads the embedded C provider on first use. |
-| Brickwright Python | `from crisplib import bcd_decode` then `bcd_decode(0x42)` | The Skulpt binding uses the same Wasm provider. |
+| CrispWright JavaScript | `crispLib.bcdDecode(0x42)` | The Code-tab worker loads the embedded C provider on first use. |
+| CrispWright Python | `from crisplib import bcd_decode` then `bcd_decode(0x42)` | The Skulpt binding uses the same Wasm provider. |
 
 The BASIC and Logo numeric bindings return −1 for a fractional input in the tested rich profiles. The JavaScript and Python console bindings require an integer and raise `TypeError` for fractions, booleans and strings. Both workers check wide integers before converting them to Wasm's 32-bit argument.
 

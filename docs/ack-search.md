@@ -53,7 +53,7 @@ python3 tools/test-search-ack.py --ack "$ACKDIR" \
 
 On 2026-12-05 each of the four callers ran all twelve shared vectors, including the signed endpoints, first duplicate, empty array and insertion at the end. Additional cases exercise negative and excessive lengths, a full block, preserved output and Pascal guard words. The 32-bit models also exercise out-of-range keys and active elements. Three EM22 negative links require diagnostics naming the missing C search routine. [Vectors](../tests/vectors/search.tsv) · [Replay](../tools/test-search-ack.py)
 
-The table gives **whole test images in bytes**, including startup, the language runtime, vector data and the tests. The two EM formats ran both under the native full interpreter and the Wasm-hosted full interpreter in Node. Linux i386 ran through QEMU, CP/M ran on ACK's 8080 emulator and DOS ran on Brickwright's 8086 bench. Together those represent 28 successful application executions. [Toolchain and runner pins](ack-crc16.md#reproduction)
+The table gives **whole test images in bytes**, including startup, the language runtime, vector data and the tests. The two EM formats ran both under the native full interpreter and the Wasm-hosted full interpreter in Node. Linux i386 ran through QEMU, CP/M ran on ACK's 8080 emulator and DOS ran on CrispWright's 8086 bench. Together those represent 28 successful application executions. [Toolchain and runner pins](ack-crc16.md#reproduction)
 
 | Caller | EM44 | EM22 | Linux i386 | CP/M-80 | DOS86 |
 | --- | ---: | ---: | ---: | ---: | ---: |

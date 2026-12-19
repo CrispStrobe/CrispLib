@@ -1,6 +1,6 @@
 # Native Pico I²C with CrispLib
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c),
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c),
 open **Circuit → Examples**, choose **CrispLib I²C peripherals**, then
 choose **Pico** or **Pico 2**, and select a language. The two boards use
 GP5 (SCL) and GP4 (SDA). A bidirectional level shifter connects the
@@ -58,7 +58,7 @@ matching board’s **5 V I²C peripherals** profile. Build the archive and
 import the result into the same wired project.
 [ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-From Brickwright, replay the 5 V gallery schematic. Each replay checks
+From CrispWright, replay the 5 V gallery schematic. Each replay checks
 two cold boots, SCL and SDA held low, and recovery after either line is
 released. It also checks the LCD text, DAC voltage, EEPROM write delay
 and protection, and open-drain pin release.
@@ -68,7 +68,7 @@ node scripts/verify-crisplib-stm32-i2c-peripherals.mjs /tmp/pico-i2c/crispbasic.
 node scripts/verify-crisplib-stm32-i2c-peripherals.mjs /tmp/pico2-i2c/crispbasic.elf pico2
 ```
 
-The [original 3.3 V command-line bench](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-pico-i2c-firmware)
+The [original 3.3 V command-line bench](https://github.com/CrispStrobe/crispwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-pico-i2c-firmware)
 is still available through `verify-crisplib-i2c-firmware.mjs`.
 
 ## Calling the provider

@@ -2,7 +2,7 @@
 
 [Combined workbenches on STC89](stc89-i2c-workbenches.md).
 
-In Brickwright, open **Circuit → Examples** and search for the part
+In CrispWright, open **Circuit → Examples** and search for the part
 number. Choose **STC89**, then ACK EM BASIC, CrispBASIC, CrispLogo,
 Cowgol, or ACK Pascal. Start the simulation. The program prints
 `BUS OK`, `BUS-OK` in CrispLogo, or `BUS 0` in ACK EM BASIC after
@@ -71,7 +71,7 @@ firmware…** and select `build/crispbasic-result.json`.
 
 ## Simulator verification
 
-From Brickwright, run the wired replay on the native Intel HEX image.
+From CrispWright, run the wired replay on the native Intel HEX image.
 
 ```sh
 node scripts/verify-crisplib-stc89-spi-sensors.mjs mcp3008 /tmp/stc89-mcp3008/crispbasic/mcp3008.ihx

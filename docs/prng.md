@@ -46,8 +46,8 @@ The C89 and classical Pascal implementations exploit `30269 = 171 × 177 + 2`. F
 | Cowgol | `state := ClPrngNext(state);` | The binding accepts an `int32` and preserves the input-range check on EM22. [Cowgol guide](prng-ack-cowgol.md#cowgol-example) |
 | CrispBASIC | `s%=FNclprngnext(s%)` | Opt in for emitted C. Native BBCSDL uses a shim and the restricted browser interpreter runs BASIC source. [BASIC guide](prng-basic-logo.md#crispbasic) |
 | CrispLogo | `make "s clprngnext :s` | Available in the opted-in interpreter and both compiler profiles. The compact literal range includes every valid seed. [Logo guide](prng-basic-logo.md#crisplogo) |
-| Brickwright JavaScript | `state = crispLib.prngNext(state)` | Requires an integer Number. [Worker guide](brickwright.md#repeatable-pseudorandom-sequences) |
-| Brickwright Python | `state = prng_next(state)` | Import from `crisplib`. Non-integers and booleans raise `TypeError`. [Worker guide](brickwright.md#repeatable-pseudorandom-sequences) |
+| CrispWright JavaScript | `state = crispLib.prngNext(state)` | Requires an integer Number. [Worker guide](brickwright.md#repeatable-pseudorandom-sequences) |
+| CrispWright Python | `state = prng_next(state)` | Import from `crisplib`. Non-integers and booleans raise `TypeError`. [Worker guide](brickwright.md#repeatable-pseudorandom-sequences) |
 
 ## Verification and size
 
@@ -60,4 +60,4 @@ python3 tools/test-prng-domain.py --target em22 --target em44
 
 The second command needs an ACK SDK in `ACKDIR`. Additional runner paths for Linux i386 and CP/M-80 appear in the [ACK workflow](../.github/workflows/ack.yml). The direct C test application grew by 50 bytes on EM22, 144 on EM44, 138 on Linux i386, 326 on CP/M-80 and 86 on DOS86. An unused archive left all five target images byte-identical to baseline. The Wasm-hosted EM interpreters also executed the EM22 and EM44 images. [Measurements and commands](prng-ack-cowgol.md#execution-and-reproduction)
 
-On Linux x86-64, Clang 19.1.7 with `-std=c89 -Oz -ffreestanding -fno-asynchronous-unwind-tables -fstack-usage` emitted 58 bytes of machine code, zero static frame bytes and no undefined symbols in the PRNG object. The separately measured Brickwright provider uses 279 bytes of Wasm, zero imports and zero initial linear-memory pages. [Worker build and measurements](brickwright.md#build-and-replay) · [All-consumer execution record](../reports/2026-12-05/README.md)
+On Linux x86-64, Clang 19.1.7 with `-std=c89 -Oz -ffreestanding -fno-asynchronous-unwind-tables -fstack-usage` emitted 58 bytes of machine code, zero static frame bytes and no undefined symbols in the PRNG object. The separately measured CrispWright provider uses 279 bytes of Wasm, zero imports and zero initial linear-memory pages. [Worker build and measurements](brickwright.md#build-and-replay) · [All-consumer execution record](../reports/2026-12-05/README.md)

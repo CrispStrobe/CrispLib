@@ -1,6 +1,6 @@
 # Basic GPIO examples on Pico and Pico 2
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c), open **Circuit → Examples**. Select a lesson, **Pico** or **Pico 2**, and one of the five languages. The two button examples prompt for a press and a release in the serial console.
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c), open **Circuit → Examples**. Select a lesson, **Pico** or **Pico 2**, and one of the five languages. The two button examples prompt for a press and a release in the serial console.
 
 | Lesson | API | Pin | What to look for |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ tools/build-pico-circuit.sh pwm-stop /tmp/pico-pwm-stop pico
 tools/build-pico-circuit.sh pwm-stop /tmp/pico2-pwm-stop pico2
 ```
 
-Run the verifier from Brickwright. It checks circuit signals and LED current
+Run the verifier from CrispWright. It checks circuit signals and LED current
 as the compiled program runs. For button lessons it also checks an open switch
 connection. For output lessons it checks that breaking the LED connection
 removes current while the pin continues driving.

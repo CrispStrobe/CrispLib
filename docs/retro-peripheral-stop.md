@@ -1,6 +1,6 @@
 # Stop a running peripheral on 65C02 or Z80/CP/M
 
-In Brickwright’s Circuits Editor, open **Examples**, search for the device
+In CrispWright’s Circuits Editor, open **Examples**, search for the device
 and **Stop**, and choose **65C02** or **Z80/CP/M**. Both choices offer ACK EM
 BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal.
 
@@ -52,7 +52,7 @@ build command for the other seven 65C02 devices. The 65C02 output is a
 32 KiB ROM per language. The Z80 output is a CP/M `.COM` program per
 language.
 
-From Brickwright, replay a shipped example through the wired debugger:
+From CrispWright, replay a shipped example through the wired debugger:
 
 ```sh
 node scripts/verify-crisplib-native-stop.mjs eater6502 pcf8574 ack-basic

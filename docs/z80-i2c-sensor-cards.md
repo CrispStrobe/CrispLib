@@ -1,6 +1,6 @@
 # Individual I²C sensors on Z80 / CP/M
 
-Open **Circuit → Examples** in a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c).
+Open **Circuit → Examples** in a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c).
 Search for the part number, choose **Z80**, and select a language.
 Start the simulator and open the serial console.
 Success prints `SENSOR OK` or `SENSOR-OK` in CrispLogo.
@@ -45,7 +45,7 @@ a separate COM image in the output directory.
 tools/build-z80-circuit.sh tcs34725 /tmp/z80-tcs34725
 ```
 
-From Brickwright, pass one of the emitted images to the verifier. It
+From CrispWright, pass one of the emitted images to the verifier. It
 compares two cold boots, injects an address NACK, and holds each line
 low in a separate run. It checks bus voltages, register traffic, returned
 bytes, and timing. It also checks the TCS34725, MPU6050, and SGP30 faults

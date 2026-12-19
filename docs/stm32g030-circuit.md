@@ -1,6 +1,6 @@
 # Native CrispLib circuit examples on STM32G030
 
-In Brickwright, open **Circuit → Examples** and search for the lesson or
+In CrispWright, open **Circuit → Examples** and search for the lesson or
 part name. Choose **STM32G030** and a language, then switch to **Sim mode**.
 The card loads the STM32G030 schematic and its Cortex-M0+ flash image.
 
@@ -37,7 +37,7 @@ clock profile.
 tools/build-stm32f030-circuit.sh gpio-motor /tmp/stm32g030-gpio stm32g030
 tools/build-stm32f030-circuit.sh spi-sensors /tmp/stm32g030-spi stm32g030
 
-# In Brickwright
+# In CrispWright
 for consumer in ack-basic crispbasic logo cowgol pascal; do
   node scripts/verify-crisplib-gpio-motor-firmware.mjs \
     "/tmp/stm32g030-gpio/$consumer.bin" stm32g030
@@ -61,7 +61,7 @@ This writes `ack-basic.bin` and `pascal.bin` to the output directory.
 Each contains an application at `0x08000000` and its peripheral
 provider at `0x08002000`. The results cover 47 wired routes in each
 language, including Stop and PCF8574 recovery.
-[STM32G030 ACK build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/05aabd00c8f132fedc10295372fa24438f54a7b4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32g030)
+[STM32G030 ACK build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/05aabd00c8f132fedc10295372fa24438f54a7b4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stm32g030)
 
 ### Motor and sensor workbench results
 

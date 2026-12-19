@@ -54,8 +54,8 @@ table, no dynamic allocation and no mutable global state.
 | Cowgol | Include `crc16.coh` for the selected backend, then use `ClCrc16Byte(state, octet)`. | [Cowgol guide](cowgol.md) |
 | CrispBASIC | `FNclcrc16(state, octet)` in compiled and interpreted programs. The restricted browser interpreter uses the BASIC provider. | [BBC BASIC guide](basic-logo.md#bbc-basic) |
 | CrispLogo | `clcrc16hi hi lo octet` and `clcrc16lo hi lo octet`, usable on the compact integer profile. | [Logo guide](basic-logo.md#logo) |
-| Brickwright JavaScript | `crispLib.crc16(bytes[, state])` and `crispLib.crc16Byte(state, octet)` in a console worker with the generated SDK. | [Worker guide](brickwright.md) |
-| Brickwright Python | `from crisplib import crc16, crc16_byte` in the Skulpt console worker with the generated SDK. | [Worker guide](brickwright.md) |
+| CrispWright JavaScript | `crispLib.crc16(bytes[, state])` and `crispLib.crc16Byte(state, octet)` in a console worker with the generated SDK. | [Worker guide](brickwright.md) |
+| CrispWright Python | `from crisplib import crc16, crc16_byte` in the Skulpt console worker with the generated SDK. | [Worker guide](brickwright.md) |
 
 ## Measurement and cross-checks
 

@@ -69,7 +69,7 @@ Append [gpio-debounce.bas](../bindings/basic/gpio-debounce.bas) or
 `PROCclmotor(enable%, inA%, inB%, command%)` applies the sequence through
 the host's digital GPIO. Configure all three pins as outputs first.
 
-In Brickwright, select **Debounce a button and drive an LED** for the Pico
+In CrispWright, select **Debounce a button and drive an LED** for the Pico
 button circuit or **Drive, coast and brake a DC motor** for the Uno zoetrope
 circuit. Both examples select CrispBASIC with **Connect Circuit** enabled.
 The Pico reads GP3 and drives GP15. The Uno uses D9 for enable and D4/D5
@@ -81,7 +81,7 @@ the D9 enable input. The first train uses 25% duty and the second uses 75%,
 both at a 20 ms period. The low interval puts the bridge in coast mode.
 
 The native C fixture exercises debounce, the motor truth table and every
-PWM period/duty pair. The Brickwright fixtures check electrical and
+PWM period/duty pair. The CrispWright fixtures check electrical and
 mechanical outputs, including pulse widths, steady 0% and 100% duty, and
 Stop cleanup. Hardware-timer PWM, physical board replay and the other
 language bindings are tracked in the

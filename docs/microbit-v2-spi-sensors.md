@@ -53,7 +53,7 @@ The build writes one `spi-sensors.hex` file per language.
 tools/build-microbit-v2-circuit.sh /tmp/microbit-spi spi-sensors
 ```
 
-With a Brickwright checkout that includes the circuit and its simulator
+With a CrispWright checkout that includes the circuit and its simulator
 dependencies, replay the five images.
 
 ```sh
@@ -69,7 +69,7 @@ The SDA case exposed a simulator defect. The fast clock path decoded the
 BH1750 ACK while the electrical SDA voltage stayed stale. The supplier
 fix settles the slower data net when the slave changes its drive.
 All five native images reported `BUS OK` after SDA was released.
-[Solver change and regression test](https://github.com/CrispStrobe/bw-board/commit/8318abe9663bd3fe2fafe81316e7f2903fd6a40b)
+[Solver change and regression test](https://github.com/CrispStrobe/cw-board/commit/8318abe9663bd3fe2fafe81316e7f2903fd6a40b)
 
 ## Simulator qualification
 
@@ -79,7 +79,7 @@ boots, rejected a sample with MISO disconnected, and passed the held and
 released tests for SCL and SDA. The clock and data recovery runs both
 finished the display and sensor sequence. All 35 cases also passed
 with the same bw-board revision and LabWired `2edfa4d6`.
-[Published HEX images](https://github.com/CrispStrobe/brickwright/tree/6da977535e7a66e5e39b5a5e8c68a246924e876d/overlay/scratch-gui/native-examples/crisplib-microbit-v2-spi-sensors) · [Engine release and assets](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-71be0f25)
+[Published HEX images](https://github.com/CrispStrobe/crispwright/tree/6da977535e7a66e5e39b5a5e8c68a246924e876d/overlay/scratch-gui/native-examples/crisplib-microbit-v2-spi-sensors) · [Engine release and assets](https://github.com/CrispStrobe/cw-board/releases/tag/labwired-wasm-71be0f25)
 
 | Consumer | Cases passed | Matrix / ADC / I²C frames per healthy run | Longest ADC conversion |
 | --- | ---: | --- | ---: |
@@ -90,18 +90,18 @@ with the same bw-board revision and LabWired `2edfa4d6`.
 | ACK Pascal | 7/7 | 24 / 7 / 60 | 78.063 µs |
 
 All five cards also passed in local Chromium with LabWired `2edfa4d6`,
-using the previously qualified GUI bundle from Brickwright `94f2dc3c`
+using the previously qualified GUI bundle from CrispWright `94f2dc3c`
 and its bw-board `8318abe9` and bw-circuit-ui `cc1ff08` dependencies.
 The replay loaded each schematic and attached HEX, then checked `BUS OK`,
 the eight MAX7219 rows, SSD1306 framebuffer bytes, and both idle I²C lines.
-[LabWired `2edfa4d6` assets](https://github.com/CrispStrobe/bw-board/releases/tag/labwired-wasm-2edfa4d6)
-[Gallery replay commands and results](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay)
+[LabWired `2edfa4d6` assets](https://github.com/CrispStrobe/cw-board/releases/tag/labwired-wasm-2edfa4d6)
+[Gallery replay commands and results](https://github.com/CrispStrobe/crispwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay)
 
-In Brickwright builds containing the gallery, search **Circuit →
+In CrispWright builds containing the gallery, search **Circuit →
 Examples** for **CrispLib SPI and I²C peripherals**. After choosing
 **micro:bit** and a language, switch to **Sim mode** and open the Controller
-serial console. The gallery is on Brickwright GitHub `main`. The
+serial console. The gallery is on CrispWright GitHub `main`. The
 SDA recovery fix is pinned there following successful supplier checks. Hosted publication is pending after the combined build failed its release checks.
-[Brickwright gallery verification](https://github.com/CrispStrobe/brickwright/blob/15352de4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-spi-and-i²c-peripherals) ·
-[Combined hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263) ·
-[SDA recovery supplier CI](https://github.com/CrispStrobe/bw-board/actions/runs/49034505654)
+[CrispWright gallery verification](https://github.com/CrispStrobe/crispwright/blob/15352de4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-spi-and-i²c-peripherals) ·
+[Combined hosted build](https://github.com/CrispStrobe/crispwright/actions/runs/49027466263) ·
+[SDA recovery supplier CI](https://github.com/CrispStrobe/cw-board/actions/runs/49034505654)

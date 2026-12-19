@@ -3,7 +3,7 @@
 CrispLib is a collection of small libraries for checksums, integer math, data
 formats, and hardware peripherals. Use the C89 modules in desktop programs
 or firmware, or use the language bindings in Pascal, Cowgol, BASIC, Logo, and
-Brickwright. Most software modules also have standalone Pascal implementations.
+CrispWright. Most software modules also have standalone Pascal implementations.
 
 ## Try a checksum in C
 
@@ -50,11 +50,11 @@ For compiler setup and a complete program, start with the guide for your languag
 - [ACK Pascal, Modula-2, and ACK BASIC](docs/ack-crc16.md)
 - [Cowgol](docs/cowgol.md)
 - [CrispBASIC and CrispLogo](docs/basic-logo.md)
-- [JavaScript and Python in Brickwright](docs/brickwright.md)
+- [JavaScript and Python in CrispWright](docs/brickwright.md)
 
 ## Circuit peripheral libraries
 
-In [Brickwright](https://github.com/CrispStrobe/brickwright), open **Circuit →
+In [CrispWright](https://github.com/CrispStrobe/crispwright), open **Circuit →
 Examples**, search for a device such as **SSD1306** or **L293D**, choose a board
 and language, then run the example. The example opens with a wired circuit and
 a program you can try in the simulator.

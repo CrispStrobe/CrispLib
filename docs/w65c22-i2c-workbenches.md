@@ -1,6 +1,6 @@
 # Combined I²C workbenches on the 65C02
 
-Open **Circuit → Examples** in Brickwright. Choose a lesson, select **6502
+Open **Circuit → Examples** in CrispWright. Choose a lesson, select **6502
 Breadboard** and your language, then start the simulator. The same shared
 card also offers the other qualified boards.
 
@@ -20,7 +20,7 @@ CrispBASIC, CrispLogo, and Cowgol use the Eater ROM map with the VIA at
 `$6000` and serial output through the ACIA. ACK EM BASIC and ACK Pascal
 use the ACK/G-Pascal preset with the VIA at `$7FF0` and serial output on
 PA1. The schematic's address decoder makes the VIA available at both
-addresses. Brickwright selects the appropriate preset for the source
+addresses. CrispWright selects the appropriate preset for the source
 language.
 
 ## Source and device APIs
@@ -55,7 +55,7 @@ schematic and use **Export CrispLib firmware project…** with the matching
 `build/crispbasic-result.json` into that Circuit project.
 [Complete ZIP workflow](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-From the Brickwright checkout, run these checks against the same wired
+From the CrispWright checkout, run these checks against the same wired
 schematics. Use `gpascal` in place of `eater` for ACK EM BASIC and ACK
 Pascal.
 

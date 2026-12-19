@@ -1,6 +1,6 @@
 # Basic GPIO examples on micro:bit V2
 
-In a build from the [Brickwright qualification branch](https://github.com/CrispStrobe/brickwright/tree/feat/crisplib-pico2-dedicated-i2c), open **Circuit → Examples**. Select a lesson, **micro:bit**, and one of the five languages. The two button examples prompt for a press and a release in the serial console.
+In a build from the [CrispWright qualification branch](https://github.com/CrispStrobe/crispwright/tree/feat/crisplib-pico2-dedicated-i2c), open **Circuit → Examples**. Select a lesson, **micro:bit**, and one of the five languages. The two button examples prompt for a press and a release in the serial console.
 
 | Lesson | API | Pin | What to look for |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ HEX image in each configured language's output directory.
 tools/build-microbit-v2-circuit.sh /tmp/microbit-pwm-stop pwm-stop
 ```
 
-Run the verifier from Brickwright. It checks circuit signals and LED current
+Run the verifier from CrispWright. It checks circuit signals and LED current
 as the compiled program runs. For button lessons it also checks an open switch
 connection. For output lessons it checks that breaking the LED connection
 removes current while the pin continues driving.

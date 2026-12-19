@@ -1,12 +1,12 @@
 # SPI and I²C peripherals on the Uno R3 and classic Nano
 
-Native 16 MHz ATmega328P firmware runs on the Brickwright Uno R3 and
+Native 16 MHz ATmega328P firmware runs on the CrispWright Uno R3 and
 classic Nano circuits in ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and
 ACK Pascal. It drives MAX7219 and MCP3008 over SPI and accesses BH1750,
 AS5600, and SSD1306 over I²C. Each language uses the same HEX image on
 both simulated boards. The editable Uno **Run in Circuit** examples
 also support all five languages through the host runtime.
-The [native gallery cards](https://github.com/CrispStrobe/brickwright/pull/2695)
+The [native gallery cards](https://github.com/CrispStrobe/crispwright/pull/2695)
 are searchable as **CrispLib SPI and I²C peripherals** and offer both
 boards in the Chip picker.
 
@@ -26,7 +26,7 @@ I²C output latches low and releases the lines through the direction
 register. The ATmega328P accepts these levels as highs at a 5 V
 supply. The BH1750 ADDR strap is high (`0x5c`), AS5600 uses `0x36`,
 and SSD1306 uses `0x3c` with 128×64 page addressing.
-[Editable circuit](https://raw.githubusercontent.com/CrispStrobe/brickwright/main/overlay/scratch-gui/static/code-examples/crisplib-atmega328p-spi-sensors-bench.json) ·
+[Editable circuit](https://raw.githubusercontent.com/CrispStrobe/crispwright/main/overlay/scratch-gui/static/code-examples/crisplib-atmega328p-spi-sensors-bench.json) ·
 [ATmega328P datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf) ·
 [Uno R3 pinout](https://content.arduino.cc/assets/A000066-full-pinout.pdf) ·
 [Classic Nano pinout and specifications](https://store.arduino.cc/arduino-nano)
@@ -90,7 +90,7 @@ ACK_AVR_OBJ=/path/to/ack/.obj ACK_AVR_SOURCE=/path/to/ack \
   tools/build-atmega328p-ack-spi-sensors.sh /tmp/crisplib-avr-roms
 ```
 
-In the Brickwright checkout, replay each image on both board profiles.
+In the CrispWright checkout, replay each image on both board profiles.
 
 ```sh
 for board in uno nano; do
@@ -100,7 +100,7 @@ for board in uno nano; do
 done
 ```
 
-[Brickwright replay evidence and HEX hashes](https://github.com/CrispStrobe/brickwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-atmega328p-spi-and-i%C2%B2c-peripherals)
+[CrispWright replay evidence and HEX hashes](https://github.com/CrispStrobe/crispwright/blob/main/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-atmega328p-spi-and-i%C2%B2c-peripherals)
 
 ## ACK AVR qualification status
 

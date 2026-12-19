@@ -1,4 +1,4 @@
-# Continuous button and LED in Brickwright
+# Continuous button and LED in CrispWright
 
 Open **Circuit → Examples → CrispLib Continuous button and LED**. Select
 a board and one of ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, or ACK
@@ -47,7 +47,7 @@ select the board’s **Continuous button and LED** profile. Build the archive
 and load the resulting image back onto that circuit.
 [Export and import instructions](circuit-api/README.md#load-rebuilt-firmware-onto-your-circuit)
 
-The [Brickwright wired replayer](https://github.com/CrispStrobe/brickwright/blob/feat/crisplib-pico2-dedicated-i2c/scripts/verify-crisplib-basic-gpio.mjs)
+The [CrispWright wired replayer](https://github.com/CrispStrobe/crispwright/blob/feat/crisplib-pico2-dedicated-i2c/scripts/verify-crisplib-basic-gpio.mjs)
 checks three consecutive button cycles, open button and LED connections,
 and power-off while the LED is lit on the eight added board routes.
 [Compiler revisions, image hashes, and replay results](../reports/continuous-button-led-qualification.md)

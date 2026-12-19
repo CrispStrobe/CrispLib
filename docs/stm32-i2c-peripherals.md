@@ -1,6 +1,6 @@
 # Character LCD and I²C peripherals on STM32F030 and STM32G030
 
-In Brickwright, open **Circuit → Examples** and search for **CrispLib I²C
+In CrispWright, open **Circuit → Examples** and search for **CrispLib I²C
 peripherals**. Choose **STM32F030** or **STM32G030** and a language, then
 switch to **Sim mode**. The LCD shows `CRISP` on its first row and
 `OK` starting in the third column of its second row. The expander lights
@@ -98,7 +98,7 @@ for target in stm32f030 stm32g030; do
   tools/build-stm32f030-circuit.sh i2c-peripherals "/tmp/lcd-$target" "$target"
 done
 
-# In Brickwright
+# In CrispWright
 for target in stm32f030 stm32g030; do
   for consumer in ack-basic crispbasic logo cowgol pascal; do
     node scripts/verify-crisplib-stm32-i2c-peripherals.mjs \

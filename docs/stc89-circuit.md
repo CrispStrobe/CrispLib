@@ -57,7 +57,7 @@ auxiliary RAM on top of the 256-byte internal RAM. [STC89C52RC specifications](h
 Both ACK languages passed all 47 native routes on STC89C52RC,
 including Stop and PCF8574 recovery. The records include the HEX
 load map, code sizes, and the static XRAM and direct RAM bounds.
-[Build revisions and simulator results](https://github.com/CrispStrobe/brickwright/blob/77d19fc561707d05c8aa5e8bf4fb86079c1279be/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stc89c52rc)
+[Build revisions and simulator results](https://github.com/CrispStrobe/crispwright/blob/77d19fc561707d05c8aa5e8bf4fb86079c1279be/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#ack-em-basic-and-ack-pascal-rebuilds-for-stc89c52rc)
 
 ## Wired simulation
 
@@ -101,11 +101,11 @@ uses integer values and procedure-local variables. The [button example](../examp
 and [L293D example](../examples/circuit/stc89/l293d.lgo) show how to call
 the named APIs, handle return values, and leave the outputs idle.
 
-The Brickwright command below runs the installed gallery schematic in
+The CrispWright command below runs the installed gallery schematic in
 the headless Circuit simulator. For the button card it checks contact
 bounce, the sustained press and LED current. For the motor card it
 checks the motor phases and final coast. Both checks passed in all
-five languages. [Build revisions and replay results](https://github.com/CrispStrobe/brickwright/blob/287b787266c9cc946630ac63c330c123f56c0538/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#standalone-gpio-display-and-sensor-rebuilds)
+five languages. [Build revisions and replay results](https://github.com/CrispStrobe/crispwright/blob/287b787266c9cc946630ac63c330c123f56c0538/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#standalone-gpio-display-and-sensor-rebuilds)
 
 ```sh
 node scripts/verify-crisplib-stc89-standalone-gpio.mjs button-led /tmp/stc89-circuit/logo/named-button-led.ihx

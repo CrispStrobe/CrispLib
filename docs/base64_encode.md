@@ -42,9 +42,9 @@ The provider checks whether the required group count fits in `capacity / 4` befo
 | Cowgol | `(status, written) := ClBase64Encode(&src[0], n, &dst[0], cap);` | Caller-owned buffers and unsigned 16-bit counts |
 | CrispBASIC | `FNclb64eput(index,byte)`, then `FNclb64eread(capacity,field)` | Stages up to 93 source bytes, returns up to 124 ASCII bytes |
 | CrispLogo | `clb64eput index byte`, then `clb64eread capacity field` | Same limits as CrispBASIC |
-| Brickwright JavaScript | `crispLib.base64Encode(Uint8Array.of(0, 255))` | Returns the string `AP8=`. The input remains available. |
-| Brickwright Python | `from crisplib import base64_encode`, then `base64_encode([0, 255])` | Returns `"AP8="`. Accepts bytes, a list or a tuple. |
+| CrispWright JavaScript | `crispLib.base64Encode(Uint8Array.of(0, 255))` | Returns the string `AP8=`. The input remains available. |
+| CrispWright Python | `from crisplib import base64_encode`, then `base64_encode([0, 255])` | Returns `"AP8="`. Accepts bytes, a list or a tuple. |
 
-The 16-byte ACK block holds the encoding of up to 12 input bytes. The two Brickwright workers accept up to 49,149 input bytes. The staged BASIC and Logo interfaces use field −1 to read the length and fields starting at zero to read the ASCII output. A short capacity returns −2, and a retry can use the staged input. Start a new nonempty request at index zero. Pass `(-1, 0)` to start an empty request.
+The 16-byte ACK block holds the encoding of up to 12 input bytes. The two CrispWright workers accept up to 49,149 input bytes. The staged BASIC and Logo interfaces use field −1 to read the length and fields starting at zero to read the ASCII output. A short capacity returns −2, and a retry can use the staged input. Start a new nonempty request at index zero. Pass `(-1, 0)` to start an empty request.
 
-[ACK and Cowgol guide](base64_encode-ack-cowgol.md) · [BASIC and Logo build options, status codes and examples](base64_encode-basic-logo.md) · [Brickwright worker API](brickwright.md) · [Qualification report and target costs](../reports/2026-12-05/base64_encode.md)
+[ACK and Cowgol guide](base64_encode-ack-cowgol.md) · [BASIC and Logo build options, status codes and examples](base64_encode-basic-logo.md) · [CrispWright worker API](brickwright.md) · [Qualification report and target costs](../reports/2026-12-05/base64_encode.md)

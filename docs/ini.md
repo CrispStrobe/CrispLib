@@ -1,6 +1,6 @@
 # Bounded INI lookup
 
-`crisp.ini` reads one value from an in-memory INI document. The same inih r63 stream parser runs behind all nine interfaces. For example, looking up section `ui` and key `color` in `[ui]\ncolor = blue\n` yields four bytes spelling `blue`. C copies the value into caller storage in one pass. Scalar interfaces can read its length and then individual bytes. The Brickwright consoles return the value as a string. [Source and redistribution notices](../licenses/README.md)
+`crisp.ini` reads one value from an in-memory INI document. The same inih r63 stream parser runs behind all nine interfaces. For example, looking up section `ui` and key `color` in `[ui]\ncolor = blue\n` yields four bytes spelling `blue`. C copies the value into caller storage in one pass. Scalar interfaces can read its length and then individual bytes. The CrispWright consoles return the value as a string. [Source and redistribution notices](../licenses/README.md)
 
 ## Wire format and limits
 
@@ -53,10 +53,10 @@ int main(void)
 | Cowgol | `ClIniField(&src[0], n, cap, field)` |
 | CrispBASIC | Stage bytes with `FNcliniput(index,byte)`, then call `FNclinifield(cap,field)`. |
 | CrispLogo | Stage bytes with `cliniput index byte`, then call `clinifield cap field`. |
-| Brickwright JavaScript | `crispLib.iniLookup("[ui]\ncolor = blue\n", "ui", "color", 4)` returns `"blue"`. |
-| Brickwright Python | `crisplib.ini_lookup("[ui]\ncolor = blue\n", "ui", "color", 4)` returns `"blue"`. |
+| CrispWright JavaScript | `crispLib.iniLookup("[ui]\ncolor = blue\n", "ui", "color", 4)` returns `"blue"`. |
+| CrispWright Python | `crisplib.ini_lookup("[ui]\ncolor = blue\n", "ui", "color", 4)` returns `"blue"`. |
 
-The staging interfaces take consecutive byte indices starting at zero. Writing index zero begins a new request. An invalid or out-of-order write requires a restart at zero. In the two Brickwright consoles the optional capacity defaults to 127, the first argument is the document, and the wrapper adds section and key framing. A valid string result can be empty. A lookup failure returns its negative integer status.
+The staging interfaces take consecutive byte indices starting at zero. Writing index zero begins a new request. An invalid or out-of-order write requires a restart at zero. In the two CrispWright consoles the optional capacity defaults to 127, the first argument is the document, and the wrapper adds section and key framing. A valid string result can be empty. A lookup failure returns its negative integer status.
 
 ## Footprint and replay
 
@@ -64,4 +64,4 @@ The C provider declares a 128-byte line array and a 33-byte section array. The e
 
 Run `python3 tools/test-ini-core.py` to check the release-file inventory, reverse the portability patch, run strict C89/C99/C11 fixtures, check the freestanding object for external dependencies and exercise independently constructed documents, errors and guarded output buffers. The [shared vectors](../tests/vectors/ini-lookup.tsv) use hex-encoded request bytes so that CRLF, embedded NUL and non-ASCII cases remain unambiguous. [C test](../tests/ini-c/check.c) · [Seven-module C application](../tests/ini-c/combined.c)
 
-[BASIC and Logo installation and browser builds](ini-basic-logo.md) · [ACK and Cowgol call examples, linked images and measured stack](ini-ack-cowgol.md) · [Brickwright console examples and Wasm size](brickwright.md#look-up-an-ini-setting)
+[BASIC and Logo installation and browser builds](ini-basic-logo.md) · [ACK and Cowgol call examples, linked images and measured stack](ini-ack-cowgol.md) · [CrispWright console examples and Wasm size](brickwright.md#look-up-an-ini-setting)
