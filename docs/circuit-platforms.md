@@ -818,3 +818,17 @@ retention through a simulator power cycle. Write-cycle duration on physical
 boards is unmeasured.
 
 [EEPROM functions and five quick starts](circuit-api/at24c02.md)
+
+
+### Hosted radio packets
+
+Choose **CrispLib nRF24 packet exchange** in Circuit or Code. It shares the
+SPI clock and data wires across two radios while keeping chip select and CE
+separate. The program sends two bytes in separate packets and confirms that
+a third transmission on the wrong channel fails when acknowledgment is
+required. It prints the two bytes the receiver actually received. The five
+hosted languages passed on Uno, Nano, Mega, Pico, ESP8266, micro:bit,
+STM32F030, and STC89. The separate native C API supports caller-owned packet
+buffers. Physical radio tests are pending.
+
+[nRF24 functions and five quick starts](circuit-api/nrf24.md)

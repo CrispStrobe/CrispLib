@@ -1,7 +1,31 @@
 {
   "schemaVersion": 1,
-  "pending": ["nrf24"],
   "records": [
+    {
+      "mode": "Hosted Circuit",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "Arduino Mega",
+        "Raspberry Pi Pico (RP2040)",
+        "ESP8266",
+        "micro:bit breakout",
+        "STM32F030F4",
+        "STC89C52RC"
+      ],
+      "devices": [
+        "nrf24"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../circuit-platforms.md#hosted-radio-packets",
+      "scope": "Two wired radios, acknowledgment and no-acknowledgment sends, retry exhaustion after a channel change, and receive FIFO readback."
+    },
     {
       "mode": "Hosted Circuit",
       "profiles": [

@@ -10,7 +10,7 @@ The transceiver sends and receives addressed packets over a 2.4 GHz radio link. 
 
 Connect SCK, MOSI, CSN, MISO, and CE, plus 3.3 V power and ground. Both radios must share the same RF channel and pipe address to exchange packets.
 
-Wire SCK, MOSI, CSN, MISO, and CE, initialize both radios on the same channel with payload width 1, call NrfListen(1) on the receiver, and transmit a byte with NrfSend or NrfSendNoAck. Poll NrfAvailable before reading with NrfRead. The native C driver has a packet-level test fixture. Wired Circuit runs for the five language bindings are still pending.
+Wire SCK, MOSI, CSN, MISO, and CE, initialize both radios on the same channel with payload width 1, call NrfListen(1) on the receiver, and transmit a byte with NrfSend or NrfSendNoAck. Poll NrfAvailable before reading with NrfRead. The quick start sends the byte 65 without requesting acknowledgment and prints 0 when transmission completes. To see data arrive, open CrispLib nRF24 packet exchange in Circuit or Code. The example uses two simulated radios and prints the received bytes 65 and 67. The hosted calls carry one application byte. Native C callers can send full packets with their own byte arrays.
 
 [Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
 
@@ -306,7 +306,13 @@ Return 1 if the Received Power Detector (RPD) latched a carrier on the active ch
 
 ## Tested boards and languages
 
-Wired Circuit and physical board results are pending for this device.
+| Execution route | Board profiles | Languages | Scope and evidence |
+| --- | --- | --- | --- |
+| Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Arduino Mega, Raspberry Pi Pico (RP2040), ESP8266, micro:bit breakout, STM32F030F4, STC89C52RC | All five | Two wired radios, acknowledgment and no-acknowledgment sends, retry exhaustion after a channel change, and receive FIFO readback. [Replay and setup](../circuit-platforms.md#hosted-radio-packets) |
+
+All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
+
+Physical board measurements are pending.
 
 ## Wiring and native builds
 
