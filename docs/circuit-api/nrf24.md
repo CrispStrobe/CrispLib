@@ -158,11 +158,11 @@ Select the four SPI pins (SCK, MOSI, CSN, MISO). Returns 0.
 
 ### NrfBegin(ce, rf_channel, payload_size)
 
-Configure the CE pin, tune the RF channel (0–125), set static payload size (1–32 bytes), and power up the radio. Returns 0.
+Configure the CE pin, tune the RF channel (0–125), set the static payload width (one or two bytes) and power up the radio. Returns 0.
 
 - `ce` — nRF24L01+ chip-enable pin.
 - `rf_channel` — 2.4 GHz RF channel offset, 0–125 (2400 + channel MHz).
-- `payload_size` — Static payload width in bytes, 1–32.
+- `payload_size` — Static payload width in bytes, 1–2. The second transmit byte is zero padding.
 
 <details>
 <summary>See calls in each language</summary>

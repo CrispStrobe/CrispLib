@@ -1151,7 +1151,7 @@ sub ClNrfBegin(ce: int16, rf_channel: int16, payload_size: int16): (result: int1
         result := -1;
         return;
     end if;
-    if (payload_size < 1) or (payload_size > 32) then
+    if (payload_size < 1) or (payload_size > 2) then
         result := -1;
         return;
     end if;

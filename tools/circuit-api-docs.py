@@ -50,7 +50,7 @@ ARGUMENTS = {
     'clk': 'SPI clock pin.', 'mosi': 'SPI data-out pin.', 'miso': 'SPI data-in pin.',
     'cs': 'Chip-select or LOAD pin.', 'ce': 'nRF24L01+ chip-enable pin.',
     'rf_channel': '2.4 GHz RF channel offset, 0–125 (2400 + channel MHz).',
-    'payload_size': 'Static payload width in bytes, 1–32.',
+    'payload_size': 'Static payload width in bytes, 1–2. The second transmit byte is zero padding.',
     'frames': 'Number of 20 ms frames.',
     'pulse': 'Pulse high time in whole milliseconds, 1 or 2.', 'ink': '0 for black, 1 for white.',
     'offset': 'First visible SH1106 RAM column, 0–4.', 'row': 'Zero-based row.',

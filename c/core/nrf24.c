@@ -405,6 +405,7 @@ static int send_packet(struct crisp_nrf24_radio *radio, unsigned char cmd,
         if (radio->delay_us)
             radio->delay_us(radio->ce_context, 50);
     }
+    (void)crisp_nrf24_flush_tx(radio);
     return -1;
 }
 

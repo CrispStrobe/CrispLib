@@ -972,7 +972,7 @@ int clnrfbegin(int ce, int rf_channel, int payload_size)
 {
     if (ce < 0 || ce > 126) return -1;
     if (rf_channel < 0 || rf_channel > 125) return -1;
-    if (payload_size < 1 || payload_size > 32) return -1;
+    if (payload_size < 1 || payload_size > 2) return -1;
     return clcircuit(CL_CIRCUIT_NRF24_BEGIN, ce, rf_channel, payload_size, 0);
 }
 

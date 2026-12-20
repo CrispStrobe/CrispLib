@@ -17,10 +17,11 @@ DEF FNclnrfbegin(pins%, ce%, channel%, payload%)
 LOCAL status%
 IF pins% < 0 OR pins% > &FFFFFFF OR pins% MOD 128 = 127 THEN =-1
 IF ce% < 0 OR ce% > 126 OR channel% < 0 OR channel% > 125 THEN =-1
-IF payload% < 1 OR payload% > 32 THEN =-1
+IF payload% < 1 OR payload% > 2 THEN =-1
 clNrfReady% = 0
 clNrfCe% = ce%
 clNrfConfig% = 10
+clNrfWidth% = payload%
 PROCpinMode(ce%, "output")
 PROCdigitalWrite(ce%, 0)
 status% = FNclnrfwritereg(pins%, 3, 3)
@@ -49,6 +50,7 @@ status% = FNspiTransfer(pins%, &1000000 + &E2 * 256 + 255)
 IF status% THEN =status%
 status% = FNclnrfwritereg(pins%, 0, clNrfConfig%)
 IF status% THEN =status%
+PROCdelay(2)
 clNrfReady% = 1
 =0
 
@@ -66,6 +68,7 @@ IF enabled% THEN
     status% = FNclnrfwritereg(pins%, 7, 112)
     IF status% THEN =status%
     PROCdigitalWrite(clNrfCe%, 1)
+    PROCdelay(1)
     =0
 ENDIF
 PROCdigitalWrite(clNrfCe%, 0)
@@ -73,7 +76,7 @@ clNrfConfig% = clNrfConfig% AND &FE
 =FNclnrfwritereg(pins%, 0, clNrfConfig%)
 
 DEF FNclnrfsend(pins%, octet%, noack%)
-LOCAL status%, cmd%, reg%
+LOCAL status%, cmd%, reg%, elapsed%
 IF NOT clNrfReady% OR octet% < 0 OR octet% > 255 OR noack% < 0 OR noack% > 1 THEN =-1
 PROCdigitalWrite(clNrfCe%, 0)
 clNrfConfig% = (clNrfConfig% OR 2) AND &FE
@@ -82,19 +85,31 @@ IF status% THEN =status%
 status% = FNclnrfwritereg(pins%, 7, 112)
 IF status% THEN =status%
 IF noack% THEN cmd% = &B0 ELSE cmd% = &A0
-status% = FNspiTransfer(pins%, &1000000 + cmd% * 256 + octet%)
+IF clNrfWidth% = 1 THEN
+    status% = FNspiTransfer(pins%, &1000000 + cmd% * 256 + octet%)
+ELSE
+    status% = FNspiTransfer(pins%, cmd% * 256 + octet%)
+ENDIF
 IF status% THEN =status%
 PROCdigitalWrite(clNrfCe%, 1)
+PROCdelay(1)
 PROCdigitalWrite(clNrfCe%, 0)
-reg% = FNclnrfreadreg(pins%, 7)
-IF reg% < 0 THEN =reg%
-IF (reg% AND 16) <> 0 THEN
-    status% = FNclnrfwritereg(pins%, 7, 16)
-    status% = FNspiTransfer(pins%, &1000000 + &E1 * 256 + 255)
-    =-2
-ENDIF
-status% = FNclnrfwritereg(pins%, 7, 32)
-=0
+FOR elapsed% = 0 TO 16
+    reg% = FNclnrfreadreg(pins%, 7)
+    IF reg% < 0 THEN =reg%
+    IF (reg% AND 16) <> 0 THEN
+        status% = FNclnrfwritereg(pins%, 7, 16)
+        IF status% THEN =status%
+        status% = FNspiTransfer(pins%, &1000000 + &E1 * 256 + 255)
+        IF status% THEN =status%
+        =-2
+    ENDIF
+    IF (reg% AND 32) <> 0 THEN =FNclnrfwritereg(pins%, 7, 32)
+    IF elapsed% < 16 THEN PROCdelay(1)
+NEXT elapsed%
+status% = FNspiTransfer(pins%, &1000000 + &E1 * 256 + 255)
+IF status% THEN =status%
+=-1
 
 DEF FNclnrfavailable(pins%)
 LOCAL fifo%
@@ -109,7 +124,11 @@ LOCAL avail%, status%, octet%
 IF NOT clNrfReady% THEN =-1
 avail% = FNclnrfavailable(pins%)
 IF avail% <= 0 THEN =-1
-status% = FNspiTransfer(pins%, &1000000 + &61 * 256 + 255)
+IF clNrfWidth% = 1 THEN
+    status% = FNspiTransfer(pins%, &1000000 + &61 * 256 + 255)
+ELSE
+    status% = FNspiTransfer(pins%, &FF0000 + &61 * 256 + 255)
+ENDIF
 IF status% THEN =status%
 octet% = FNserialByte(1)
 status% = FNclnrfwritereg(pins%, 7, 64)

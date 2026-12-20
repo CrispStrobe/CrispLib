@@ -233,10 +233,17 @@ static int nrf24_ready;
 
 static int nrf24_set_ce(void *context, int level)
 {
+    int status;
     (void)context;
     if (nrf24_ce_pin < 0)
         return INVALID;
-    return write_pin(nrf24_ce_pin, level ? 1 : 0);
+    status = write_pin(nrf24_ce_pin, level ? 1 : 0);
+    if (!status && level) {
+        status = wait_ms(1);
+        if (status)
+            (void)write_pin(nrf24_ce_pin, 0);
+    }
+    return status;
 }
 
 static int spi_transfer(void *context, const unsigned char *output, unsigned char *input, int count)
@@ -533,7 +540,7 @@ int clcircuit(int service, int a, int b, int c, int d)
         status = crisp_servo_duty(b);
         return status < 0 || d ? INVALID : pulse_train(a, status, 20, c);
     case CL_CIRCUIT_NRF24_BEGIN:
-        if (!spi_ready || a > 126 || b > CRISP_NRF24_MAX_CHANNEL || c < 1 || c > CRISP_NRF24_MAX_PAYLOAD || d)
+        if (!spi_ready || a > 126 || b > CRISP_NRF24_MAX_CHANNEL || c < 1 || c > 2 || d)
             return INVALID;
         nrf24_ready = 0;
         nrf24_ce_pin = a;
@@ -548,6 +555,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         status = crisp_nrf24_write_reg(&nrf24_radio, CRISP_NRF24_REG_RX_PW_P0, c);
         if (status) return status;
         status = crisp_nrf24_enable_dynamic_ack(&nrf24_radio, 1);
+        if (status) return status;
+        status = wait_ms(2);
         if (status) return status;
         nrf24_ready = 1;
         return 0;

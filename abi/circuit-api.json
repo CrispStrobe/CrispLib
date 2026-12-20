@@ -3411,7 +3411,7 @@
           "payload_size"
         ],
         "service": "NRF24_BEGIN",
-        "returns": "Configure the CE pin, tune the RF channel (0–125), set static payload size (1–32 bytes), and power up the radio. Returns 0.",
+        "returns": "Configure the CE pin, tune the RF channel (0–125), set the static payload width (one or two bytes) and power up the radio. Returns 0.",
         "bounds": {
           "ce": [
             0,
@@ -3423,7 +3423,7 @@
           ],
           "payload_size": [
             1,
-            32
+            2
           ]
         }
       },

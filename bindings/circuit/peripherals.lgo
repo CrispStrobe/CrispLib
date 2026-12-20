@@ -917,7 +917,7 @@ to clnrfbegin :ce :rf_channel :payload_size
   if :rf_channel < 0 [output -1]
   if :rf_channel > 125 [output -1]
   if :payload_size < 1 [output -1]
-  if :payload_size > 32 [output -1]
+  if :payload_size > 2 [output -1]
   output (clcircuit 74 :ce :rf_channel :payload_size 0)
 end
 
