@@ -290,12 +290,18 @@ def coverage_records(catalog):
         if not (root / 'docs/circuit-api' / target).is_file():
             raise ValueError(f"Missing Circuit coverage evidence {target}")
         covered.update(row['devices'])
-    if covered != catalog.keys():
-        raise ValueError(f"Missing Circuit coverage for {', '.join(catalog.keys() - covered)}")
+    pending = set(manifest.get('pending', []))
+    if pending & covered or pending - catalog.keys():
+        raise ValueError('Pending Circuit devices must be known and have no qualified record')
+    if covered | pending != catalog.keys():
+        raise ValueError(f"Missing Circuit coverage for {', '.join(catalog.keys() - covered - pending)}")
     return records
 
 
 def coverage_table(key, records):
+    if not any(key in row['devices'] for row in records):
+        return ['## Tested boards and languages', '',
+                'Wired Circuit and physical board results are pending for this device.', '']
     lines = ['## Tested boards and languages', '',
              '| Execution route | Board profiles | Languages | Scope and evidence |',
              '| --- | --- | --- | --- |']

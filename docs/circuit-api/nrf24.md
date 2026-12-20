@@ -4,13 +4,13 @@ Select the SPI pins and CE pin once, then tune channels, listen for packets, and
 
 ## How it works
 
-The transceiver sends and receives addressed packets on 126 channels in the 2.4 GHz ISM band. Select SPI pins and initialize CE, channel, and payload width once, then switch between transmitting and listening.
+The transceiver sends and receives addressed packets over a 2.4 GHz radio link. Select SPI pins and initialize CE, channel, and payload width once, then switch between transmitting and listening.
 
 ## How to use it
 
 Connect SCK, MOSI, CSN, MISO, and CE, plus 3.3 V power and ground. Both radios must share the same RF channel and pipe address to exchange packets.
 
-Wire SCK, MOSI, CSN, MISO, and CE, initialize both radios on the same channel with payload width 1, call NrfListen(1) on the receiver, and transmit a byte with NrfSend or NrfSendNoAck. Poll NrfAvailable before reading with NrfRead.
+Wire SCK, MOSI, CSN, MISO, and CE, initialize both radios on the same channel with payload width 1, call NrfListen(1) on the receiver, and transmit a byte with NrfSend or NrfSendNoAck. Poll NrfAvailable before reading with NrfRead. The native C driver has a packet-level test fixture. Wired Circuit runs for the five language bindings are still pending.
 
 [Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)
 
@@ -306,13 +306,7 @@ Return 1 if the Received Power Detector (RPD) latched a carrier on the active ch
 
 ## Tested boards and languages
 
-| Execution route | Board profiles | Languages | Scope and evidence |
-| --- | --- | --- | --- |
-| Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Raspberry Pi Pico (RP2040), micro:bit breakout, STM32F030F4, STC89C52RC | All five | Named portable APIs. See below for native-only methods. [Replay and setup](../circuit-platforms.md#circuit-editor-chip-choices) |
-
-All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
-
-Physical board measurements are pending.
+Wired Circuit and physical board results are pending for this device.
 
 ## Wiring and native builds
 

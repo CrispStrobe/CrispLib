@@ -348,6 +348,18 @@ The editor's [sidebar](https://github.com/CrispStrobe/cw-circuit-ui/blob/72173f3
 | Communication and audio modules | Sidebar IR transmitter/receiver, remote and PS/2. Engine adds UART-backed HC-05 and DFPlayer, nRF24, RF433, PS/2 mouse and sound parts. | UART frame and byte-stream helpers, then small command codecs where model behavior is observable. IR and PS/2 require timed capture/drive. RF433 needs a named modulation/frame profile. Qualify radio and audio claims against what each model exposes. |
 | Circuit infrastructure | Rails, breadboards, passives, bare transistors, op-amps, gates, optics, RF components, instruments and wiring-only parts. | Cover these with circuit fixtures, diagnostics and example circuits. Digital logic gets a driver when firmware actually speaks to it, such as a shift register or a keypad encoder. |
 
+### nRF24L01+ Circuit qualification
+
+- [x] Add the C driver and five named Circuit bindings. Run the existing
+  packet fixture under strict C89.
+- [ ] Qualify the five bindings on a two-radio Circuit bench. Verify register
+  frames, CE timing, successful one-byte delivery, channel mismatch,
+  acknowledgment failure, and output release on Stop. Show the received byte
+  in an editable example reachable from Circuit and Code.
+- [ ] Verify which static payload widths the Circuit transport can carry.
+  Keep wider packet I/O in the C driver until the hosted route can send and
+  read the same frame. Add only replayed profiles to the device API page.
+
 ### Five-library completion gate
 
 Complete the work in this order. A checked cell requires the authored program

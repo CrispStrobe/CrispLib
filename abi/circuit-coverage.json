@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "pending": ["nrf24"],
   "records": [
     {
       "mode": "Hosted Circuit",
@@ -31,8 +32,7 @@
         "ina219",
         "mpu6050",
         "veml7700",
-        "sgp30",
-        "nrf24"
+        "sgp30"
       ],
       "languages": [
         "ack",
@@ -1060,7 +1060,7 @@
         "pascal"
       ],
       "evidence": "../microbit-v2-i2c-peripherals.md",
-      "scope": "Native nRF52833 simulator with bidirectional level translation. Wired replay and Circuit gallery checks passed. The supplier pin and gallery are on Brickwright main. The hosted build is queued."
+      "scope": "Native nRF52833 simulator with bidirectional level translation. Wired replay and Circuit gallery checks passed."
     },
     {
       "mode": "Native simulator",
