@@ -14,5 +14,8 @@ DEF FNcli2cframebegin(pins%, address%, writes%, reads%)
 DEF FNcli2cframepair(pins%, first%, second%)
 =FNi2cTransfer(pins%, &01010000 + first% * 256 + second%)
 
+DEF FNcli2cframeoctet(pins%, octet%)
+=FNi2cTransfer(pins%, &01020000 + octet%)
+
 DEF FNcli2cframecommit(pins%)
 =FNi2cTransfer(pins%, &01030000)

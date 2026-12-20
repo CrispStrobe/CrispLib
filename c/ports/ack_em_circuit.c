@@ -209,6 +209,11 @@ static int i2c_exchange(void *context, int address, const unsigned char *output,
     return status ? status : read_serial_reply(input, read_count);
 }
 
+static struct pin_pair eeprom_pins;
+static int eeprom_address, eeprom_done;
+static unsigned char eeprom_buffer[16];
+static const struct crisp_i2c_bus eeprom_bus = {&eeprom_pins, i2c_exchange, i2c_delay};
+
 static const struct crisp_i2c_bus oled_bus = {&oled_pins, i2c_exchange, i2c_delay};
 
 struct spi_pins { int clock, data, select, receive; };
@@ -285,6 +290,8 @@ int clcircuit(int service, int a, int b, int c, int d)
         return crisp_gpio_peripheral_service(service, a, b, c, d);
     if (service == CL_CIRCUIT_SENSOR_INIT || service == CL_CIRCUIT_SENSOR_READ)
         sensors.count = 0;
+    if (service == CL_CIRCUIT_EEPROM_SAVE || service == CL_CIRCUIT_EEPROM_LOAD)
+        eeprom_done = 0;
     /* Narrow values before marshalling, even when the guest has wide ints. */
     if (a < 0 || a > 32767 || b < 0 || b > 32767 || c < 0 || c > 32767 || d < 0 || d > 32767)
         return service == CL_CIRCUIT_BMP_VALUE ||
@@ -398,6 +405,29 @@ int clcircuit(int service, int a, int b, int c, int d)
         if (service == CL_CIRCUIT_EEPROM_WRITE)
             return crisp_at24c02_write(&extended, b, c, d);
         return d ? INVALID : crisp_at24c02_read(&extended, b, c);
+    case CL_CIRCUIT_EEPROM_SELECT:
+        if (a > 127 || b > 127 || a == b || c < 0x50 || c > 0x57 || d)
+            return INVALID;
+        eeprom_pins.scl = a;
+        eeprom_pins.sda = b;
+        eeprom_address = c;
+        return 0;
+    case CL_CIRCUIT_EEPROM_PUT:
+        if (a >= (int)sizeof(eeprom_buffer) || b > 255 || c || d)
+            return INVALID;
+        eeprom_buffer[a] = (unsigned char)b;
+        return 0;
+    case CL_CIRCUIT_EEPROM_GET:
+        return a >= (int)sizeof(eeprom_buffer) || b || c || d ? INVALID : eeprom_buffer[a];
+    case CL_CIRCUIT_EEPROM_SAVE:
+    case CL_CIRCUIT_EEPROM_LOAD:
+        if (b > (int)sizeof(eeprom_buffer) || c || d || !eeprom_address)
+            return INVALID;
+        if (service == CL_CIRCUIT_EEPROM_SAVE)
+            return crisp_at24c02_write_block(&eeprom_bus, eeprom_address, a, eeprom_buffer, b, &eeprom_done);
+        return crisp_at24c02_read_block(&eeprom_bus, eeprom_address, a, eeprom_buffer, b, &eeprom_done);
+    case CL_CIRCUIT_EEPROM_COMPLETED:
+        return a || b || c || d ? INVALID : eeprom_done;
     case CL_CIRCUIT_SPI_PINS:
         return select_spi(a, b, c, d);
     case CL_CIRCUIT_MATRIX_INIT:

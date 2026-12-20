@@ -43,6 +43,9 @@ ARGUMENTS = {
     'input1': 'Pin for bridge input 1.', 'input2': 'Pin for bridge input 2.',
     'motor': 'Handle returned by MotorBegin.', 'octet': 'Eight-bit value from 0 to 255.',
     'byte_index': '0 for the low byte, 1 for the high byte.', 'backlight': '0 for off, 1 for on.',
+    'slot': 'Zero-based slot in the 16-byte run-local buffer.',
+    'start': 'First EEPROM byte offset, 0–255. Pass 256 only with a byte count of zero.',
+    'byte_count': 'Number of bytes starting at buffer slot zero, 0–16. The range must fit in EEPROM.',
     'index': 'EEPROM byte offset, 0–255.', 'code': 'DAC output code from 0 to 4095.',
     'clk': 'SPI clock pin.', 'mosi': 'SPI data-out pin.', 'miso': 'SPI data-in pin.',
     'cs': 'Chip-select or LOAD pin.', 'ce': 'nRF24L01+ chip-enable pin.',
@@ -440,8 +443,7 @@ def render(catalog, basic_available):
                 'stored content matters. Empty transfers are valid through offset 256.', '',
                 'Connect a bus that supports an address-only write probe and transfers of up to nine '
                 'write octets and eight read octets. ' + inline('crisp_i2c_gpio_bind') + ' provides this '
-                'transport. These buffer calls are native C APIs. The five Circuit bindings on '
-                'this page use byte reads and writes.', ''
+                'transport. Native C callers supply their own array and can transfer the whole chip.', ''
             ]
         if key == 'mcp4725':
             lines += [

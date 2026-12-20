@@ -362,6 +362,30 @@ sub ClEepromReadByte(scl: int16, sda: int16, address: int16, index: int16): (res
     result := ClCircuit(20, scl * 128 + sda, address, index, 0);
 end sub;
 
+sub ClEepromSelect(scl: int16, sda: int16, address: int16): (result: int16) is
+    result := ClCircuit(81, scl, sda, address, 0);
+end sub;
+
+sub ClEepromPut(slot: int16, octet: int16): (result: int16) is
+    result := ClCircuit(82, slot, octet, 0, 0);
+end sub;
+
+sub ClEepromGet(slot: int16): (result: int16) is
+    result := ClCircuit(83, slot, 0, 0, 0);
+end sub;
+
+sub ClEepromSave(start: int16, byte_count: int16): (result: int16) is
+    result := ClCircuit(84, start, byte_count, 0, 0);
+end sub;
+
+sub ClEepromLoad(start: int16, byte_count: int16): (result: int16) is
+    result := ClCircuit(85, start, byte_count, 0, 0);
+end sub;
+
+sub ClEepromBytesCompleted(): (result: int16) is
+    result := ClCircuit(86, 0, 0, 0, 0);
+end sub;
+
 sub ClMatrixSelect(clk: int16, mosi: int16, cs: int16): (result: int16) is
     result := ClCircuit(22, clk, mosi, cs, 127);
 end sub;

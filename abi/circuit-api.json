@@ -1037,25 +1037,45 @@
   },
   "at24c02": {
     "title": "AT24C02 EEPROM",
-    "description": "Store or retrieve one byte at a time. Writes wait for the programming cycle.",
+    "description": "Store individual bytes or move a block of up to 16 bytes across EEPROM pages.",
     "wiring": "The 7-bit address is 0x50–0x57 according to the strap pins. Pull WP low to permit writes.",
     "basic": "at24c02",
     "guide": "stm32-i2c-peripherals.md",
     "example": [
       [
-        "EepromWriteByte",
+        "EepromSelect",
         19,
         18,
-        80,
-        7,
+        80
+      ],
+      [
+        "EepromPut",
+        0,
         91
       ],
       [
-        "EepromReadByte",
-        19,
-        18,
-        80,
-        7
+        "EepromPut",
+        1,
+        166
+      ],
+      [
+        "EepromSave",
+        7,
+        2
+      ],
+      [
+        "EepromPut",
+        1,
+        0
+      ],
+      [
+        "EepromLoad",
+        7,
+        2
+      ],
+      [
+        "EepromGet",
+        1
       ]
     ],
     "functions": [
@@ -1112,6 +1132,57 @@
             127
           ]
         }
+      },
+      {
+        "name": "EepromSelect",
+        "params": [
+          "scl",
+          "sda",
+          "address"
+        ],
+        "service": "EEPROM_SELECT",
+        "returns": "Select the EEPROM bus and unshifted address (0x50–0x57). Returns 0 and preserves the buffer."
+      },
+      {
+        "name": "EepromPut",
+        "params": [
+          "slot",
+          "octet"
+        ],
+        "service": "EEPROM_PUT",
+        "returns": "Place an octet (0–255) into buffer slot 0–15. Returns 0."
+      },
+      {
+        "name": "EepromGet",
+        "params": [
+          "slot"
+        ],
+        "service": "EEPROM_GET",
+        "returns": "Return the byte at buffer slot 0–15."
+      },
+      {
+        "name": "EepromSave",
+        "params": [
+          "start",
+          "byte_count"
+        ],
+        "service": "EEPROM_SAVE",
+        "returns": "Save from buffer slot 0. Wait for acknowledgment after each page. Returns 0 or a negative status."
+      },
+      {
+        "name": "EepromLoad",
+        "params": [
+          "start",
+          "byte_count"
+        ],
+        "service": "EEPROM_LOAD",
+        "returns": "Load bytes into the buffer starting at slot 0. Keeps the untouched suffix on failure. Returns 0 or a negative status."
+      },
+      {
+        "name": "EepromBytesCompleted",
+        "params": [],
+        "service": "EEPROM_COMPLETED",
+        "returns": "Return the number of bytes completed by the last load or save."
       }
     ]
   },

@@ -337,6 +337,36 @@ int cleepromreadbyte(int scl, int sda, int address, int index)
     return clcircuit(CL_CIRCUIT_EEPROM_READ, scl * 128 + sda, address, index, 0);
 }
 
+int cleepromselect(int scl, int sda, int address)
+{
+    return clcircuit(CL_CIRCUIT_EEPROM_SELECT, scl, sda, address, 0);
+}
+
+int cleepromput(int slot, int octet)
+{
+    return clcircuit(CL_CIRCUIT_EEPROM_PUT, slot, octet, 0, 0);
+}
+
+int cleepromget(int slot)
+{
+    return clcircuit(CL_CIRCUIT_EEPROM_GET, slot, 0, 0, 0);
+}
+
+int cleepromsave(int start, int byte_count)
+{
+    return clcircuit(CL_CIRCUIT_EEPROM_SAVE, start, byte_count, 0, 0);
+}
+
+int cleepromload(int start, int byte_count)
+{
+    return clcircuit(CL_CIRCUIT_EEPROM_LOAD, start, byte_count, 0, 0);
+}
+
+int cleeprombytescompleted(void)
+{
+    return clcircuit(CL_CIRCUIT_EEPROM_COMPLETED, 0, 0, 0, 0);
+}
+
 int clmatrixselect(int clk, int mosi, int cs)
 {
     return clcircuit(CL_CIRCUIT_SPI_PINS, clk, mosi, cs, 127);

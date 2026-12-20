@@ -308,6 +308,36 @@ void clbeepromreadbyte(int *result, const int *index, const int *address, const 
     *result = cleepromreadbyte(*scl, *sda, *address, *index);
 }
 
+void clbeepromselect(int *result, const int *address, const int *sda, const int *scl)
+{
+    *result = cleepromselect(*scl, *sda, *address);
+}
+
+void clbeepromput(int *result, const int *octet, const int *slot)
+{
+    *result = cleepromput(*slot, *octet);
+}
+
+void clbeepromget(int *result, const int *slot)
+{
+    *result = cleepromget(*slot);
+}
+
+void clbeepromsave(int *result, const int *byte_count, const int *start)
+{
+    *result = cleepromsave(*start, *byte_count);
+}
+
+void clbeepromload(int *result, const int *byte_count, const int *start)
+{
+    *result = cleepromload(*start, *byte_count);
+}
+
+void clbeeprombytescompleted(int *result)
+{
+    *result = cleeprombytescompleted();
+}
+
 void clbmatrixselect(int *result, const int *cs, const int *mosi, const int *clk)
 {
     *result = clmatrixselect(*clk, *mosi, *cs);

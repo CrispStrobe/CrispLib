@@ -12,8 +12,8 @@ USAGE = {
         'A rotating magnet changes the field measured by the chip. Its raw angle covers a turn in 4096 steps. The position register can represent a separately programmed range.',
         'Center a diametrically magnetized magnet above the sensor. Check magnet status first, then turn the magnet and read the raw angle. Code 3072 represents 270° from the raw zero. AngleDegreesTenths accepts the raw code of a different mechanical zero. Use AngleMagnetPresent to check detection before using the angle.'),
     'at24c02': (
-        'The chip stores 256 bytes without power. Programming a byte takes longer than reading it, so the write call waits for the device to finish its write cycle.',
-        'Write decimal 91 to offset 7 and read that offset back. Check the address straps and write-protect pin if the read succeeds but the saved byte fails to change.'),
+        'The chip stores 256 bytes without power. Programming happens in eight-byte pages. EepromSave splits blocks at page boundaries and polls for the chip to acknowledge each completed page.',
+        'On the hosted Uno example, A5 (19) is SCL, A4 (18) is SDA, and address 80 is 0x50. Select the device and use EepromPut to fill a 16-byte buffer owned by this program run. EepromSave writes from slot 0, and EepromLoad fills from slot 0. The quick start saves two bytes across offsets 7 and 8, clears the second buffer slot, then reloads and prints 166. After an error, EepromBytesCompleted counts bytes read or pages acknowledged. Verify saved data before retrying, especially if WP is asserted. The hosted block calls share one buffer per running program.'),
     'bh1750': (
         'The sensor integrates light over a measurement interval. The library caches the latest lux word so both byte reads refer to the same measurement.',
         'Enter continuous measurement mode, refresh a sample, then compute lux as low byte + 256 × high byte. Cover the sensor and refresh again to see the reading fall.'),

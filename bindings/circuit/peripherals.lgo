@@ -303,6 +303,30 @@ to cleepromreadbyte :scl :sda :address :index
   output (clcircuit 20 (:scl * 128 + :sda) :address :index 0)
 end
 
+to cleepromselect :scl :sda :address
+  output (clcircuit 81 :scl :sda :address 0)
+end
+
+to cleepromput :slot :octet
+  output (clcircuit 82 :slot :octet 0 0)
+end
+
+to cleepromget :slot
+  output (clcircuit 83 :slot 0 0 0)
+end
+
+to cleepromsave :start :byte_count
+  output (clcircuit 84 :start :byte_count 0 0)
+end
+
+to cleepromload :start :byte_count
+  output (clcircuit 85 :start :byte_count 0 0)
+end
+
+to cleeprombytescompleted
+  output (clcircuit 86 0 0 0 0)
+end
+
 to clmatrixselect :clk :mosi :cs
   output (clcircuit 22 :clk :mosi :cs 127)
 end

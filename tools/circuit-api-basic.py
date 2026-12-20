@@ -18,6 +18,12 @@ TRANSPORT = {
     'DAC_WRITE': ('cldacwrite', ('bus', 'address', 'code')),
     'EEPROM_READ': ('cleepromread', ('a', 'b', 'c')),
     'EEPROM_WRITE': ('cleepromwrite', ('a', 'b', 'c', 'd')),
+    'EEPROM_SELECT': ('cleepromselect', ('scl', 'sda', 'address')),
+    'EEPROM_PUT': ('cleepromput', ('slot', 'octet')),
+    'EEPROM_GET': ('cleepromget', ('slot',)),
+    'EEPROM_SAVE': ('cleepromblock', ('start', 'byte_count', 'eeprom_save')),
+    'EEPROM_LOAD': ('cleepromblock', ('start', 'byte_count', 'eeprom_load')),
+    'EEPROM_COMPLETED': ('cleepromcompleted', ()),
     'MATRIX_FILL': ('clmatrixfill', ('clCircuitSpi', 'a')),
     'MATRIX_INIT': ('clmatrixinit', ('clCircuitSpi', 'a')),
     'MATRIX_WRITE': ('clmatrixreg', ('clCircuitSpi', 'a', 'b')),
@@ -90,7 +96,8 @@ def render_function(fn, operands):
         return re.sub(r'\b[a-z_][a-z_0-9]*\b', lambda match: parameter(match[0]), str(arg))
 
     values = {**{p: parameter(p) for p in params}, **dict(zip('abcd', map(expr, operands))),
-              'wide_bus': 'scl% * 256 + sda%', 'bus': 'scl% * 128 + sda%'}
+              'wide_bus': 'scl% * 256 + sda%', 'bus': 'scl% * 128 + sda%',
+              'eeprom_save': '1', 'eeprom_load': '0'}
     if name == 'AngleDegreesTenths':
         body = ['LOCAL rawAngle%', 'rawAngle%=FNclangle(scl% * 128 + sda%, 0)',
                 'IF rawAngle% < 0 THEN =rawAngle%',
@@ -141,7 +148,8 @@ def render_function(fn, operands):
         if service in {'MATRIX_INIT', 'MATRIX_WRITE', 'MATRIX_FILL', 'MATRIX_PAIR_INIT', 'MATRIX_PAIR_WRITE', 'ADC_READ',
                        'NRF24_BEGIN', 'NRF24_CHANNEL', 'NRF24_LISTEN', 'NRF24_SEND', 'NRF24_AVAILABLE', 'NRF24_READ', 'NRF24_CARRIER'}:
             body.append('IF NOT clCircuitSpiReady% THEN =-1')
-        body.append(f'=FN{callee}({", ".join(values.get(arg, parameter(arg)) for arg in args)})')
+        arguments = ", ".join(values.get(arg, parameter(arg)) for arg in args)
+        body.append(f'=FN{callee}({arguments})' if args else f'=FN{callee}')
     elif service == 'DAC_MV':
         body = ['LOCAL code%', 'IF targetmv% > referencemv% THEN =-1',
                 'code%=(4096*targetmv%+referencemv% DIV 2) DIV referencemv%',
