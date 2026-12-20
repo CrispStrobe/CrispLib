@@ -49,4 +49,48 @@ offsets 7–17 and 253–255 when the simulated fixture was powered off
 and on again.
 
 These results apply to the wired simulators. The calendar call is included
-by the two native calendar builds. The EEPROM block API is native C.
+by the two native calendar builds. The original block fixture calls the native C API directly.
+
+
+## Native EEPROM block programs
+
+The five language programs now call the named AT24C02 block API on
+STM32F030F4 and STM32G030C6. They reject reversed pins, save ten bytes
+starting at offset 7, and use the run-local buffer to verify all ten
+bytes. A missing device returns a NACK and leaves the previous read in
+the buffer. The wired replay verifies page boundaries, acknowledgment
+polls, repeated START, untouched neighbors and write-protected storage,
+and retention after simulated power cycling.
+
+| Consumer | STM32F030F4 firmware bytes | STM32G030C6 firmware bytes |
+| --- | ---: | ---: |
+| ACK EM BASIC | 10040 | 10036 |
+| CrispBASIC | 6048 | 6036 |
+| CrispLogo | 14904 | 14896 |
+| Cowgol | 7128 | 7120 |
+| ACK Pascal | 10040 | 10036 |
+
+The two CrispBASIC export projects rebuilt to the same bytes as the
+images used in the replay. No physical hardware was used for these tests.
+
+The board fixture uses PA0 for SCL and PA1 for SDA. In Circuit Examples,
+open the AT24C02 EEPROM card, choose an STM32 chip and a language, and
+start the simulation. Code Examples continue to offer the editable
+hosted program. For the native CrispBASIC export, use the [STM32 source
+program](../examples/circuit/stm32f030/at24c02-block.bas) with a profile
+labeled AT24C02 EEPROM blocks (PA0/PA1).
+
+Build all five native programs per board with the toolchain variables in
+[the STM32 I²C guide](../docs/stm32-i2c-peripherals.md).
+
+~~~shell
+tools/build-stm32f030-circuit.sh at24c02-block /tmp/eeprom-f030 stm32f030
+tools/build-stm32f030-circuit.sh at24c02-block /tmp/eeprom-g030 stm32g030
+~~~
+
+Run the installed firmware and check the I²C wire trace from a CrispWright
+checkout with the matching Circuit package.
+
+~~~shell
+node scripts/verify-crisplib-native-eeprom.mjs
+~~~

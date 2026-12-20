@@ -416,6 +416,11 @@ def render(catalog, basic_available):
             ]
         if key == 'at24c02':
             lines += [
+                '## Build native STM32 firmware', '',
+                'The STM32F030F4 and STM32G030C6 examples use the same named block functions on '
+                'PA0 (SCL) and PA1 (SDA). In Circuit Examples, choose an STM32 chip and your language, '
+                'then start the simulation. The console prints I2C OK when the block passes readback.', '',
+                '[Build commands, source files, and simulator replay](../../reports/stm32-calendar-eeprom-qualification.md#native-eeprom-block-programs)', '',
                 '## Transfer a block from native C', '',
                 'Use the [native C driver](../../include/crisp/i2c_peripherals.h) to save or load '
                 'an array of bytes. The chip holds 256 bytes. The driver splits writes at the '

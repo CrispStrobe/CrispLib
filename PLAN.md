@@ -609,6 +609,9 @@ when it can meet the same contract.
   Circuit and Code example spans three page writes and checks readback,
   missing addresses, and retention after a simulator power cycle on eight
   controller profiles. The native C fixture tests delayed write acknowledgment.
+- [x] Qualify named EEPROM block calls through all five native language
+  routes on STM32F030 and STM32G030. Replay the installed images and rebuild
+  the two CrispBASIC firmware exports.
 - [ ] Bring these calendar and EEPROM calls to more native providers,
   then qualify them with their own wire and firmware fixtures.
 

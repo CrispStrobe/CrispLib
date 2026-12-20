@@ -2,6 +2,25 @@
   "schemaVersion": 1,
   "records": [
     {
+      "mode": "Native simulator",
+      "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "at24c02"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../../reports/stm32-calendar-eeprom-qualification.md#native-eeprom-block-programs",
+      "scope": "Named block functions on PA0 and PA1. Three page writes, readback, missing-address handling, and simulated power-cycle retention."
+    },
+    {
       "mode": "Hosted Circuit",
       "profiles": [
         "Arduino Uno R3",
