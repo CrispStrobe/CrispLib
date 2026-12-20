@@ -13,6 +13,11 @@ static struct crisp_i2c_byte_bus bytes;
 static struct crisp_hd44780 lcd;
 static unsigned char rtc[CRISP_RTC_FIELDS];
 static int lcd_ready, rtc_ready;
+#ifdef CRISP_CIRCUIT_EEPROM_BLOCK
+static int eeprom_address, eeprom_done;
+static unsigned char eeprom_buffer[16];
+#endif
+#ifndef CRISP_CIRCUIT_EEPROM_BLOCK
 static enum crisp_hd44780_geometry lcd_geometry;
 
 #if defined(CRISP_LCD20_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE)
@@ -41,8 +46,42 @@ static int begin_lcd(int address, int backlight, enum crisp_hd44780_geometry geo
     return status;
 }
 
+#endif
+
 int clcircuit(int service, int a, int b, int c, int d)
 {
+#ifdef CRISP_CIRCUIT_EEPROM_BLOCK
+    if (service == CL_CIRCUIT_EEPROM_SAVE || service == CL_CIRCUIT_EEPROM_LOAD)
+        eeprom_done = 0;
+    if (!bus.exchange || a < 0 || b < 0 || c < 0 || d < 0)
+        return CRISP_I2C_GPIO_INVALID;
+    switch (service) {
+    case CL_CIRCUIT_EEPROM_SELECT:
+        if (a != SCL || b != SDA || c < 0x50 || c > 0x57 || d)
+            return CRISP_I2C_GPIO_INVALID;
+        eeprom_address = c;
+        return 0;
+    case CL_CIRCUIT_EEPROM_PUT:
+        if (a >= (int)sizeof(eeprom_buffer) || b > 255 || c || d)
+            return CRISP_I2C_GPIO_INVALID;
+        eeprom_buffer[a] = (unsigned char)b;
+        return 0;
+    case CL_CIRCUIT_EEPROM_GET:
+        return a >= (int)sizeof(eeprom_buffer) || b || c || d ?
+            CRISP_I2C_GPIO_INVALID : eeprom_buffer[a];
+    case CL_CIRCUIT_EEPROM_SAVE:
+    case CL_CIRCUIT_EEPROM_LOAD:
+        if (b > (int)sizeof(eeprom_buffer) || c || d || !eeprom_address)
+            return CRISP_I2C_GPIO_INVALID;
+        if (service == CL_CIRCUIT_EEPROM_SAVE)
+            return crisp_at24c02_write_block(&bus, eeprom_address, a, eeprom_buffer, b, &eeprom_done);
+        return crisp_at24c02_read_block(&bus, eeprom_address, a, eeprom_buffer, b, &eeprom_done);
+    case CL_CIRCUIT_EEPROM_COMPLETED:
+        return a || b || c || d ? CRISP_I2C_GPIO_INVALID : eeprom_done;
+    default:
+        return CRISP_I2C_GPIO_INVALID;
+    }
+#else
     int status, temperature;
     if (!bus.exchange || a < 0 || b < 0 || c < 0 || d < 0)
         return CRISP_I2C_GPIO_INVALID;
@@ -123,4 +162,5 @@ int clcircuit(int service, int a, int b, int c, int d)
     default:
         return CRISP_I2C_GPIO_INVALID;
     }
+#endif
 }

@@ -42,7 +42,7 @@ void clreport(int status)
     const char *line = status ? "OLED ERROR\n" : "OLED OK\n";
 #elif defined(CRISP_LCD20_EXAMPLE)
     const char *line = status ? "LCD ERROR\n" : "LCD OK\n";
-#elif defined(CRISP_I2C_PERIPHERALS_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE) || defined(CRISP_CIRCUIT_CALENDAR)
+#elif defined(CRISP_I2C_PERIPHERALS_EXAMPLE) || defined(CRISP_LCD16_EXAMPLE) || defined(CRISP_CIRCUIT_CALENDAR) || defined(CRISP_CIRCUIT_EEPROM_BLOCK)
     const char *line = status == 2 ? "I2C HELD\n" : status ? "I2C ERROR\n" : "I2C OK\n";
 #elif defined(CRISP_SERVO_EXAMPLE)
     const char *line = status ? "SERVO ERROR\n" : "SERVO OK\n";
