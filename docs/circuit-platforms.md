@@ -805,3 +805,16 @@ device APIs and gives the wiring, firmware build, and replay commands.
 
 The CrispWright qualification branch records all 400 board, device,
 and language combinations. [Simulator results and pinned revisions](https://github.com/CrispStrobe/crispwright/blob/13b07aafbc316d7444424a8214b4baf4454c3fd4/docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-peripheral-stop-on-uno-and-nano)
+
+
+### Hosted EEPROM blocks
+
+Choose the AT24C02 EEPROM example in Circuit or Code. The editable program
+saves ten bytes from offset 7, reads them back, and checks that an address
+with no chip acknowledges nothing. The same program ran in all five
+languages on Uno, Nano, Mega, Pico, ESP8266, micro:bit, STM32F030, and STC89.
+The traced writes fit the chip's eight-byte pages. The replay verifies
+retention through a simulator power cycle. Write-cycle duration on physical
+boards is unmeasured.
+
+[EEPROM functions and five quick starts](circuit-api/at24c02.md)

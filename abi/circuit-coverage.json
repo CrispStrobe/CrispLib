@@ -7,6 +7,31 @@
       "profiles": [
         "Arduino Uno R3",
         "Arduino Nano (classic)",
+        "Arduino Mega",
+        "Raspberry Pi Pico (RP2040)",
+        "ESP8266",
+        "micro:bit breakout",
+        "STM32F030F4",
+        "STC89C52RC"
+      ],
+      "devices": [
+        "at24c02"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../circuit-platforms.md#hosted-eeprom-blocks",
+      "scope": "Ten-byte writes split at page boundaries, repeated-start readback, missing-address handling, and retention after simulator power cycling."
+    },
+    {
+      "mode": "Hosted Circuit",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
         "Raspberry Pi Pico (RP2040)",
         "micro:bit breakout",
         "STM32F030F4",

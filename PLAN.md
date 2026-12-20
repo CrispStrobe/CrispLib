@@ -602,11 +602,11 @@ when it can meet the same contract.
   Keep incomplete frames local to the run. Verify that only commit
   touches the bus, and qualify the DS3231 calendar in the five hosted
   languages across all eight editable controller profiles.
-- [ ] Add EEPROM block bindings to the five Circuit languages using the
-  qualified frame transport. Define buffer or string ownership and
-  progress on failure. Add a visible Circuit and Code example with
-  two-page readback, missing-address handling, and power-cycle replay.
-  Keep model timing and real-device write-cycle qualification explicit.
+- [x] Add hosted EEPROM block calls to all five Circuit languages. Define
+  run-local buffer ownership and report completed bytes on failure. The
+  Circuit and Code example spans three page writes and checks readback,
+  missing addresses, and retention after a simulator power cycle on eight
+  controller profiles. The native C fixture tests delayed write acknowledgment.
 - [ ] Bring these calendar and EEPROM calls to more native providers,
   then qualify them with their own wire and firmware fixtures.
 

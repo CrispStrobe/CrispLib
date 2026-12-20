@@ -55,12 +55,12 @@ clNrfReady% = 1
 =0
 
 DEF FNclnrfchannel(pins%, channel%)
-IF NOT clNrfReady% OR channel% < 0 OR channel% > 125 THEN =-1
+IF clNrfReady% = 0 OR channel% < 0 OR channel% > 125 THEN =-1
 =FNclnrfwritereg(pins%, 5, channel%)
 
 DEF FNclnrflisten(pins%, enabled%)
 LOCAL status%
-IF NOT clNrfReady% OR enabled% < 0 OR enabled% > 1 THEN =-1
+IF clNrfReady% = 0 OR enabled% < 0 OR enabled% > 1 THEN =-1
 IF enabled% THEN
     clNrfConfig% = clNrfConfig% OR 3
     status% = FNclnrfwritereg(pins%, 0, clNrfConfig%)
@@ -77,7 +77,7 @@ clNrfConfig% = clNrfConfig% AND &FE
 
 DEF FNclnrfsend(pins%, octet%, noack%)
 LOCAL status%, cmd%, reg%, elapsed%
-IF NOT clNrfReady% OR octet% < 0 OR octet% > 255 OR noack% < 0 OR noack% > 1 THEN =-1
+IF clNrfReady% = 0 OR octet% < 0 OR octet% > 255 OR noack% < 0 OR noack% > 1 THEN =-1
 PROCdigitalWrite(clNrfCe%, 0)
 clNrfConfig% = (clNrfConfig% OR 2) AND &FE
 status% = FNclnrfwritereg(pins%, 0, clNrfConfig%)
@@ -113,7 +113,7 @@ IF status% THEN =status%
 
 DEF FNclnrfavailable(pins%)
 LOCAL fifo%
-IF NOT clNrfReady% THEN =-1
+IF clNrfReady% = 0 THEN =-1
 fifo% = FNclnrfreadreg(pins%, 23)
 IF fifo% < 0 THEN =fifo%
 IF (fifo% AND 1) = 0 THEN =1
@@ -121,7 +121,7 @@ IF (fifo% AND 1) = 0 THEN =1
 
 DEF FNclnrfread(pins%)
 LOCAL avail%, status%, octet%
-IF NOT clNrfReady% THEN =-1
+IF clNrfReady% = 0 THEN =-1
 avail% = FNclnrfavailable(pins%)
 IF avail% <= 0 THEN =-1
 IF clNrfWidth% = 1 THEN
@@ -137,7 +137,7 @@ IF status% THEN =status%
 
 DEF FNclnrfcarrier(pins%)
 LOCAL rpd%
-IF NOT clNrfReady% THEN =-1
+IF clNrfReady% = 0 THEN =-1
 rpd% = FNclnrfreadreg(pins%, 9)
 IF rpd% < 0 THEN =rpd%
 =rpd% AND 1
