@@ -345,10 +345,19 @@ static int send_packet(struct crisp_nrf24_radio *radio, unsigned char cmd,
     if (!radio_valid(radio) || !payload || len < 1 || len > CRISP_NRF24_MAX_PAYLOAD)
         return -1;
 
+    wire_len = radio->dyn_payload ? len : (int)radio->payload_size;
+    if (wire_len < len || wire_len > CRISP_NRF24_MAX_PAYLOAD)
+        return -1;
+
     /* Ensure TX mode (CE low, PWR_UP=1, PRIM_RX=0). */
     status = radio->set_ce(radio->ce_context, 0);
     if (status)
         return status;
+    if (cmd == CRISP_NRF24_CMD_W_TX_PAYLOAD_NOACK && !radio->dyn_ack) {
+        status = crisp_nrf24_enable_dynamic_ack(radio, 1);
+        if (status)
+            return status;
+    }
     radio->config = (unsigned char)((radio->config | CRISP_NRF24_CONFIG_PWR_UP) &
         ~CRISP_NRF24_CONFIG_PRIM_RX);
     status = crisp_nrf24_write_reg(radio, CRISP_NRF24_REG_CONFIG, radio->config);
@@ -360,12 +369,6 @@ static int send_packet(struct crisp_nrf24_radio *radio, unsigned char cmd,
         CRISP_NRF24_STATUS_TX_DS | CRISP_NRF24_STATUS_MAX_RT);
     if (status)
         return status;
-
-    wire_len = radio->dyn_payload ? len : (int)radio->payload_size;
-    if (wire_len < len)
-        wire_len = len;
-    if (wire_len > CRISP_NRF24_MAX_PAYLOAD)
-        wire_len = CRISP_NRF24_MAX_PAYLOAD;
 
     frame[0] = cmd;
     for (i = 0; i < len; ++i)
@@ -416,14 +419,6 @@ int crisp_nrf24_send(struct crisp_nrf24_radio *radio, const unsigned char *paylo
 
 int crisp_nrf24_send_no_ack(struct crisp_nrf24_radio *radio, const unsigned char *payload, int len)
 {
-    int status;
-    if (!radio_valid(radio))
-        return -1;
-    if (!radio->dyn_ack) {
-        status = crisp_nrf24_enable_dynamic_ack(radio, 1);
-        if (status)
-            return status;
-    }
     return send_packet(radio, CRISP_NRF24_CMD_W_TX_PAYLOAD_NOACK, payload, len);
 }
 
@@ -496,12 +491,18 @@ int crisp_nrf24_read(const struct crisp_nrf24_radio *radio, unsigned char *buf, 
     if (!radio_valid(radio) || !buf || max_len < 1)
         return -1;
 
+    status = crisp_nrf24_available(radio, 0);
+    if (status <= 0)
+        return status;
+
     if (radio->dyn_payload || radio->ack_payload) {
         width = crisp_nrf24_read_payload_width(radio);
         if (width <= 0)
             return width;
     } else {
         width = (int)radio->payload_size;
+        if (width < 1 || width > CRISP_NRF24_MAX_PAYLOAD)
+            return -1;
     }
 
     tx[0] = CRISP_NRF24_CMD_R_RX_PAYLOAD;

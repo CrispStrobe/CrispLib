@@ -103,13 +103,17 @@ int crisp_nrf24_open_rx_pipe(struct crisp_nrf24_radio *radio, int pipe, const un
 int crisp_nrf24_start_listening(struct crisp_nrf24_radio *radio);
 int crisp_nrf24_stop_listening(struct crisp_nrf24_radio *radio);
 
-/* Packet transmission and reception */
+/* Send 1–32 bytes. Static sends pad to payload_size and reject longer
+ * input before changing radio state. Successful transmission returns 0. */
 int crisp_nrf24_send(struct crisp_nrf24_radio *radio, const unsigned char *payload, int len);
 int crisp_nrf24_send_no_ack(struct crisp_nrf24_radio *radio, const unsigned char *payload, int len);
 int crisp_nrf24_write_ack_payload(struct crisp_nrf24_radio *radio, int pipe,
     const unsigned char *payload, int len);
 int crisp_nrf24_available(const struct crisp_nrf24_radio *radio, int *pipe_out);
 int crisp_nrf24_read_payload_width(const struct crisp_nrf24_radio *radio);
+/* Dequeue one packet, copying up to max_len bytes and discarding the
+ * rest of that packet. Return the number copied, 0 for an empty FIFO,
+ * or a negative status. An empty FIFO leaves buf unchanged. */
 int crisp_nrf24_read(const struct crisp_nrf24_radio *radio, unsigned char *buf, int max_len);
 
 /* Diagnostics */

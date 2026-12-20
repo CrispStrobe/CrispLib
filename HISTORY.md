@@ -1,5 +1,12 @@
 # CrispLib history
 
+## 20 December 2026 — native nRF24 packet boundaries
+
+The C driver rejects a static send wider than the configured payload
+before changing the radio. Reading an empty RX FIFO returns zero and
+leaves the caller's buffer intact. The strict C89 fixture covers these
+cases, short static sends, short receive buffers, and 32-byte dynamic sends.
+[Packet buffer contract](docs/circuit-api/nrf24.md#native-c-packet-buffers)
 
 ## 16 December 2026 — native peripheral Stop on 65C02 and Z80/CP/M
 

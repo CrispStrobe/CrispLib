@@ -19,6 +19,8 @@ struct mock_chip {
     unsigned char addr_tx[5];
     unsigned char status_flags;
     int ce;
+    int transfers;
+    int payload_reads;
     int tx_count;
     struct mock_pkt tx_fifo[3];
     int rx_count;
@@ -185,6 +187,7 @@ static int mock_spi_transfer(void *ctx, const unsigned char *tx, unsigned char *
     int i, reg;
 
     assert(count >= 1);
+    ++c->transfers;
     cmd = tx[0];
     if (rx) {
         memset(rx, 0, (size_t)count);
@@ -227,6 +230,7 @@ static int mock_spi_transfer(void *ctx, const unsigned char *tx, unsigned char *
         if (rx && count >= 2)
             rx[1] = c->rx_count ? c->rx_fifo[0].len : 0;
     } else if (cmd == CRISP_NRF24_CMD_R_RX_PAYLOAD) {
+        ++c->payload_reads;
         if (c->rx_count > 0) {
             if (rx) {
                 int n = count - 1;
@@ -280,7 +284,7 @@ static void test_fixed_and_multipipe(void)
     static const unsigned char p1[5] = {0x11, 0x22, 0x33, 0x44, 0x55};
     static const unsigned char p2[5] = {0xAA, 0x22, 0x33, 0x44, 0x55};
     unsigned char buf[16];
-    int pipe = -1, n;
+    int pipe = -1, n, transfers;
 
     mock_init(&chip_tx);
     mock_init(&chip_rx);
@@ -295,13 +299,33 @@ static void test_fixed_and_multipipe(void)
     assert(crisp_nrf24_open_rx_pipe(&rx, 1, p1) == 0);
     assert(crisp_nrf24_open_rx_pipe(&rx, 2, p2) == 0);
     assert(crisp_nrf24_start_listening(&rx) == 0);
+    memset(buf, 0xA5, sizeof(buf));
+    assert(crisp_nrf24_read(&rx, buf, (int)sizeof(buf)) == 0);
+    assert(chip_rx.payload_reads == 0);
+    for (n = 0; n < (int)sizeof(buf); ++n)
+        assert(buf[n] == 0xA5);
 
     assert(crisp_nrf24_open_tx_pipe(&tx, p1) == 0);
+    transfers = chip_tx.transfers;
+    assert(crisp_nrf24_send(&tx, (const unsigned char *)"LONGER", 6) == -1);
+    assert(crisp_nrf24_send_no_ack(&tx, (const unsigned char *)"LONGER", 6) == -1);
+    assert(chip_tx.transfers == transfers && chip_tx.ce == 0);
+    assert(!tx.dyn_ack && chip_rx.rx_count == 0);
     assert(crisp_nrf24_send(&tx, (const unsigned char *)"HELLO", 5) == 0);
     assert(crisp_nrf24_carrier_detect(&rx) == 1);
     assert(crisp_nrf24_available(&rx, &pipe) == 1 && pipe == 1);
     n = crisp_nrf24_read(&rx, buf, (int)sizeof(buf));
     assert(n == 5 && memcmp(buf, "HELLO", 5) == 0);
+    assert(crisp_nrf24_available(&rx, 0) == 0);
+
+    assert(crisp_nrf24_send(&tx, (const unsigned char *)"AB", 2) == 0);
+    n = crisp_nrf24_read(&rx, buf, (int)sizeof(buf));
+    assert(n == 5 && memcmp(buf, "AB\0\0\0", 5) == 0);
+
+    assert(crisp_nrf24_send(&tx, (const unsigned char *)"ABCDE", 5) == 0);
+    memset(buf, 0xA5, sizeof(buf));
+    assert(crisp_nrf24_read(&rx, buf, 2) == 2);
+    assert(memcmp(buf, "AB", 2) == 0 && buf[2] == 0xA5);
     assert(crisp_nrf24_available(&rx, 0) == 0);
 
     /* Pipe 2 shares P1 MSBytes and supplies LSByte 0xAA. */
@@ -325,8 +349,8 @@ static void test_dynamic_noack_ackpayload_and_observe(void)
     struct mock_chip chip_tx, chip_rx;
     struct crisp_nrf24_radio tx, rx;
     static const unsigned char addr[4] = {0xA1, 0xB2, 0xC3, 0xD4};
-    unsigned char buf[32];
-    int plos = -1, arc = -1, n, pipe = -1;
+    unsigned char buf[32], payload[32];
+    int plos = -1, arc = -1, n, i, pipe = -1;
 
     mock_init(&chip_tx);
     mock_init(&chip_rx);
@@ -360,6 +384,16 @@ static void test_dynamic_noack_ackpayload_and_observe(void)
     assert(crisp_nrf24_available(&tx, &pipe) == 1 && pipe == 0);
     n = crisp_nrf24_read(&tx, buf, (int)sizeof(buf));
     assert(n == 5 && memcmp(buf, "PONG!", 5) == 0);
+
+    memset(buf, 0xA5, sizeof(buf));
+    assert(crisp_nrf24_read(&rx, buf, (int)sizeof(buf)) == 0);
+    assert(chip_rx.payload_reads == 1 && buf[0] == 0xA5);
+
+    for (i = 0; i < (int)sizeof(payload); ++i)
+        payload[i] = (unsigned char)(i * 3);
+    assert(crisp_nrf24_send_no_ack(&tx, payload, (int)sizeof(payload)) == 0);
+    n = crisp_nrf24_read(&rx, buf, (int)sizeof(buf));
+    assert(n == 32 && memcmp(buf, payload, sizeof(buf)) == 0);
 
     /* Stop RX listening: NOACK still succeeds, normal send hits MAX_RT and updates OBSERVE_TX. */
     assert(crisp_nrf24_stop_listening(&rx) == 0);
