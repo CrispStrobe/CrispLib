@@ -547,6 +547,10 @@ def render(catalog, basic_available):
                 'docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#digital-input-and-output-examples)',
                 ''
             ]
+        if device.get('native_reference'):
+            lines += [*device['native_reference'], '']
+            yield f'docs/circuit-api/{key}.md', '\n'.join(lines)
+            continue
         lines += ['## Wiring and replay' if hosted_guide else '## Wiring and native builds', '']
         label = 'Fixture wiring and replay' if hosted_guide else 'Wiring and firmware examples'
         native = NATIVE.get(key, [(label, '../' + device['guide'])])

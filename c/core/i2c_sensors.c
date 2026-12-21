@@ -200,3 +200,99 @@ int crisp_sensor_value(const struct crisp_sensor_sample *sample, int kind, int f
         return kind == CRISP_SENSOR_MPU6050 ? CRISP_MEASUREMENT_UNAVAILABLE : CRISP_SENSOR_INVALID;
     return crisp_sensor_convert(kind, field, view, sample->words[field]);
 }
+
+static int ds1621_bus_ready(const struct crisp_i2c_bus *bus, int address)
+{
+    return bus && bus->exchange && address >= 0x48 && address <= 0x4f;
+}
+
+static int ds1621_command(const struct crisp_i2c_bus *bus, int address, unsigned char command)
+{
+    if (!ds1621_bus_ready(bus, address))
+        return CRISP_SENSOR_INVALID;
+    return bus->exchange(bus->context, address, &command, 1, 0, 0);
+}
+
+int crisp_ds1621_start(const struct crisp_i2c_bus *bus, int address)
+{
+    return ds1621_command(bus, address, 0xee);
+}
+
+int crisp_ds1621_stop(const struct crisp_i2c_bus *bus, int address)
+{
+    return ds1621_command(bus, address, 0x22);
+}
+
+int crisp_ds1621_read(const struct crisp_i2c_bus *bus, int address, int *half_degrees)
+{
+    unsigned char bytes[2], config;
+    int status, whole;
+    if (!half_degrees || !ds1621_bus_ready(bus, address))
+        return CRISP_SENSOR_INVALID;
+    status = get(bus, address, 0xac, &config, 1);
+    if (status)
+        return status;
+    if (!(config & 0x80))
+        return CRISP_SENSOR_NOT_READY;
+    status = get(bus, address, 0xaa, bytes, 2);
+    if (status)
+        return status;
+    whole = bytes[0] < 128 ? (int)bytes[0] : (int)bytes[0] - 256;
+    *half_degrees = whole * 2 + (bytes[1] >> 7);
+    return 0;
+}
+
+static int adxl345_bus_ready(const struct crisp_i2c_bus *bus, int address)
+{
+    return bus && bus->exchange && (address == 0x53 || address == 0x1d);
+}
+
+int crisp_adxl345_start(const struct crisp_i2c_bus *bus, int address)
+{
+    int status;
+    if (!adxl345_bus_ready(bus, address))
+        return CRISP_SENSOR_INVALID;
+    status = check_id(bus, address, 0x00, 0xe5);
+    if (!status) status = put(bus, address, 0x2d, 0);
+    if (!status) status = put(bus, address, 0x31, 0x0b);
+    if (!status) status = put(bus, address, 0x2c, 0x0a);
+    return status ? status : put(bus, address, 0x2d, 0x08);
+}
+
+int crisp_adxl345_read(const struct crisp_i2c_bus *bus, int address, int axes[3])
+{
+    unsigned char frame[6];
+    unsigned short word;
+    int axis, status;
+    if (!axes || !adxl345_bus_ready(bus, address))
+        return CRISP_SENSOR_INVALID;
+    status = get(bus, address, 0x32, frame, 6);
+    if (status)
+        return status;
+    for (axis = 0; axis < 3; ++axis) {
+        word = little_word(frame + 2 * axis);
+        axes[axis] = word < 0x8000U ? (int)word : -1 - (int)(0xffffU - word);
+    }
+    return 0;
+}
+
+int crisp_sht3x_read(const struct crisp_i2c_bus *bus, int address,
+    struct crisp_sht3x_sample *sample)
+{
+    const unsigned char command[2] = {0x24, 0x00};
+    unsigned char frame[6];
+    int status;
+    if (!sample || !bus || !bus->exchange || !bus->delay_ms ||
+        (address != 0x44 && address != 0x45))
+        return CRISP_SENSOR_INVALID;
+    status = bus->exchange(bus->context, address, command, 2, 0, 0);
+    if (!status) status = bus->delay_ms(bus->context, 15);
+    if (!status) status = bus->exchange(bus->context, address, 0, 0, frame, 6);
+    if (status)
+        return status;
+    if (sensor_crc(frame) != frame[2] || sensor_crc(frame + 3) != frame[5])
+        return CRISP_SENSOR_BAD_CRC;
+    sample->centidegrees = (int)((17500UL * big_word(frame) + 32767UL) / 65535UL) - 4500;
+    sample->hundredths_rh = (unsigned)((10000UL * big_word(frame + 3) + 32767UL) / 65535UL);
+    return 0;
+}

@@ -44,4 +44,26 @@ int crisp_ina219_value(const struct crisp_sensor_sample *, int field, int shunt_
 /* Physical-unit result from a typed cached sample. */
 int crisp_sensor_value(const struct crisp_sensor_sample *, int kind, int field, int view);
 
+/* DS1621 0x48..0x4f. Start and stop respect the chip's existing mode.
+ * Read returns -8 until a conversion is done and leaves output unchanged
+ * on error. The result is degrees Celsius multiplied by two. */
+int crisp_ds1621_start(const struct crisp_i2c_bus *, int address);
+int crisp_ds1621_stop(const struct crisp_i2c_bus *, int address);
+int crisp_ds1621_read(const struct crisp_i2c_bus *, int address, int *half_degrees);
+
+/* ADXL345 over I2C (0x53 or 0x1d). Start checks the device ID and sets
+ * full-resolution ±16 g measurement. Read returns three signed counts
+ * in register order X, Y, Z from one burst, with about 3.9 mg per count.
+ * Output is unchanged on error. */
+int crisp_adxl345_start(const struct crisp_i2c_bus *, int address);
+int crisp_adxl345_read(const struct crisp_i2c_bus *, int address, int axes[3]);
+
+struct crisp_sht3x_sample {
+    int centidegrees;
+    unsigned hundredths_rh;
+};
+/* SHT30/31/35 at 0x44 or 0x45. Trigger a single high-repeatability
+ * reading and wait 15 ms. Check both CRC bytes before publishing. */
+int crisp_sht3x_read(const struct crisp_i2c_bus *, int address, struct crisp_sht3x_sample *);
+
 #endif

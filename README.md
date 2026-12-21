@@ -90,6 +90,10 @@ block transfers in all five hosted languages and caller-owned buffers in native 
 
 [Language setup and tested quick starts](docs/circuit-api/README.md)
 
+The [portable I²C driver guide](docs/i2c-device-drivers.md) covers DS1307,
+MCP23017, DS1621, ADXL345, and SHT3x. It includes the C and CrispBASIC APIs
+and examples.
+
 - [Choose a board and find build instructions](docs/circuit-platforms.md)
 - [Wire and run the shift-register and display workbench](docs/shift-registers-workbench.md)
 - [Wire and run the GPIO and motor workbench on ten boards](docs/gpio-motor-workbench.md)

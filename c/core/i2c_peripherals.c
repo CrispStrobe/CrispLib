@@ -142,6 +142,32 @@ int crisp_ds3231_set_datetime(const struct crisp_i2c_bus *bus, int year, int mon
     return TRANSFER(bus, DS3231_ADDRESS, frame, CRISP_RTC_FIELDS + 1, 0, 0);
 }
 
+int crisp_ds1307_read(const struct crisp_i2c_bus *bus,
+    struct crisp_ds1307_clock *clock)
+{
+    struct crisp_ds1307_clock reading;
+    int status;
+    if (!clock)
+        return -1;
+    status = read_registers(bus, 0x68, 0, reading.fields, CRISP_RTC_FIELDS);
+    if (status)
+        return status;
+    reading.halted = (reading.fields[CRISP_RTC_SECONDS] & 0x80) != 0;
+    status = crisp_ds3231_decode(reading.fields);
+    if (status)
+        return status;
+    *clock = reading;
+    return 0;
+}
+
+int crisp_ds1307_set_datetime(const struct crisp_i2c_bus *bus, int year, int month,
+    int day, int weekday, int hour, int minute, int second)
+{
+    /* The seven clock registers have the same BCD layout. A 24-hour seconds
+     * write also clears CH on the DS1307. */
+    return crisp_ds3231_set_datetime(bus, year, month, day, weekday, hour, minute, second);
+}
+
 int crisp_ds3231_oscillator_stopped(const struct crisp_i2c_bus *bus)
 {
     unsigned char value;
@@ -291,3 +317,37 @@ int crisp_at24c02_write_block(const struct crisp_i2c_bus *bus, int address,
 }
 
 #endif
+
+static int mcp23017_port_valid(int address, int port)
+{
+    return address >= 0x20 && address <= 0x27 && (port == 0 || port == 1);
+}
+
+int crisp_mcp23017_configure_port(const struct crisp_i2c_bus *bus, int address,
+    int port, int inputs, int pullups)
+{
+    int status;
+    if (!mcp23017_port_valid(address, port) ||
+        inputs < 0 || inputs > 255 || pullups < 0 || pullups > 255)
+        return -1;
+    status = write_pair(bus, address, 0x0c + port, pullups);
+    return status ? status : write_pair(bus, address, port, inputs);
+}
+
+int crisp_mcp23017_read_port(const struct crisp_i2c_bus *bus, int address, int port)
+{
+    unsigned char value;
+    int status;
+    if (!mcp23017_port_valid(address, port))
+        return -1;
+    status = read_registers(bus, address, 0x12 + port, &value, 1);
+    return status ? status : value;
+}
+
+int crisp_mcp23017_write_port(const struct crisp_i2c_bus *bus, int address,
+    int port, int value)
+{
+    if (!mcp23017_port_valid(address, port) || value < 0 || value > 255)
+        return -1;
+    return write_pair(bus, address, 0x14 + port, value);
+}

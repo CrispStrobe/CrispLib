@@ -50,6 +50,20 @@ and buffered OLED text on [SSD1306](docs/stm32-ssd1306.md) and
 languages. The Pico examples expose the same [named motor operations](docs/pico-l293d.md)
 and [20×4 text interface](docs/pico-lcd20.md).
 
+### DS1307, DS1621, ADXL345, MCP23017 and SHT3x
+
+- [x] Add portable drivers and strict C89 protocol checks for the five devices.
+  Record registers, units, errors and source paths in the [I²C driver guide](docs/i2c-device-drivers.md).
+- [x] Add CrispBASIC source bindings and verify all five command sequences in
+  the interpreter with a scripted transport.
+- [ ] Add named calls for the five Circuit consumers. Done when each language
+  can set or sample the device through the public functions without numeric
+  operation IDs, and each public operation has a device-page example.
+- [ ] Wire one example per device and make it discoverable from Circuit and Code.
+  Done when every advertised chip and language pair runs on its actual simulator
+  board and verifies the device reading or output. Record the board, wiring,
+  compiler and observation for each run. Include error paths and Stop behavior.
+
 ### Circuit delivery tasks
 
 Do the firmware round trip and device documentation together. Then close

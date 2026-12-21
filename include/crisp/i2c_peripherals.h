@@ -35,6 +35,28 @@ int crisp_ds3231_oscillator_stopped(const struct crisp_i2c_bus *);
 int crisp_ds3231_clear_oscillator_flag(const struct crisp_i2c_bus *);
 int crisp_ds3231_temperature(const struct crisp_i2c_bus *, int *quarters);
 
+/* Time and clock-halt state captured in one DS1307 transaction.
+ * Hours are returned in 24-hour form. Output is unchanged on failure. */
+struct crisp_ds1307_clock {
+    unsigned char fields[CRISP_RTC_FIELDS];
+    int halted;
+};
+int crisp_ds1307_read(const struct crisp_i2c_bus *, struct crisp_ds1307_clock *);
+/* Set a date in 2000..2099 and start the oscillator. A weekday of 0
+ * calculates Sunday=1. A bus error may leave the clock partly written. */
+int crisp_ds1307_set_datetime(const struct crisp_i2c_bus *, int year, int month,
+    int day, int weekday, int hour, int minute, int second);
+
+/* MCP23017 port A (0) or B (1), BANK=0 register layout, 7-bit address
+ * 0x20..0x27. A set direction bit selects an input. A set pull-up bit
+ * enables that port pin's pull-up. A failed configure may change direction
+ * or pull-ups. Read returns live pins, while write changes output latches. */
+int crisp_mcp23017_configure_port(const struct crisp_i2c_bus *, int address,
+    int port, int inputs, int pullups);
+int crisp_mcp23017_read_port(const struct crisp_i2c_bus *, int address, int port);
+int crisp_mcp23017_write_port(const struct crisp_i2c_bus *, int address,
+    int port, int value);
+
 /* Volatile normal-mode DAC write and current register readback. */
 int crisp_mcp4725_write(const struct crisp_i2c_bus *, int address, int code);
 int crisp_mcp4725_read(const struct crisp_i2c_bus *, int address);

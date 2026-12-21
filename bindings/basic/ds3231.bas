@@ -95,8 +95,11 @@ DEF FNclrtcpack(value%)
 =(value% DIV 10) * 16 + value% MOD 10
 
 DEF FNclrtcsetdatetime(year%, month%, day%, hour%, minute%, second%)
-LOCAL offset%, leap%, days%, monthIndex%, weekday%, status%
 IF clRtcBusReady% = 0 THEN =-1
+=FNclrtcsetdatetimeonbus(clRtcPins%, year%, month%, day%, hour%, minute%, second%)
+
+DEF FNclrtcsetdatetimeonbus(pins%, year%, month%, day%, hour%, minute%, second%)
+LOCAL offset%, leap%, days%, monthIndex%, weekday%, status%
 offset% = year% - 2000
 leap% = 0
 IF offset% MOD 4 = 0 THEN leap% = 1
@@ -108,14 +111,14 @@ WHILE monthIndex% < month%
     monthIndex% = monthIndex% + 1
 ENDWHILE
 weekday% = (days% + 6) MOD 7 + 1
-status% = FNcli2cframebegin(clRtcPins%, &68, 8, 0)
+status% = FNcli2cframebegin(pins%, &68, 8, 0)
 IF status% THEN =status%
-status% = FNcli2cframepair(clRtcPins%, 0, FNclrtcpack(second%))
+status% = FNcli2cframepair(pins%, 0, FNclrtcpack(second%))
 IF status% THEN =status%
-status% = FNcli2cframepair(clRtcPins%, FNclrtcpack(minute%), FNclrtcpack(hour%))
+status% = FNcli2cframepair(pins%, FNclrtcpack(minute%), FNclrtcpack(hour%))
 IF status% THEN =status%
-status% = FNcli2cframepair(clRtcPins%, weekday%, FNclrtcpack(day%))
+status% = FNcli2cframepair(pins%, weekday%, FNclrtcpack(day%))
 IF status% THEN =status%
-status% = FNcli2cframepair(clRtcPins%, FNclrtcpack(month%), FNclrtcpack(offset%))
+status% = FNcli2cframepair(pins%, FNclrtcpack(month%), FNclrtcpack(offset%))
 IF status% THEN =status%
-=FNcli2cframecommit(clRtcPins%)
+=FNcli2cframecommit(pins%)
