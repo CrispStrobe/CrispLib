@@ -1,0 +1,22 @@
+10 REM SPDX-License-Identifier: MIT
+20 REM Uno and Nano use A5 (19) for SCL and A4 (18) for SDA. Addresses are seven-bit values.
+30 REM The fixture is at -10.5 C. Read the result in half-degrees after conversion.
+40 SCL%=19: SDA%=18: ADDRESS%=72
+50 CALL clbds1621start(SCL%, SDA%, ADDRESS%, RESULT%)
+60 IF RESULT% <> 0 THEN 900
+70 MILLISECONDS%=1000
+80 CALL clbdelayms(MILLISECONDS%, RESULT%)
+90 IF RESULT% <> 0 THEN 900
+100 SCL%=19: SDA%=18: ADDRESS%=72
+110 CALL clbds1621sample(SCL%, SDA%, ADDRESS%, RESULT%)
+120 IF RESULT% <> 0 THEN 900
+130 CALL clbds1621halfdegrees(RESULT%)
+140 IF RESULT% <> -21 THEN 900
+150 SCL%=19: SDA%=18: ADDRESS%=72
+160 CALL clbds1621stop(SCL%, SDA%, ADDRESS%, RESULT%)
+170 IF RESULT% <> 0 THEN 900
+800 PRINT "SENSOR OK"
+810 END
+900 PRINT "SENSOR ERROR"
+910 END
+990 DATA 0

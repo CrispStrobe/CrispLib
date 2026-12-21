@@ -11,6 +11,9 @@ The [Circuit device reference](circuit-api/README.md#device-reference) documents
 each named API with five language examples and the current verification status.
 The [development plan](../PLAN.md) tracks editor integration and wired replay.
 
+The [Uno R3 and classic Nano firmware guide](../reports/atmega328p-extended-i2c-qualification.md)
+shows how to build and replay examples for all five languages with these devices.
+
 ## DS1307 clock
 
 Connect SDA and SCL to the bus with pull-ups. The clock uses address `0x68`.

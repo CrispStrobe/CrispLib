@@ -1,0 +1,13 @@
+; SPDX-License-Identifier: MIT
+; Uno and Nano use A5 (19) for SCL and A4 (18) for SDA. Addresses are seven-bit values.
+; The fixture is at -10.5 C. Read the result in half-degrees after conversion.
+to peripheral
+  if notequalp (clds1621start 19 18 72) 0 [print "SENSOR-ERROR stop]
+  if notequalp (cldelayms 1000) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clds1621sample 19 18 72) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clds1621halfdegrees) -21 [print "SENSOR-ERROR stop]
+  if notequalp (clds1621stop 19 18 72) 0 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral

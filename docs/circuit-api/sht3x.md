@@ -187,6 +187,7 @@ Read relative humidity in hundredths of %RH from 0 to 10000, or −1 without a v
 | Execution route | Board profiles | Languages | Scope and evidence |
 | --- | --- | --- | --- |
 | Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Arduino Mega, Raspberry Pi Pico (RP2040), ESP8266, micro:bit breakout, STM32F030F4, STM32G030C6, ATtiny88, STC89C52RC | All five | 250 wire-level runs and 25 authored Uno gallery programs. See the report for the measured results. [Replay and setup](../../reports/extended-i2c-circuit-qualification.md) |
+| Native simulator | Arduino Uno R3, Arduino Nano (classic) | All five | Native ATmega328P firmware with the fast I²C settle fix. Checked two cold boots and held SCL and SDA for each combination. [Replay and setup](../../reports/atmega328p-extended-i2c-qualification.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 

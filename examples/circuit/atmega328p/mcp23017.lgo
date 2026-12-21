@@ -1,0 +1,15 @@
+; SPDX-License-Identifier: MIT
+; Uno and Nano use A5 (19) for SCL and A4 (18) for SDA. Addresses are seven-bit values.
+; Set GPA0 high, leave GPA1 pulled up, then clear GPA0 and read the port.
+to peripheral
+  if notequalp (clmcp23017writeport 19 18 32 0 1) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clmcp23017configureport 19 18 32 0 254 2) 0 [print "SENSOR-ERROR stop]
+  ; Let the weak pull-up settle before reading GPA1.
+  if notequalp (cldelayms 2) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clmcp23017readport 19 18 32 0) 3 [print "SENSOR-ERROR stop]
+  if notequalp (clmcp23017writeport 19 18 32 0 0) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clmcp23017readport 19 18 32 0) 2 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral

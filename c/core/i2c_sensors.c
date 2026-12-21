@@ -1,20 +1,5 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/i2c_sensors.h>
-#define CRISP_MEASURE_INA219
-#define CRISP_MEASURE_SENSOR
-#include <crisp/circuit_measurements.h>
-
-static int accepts(int kind, int address)
-{
-    switch (kind) {
-    case CRISP_SENSOR_TCS34725: return address == 0x29;
-    case CRISP_SENSOR_INA219: return address >= 0x40 && address <= 0x4f;
-    case CRISP_SENSOR_MPU6050: return address == 0x68 || address == 0x69;
-    case CRISP_SENSOR_VEML7700: return address == 0x10;
-    case CRISP_SENSOR_SGP30: return address == 0x58;
-    default: return 0;
-    }
-}
 
 static int get(const struct crisp_i2c_bus *bus, int address, unsigned char reg,
     unsigned char *data, int count)
@@ -37,6 +22,46 @@ static int check_id(const struct crisp_i2c_bus *bus, int address,
     unsigned char value;
     int status = get(bus, address, reg, &value, 1);
     return status ? status : value == expected ? 0 : CRISP_SENSOR_WRONG_ID;
+}
+
+static unsigned short big_word(const unsigned char *data)
+{
+    return (unsigned short)((unsigned)data[0] * 256U + data[1]);
+}
+
+static unsigned short little_word(const unsigned char *data)
+{
+    return (unsigned short)((unsigned)data[1] * 256U + data[0]);
+}
+
+static unsigned sensor_crc(const unsigned char *data)
+{
+    unsigned state = 0xffU;
+    int index, bit;
+    for (index = 0; index < 2; ++index) {
+        state ^= data[index];
+        for (bit = 0; bit < 8; ++bit)
+            state = ((state << 1) ^ ((state & 0x80U) ? 0x31U : 0U)) & 0xffU;
+    }
+    return state;
+}
+
+/* Select only the dedicated devices for native fixtures with whole-object linking. */
+#ifndef CRISP_I2C_EXTENDED_DEVICES_ONLY
+#define CRISP_MEASURE_INA219
+#define CRISP_MEASURE_SENSOR
+#include <crisp/circuit_measurements.h>
+
+static int accepts(int kind, int address)
+{
+    switch (kind) {
+    case CRISP_SENSOR_TCS34725: return address == 0x29;
+    case CRISP_SENSOR_INA219: return address >= 0x40 && address <= 0x4f;
+    case CRISP_SENSOR_MPU6050: return address == 0x68 || address == 0x69;
+    case CRISP_SENSOR_VEML7700: return address == 0x10;
+    case CRISP_SENSOR_SGP30: return address == 0x58;
+    default: return 0;
+    }
 }
 
 static int tcs_start(const struct crisp_i2c_bus *bus, int address)
@@ -80,16 +105,6 @@ int crisp_sensor_init(const struct crisp_i2c_bus *bus, int kind, int address)
     }
 }
 
-static unsigned short big_word(const unsigned char *data)
-{
-    return (unsigned short)((unsigned)data[0] * 256U + data[1]);
-}
-
-static unsigned short little_word(const unsigned char *data)
-{
-    return (unsigned short)((unsigned)data[1] * 256U + data[0]);
-}
-
 static int read_pair(const struct crisp_i2c_bus *bus, int address,
     int kind, struct crisp_sensor_sample *sample)
 {
@@ -107,18 +122,6 @@ static int read_pair(const struct crisp_i2c_bus *bus, int address,
     }
     sample->count = 2;
     return 0;
-}
-
-static unsigned sensor_crc(const unsigned char *data)
-{
-    unsigned state = 0xffU;
-    int index, bit;
-    for (index = 0; index < 2; ++index) {
-        state ^= data[index];
-        for (bit = 0; bit < 8; ++bit)
-            state = ((state << 1) ^ ((state & 0x80U) ? 0x31U : 0U)) & 0xffU;
-    }
-    return state;
 }
 
 static int sgp_raw(const struct crisp_i2c_bus *bus, int address,
@@ -201,6 +204,8 @@ int crisp_sensor_value(const struct crisp_sensor_sample *sample, int kind, int f
     return crisp_sensor_convert(kind, field, view, sample->words[field]);
 }
 
+#endif
+
 static int ds1621_bus_ready(const struct crisp_i2c_bus *bus, int address)
 {
     return bus && bus->exchange && address >= 0x48 && address <= 0x4f;
@@ -276,6 +281,24 @@ int crisp_adxl345_read(const struct crisp_i2c_bus *bus, int address, int axes[3]
     return 0;
 }
 
+/* Keep the rounded product as two 16-bit words. Both scales used here
+ * have base-256 digits whose sum is below 256, so the cross terms fit. */
+static unsigned scale_sht3x(unsigned short raw, unsigned scale)
+{
+    unsigned raw_low = raw & 255U, raw_high = raw >> 8;
+    unsigned scale_low = scale & 255U, scale_high = scale >> 8;
+    unsigned product = raw_low * scale_low;
+    unsigned cross = raw_low * scale_high + raw_high * scale_low;
+    unsigned middle = (product >> 8) + (cross & 255U);
+    unsigned short low = (unsigned short)((product & 255U) + ((middle & 255U) << 8));
+    unsigned short rounded = (unsigned short)(low + 32767U);
+    unsigned high = raw_high * scale_high + (cross >> 8) + (middle >> 8) + (rounded < low);
+
+    /* 65536 = 65535 + 1. The remainder is rounded + high, and it can
+     * cross 65535 at most once for these two scales. */
+    return high + (rounded >= 65535U - high);
+}
+
 int crisp_sht3x_read(const struct crisp_i2c_bus *bus, int address,
     struct crisp_sht3x_sample *sample)
 {
@@ -292,7 +315,7 @@ int crisp_sht3x_read(const struct crisp_i2c_bus *bus, int address,
         return status;
     if (sensor_crc(frame) != frame[2] || sensor_crc(frame + 3) != frame[5])
         return CRISP_SENSOR_BAD_CRC;
-    sample->centidegrees = (int)((17500UL * big_word(frame) + 32767UL) / 65535UL) - 4500;
-    sample->hundredths_rh = (unsigned)((10000UL * big_word(frame + 3) + 32767UL) / 65535UL);
+    sample->centidegrees = (int)scale_sht3x(big_word(frame), 17500U) - 4500;
+    sample->hundredths_rh = scale_sht3x(big_word(frame + 3), 10000U);
     return 0;
 }

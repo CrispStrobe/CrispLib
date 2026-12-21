@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY" >&2
+    echo "Usage: $0 spi-sensors|i2c-peripherals|sensor-snapshots|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|ds1307|mcp23017|ds1621|adxl345|sht3x|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY" >&2
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
@@ -121,6 +121,18 @@ case "$scenario" in
         fi
         define=-DCRISP_LCD20_EXAMPLE
         set -- "$port/i2c-peripheral-circuit.c" "$core/i2c_gpio.c" "$core/hd44780.c" "$core/pcf8574.c" "$core/i2c_peripherals.c"
+        ;;
+    ds1307|mcp23017|ds1621|adxl345|sht3x)
+        runtime=sensor-snapshots
+        case "$scenario" in
+            ds1307) names='ds1307(select|setdatetime|sample|field|halted)|delayms'; count=6 ;;
+            mcp23017) names='mcp23017(configureport|writeport|readport)|delayms'; count=4 ;;
+            ds1621) names='ds1621(start|stop|sample|halfdegrees)|delayms'; count=5 ;;
+            adxl345) names='adxl345(begin|sample|axis)|delayms'; count=4 ;;
+            sht3x) names='sht3x(sample|centidegrees|hundredthsrh)'; count=3 ;;
+        esac
+        define="-DCRISP_I2C_GPIO_CPU_PACES_PINS -DCRISP_I2C_EXTENDED_DEVICES_ONLY"
+        set -- "$port/i2c-device-circuit.c" "$core/i2c_gpio.c" "$core/i2c_peripherals.c" "$core/i2c_sensors.c"
         ;;
     sensor-snapshots|tcs34725|ina219|mpu6050|veml7700|sgp30)
         runtime=sensor-snapshots

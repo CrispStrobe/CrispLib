@@ -78,6 +78,7 @@ int crisp_ds3231_decode(unsigned char raw[CRISP_RTC_FIELDS])
     return 0;
 }
 
+#ifndef CRISP_I2C_EXTENDED_DEVICES_ONLY
 int crisp_ds3231_snapshot(const struct crisp_i2c_bus *bus, unsigned char fields[CRISP_RTC_FIELDS])
 {
     unsigned char raw[CRISP_RTC_FIELDS];
@@ -103,6 +104,8 @@ int crisp_ds3231_set_field(const struct crisp_i2c_bus *bus, int field, int value
 
 /* Count from 2000-01-01 (Saturday). An unsigned 16-bit count fits
  * every date through 2099, including 25 leap days. */
+#endif
+
 static int weekday_for_date(int year, int month, int day)
 {
     static const unsigned short before_month[] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
@@ -146,7 +149,7 @@ int crisp_ds1307_read(const struct crisp_i2c_bus *bus,
     struct crisp_ds1307_clock *clock)
 {
     struct crisp_ds1307_clock reading;
-    int status;
+    int status, field;
     if (!clock)
         return -1;
     status = read_registers(bus, 0x68, 0, reading.fields, CRISP_RTC_FIELDS);
@@ -156,7 +159,9 @@ int crisp_ds1307_read(const struct crisp_i2c_bus *bus,
     status = crisp_ds3231_decode(reading.fields);
     if (status)
         return status;
-    *clock = reading;
+    for (field = 0; field < CRISP_RTC_FIELDS; ++field)
+        clock->fields[field] = reading.fields[field];
+    clock->halted = reading.halted;
     return 0;
 }
 
@@ -168,6 +173,7 @@ int crisp_ds1307_set_datetime(const struct crisp_i2c_bus *bus, int year, int mon
     return crisp_ds3231_set_datetime(bus, year, month, day, weekday, hour, minute, second);
 }
 
+#ifndef CRISP_I2C_EXTENDED_DEVICES_ONLY
 int crisp_ds3231_oscillator_stopped(const struct crisp_i2c_bus *bus)
 {
     unsigned char value;
@@ -198,8 +204,9 @@ int crisp_ds3231_temperature(const struct crisp_i2c_bus *bus, int *quarters)
     return 0;
 }
 #endif
+#endif
 
-#if !defined(CRISP_I2C_RTC_ONLY)
+#if !defined(CRISP_I2C_RTC_ONLY) && !defined(CRISP_I2C_EXTENDED_DEVICES_ONLY)
 int crisp_mcp4725_write(const struct crisp_i2c_bus *bus, int address, int code)
 {
     if (address < 0x60 || address > 0x67 || code < 0 || code > 4095)
@@ -218,7 +225,7 @@ int crisp_mcp4725_read(const struct crisp_i2c_bus *bus, int address)
 }
 #endif
 
-#if !defined(CRISP_I2C_RTC_ONLY) && !defined(CRISP_I2C_DAC_ONLY)
+#if !defined(CRISP_I2C_RTC_ONLY) && !defined(CRISP_I2C_DAC_ONLY) && !defined(CRISP_I2C_EXTENDED_DEVICES_ONLY)
 int crisp_at24c02_write(const struct crisp_i2c_bus *bus, int address, int word, int value)
 {
     int status;

@@ -1,0 +1,16 @@
+; SPDX-License-Identifier: MIT
+; Uno and Nano use A5 (19) for SCL and A4 (18) for SDA. Addresses are seven-bit values.
+; Set a running clock before midnight on 28 February 2024 and read the leap day.
+to peripheral
+  if notequalp (clds1307select 19 18) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clds1307setdatetime 2027 2 29 0 0 0) -1 [print "SENSOR-ERROR stop]
+  if notequalp (clds1307setdatetime 2024 2 28 23 59 59) 0 [print "SENSOR-ERROR stop]
+  if notequalp (cldelayms 1000) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clds1307sample 19 18) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clds1307field 4) 29 [print "SENSOR-ERROR stop]
+  if notequalp (clds1307field 2) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clds1307halted) 0 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Uno and Nano use A5 (19) for SCL and A4 (18) for SDA. Addresses are seven-bit values.
+# Read signed X, Y and Z counts from one acceleration snapshot.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClAdxl345Begin(19, 18, 83) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDelayMs(10) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClAdxl345Sample(19, 18, 83) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClAdxl345Axis(0) != 64 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClAdxl345Axis(1) != -128 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClAdxl345Axis(2) != 256 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");

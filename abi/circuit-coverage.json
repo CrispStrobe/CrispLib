@@ -968,6 +968,29 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)"
+      ],
+      "devices": [
+        "ds1307",
+        "mcp23017",
+        "ds1621",
+        "adxl345",
+        "sht3x"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../../reports/atmega328p-extended-i2c-qualification.md",
+      "scope": "Native ATmega328P firmware with the fast I²C settle fix. Checked two cold boots and held SCL and SDA for each combination."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "G-Pascal 65C02 with W65C22"
       ],
       "devices": [

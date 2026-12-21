@@ -92,7 +92,7 @@ block transfers in all five hosted languages and caller-owned buffers in native 
 
 The [portable I²C driver guide](docs/i2c-device-drivers.md) covers DS1307,
 MCP23017, DS1621, ADXL345, and SHT3x. It includes the C and CrispBASIC APIs
-and examples.
+and examples. [Build and replay these five devices on Uno R3 and classic Nano](reports/atmega328p-extended-i2c-qualification.md).
 
 - [Choose a board and find build instructions](docs/circuit-platforms.md)
 - [Wire and run the shift-register and display workbench](docs/shift-registers-workbench.md)

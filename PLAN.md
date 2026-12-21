@@ -63,10 +63,15 @@ and [20×4 text interface](docs/pico-lcd20.md).
   records 250 board/language runs, 25 Uno gallery programs and the 100-check seated replay.
 - [ ] Qualify Stop during a pending measurement. Done when each simulator
   route releases the clock and I²C lines and runs a new sample after Stop.
-- [ ] Add native firmware examples using the portable I²C drivers. Done for
-  each target after compiling all offered languages and checking their bus
-  transactions and device output on that target’s simulator. Track physical
-  evidence separately when fixtures are available.
+- [x] Compile native firmware for all five languages and replay it on Uno R3
+  and classic Nano. The [ATmega328P qualification report](reports/atmega328p-extended-i2c-qualification.md)
+  records 50 combinations with cold boots and held-bus tests.
+- [ ] Publish the five native fixtures in the Circuit and Code galleries.
+  Done when Uno R3 and classic Nano each offer every language, Run starts
+  the chosen firmware, and the exact installed release passes the wired replay.
+- [ ] Qualify native firmware on the remaining targets. Done for each target
+  after compiling all offered languages and checking bus transactions and
+  device output in its simulator. Track physical evidence separately.
 
 ### Circuit delivery tasks
 

@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Uno and Nano use A5 (19) for SCL and A4 (18) for SDA. Addresses are seven-bit values.
+# The fixture is at -10.5 C. Read the result in half-degrees after conversion.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClDs1621Start(19, 18, 72) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDelayMs(1000) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1621Sample(19, 18, 72) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1621HalfDegrees() != -21 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1621Stop(19, 18, 72) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");
