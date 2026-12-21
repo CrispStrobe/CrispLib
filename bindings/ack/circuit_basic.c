@@ -918,9 +918,9 @@ void clbds1307halted(int *result)
     *result = clds1307halted();
 }
 
-void clbmcp23017configureport(int *result, const int *pullups, const int *inputs, const int *port, const int *address, const int *sda, const int *scl)
+void clbmcp23017configureport(int *result, const int *pullup_mask, const int *direction_mask, const int *port, const int *address, const int *sda, const int *scl)
 {
-    *result = clmcp23017configureport(*scl, *sda, *address, *port, *inputs, *pullups);
+    *result = clmcp23017configureport(*scl, *sda, *address, *port, *direction_mask, *pullup_mask);
 }
 
 void clbmcp23017writeport(int *result, const int *levels, const int *port, const int *address, const int *sda, const int *scl)

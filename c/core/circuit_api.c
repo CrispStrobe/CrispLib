@@ -1051,14 +1051,14 @@ int clds1307halted(void)
     return clcircuit(CL_CIRCUIT_DS1307_FIELD, 7, 0, 0, 0);
 }
 
-int clmcp23017configureport(int scl, int sda, int address, int port, int inputs, int pullups)
+int clmcp23017configureport(int scl, int sda, int address, int port, int direction_mask, int pullup_mask)
 {
     if (scl < 0 || scl > 127) return -1;
     if (sda < 0 || sda > 127) return -1;
     if (port < 0 || port > 1) return -1;
-    if (inputs < 0 || inputs > 255) return -1;
-    if (pullups < 0 || pullups > 255) return -1;
-    return clcircuit(CL_CIRCUIT_MCP23017_CONFIGURE, scl * 128 + sda, address, port * 256 + inputs, pullups);
+    if (direction_mask < 0 || direction_mask > 255) return -1;
+    if (pullup_mask < 0 || pullup_mask > 255) return -1;
+    return clcircuit(CL_CIRCUIT_MCP23017_CONFIGURE, scl * 128 + sda, address, port * 256 + direction_mask, pullup_mask);
 }
 
 int clmcp23017writeport(int scl, int sda, int address, int port, int levels)

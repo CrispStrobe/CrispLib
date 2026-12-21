@@ -15,8 +15,8 @@ TICK = chr(96)
 ARGUMENTS = {
     'field': 'Zero-based clock field. Pass 0 for seconds, 1 for minutes, 2 for hours, 3 for weekday, 4 for day of month, 5 for month, or 6 for the year since 2000.',
     'port': 'Use 0 for port A or 1 for port B.',
-    'inputs': 'Eight-bit direction mask. Set a bit for each input and clear it for each output.',
-    'pullups': 'Eight-bit pull-up mask. Set a bit to enable that pin’s weak pull-up.',
+    'direction_mask': 'Eight-bit direction mask. Set a bit for each input and clear it for each output.',
+    'pullup_mask': 'Eight-bit pull-up mask. Set a bit to enable that pin’s weak pull-up.',
     'levels': 'Eight-bit output latch value. Bit 0 corresponds to pin 0.',
     'row_mask': 'Eight-bit row pattern. Bit 0 is column 0 on the example wiring.',
     'decimal_point': '0 turns the decimal point off and 1 turns it on.',

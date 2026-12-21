@@ -1266,7 +1266,7 @@ sub ClDs1307Halted(): (result: int16) is
     result := ClCircuit(90, 7, 0, 0, 0);
 end sub;
 
-sub ClMcp23017ConfigurePort(scl: int16, sda: int16, address: int16, port: int16, inputs: int16, pullups: int16): (result: int16) is
+sub ClMcp23017ConfigurePort(scl: int16, sda: int16, address: int16, port: int16, direction_mask: int16, pullup_mask: int16): (result: int16) is
     if (scl < 0) or (scl > 127) then
         result := -1;
         return;
@@ -1279,15 +1279,15 @@ sub ClMcp23017ConfigurePort(scl: int16, sda: int16, address: int16, port: int16,
         result := -1;
         return;
     end if;
-    if (inputs < 0) or (inputs > 255) then
+    if (direction_mask < 0) or (direction_mask > 255) then
         result := -1;
         return;
     end if;
-    if (pullups < 0) or (pullups > 255) then
+    if (pullup_mask < 0) or (pullup_mask > 255) then
         result := -1;
         return;
     end if;
-    result := ClCircuit(91, scl * 128 + sda, address, port * 256 + inputs, pullups);
+    result := ClCircuit(91, scl * 128 + sda, address, port * 256 + direction_mask, pullup_mask);
 end sub;
 
 sub ClMcp23017WritePort(scl: int16, sda: int16, address: int16, port: int16, levels: int16): (result: int16) is

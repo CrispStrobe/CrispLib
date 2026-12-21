@@ -999,18 +999,18 @@ to clds1307halted
   output (clcircuit 90 7 0 0 0)
 end
 
-to clmcp23017configureport :scl :sda :address :port :inputs :pullups
+to clmcp23017configureport :scl :sda :address :port :direction_mask :pullup_mask
   if :scl < 0 [output -1]
   if :scl > 127 [output -1]
   if :sda < 0 [output -1]
   if :sda > 127 [output -1]
   if :port < 0 [output -1]
   if :port > 1 [output -1]
-  if :inputs < 0 [output -1]
-  if :inputs > 255 [output -1]
-  if :pullups < 0 [output -1]
-  if :pullups > 255 [output -1]
-  output (clcircuit 91 (:scl * 128 + :sda) :address (:port * 256 + :inputs) :pullups)
+  if :direction_mask < 0 [output -1]
+  if :direction_mask > 255 [output -1]
+  if :pullup_mask < 0 [output -1]
+  if :pullup_mask > 255 [output -1]
+  output (clcircuit 91 (:scl * 128 + :sda) :address (:port * 256 + :direction_mask) :pullup_mask)
 end
 
 to clmcp23017writeport :scl :sda :address :port :levels

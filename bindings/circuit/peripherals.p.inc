@@ -182,7 +182,7 @@ function ClDs1307SetDateTime(year, month, day, hour, minute, second: integer): i
 function ClDs1307Sample(scl, sda: integer): integer; extern;
 function ClDs1307Field(field: integer): integer; extern;
 function ClDs1307Halted: integer; extern;
-function ClMcp23017ConfigurePort(scl, sda, address, port, inputs, pullups: integer): integer; extern;
+function ClMcp23017ConfigurePort(scl, sda, address, port, directionmask, pullupmask: integer): integer; extern;
 function ClMcp23017WritePort(scl, sda, address, port, levels: integer): integer; extern;
 function ClMcp23017ReadPort(scl, sda, address, port: integer): integer; extern;
 function ClDs1621Start(scl, sda, address: integer): integer; extern;

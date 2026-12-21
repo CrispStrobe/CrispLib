@@ -3728,16 +3728,16 @@
           "sda",
           "address",
           "port",
-          "inputs",
-          "pullups"
+          "direction_mask",
+          "pullup_mask"
         ],
         "service": "MCP23017_CONFIGURE",
-        "returns": "A 1 in inputs configures that pin as an input. A 1 in pullups enables its weak pull-up. A failed transfer can leave one mask changed. Returns 0 or a negative status.",
+        "returns": "A 1 in direction_mask configures that pin as an input. A 1 in pullup_mask enables its weak pull-up. A failed transfer can leave one mask changed. Returns 0 or a negative status.",
         "args": [
           "scl * 128 + sda",
           "address",
-          "port * 256 + inputs",
-          "pullups"
+          "port * 256 + direction_mask",
+          "pullup_mask"
         ],
         "bounds": {
           "scl": [
@@ -3752,11 +3752,11 @@
             0,
             1
           ],
-          "inputs": [
+          "direction_mask": [
             0,
             255
           ],
-          "pullups": [
+          "pullup_mask": [
             0,
             255
           ]

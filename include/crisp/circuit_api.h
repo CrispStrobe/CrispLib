@@ -187,7 +187,7 @@ int clds1307setdatetime(int year, int month, int day, int hour, int minute, int 
 int clds1307sample(int scl, int sda);
 int clds1307field(int field);
 int clds1307halted(void);
-int clmcp23017configureport(int scl, int sda, int address, int port, int inputs, int pullups);
+int clmcp23017configureport(int scl, int sda, int address, int port, int direction_mask, int pullup_mask);
 int clmcp23017writeport(int scl, int sda, int address, int port, int levels);
 int clmcp23017readport(int scl, int sda, int address, int port);
 int clds1621start(int scl, int sda, int address);
