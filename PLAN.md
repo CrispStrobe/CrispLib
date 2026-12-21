@@ -56,13 +56,17 @@ and [20×4 text interface](docs/pico-lcd20.md).
   Record registers, units, errors and source paths in the [I²C driver guide](docs/i2c-device-drivers.md).
 - [x] Add CrispBASIC source bindings and verify all five command sequences in
   the interpreter with a scripted transport.
-- [ ] Add named calls for the five Circuit consumers. Done when each language
-  can set or sample the device through the public functions without numeric
-  operation IDs, and each public operation has a device-page example.
-- [ ] Wire one example per device and make it discoverable from Circuit and Code.
-  Done when every advertised chip and language pair runs on its actual simulator
-  board and verifies the device reading or output. Record the board, wiring,
-  compiler and observation for each run. Include error paths and Stop behavior.
+- [x] Add named calls and a device-page example for each operation in all
+  five Circuit consumers.
+- [x] Add selectable examples for Circuit and Code and qualify the hosted
+  programs. The [qualification report](reports/extended-i2c-circuit-qualification.md)
+  records 250 board/language runs and 25 Uno gallery programs.
+- [ ] Qualify Stop during a pending measurement. Done when each simulator
+  route releases the clock and I²C lines and runs a new sample after Stop.
+- [ ] Add native firmware examples using the portable I²C drivers. Done for
+  each target after compiling all offered languages and checking their bus
+  transactions and device output on that target’s simulator. Track physical
+  evidence separately when fixtures are available.
 
 ### Circuit delivery tasks
 

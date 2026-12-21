@@ -16,7 +16,7 @@ Start the accelerometer, wait for a sample, then read all three axes. Tilt the s
 
 ## Quick start
 
-Choose your language. A negative return is an error. Read functions return the reading directly.
+Choose your language. Signed readings can be negative. Check the return convention for each function.
 
 <details>
 <summary>ACK EM BASIC</summary>
@@ -33,15 +33,17 @@ Choose your language. A negative return is an error. Read functions return the r
 90 IF RESULT% < 0 THEN 9000
 100 AXIS%=0
 110 CALL clbadxl345axis(AXIS%, RESULT%)
-120 IF RESULT% < 0 THEN 9000
-130 AXIS%=1
-140 CALL clbadxl345axis(AXIS%, RESULT%)
-150 IF RESULT% < 0 THEN 9000
-160 AXIS%=2
-170 CALL clbadxl345axis(AXIS%, RESULT%)
-180 IF RESULT% < 0 THEN 9000
-190 PRINT RESULT%
-200 END
+120 IF RESULT% = -32768 THEN 9000
+130 PRINT RESULT%
+140 AXIS%=1
+150 CALL clbadxl345axis(AXIS%, RESULT%)
+160 IF RESULT% = -32768 THEN 9000
+170 PRINT RESULT%
+180 AXIS%=2
+190 CALL clbadxl345axis(AXIS%, RESULT%)
+200 IF RESULT% = -32768 THEN 9000
+210 PRINT RESULT%
+220 END
 9000 PRINT RESULT%
 9010 END
 ```
@@ -65,13 +67,15 @@ result% = FNCircuitAdxl345Sample(scl%, sda%, address%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
 axis% = 0
 result% = FNCircuitAdxl345Axis(axis%)
-IF result% < 0 THEN ERROR 100, "Circuit call failed"
+IF result% = -32768 THEN ERROR 100, "Circuit call failed"
+PRINT result%
 axis% = 1
 result% = FNCircuitAdxl345Axis(axis%)
-IF result% < 0 THEN ERROR 100, "Circuit call failed"
+IF result% = -32768 THEN ERROR 100, "Circuit call failed"
+PRINT result%
 axis% = 2
 result% = FNCircuitAdxl345Axis(axis%)
-IF result% < 0 THEN ERROR 100, "Circuit call failed"
+IF result% = -32768 THEN ERROR 100, "Circuit call failed"
 PRINT result%
 END
 ```
@@ -94,13 +98,15 @@ to demo
   if :result < 0 [print :result stop]
   ; axis = 0
   make "result (cladxl345axis 0)
-  if :result < 0 [print :result stop]
+  if :result < -32767 [print :result stop]
+  print :result
   ; axis = 1
   make "result (cladxl345axis 1)
-  if :result < 0 [print :result stop]
+  if :result < -32767 [print :result stop]
+  print :result
   ; axis = 2
   make "result (cladxl345axis 2)
-  if :result < 0 [print :result stop]
+  if :result < -32767 [print :result stop]
   print :result
 end
 demo
@@ -127,13 +133,17 @@ result := ClAdxl345Sample(19, 18, 83);
 if result < 0 then ExitWithError(); end if;
 # axis = 0
 result := ClAdxl345Axis(0);
-if result < 0 then ExitWithError(); end if;
+if result == -32768 then ExitWithError(); end if;
+if result < 0 then print("-"); result := -result; end if;
+print_i16(result as uint16); print_nl();
 # axis = 1
 result := ClAdxl345Axis(1);
-if result < 0 then ExitWithError(); end if;
+if result == -32768 then ExitWithError(); end if;
+if result < 0 then print("-"); result := -result; end if;
+print_i16(result as uint16); print_nl();
 # axis = 2
 result := ClAdxl345Axis(2);
-if result < 0 then ExitWithError(); end if;
+if result == -32768 then ExitWithError(); end if;
 if result < 0 then print("-"); result := -result; end if;
 print_i16(result as uint16); print_nl();
 ```
@@ -162,14 +172,16 @@ begin
   if result < 0 then halt;
   { axis = 0 }
   result := ClAdxl345Axis(0);
-  if result < 0 then halt;
+  if result = -32768 then halt;
+  writeln(result:1);
   { axis = 1 }
   result := ClAdxl345Axis(1);
-  if result < 0 then halt;
+  if result = -32768 then halt;
+  writeln(result:1);
   { axis = 2 }
   result := ClAdxl345Axis(2);
-  if result < 0 then halt;
-  writeln(result:1)
+  if result = -32768 then halt;
+  writeln(result:1);
 end.
 ```
 
@@ -240,7 +252,13 @@ Read X (0), Y (1), or Z (2) in signed counts, nominally 3.9 mg per count. Return
 
 ## Tested boards and languages
 
-Wired Circuit and physical board results are pending for this device.
+| Execution route | Board profiles | Languages | Scope and evidence |
+| --- | --- | --- | --- |
+| Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Arduino Mega, Raspberry Pi Pico (RP2040), ESP8266, micro:bit breakout, STM32F030F4, STM32G030C6, ATtiny88, STC89C52RC | All five | 250 wire-level runs and 25 authored Uno gallery programs. See the report for the measured results. [Replay and setup](../../reports/extended-i2c-circuit-qualification.md) |
+
+All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
+
+Physical board measurements are pending.
 
 ## Wiring and native builds
 

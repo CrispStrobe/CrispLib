@@ -201,6 +201,15 @@ def example(key, device, lang, functions):
     else:
         lines = []
     assigned = {}
+    print_results = set(device.get('print_results', []))
+
+    def print_reading(signed):
+        if lang == 'cowgol':
+            sign = ['if result < 0 then print("-"); result := -result; end if;'] if signed else []
+            return [*sign, 'print_i16(result as uint16); print_nl();']
+        return [{'ack': 'PRINT RESULT%', 'basic': 'PRINT result%', 'logo': '  print :result',
+                 'pascal': '  writeln(result:1);'}[lang]]
+
     if key == 'mcp4725':
         comments = [
             'Uno and Nano use A5 (19) for SCL and A4 (18) for SDA.',
@@ -214,6 +223,8 @@ def example(key, device, lang, functions):
         if name == 'PrintToLcd':
             lines += [f'  print "{values[0]}']
             continue
+        signed = functions.get(name, {}).get('invalid') == -32768
+        error = '= -32768' if signed else '< 0'
         if lang == 'ack':
             if name == 'Lcd16Text':
                 lines += [f'TEXT$="{values[0]}"', 'CALL clblcd16text(TEXT$, RESULT%)']
@@ -224,7 +235,9 @@ def example(key, device, lang, functions):
                 if assignments:
                     lines += [': '.join(assignments)]
                 lines += [spell(name, lang, refs)]
-            lines += ['IF RESULT% < 0 THEN 9000']
+            lines += [f'IF RESULT% {error} THEN 9000']
+            if name in print_results:
+                lines += print_reading(signed)
             if name == 'MotorBegin':
                 lines += ['MOTOR%=RESULT%']
             continue
@@ -256,28 +269,30 @@ def example(key, device, lang, functions):
                                   'pascal': f'  {{ {roles} }}'}[lang])
             expression = spell(name, lang, args)
         if lang == 'basic':
-            lines += [f'result% = {expression}', 'IF result% < 0 THEN ERROR 100, "Circuit call failed"']
+            lines += [f'result% = {expression}', f'IF result% {error} THEN ERROR 100, "Circuit call failed"']
             if name == 'MotorBegin':
                 lines += ['motor% = result%']
         elif lang == 'pascal':
-            lines += [f'  result := {expression};', '  if result < 0 then halt;']
+            lines += [f'  result := {expression};', f'  if result {error} then halt;']
             if name == 'MotorBegin':
                 lines += ['  motor := result;']
         elif lang == 'cowgol':
-            lines += [f'result := {expression};', 'if result < 0 then ExitWithError(); end if;']
+            lines += [f'result := {expression};', f'if result {"== -32768" if signed else "< 0"} then ExitWithError(); end if;']
             if name == 'MotorBegin':
                 lines += ['var motor := result;']
         elif lang == 'logo':
-            lines += [f'  make "result {expression}', '  if :result < 0 [print :result stop]']
+            lines += [f'  make "result {expression}', f'  if :result {"< -32767" if signed else "< 0"} [print :result stop]']
             if name == 'MotorBegin':
                 lines += ['  make "motor :result']
+        if name in print_results:
+            lines += print_reading(signed)
+    if not print_results:
+        lines += print_reading(functions.get(names[-1], {}).get('invalid') == -32768)
+        if lang == 'pascal':
+            lines[-1] = lines[-1].removesuffix(';')
     if lang == 'ack':
-        return '\n'.join(f'{(index + 1) * 10} {line}' for index, line in enumerate(lines + ['PRINT RESULT%', 'END'])) + '\n9000 PRINT RESULT%\n9010 END'
-    if lang == 'cowgol' and functions.get(names[-1], {}).get('invalid') == -32768:
-        lines += ['if result < 0 then print("-"); result := -result; end if;']
-    lines += {'basic': ['PRINT result%', 'END'], 'pascal': ['  writeln(result:1)', 'end.'],
-              'logo': ['  print :result', 'end', 'demo'],
-              'cowgol': ['print_i16(result as uint16); print_nl();']}[lang]
+        return '\n'.join(f'{(index + 1) * 10} {line}' for index, line in enumerate(lines + ['END'])) + '\n9000 PRINT RESULT%\n9010 END'
+    lines += {'basic': ['END'], 'pascal': ['end.'], 'logo': ['end', 'demo'], 'cowgol': []}[lang]
     return '\n'.join(lines)
 
 
@@ -355,8 +370,10 @@ def render(catalog, basic_available):
                  '## How to use it', '', device['wiring'], '', first_use, '',
                  '[Set up the Circuit library](README.md) · [Platform coverage](../circuit-platforms.md)', '']
         lines += ['## Quick start', '']
-        lines += ['Choose your language. A negative return is an error. '
-                  'Read functions return the reading directly.', '']
+        has_signed = any(fn.get('invalid') == -32768 for fn in device['functions'])
+        lines += [('Choose your language. Signed readings can be negative. Check the return convention '
+                   'for each function.' if has_signed else 'Choose your language. A negative return is an error. '
+                   'Read functions return the reading directly.'), '']
         if key in {'ina219', 'tmp36', 'mpu6050', 'bmp280'}:
             lines += ['The signed measurement functions document −32768 as the error result. '
                       'Treat other negative results from those functions as valid measurements.', '']

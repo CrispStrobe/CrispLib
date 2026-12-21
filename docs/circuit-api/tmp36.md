@@ -16,7 +16,7 @@ Connect VOUT to the selected MCP3008 channel and pass the actual ADC reference i
 
 ## Quick start
 
-Choose your language. A negative return is an error. Read functions return the reading directly.
+Choose your language. Signed readings can be negative. Check the return convention for each function.
 
 The signed measurement functions document −32768 as the error result. Treat other negative results from those functions as valid measurements.
 

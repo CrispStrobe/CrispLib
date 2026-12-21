@@ -3952,6 +3952,9 @@
           ]
         }
       }
+    ],
+    "print_results": [
+      "Ds1621HalfDegrees"
     ]
   },
   "adxl345": {
@@ -4061,6 +4064,9 @@
         },
         "invalid": -32768
       }
+    ],
+    "print_results": [
+      "Adxl345Axis"
     ]
   },
   "sht3x": {
@@ -4130,6 +4136,10 @@
           1
         ]
       }
+    ],
+    "print_results": [
+      "Sht3xCentidegrees",
+      "Sht3xHundredthsRH"
     ]
   }
 }

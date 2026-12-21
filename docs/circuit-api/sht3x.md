@@ -16,7 +16,7 @@ Take a sample and read both values from it. Divide each by 100 for degrees Celsi
 
 ## Quick start
 
-Choose your language. A negative return is an error. Read functions return the reading directly.
+Choose your language. Signed readings can be negative. Check the return convention for each function.
 
 <details>
 <summary>ACK EM BASIC</summary>
@@ -26,11 +26,12 @@ Choose your language. A negative return is an error. Read functions return the r
 20 CALL clbsht3xsample(SCL%, SDA%, ADDRESS%, RESULT%)
 30 IF RESULT% < 0 THEN 9000
 40 CALL clbsht3xcentidegrees(RESULT%)
-50 IF RESULT% < 0 THEN 9000
-60 CALL clbsht3xhundredthsrh(RESULT%)
-70 IF RESULT% < 0 THEN 9000
-80 PRINT RESULT%
-90 END
+50 IF RESULT% = -32768 THEN 9000
+60 PRINT RESULT%
+70 CALL clbsht3xhundredthsrh(RESULT%)
+80 IF RESULT% < 0 THEN 9000
+90 PRINT RESULT%
+100 END
 9000 PRINT RESULT%
 9010 END
 ```
@@ -48,7 +49,8 @@ address% = 68
 result% = FNCircuitSht3xSample(scl%, sda%, address%)
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
 result% = FNCircuitSht3xCentidegrees
-IF result% < 0 THEN ERROR 100, "Circuit call failed"
+IF result% = -32768 THEN ERROR 100, "Circuit call failed"
+PRINT result%
 result% = FNCircuitSht3xHundredthsRH
 IF result% < 0 THEN ERROR 100, "Circuit call failed"
 PRINT result%
@@ -66,7 +68,8 @@ to demo
   make "result (clsht3xsample 19 18 68)
   if :result < 0 [print :result stop]
   make "result (clsht3xcentidegrees)
-  if :result < 0 [print :result stop]
+  if :result < -32767 [print :result stop]
+  print :result
   make "result (clsht3xhundredthsrh)
   if :result < 0 [print :result stop]
   print :result
@@ -88,7 +91,9 @@ var result: int16;
 result := ClSht3xSample(19, 18, 68);
 if result < 0 then ExitWithError(); end if;
 result := ClSht3xCentidegrees();
-if result < 0 then ExitWithError(); end if;
+if result == -32768 then ExitWithError(); end if;
+if result < 0 then print("-"); result := -result; end if;
+print_i16(result as uint16); print_nl();
 result := ClSht3xHundredthsRH();
 if result < 0 then ExitWithError(); end if;
 print_i16(result as uint16); print_nl();
@@ -110,10 +115,11 @@ begin
   result := ClSht3xSample(19, 18, 68);
   if result < 0 then halt;
   result := ClSht3xCentidegrees;
-  if result < 0 then halt;
+  if result = -32768 then halt;
+  writeln(result:1);
   result := ClSht3xHundredthsRH;
   if result < 0 then halt;
-  writeln(result:1)
+  writeln(result:1);
 end.
 ```
 
@@ -178,7 +184,13 @@ Read relative humidity in hundredths of %RH from 0 to 10000, or −1 without a v
 
 ## Tested boards and languages
 
-Wired Circuit and physical board results are pending for this device.
+| Execution route | Board profiles | Languages | Scope and evidence |
+| --- | --- | --- | --- |
+| Hosted Circuit | Arduino Uno R3, Arduino Nano (classic), Arduino Mega, Raspberry Pi Pico (RP2040), ESP8266, micro:bit breakout, STM32F030F4, STM32G030C6, ATtiny88, STC89C52RC | All five | 250 wire-level runs and 25 authored Uno gallery programs. See the report for the measured results. [Replay and setup](../../reports/extended-i2c-circuit-qualification.md) |
+
+All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
+
+Physical board measurements are pending.
 
 ## Wiring and native builds
 

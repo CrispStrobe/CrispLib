@@ -2,6 +2,37 @@
   "schemaVersion": 1,
   "records": [
     {
+      "mode": "Hosted Circuit",
+      "profiles": [
+        "Arduino Uno R3",
+        "Arduino Nano (classic)",
+        "Arduino Mega",
+        "Raspberry Pi Pico (RP2040)",
+        "ESP8266",
+        "micro:bit breakout",
+        "STM32F030F4",
+        "STM32G030C6",
+        "ATtiny88",
+        "STC89C52RC"
+      ],
+      "devices": [
+        "ds1307",
+        "mcp23017",
+        "ds1621",
+        "adxl345",
+        "sht3x"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../../reports/extended-i2c-circuit-qualification.md",
+      "scope": "250 wire-level runs and 25 authored Uno gallery programs. See the report for the measured results."
+    },
+    {
       "mode": "Native simulator",
       "profiles": [
         "STM32F030F4",
@@ -295,7 +326,7 @@
         "pascal"
       ],
       "evidence": "../stc89-i2c-peripherals.md",
-      "scope": "Five dedicated 8 KiB STC89 fixtures with P1.6/P1.7 and external pull-ups. HD44780 uses a 16\u00d72 backpack fixture."
+      "scope": "Five dedicated 8 KiB STC89 fixtures with P1.6/P1.7 and external pull-ups. HD44780 uses a 16×2 backpack fixture."
     },
     {
       "mode": "Native simulator",
@@ -339,7 +370,7 @@
         "pascal"
       ],
       "evidence": "../stc89-spi-peripherals.md",
-      "scope": "Dedicated SPI or level-shifted I\u00b2C fixture per part. SSD1306 uses the page-mode API. Checks MCP3008 conversion timing, both display outputs, sensor readings and bus faults."
+      "scope": "Dedicated SPI or level-shifted I²C fixture per part. SSD1306 uses the page-mode API. Checks MCP3008 conversion timing, both display outputs, sensor readings and bus faults."
     },
     {
       "mode": "Native simulator",
@@ -1170,7 +1201,7 @@
         "pascal"
       ],
       "evidence": "../native-display-sensor-servo.md",
-      "scope": "20\u00d74 text with PCF8574 backpack. The wired replay checks all four rows and the final character cell."
+      "scope": "20×4 text with PCF8574 backpack. The wired replay checks all four rows and the final character cell."
     },
     {
       "mode": "Native simulator",
@@ -1883,7 +1914,7 @@
         "pascal"
       ],
       "evidence": "../pico-i2c-sensor-cards.md",
-      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 \u00b5s."
+      "scope": "Read ALS and white counts after integration. Check the clock period stays at or below 100 µs."
     },
     {
       "mode": "Native simulator",
@@ -1978,7 +2009,7 @@
         "pascal"
       ],
       "evidence": "../pico-spi-device-cards.md",
-      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture\u2019s 270\u00b0 angle is 3072 counts."
+      "scope": "Read raw angle, filtered angle, and magnet magnitude. The fixture’s 270° angle is 3072 counts."
     },
     {
       "mode": "Native simulator",
@@ -2168,7 +2199,7 @@
         "pascal"
       ],
       "evidence": "../avr-i2c-sensor-cards.md",
-      "scope": "Checks ALS and white counts, the integration delay, and the 100 \u00b5s maximum clock period."
+      "scope": "Checks ALS and white counts, the integration delay, and the 100 µs maximum clock period."
     },
     {
       "mode": "Native simulator",
@@ -2244,7 +2275,7 @@
         "pascal"
       ],
       "evidence": "../avr-spi-device-cards.md",
-      "scope": "Checks the high-resolution measurement delay, both lux bytes, address NACK, and either I\u00b2C line held low."
+      "scope": "Checks the high-resolution measurement delay, both lux bytes, address NACK, and either I²C line held low."
     },
     {
       "mode": "Native simulator",
@@ -2263,7 +2294,7 @@
         "pascal"
       ],
       "evidence": "../avr-spi-device-cards.md",
-      "scope": "Checks raw and filtered angle and magnet magnitude, repeated START, address NACK, and either I\u00b2C line held low."
+      "scope": "Checks raw and filtered angle and magnet magnitude, repeated START, address NACK, and either I²C line held low."
     },
     {
       "mode": "Native simulator",
@@ -2282,7 +2313,7 @@
         "pascal"
       ],
       "evidence": "../avr-spi-device-cards.md",
-      "scope": "Checks the page-mode glyph, the final display byte, page bounds, address NACK, and either I\u00b2C line held low."
+      "scope": "Checks the page-mode glyph, the final display byte, page bounds, address NACK, and either I²C line held low."
     },
     {
       "mode": "Native simulator",
@@ -2434,7 +2465,7 @@
         "pascal"
       ],
       "evidence": "../stm32-i2c-sensor-cards.md",
-      "scope": "Read ALS and white counts after integration. Check that the clock period stays at or below 100 \u00b5s."
+      "scope": "Read ALS and white counts after integration. Check that the clock period stays at or below 100 µs."
     },
     {
       "mode": "Native simulator",
@@ -4629,6 +4660,5 @@
       "evidence": "../circuit-platforms.md#stop-and-restart-a-running-peripheral",
       "scope": "Continuous device example. Stop releases the processor or interface pins, and Start repeats the exercise."
     }
-  ],
-  "pending": ["ds1307", "mcp23017", "ds1621", "adxl345", "sht3x"]
+  ]
 }
