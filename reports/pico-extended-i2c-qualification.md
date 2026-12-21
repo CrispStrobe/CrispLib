@@ -43,6 +43,17 @@ The replay checks two cold boots and two separate bus faults with SDA or SCL
 held low. Each normal run checks the bus frames and leaves both GPIOs released.
 The SHT3x run additionally checks the conversion wait and address NACK.
 
+## Results
+
+All 50 firmware images compiled and passed on their target board in the
+wired simulator. ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol and ACK Pascal
+each ran two cold boots and two held-bus checks for each of the five
+devices on both boards. That produced 100 cold boots and 100 fault checks.
+The DS1307 replay also verified the idle voltages on both sides of the
+level shifter.
+
+The [exact board pin passed upstream CI](https://github.com/CrispStrobe/cw-board/actions/runs/50805790109).
+
 ## Test configuration
 
 | Dependency | Qualification revision |
