@@ -21,9 +21,10 @@ On both boards the provider drives SCL on A5 and SDA on A4, with open-drain
 signalling and Timer1 timing. The replay uses the original device bench and
 seats the chosen ATmega328P board with its existing wiring.
 
-Run from the CrispLib checkout. Set `CRISPWRIGHT_ROOT` to a CrispWright checkout
-with the bench fixtures and dependencies installed. Set the board simulator
-dependency to the revision in the evidence table below.
+Run from the CrispLib checkout. Set `CRISPWRIGHT_ROOT` to a checkout of the
+[CrispWright gallery revision](https://github.com/CrispStrobe/crispwright/commit/e870986fb6bc053931ea4373ca4d08a658b29ffa)
+with dependencies installed. This revision includes the replay helper, the
+bench fixtures and the qualified simulator pin.
 
 ```sh
 out=$(mktemp -d)
@@ -63,6 +64,20 @@ The GCC-linked images used 6,800–16,946 bytes of flash and 169–1,397 bytes
 of static SRAM. The ACK images used 24,400–27,420 bytes of flash and
 182–206 bytes of static SRAM, including alignment.
 
-These results apply to the simulator and revisions above. Physical upload,
-power and logic-level compatibility, bootloader behavior and availability in
-installed CrispWright galleries remain to be verified separately.
+## Circuit and Code galleries
+
+The gallery revision passed a second 50-combination replay using the
+[ENG release simulator pin](https://github.com/CrispStrobe/cw-board/commit/d3bad0e435b3cd442ee2a72fb77357371d478851).
+The Circuit and Code catalogs resolved every Uno and Nano choice to its
+qualified bench and firmware. The five editable Pico choices per device
+remained available. This pin also passed 79 focused tests for the board fast
+path, GPIO and classic CPU features.
+
+```sh
+cd "$CRISPWRIGHT_ROOT"
+node scripts/verify-crisplib-avr-i2c-choices.mjs
+```
+
+The [release PR](https://github.com/CrispStrobe/crispwright/pull/2924) tracks
+the installed app checks. Physical upload, electrical compatibility and
+bootloader behavior remain to be verified separately.
