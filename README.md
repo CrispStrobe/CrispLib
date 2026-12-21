@@ -63,15 +63,15 @@ a program you can try in the simulator.
 
 | Devices | Reference pages |
 | --- | --- |
-| GPIO and input | [Buttons and GPIO](docs/circuit-api/gpio.md), [LED PWM](docs/circuit-api/led-pwm.md), [4×4 keypad](docs/circuit-api/keypad-4x4.md), [PCF8574 GPIO expander](docs/circuit-api/pcf8574.md) |
+| GPIO and input | [Buttons and GPIO](docs/circuit-api/gpio.md), [LED PWM](docs/circuit-api/led-pwm.md), [4×4 keypad](docs/circuit-api/keypad-4x4.md), [PCF8574 GPIO expander](docs/circuit-api/pcf8574.md), [MCP23017 GPIO expander](docs/circuit-api/mcp23017.md) |
 | Shift registers | [74HC595 output](docs/circuit-api/74hc595.md), [74HC165 input](docs/circuit-api/74hc165.md) |
 | Motors | [L293D motor driver](docs/circuit-api/l293d.md), [RC servo](docs/circuit-api/servo.md) |
 | Displays | [HD44780 LCD](docs/circuit-api/hd44780.md), [MAX7219 LED matrix](docs/circuit-api/max7219.md), [Seven-segment digit](docs/circuit-api/seven-segment.md), [SSD1306 OLED](docs/circuit-api/ssd1306.md), [SH1106 OLED](docs/circuit-api/sh1106.md) |
-| Clock and storage | [DS3231 real-time clock](docs/circuit-api/ds3231.md), [AT24C02 EEPROM](docs/circuit-api/at24c02.md) |
+| Clock and storage | [DS3231 real-time clock](docs/circuit-api/ds3231.md), [AT24C02 EEPROM](docs/circuit-api/at24c02.md), [DS1307 real-time clock](docs/circuit-api/ds1307.md) |
 | Analog and power | [MCP3008 ADC](docs/circuit-api/mcp3008.md), [MCP4725 DAC](docs/circuit-api/mcp4725.md), [INA219 shunt and bus monitor](docs/circuit-api/ina219.md) |
 | Light and color | [BH1750 light sensor](docs/circuit-api/bh1750.md), [VEML7700 light sensor](docs/circuit-api/veml7700.md), [TCS34725 color sensor](docs/circuit-api/tcs34725.md) |
-| Position and motion | [AS5600 angle sensor](docs/circuit-api/as5600.md), [MPU6050 motion sensor](docs/circuit-api/mpu6050.md) |
-| Environmental sensors | [TMP36 temperature](docs/circuit-api/tmp36.md), [BMP280 pressure and temperature](docs/circuit-api/bmp280.md), [SGP30 raw gas signals](docs/circuit-api/sgp30.md) |
+| Position and motion | [AS5600 angle sensor](docs/circuit-api/as5600.md), [MPU6050 motion sensor](docs/circuit-api/mpu6050.md), [ADXL345 accelerometer](docs/circuit-api/adxl345.md) |
+| Environmental sensors | [TMP36 temperature](docs/circuit-api/tmp36.md), [BMP280 pressure and temperature](docs/circuit-api/bmp280.md), [SGP30 raw gas signals](docs/circuit-api/sgp30.md), [DS1621 thermometer](docs/circuit-api/ds1621.md), [SHT3x humidity and temperature](docs/circuit-api/sht3x.md) |
 | Radio | [nRF24L01+ 2.4 GHz radio](docs/circuit-api/nrf24.md) |
 
 <!-- circuit-device-reference:end -->

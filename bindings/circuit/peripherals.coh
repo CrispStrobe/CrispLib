@@ -1202,6 +1202,222 @@ sub ClNrfCarrierDetect(): (result: int16) is
     result := ClCircuit(80, 0, 0, 0, 0);
 end sub;
 
+sub ClDs1307Select(scl: int16, sda: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(87, scl, sda, 0, 0);
+end sub;
+
+sub ClDs1307SetDateTime(year: int16, month: int16, day: int16, hour: int16, minute: int16, second: int16): (result: int16) is
+    if (year < 2000) or (year > 2099) then
+        result := -1;
+        return;
+    end if;
+    if (month < 1) or (month > 12) then
+        result := -1;
+        return;
+    end if;
+    if (day < 1) or (day > 31) then
+        result := -1;
+        return;
+    end if;
+    if (hour < 0) or (hour > 23) then
+        result := -1;
+        return;
+    end if;
+    if (minute < 0) or (minute > 59) then
+        result := -1;
+        return;
+    end if;
+    if (second < 0) or (second > 59) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(88, year - 2000, month * 32 + day, hour, minute * 64 + second);
+end sub;
+
+sub ClDs1307Sample(scl: int16, sda: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(89, scl, sda, 0, 0);
+end sub;
+
+sub ClDs1307Field(field: int16): (result: int16) is
+    if (field < 0) or (field > 6) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(90, field, 0, 0, 0);
+end sub;
+
+sub ClDs1307Halted(): (result: int16) is
+    result := ClCircuit(90, 7, 0, 0, 0);
+end sub;
+
+sub ClMcp23017ConfigurePort(scl: int16, sda: int16, address: int16, port: int16, inputs: int16, pullups: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    if (port < 0) or (port > 1) then
+        result := -1;
+        return;
+    end if;
+    if (inputs < 0) or (inputs > 255) then
+        result := -1;
+        return;
+    end if;
+    if (pullups < 0) or (pullups > 255) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(91, scl * 128 + sda, address, port * 256 + inputs, pullups);
+end sub;
+
+sub ClMcp23017WritePort(scl: int16, sda: int16, address: int16, port: int16, levels: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    if (port < 0) or (port > 1) then
+        result := -1;
+        return;
+    end if;
+    if (levels < 0) or (levels > 255) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(92, scl * 128 + sda, address, port, levels);
+end sub;
+
+sub ClMcp23017ReadPort(scl: int16, sda: int16, address: int16, port: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    if (port < 0) or (port > 1) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(93, scl * 128 + sda, address, port, 0);
+end sub;
+
+sub ClDs1621Start(scl: int16, sda: int16, address: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(94, scl * 128 + sda, address, 0, 1);
+end sub;
+
+sub ClDs1621Sample(scl: int16, sda: int16, address: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(95, scl * 128 + sda, address, 0, 0);
+end sub;
+
+sub ClDs1621HalfDegrees(): (result: int16) is
+    result := ClCircuit(96, 0, 0, 0, 0);
+end sub;
+
+sub ClDs1621Stop(scl: int16, sda: int16, address: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(94, scl * 128 + sda, address, 0, 0);
+end sub;
+
+sub ClAdxl345Begin(scl: int16, sda: int16, address: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(94, scl * 128 + sda, address, 1, 1);
+end sub;
+
+sub ClAdxl345Sample(scl: int16, sda: int16, address: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(95, scl * 128 + sda, address, 1, 0);
+end sub;
+
+sub ClAdxl345Axis(axis: int16): (result: int16) is
+    if (axis < 0) or (axis > 2) then
+        result := -32768;
+        return;
+    end if;
+    result := ClCircuit(96, 1, axis, 0, 0);
+end sub;
+
+sub ClSht3xSample(scl: int16, sda: int16, address: int16): (result: int16) is
+    if (scl < 0) or (scl > 127) then
+        result := -1;
+        return;
+    end if;
+    if (sda < 0) or (sda > 127) then
+        result := -1;
+        return;
+    end if;
+    result := ClCircuit(95, scl * 128 + sda, address, 2, 0);
+end sub;
+
+sub ClSht3xCentidegrees(): (result: int16) is
+    result := ClCircuit(96, 2, 0, 0, 0);
+end sub;
+
+sub ClSht3xHundredthsRH(): (result: int16) is
+    result := ClCircuit(96, 2, 1, 0, 0);
+end sub;
+
 # Write a zero-terminated string, clipping at the edge of the display.
 sub ClOledText(x: int16, y: int16, ink: int16, text: [uint8]): (status: int16) is
     if (x < 0) or (x >= 128) or (y < 0) or (y >= 64) or (ink < 0) or (ink > 1) then

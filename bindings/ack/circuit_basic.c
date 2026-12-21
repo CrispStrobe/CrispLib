@@ -892,3 +892,93 @@ void clbnrfcarrierdetect(int *result)
 {
     *result = clnrfcarrierdetect();
 }
+
+void clbds1307select(int *result, const int *sda, const int *scl)
+{
+    *result = clds1307select(*scl, *sda);
+}
+
+void clbds1307setdatetime(int *result, const int *second, const int *minute, const int *hour, const int *day, const int *month, const int *year)
+{
+    *result = clds1307setdatetime(*year, *month, *day, *hour, *minute, *second);
+}
+
+void clbds1307sample(int *result, const int *sda, const int *scl)
+{
+    *result = clds1307sample(*scl, *sda);
+}
+
+void clbds1307field(int *result, const int *field)
+{
+    *result = clds1307field(*field);
+}
+
+void clbds1307halted(int *result)
+{
+    *result = clds1307halted();
+}
+
+void clbmcp23017configureport(int *result, const int *pullups, const int *inputs, const int *port, const int *address, const int *sda, const int *scl)
+{
+    *result = clmcp23017configureport(*scl, *sda, *address, *port, *inputs, *pullups);
+}
+
+void clbmcp23017writeport(int *result, const int *levels, const int *port, const int *address, const int *sda, const int *scl)
+{
+    *result = clmcp23017writeport(*scl, *sda, *address, *port, *levels);
+}
+
+void clbmcp23017readport(int *result, const int *port, const int *address, const int *sda, const int *scl)
+{
+    *result = clmcp23017readport(*scl, *sda, *address, *port);
+}
+
+void clbds1621start(int *result, const int *address, const int *sda, const int *scl)
+{
+    *result = clds1621start(*scl, *sda, *address);
+}
+
+void clbds1621sample(int *result, const int *address, const int *sda, const int *scl)
+{
+    *result = clds1621sample(*scl, *sda, *address);
+}
+
+void clbds1621halfdegrees(int *result)
+{
+    *result = clds1621halfdegrees();
+}
+
+void clbds1621stop(int *result, const int *address, const int *sda, const int *scl)
+{
+    *result = clds1621stop(*scl, *sda, *address);
+}
+
+void clbadxl345begin(int *result, const int *address, const int *sda, const int *scl)
+{
+    *result = cladxl345begin(*scl, *sda, *address);
+}
+
+void clbadxl345sample(int *result, const int *address, const int *sda, const int *scl)
+{
+    *result = cladxl345sample(*scl, *sda, *address);
+}
+
+void clbadxl345axis(int *result, const int *axis)
+{
+    *result = cladxl345axis(*axis);
+}
+
+void clbsht3xsample(int *result, const int *address, const int *sda, const int *scl)
+{
+    *result = clsht3xsample(*scl, *sda, *address);
+}
+
+void clbsht3xcentidegrees(int *result)
+{
+    *result = clsht3xcentidegrees();
+}
+
+void clbsht3xhundredthsrh(int *result)
+{
+    *result = clsht3xhundredthsrh();
+}

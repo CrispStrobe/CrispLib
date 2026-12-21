@@ -2,6 +2,21 @@
 # SPDX-License-Identifier: MIT
 
 USAGE = {
+    'ds1307': (
+        'The oscillator runs the calendar from a crystal. A backup battery keeps it running when the main supply is off. The highest bit of the seconds register stops the oscillator.',
+        'Select the clock bus, set a complete time and date, and take one snapshot. The quick start sets the hour to noon on leap day in 2024. The year field returns 24. Check the halt flag before trusting the fields.'),
+    'mcp23017': (
+        'The expander maintains separate direction, output-latch, input and pull-up registers for each port. A pin configured as an input can be sampled even while nearby pins drive outputs.',
+        'Write 1 to the latch for port A before configuring its directions, then set the input mask to 254 (binary 11111110) to make GPA0 an output. With a switch from GPA1 to ground and its pull-up enabled, bit 1 reads 1 when released.'),
+    'ds1621': (
+        'The sensor converts temperature to a signed half-degree reading. The DONE bit shows when the conversion has finished.',
+        'Start a conversion and wait one second. On a successful sample, divide the reading by two for degrees Celsius. Stop the sensor when finished.'),
+    'adxl345': (
+        'The chip measures acceleration along three axes. At rest, the vertical axis usually measures about 1 g, and the other axes read near zero.',
+        'Start the accelerometer, wait for a sample, then read all three axes. Tilt the sensor and sample again. Multiply each count by about 0.0039 for acceleration in g.'),
+    'sht3x': (
+        'The sensor captures temperature and relative humidity together. Each result word carries a CRC, so a failed bus transfer or checksum invalidates both readings.',
+        'Take a sample and read both values from it. Divide each by 100 for degrees Celsius and percent relative humidity.'),
     '74hc165': (
         'The parallel-load pulse captures all eight inputs together. The controller then clocks the stored bits out of QH, leaving the input switches free to change before the next capture.',
         'Set one input high and capture the port. Use Shift165Input to inspect any input from that capture. If you move a switch, call Shift165Read again to obtain its new level. The quick start reads 165 (binary 10100101) and prints 1 because parallel input A, bit 0, is high.'),

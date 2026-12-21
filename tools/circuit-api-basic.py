@@ -98,7 +98,15 @@ def render_function(fn, operands):
     values = {**{p: parameter(p) for p in params}, **dict(zip('abcd', map(expr, operands))),
               'wide_bus': 'scl% * 256 + sda%', 'bus': 'scl% * 128 + sda%',
               'eeprom_save': '1', 'eeprom_load': '0'}
-    if name == 'AngleDegreesTenths':
+    if service.startswith(('DS1307_', 'MCP23017_', 'I2C_MEASURE_')):
+        if name == 'Ds1307Sample':
+            actual = ['bus']
+        elif 'address' in params:
+            actual = ['bus', *params[2:]]
+        else:
+            actual = params
+        body = ['=' + call(name, [values[p] for p in actual]).replace('FNCircuit', 'FNcl', 1)]
+    elif name == 'AngleDegreesTenths':
         body = ['LOCAL rawAngle%', 'rawAngle%=FNclangle(scl% * 128 + sda%, 0)',
                 'IF rawAngle% < 0 THEN =rawAngle%',
                 '=(((rawAngle%-zerocode%+4096) MOD 4096)*3600+2048) DIV 4096']

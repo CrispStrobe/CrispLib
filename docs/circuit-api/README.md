@@ -16,20 +16,18 @@ simulator. The supported combinations are listed in the platform guide.
 
 ## Device reference
 
-Choose a device for wiring, function signatures, and runnable programs.
-Each page links to the board recipes available for that device.
 
 | Devices | Reference pages |
 | --- | --- |
-| GPIO and input | [Buttons and GPIO](gpio.md), [LED PWM](led-pwm.md), [4×4 keypad](keypad-4x4.md), [PCF8574 GPIO expander](pcf8574.md) |
+| GPIO and input | [Buttons and GPIO](gpio.md), [LED PWM](led-pwm.md), [4×4 keypad](keypad-4x4.md), [PCF8574 GPIO expander](pcf8574.md), [MCP23017 GPIO expander](mcp23017.md) |
 | Shift registers | [74HC595 output](74hc595.md), [74HC165 input](74hc165.md) |
 | Motors | [L293D motor driver](l293d.md), [RC servo](servo.md) |
 | Displays | [HD44780 LCD](hd44780.md), [MAX7219 LED matrix](max7219.md), [Seven-segment digit](seven-segment.md), [SSD1306 OLED](ssd1306.md), [SH1106 OLED](sh1106.md) |
-| Clock and storage | [DS3231 real-time clock](ds3231.md), [AT24C02 EEPROM](at24c02.md) |
+| Clock and storage | [DS3231 real-time clock](ds3231.md), [AT24C02 EEPROM](at24c02.md), [DS1307 real-time clock](ds1307.md) |
 | Analog and power | [MCP3008 ADC](mcp3008.md), [MCP4725 DAC](mcp4725.md), [INA219 shunt and bus monitor](ina219.md) |
 | Light and color | [BH1750 light sensor](bh1750.md), [VEML7700 light sensor](veml7700.md), [TCS34725 color sensor](tcs34725.md) |
-| Position and motion | [AS5600 angle sensor](as5600.md), [MPU6050 motion sensor](mpu6050.md) |
-| Environmental sensors | [TMP36 temperature](tmp36.md), [BMP280 pressure and temperature](bmp280.md), [SGP30 raw gas signals](sgp30.md) |
+| Position and motion | [AS5600 angle sensor](as5600.md), [MPU6050 motion sensor](mpu6050.md), [ADXL345 accelerometer](adxl345.md) |
+| Environmental sensors | [TMP36 temperature](tmp36.md), [BMP280 pressure and temperature](bmp280.md), [SGP30 raw gas signals](sgp30.md), [DS1621 thermometer](ds1621.md), [SHT3x humidity and temperature](sht3x.md) |
 | Radio | [nRF24L01+ 2.4 GHz radio](nrf24.md) |
 
 ## Use the named functions in your code

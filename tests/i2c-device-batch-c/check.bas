@@ -2,27 +2,29 @@ REM SPDX-License-Identifier: MIT
 REM Protocol-only check for the CrispBASIC source binding. The fixture
 REM replaces the transport and serial read functions, not the driver code.
 PROCCircuitI2cDevicesInit
-pins%=19*128+18
+scl%=19
+sda%=18
 fixtureCalls%=0
 fixtureWaits%=0
-IF FNCircuitDs1307Sample(pins%)<>0 THEN ERROR 100,"RTC TRANSFER"
+IF FNCircuitDs1307Sample(scl%,sda%)<>0 THEN ERROR 100,"RTC TRANSFER"
 IF FNCircuitDs1307Halted<>1 OR FNCircuitDs1307Field(2)<>23 OR FNCircuitDs1307Field(4)<>29 THEN ERROR 100,"RTC DATA"
-IF FNCircuitDs1307SetDateTime(19,18,2027,2,29,0,0,0)<>-1 THEN ERROR 100,"RTC DATE"
-IF FNCircuitMcp23017ConfigurePort(pins%,&21,1,&F0,&F0)<>0 THEN ERROR 100,"PORT SETUP"
-IF FNCircuitMcp23017WritePort(pins%,&21,1,&0A)<>0 THEN ERROR 100,"PORT OUTPUT"
-IF FNCircuitMcp23017ReadPort(pins%,&21,1)<>&FA THEN ERROR 100,"PORT INPUT"
-IF FNCircuitMcp23017ReadPort(pins%,&21,2)<>-1 THEN ERROR 100,"PORT RANGE"
-IF FNCircuitDs1621Start(pins%,&4F)<>0 THEN ERROR 100,"THERMOMETER START"
-IF FNCircuitDs1621Sample(pins%,&4F)<>-8 THEN ERROR 100,"THERMOMETER READINESS"
+IF FNCircuitDs1307Select(scl%,sda%)<>0 THEN ERROR 100,"RTC SELECT"
+IF FNCircuitDs1307SetDateTime(2027,2,29,0,0,0)<>-1 THEN ERROR 100,"RTC DATE"
+IF FNCircuitMcp23017ConfigurePort(scl%,sda%,&21,1,&F0,&F0)<>0 THEN ERROR 100,"PORT SETUP"
+IF FNCircuitMcp23017WritePort(scl%,sda%,&21,1,&0A)<>0 THEN ERROR 100,"PORT OUTPUT"
+IF FNCircuitMcp23017ReadPort(scl%,sda%,&21,1)<>&FA THEN ERROR 100,"PORT INPUT"
+IF FNCircuitMcp23017ReadPort(scl%,sda%,&21,2)<>-1 THEN ERROR 100,"PORT RANGE"
+IF FNCircuitDs1621Start(scl%,sda%,&4F)<>0 THEN ERROR 100,"THERMOMETER START"
+IF FNCircuitDs1621Sample(scl%,sda%,&4F)<>-8 THEN ERROR 100,"THERMOMETER READINESS"
 IF FNCircuitDs1621HalfDegrees<>-32768 THEN ERROR 100,"THERMOMETER EMPTY"
-IF FNCircuitDs1621Sample(pins%,&4F)<>0 OR FNCircuitDs1621HalfDegrees<>-51 THEN ERROR 100,"THERMOMETER DATA"
-IF FNCircuitDs1621Stop(pins%,&4F)<>0 THEN ERROR 100,"THERMOMETER STOP"
-IF FNCircuitAdxl345Begin(pins%,&1D)<>0 THEN ERROR 100,"ACCELEROMETER SETUP"
-IF FNCircuitAdxl345Sample(pins%,&1D)<>0 THEN ERROR 100,"ACCELEROMETER READ"
+IF FNCircuitDs1621Sample(scl%,sda%,&4F)<>0 OR FNCircuitDs1621HalfDegrees<>-51 THEN ERROR 100,"THERMOMETER DATA"
+IF FNCircuitDs1621Stop(scl%,sda%,&4F)<>0 THEN ERROR 100,"THERMOMETER STOP"
+IF FNCircuitAdxl345Begin(scl%,sda%,&1D)<>0 THEN ERROR 100,"ACCELEROMETER SETUP"
+IF FNCircuitAdxl345Sample(scl%,sda%,&1D)<>0 THEN ERROR 100,"ACCELEROMETER READ"
 IF FNCircuitAdxl345Axis(0)<>128 OR FNCircuitAdxl345Axis(1)<>-256 OR FNCircuitAdxl345Axis(2)<>291 THEN ERROR 100,"ACCELEROMETER DATA"
-IF FNCircuitSht3xSample(pins%,&44)<>0 THEN ERROR 100,"HUMIDITY SAMPLE"
+IF FNCircuitSht3xSample(scl%,sda%,&44)<>0 THEN ERROR 100,"HUMIDITY SAMPLE"
 IF FNCircuitSht3xCentidegrees<>8552 OR FNCircuitSht3xHundredthsRH<>7458 THEN ERROR 100,"HUMIDITY DATA"
-IF FNCircuitSht3xSample(pins%,&44)<>-9 OR FNCircuitSht3xHundredthsRH<>-1 THEN ERROR 100,"HUMIDITY CRC"
+IF FNCircuitSht3xSample(scl%,sda%,&44)<>-9 OR FNCircuitSht3xHundredthsRH<>-1 THEN ERROR 100,"HUMIDITY CRC"
 IF fixtureCalls%<>20 OR fixtureWaits%<>2 THEN ERROR 100,"INCOMPLETE TRACE"
 PRINT "PASS"
 END

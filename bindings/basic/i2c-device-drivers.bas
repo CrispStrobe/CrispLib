@@ -6,12 +6,13 @@ REM Call once after starting the interpreter, before using a sample or getter.
 DEF PROCCircuitI2cDevicesInit
 DIM clDs1307Fields%(6), clAdxl345Axes%(2)
 clDs1307Ready%=0
+clDs1307Selected%=0
 clDs1621Ready%=0
 clAdxl345Ready%=0
 clSht3xReady%=0
 ENDPROC
 
-DEF FNCircuitDs1307Sample(pins%)
+DEF FNclDs1307Sample(pins%)
 LOCAL status%, field%, decoded%
 clDs1307Ready%=0
 status%=FNcli2cx(pins%, &68, 1, 7, 0, 0)
@@ -25,26 +26,33 @@ NEXT
 clDs1307Ready%=1
 =0
 
-DEF FNCircuitDs1307Field(field%)
+DEF FNclDs1307Field(field%)
 IF clDs1307Ready%=0 OR field%<0 OR field%>6 THEN =-1
 =clDs1307Fields%(field%)
 
-DEF FNCircuitDs1307Halted
+DEF FNclDs1307Halted
 IF clDs1307Ready%=0 THEN =-1
 =clDs1307Halted%
 
-DEF FNCircuitDs1307SetDateTime(scl%,sda%,year%,month%,day%,hour%,minute%,second%)
-IF scl%<0 OR scl%>127 OR sda%<0 OR sda%>127 OR scl%=sda% THEN =-1
+DEF FNclDs1307Select(scl%,sda%)
+clDs1307Selected%=0
+IF scl%=sda% THEN =-1
+clDs1307Pins%=scl%*128+sda%
+clDs1307Selected%=1
+=0
+
+DEF FNclDs1307SetDateTime(year%,month%,day%,hour%,minute%,second%)
+IF clDs1307Selected%=0 THEN =-1
 IF year%<2000 OR year%>2099 OR month%<1 OR month%>12 OR day%<1 OR day%>31 THEN =-1
 IF hour%<0 OR hour%>23 OR minute%<0 OR minute%>59 OR second%<0 OR second%>59 THEN =-1
 clDs1307Ready%=0
 REM Both clocks use the same seven BCD time registers.
-=FNclrtcsetdatetimeonbus(scl%*128+sda%,year%,month%,day%,hour%,minute%,second%)
+=FNclrtcsetdatetimeonbus(clDs1307Pins%,year%,month%,day%,hour%,minute%,second%)
 
 DEF FNclmcp23017valid(address%,port%)
 =(address%>=&20 AND address%<=&27 AND port%>=0 AND port%<=1)
 
-DEF FNCircuitMcp23017ConfigurePort(pins%,address%,port%,inputs%,pullups%)
+DEF FNclMcp23017ConfigurePort(pins%,address%,port%,inputs%,pullups%)
 LOCAL status%
 IF NOT FNclmcp23017valid(address%,port%) THEN =-1
 IF inputs%<0 OR inputs%>255 OR pullups%<0 OR pullups%>255 THEN =-1
@@ -52,26 +60,28 @@ status%=FNcli2cx(pins%,address%,2,0,&0C+port%,pullups%)
 IF status% THEN =status%
 =FNcli2cx(pins%,address%,2,0,port%,inputs%)
 
-DEF FNCircuitMcp23017WritePort(pins%,address%,port%,levels%)
+DEF FNclMcp23017WritePort(pins%,address%,port%,levels%)
 IF NOT FNclmcp23017valid(address%,port%) THEN =-1
 =FNcli2cx(pins%,address%,2,0,&14+port%,levels%)
 
-DEF FNCircuitMcp23017ReadPort(pins%,address%,port%)
+DEF FNclMcp23017ReadPort(pins%,address%,port%)
 LOCAL status%
 IF NOT FNclmcp23017valid(address%,port%) THEN =-1
 status%=FNcli2cx(pins%,address%,1,1,&12+port%,0)
 IF status% THEN =status%
 =FNserialByte(0)
 
-DEF FNCircuitDs1621Start(pins%,address%)
+DEF FNclDs1621Start(pins%,address%)
+clDs1621Ready%=0
 IF address%<&48 OR address%>&4F THEN =-1
 =FNcli2cx(pins%,address%,1,0,&EE,0)
 
-DEF FNCircuitDs1621Stop(pins%,address%)
+DEF FNclDs1621Stop(pins%,address%)
+clDs1621Ready%=0
 IF address%<&48 OR address%>&4F THEN =-1
 =FNcli2cx(pins%,address%,1,0,&22,0)
 
-DEF FNCircuitDs1621Sample(pins%,address%)
+DEF FNclDs1621Sample(pins%,address%)
 LOCAL status%, whole%
 clDs1621Ready%=0
 IF address%<&48 OR address%>&4F THEN =-1
@@ -86,11 +96,11 @@ clDs1621Value%=whole%*2+FNserialByte(1) DIV 128
 clDs1621Ready%=1
 =0
 
-DEF FNCircuitDs1621HalfDegrees
+DEF FNclDs1621HalfDegrees
 IF clDs1621Ready%=0 THEN =-32768
 =clDs1621Value%
 
-DEF FNCircuitAdxl345Begin(pins%,address%)
+DEF FNclAdxl345Begin(pins%,address%)
 LOCAL status%
 clAdxl345Ready%=0
 IF address%<>&53 AND address%<>&1D THEN =-1
@@ -104,7 +114,7 @@ status%=FNcli2cx(pins%,address%,2,0,&2C,&0A)
 IF status% THEN =status%
 =FNcli2cx(pins%,address%,2,0,&2D,8)
 
-DEF FNCircuitAdxl345Sample(pins%,address%)
+DEF FNclAdxl345Sample(pins%,address%)
 LOCAL status%, axis%, word%
 clAdxl345Ready%=0
 IF address%<>&53 AND address%<>&1D THEN =-1
@@ -118,11 +128,11 @@ NEXT
 clAdxl345Ready%=1
 =0
 
-DEF FNCircuitAdxl345Axis(axis%)
+DEF FNclAdxl345Axis(axis%)
 IF clAdxl345Ready%=0 OR axis%<0 OR axis%>2 THEN =-32768
 =clAdxl345Axes%(axis%)
 
-DEF FNCircuitSht3xSample(pins%,address%)
+DEF FNclSht3xSample(pins%,address%)
 LOCAL status%, temp%, humidity%
 clSht3xReady%=0
 IF address%<>&44 AND address%<>&45 THEN =-1
@@ -139,10 +149,10 @@ clSht3xHumidity%=(10000*humidity%+32767) DIV 65535
 clSht3xReady%=1
 =0
 
-DEF FNCircuitSht3xCentidegrees
+DEF FNclSht3xCentidegrees
 IF clSht3xReady%=0 THEN =-32768
 =clSht3xTemp%
 
-DEF FNCircuitSht3xHundredthsRH
+DEF FNclSht3xHundredthsRH
 IF clSht3xReady%=0 THEN =-1
 =clSht3xHumidity%

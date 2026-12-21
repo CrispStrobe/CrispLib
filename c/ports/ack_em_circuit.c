@@ -22,6 +22,7 @@
 #include <crisp/nrf24.h>
 #include <crisp/spi_peripherals.h>
 #include <crisp/ssd1306_canvas.h>
+#include <crisp/i2c_device_circuit.h>
 
 enum wire_operation {
     WIRE_MODE = 1, WIRE_WRITE, WIRE_READ, WIRE_WAIT, WIRE_I2C_READ, WIRE_I2C_WRITE,
@@ -227,6 +228,7 @@ static int lux_ready;
 static struct crisp_bmp280_sample bmp;
 static int bmp_ready;
 static struct crisp_sensor_sample sensors;
+static struct i2c_device_state i2c_devices;
 static struct crisp_nrf24_radio nrf24_radio;
 static int nrf24_ce_pin = -1;
 static int nrf24_ready;
@@ -368,6 +370,48 @@ int clcircuit(int service, int a, int b, int c, int d)
             lcd_stdout_error = 0;
         lcd_stdout = a;
         return lcd_stdout_error;
+    case CL_CIRCUIT_DS1307_SELECT:
+        i2c_devices.rtc_selected = 0;
+        if (a > 127 || b > 127 || a == b || c || d) return INVALID;
+        i2c_devices.rtc_scl = a;
+        i2c_devices.rtc_sda = b;
+        i2c_devices.rtc_selected = 1;
+        return 0;
+    case CL_CIRCUIT_DS1307_SET:
+        i2c_devices.rtc_ready = 0;
+        if (!i2c_devices.rtc_selected || a > 99 || b > 415 || c > 23 || d > 3839)
+            return INVALID;
+        pins.scl = i2c_devices.rtc_scl;
+        pins.sda = i2c_devices.rtc_sda;
+        return crisp_ds1307_set_datetime(&extended, 2000 + a, b / 32, b % 32, 0, c, d / 64, d % 64);
+    case CL_CIRCUIT_DS1307_SAMPLE:
+        i2c_devices.rtc_ready = 0;
+        if (c || d) return INVALID;
+        status = crisp_ds1307_read(&extended, &i2c_devices.rtc);
+        i2c_devices.rtc_ready = status == 0;
+        return status;
+    case CL_CIRCUIT_DS1307_FIELD:
+        if (!i2c_devices.rtc_ready || a > CRISP_RTC_FIELDS || b || c || d) return INVALID;
+        return a == CRISP_RTC_FIELDS ? i2c_devices.rtc.halted : i2c_devices.rtc.fields[a];
+    case CL_CIRCUIT_MCP23017_CONFIGURE:
+    case CL_CIRCUIT_MCP23017_WRITE:
+    case CL_CIRCUIT_MCP23017_READ:
+        if (a > 16383) return INVALID;
+        pins.scl = a / 128;
+        pins.sda = a % 128;
+        if (service == CL_CIRCUIT_MCP23017_CONFIGURE)
+            return crisp_mcp23017_configure_port(&extended, b, c / 256, c % 256, d);
+        if (service == CL_CIRCUIT_MCP23017_WRITE)
+            return crisp_mcp23017_write_port(&extended, b, c, d);
+        return d ? INVALID : crisp_mcp23017_read_port(&extended, b, c);
+    case CL_CIRCUIT_I2C_MEASURE_CONTROL:
+    case CL_CIRCUIT_I2C_MEASURE_SAMPLE:
+        if (a > 16383) return INVALID;
+        pins.scl = a / 128;
+        pins.sda = a % 128;
+        return i2c_device_measure(&i2c_devices, &extended, service, b, c, d);
+    case CL_CIRCUIT_I2C_MEASURE_VALUE:
+        return c || d ? INVALID : i2c_device_value(&i2c_devices, a, b);
     case CL_CIRCUIT_RTC_SELECT:
         if (a > 127 || b > 127 || a == b || c || d) return INVALID;
         rtc_pins = pins;

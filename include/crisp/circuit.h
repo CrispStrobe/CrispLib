@@ -90,7 +90,17 @@ enum crisp_circuit_service {
     CL_CIRCUIT_EEPROM_GET, /* slot, 0, 0, 0 */
     CL_CIRCUIT_EEPROM_SAVE, /* start, byte count, 0, 0 */
     CL_CIRCUIT_EEPROM_LOAD, /* start, byte count, 0, 0 */
-    CL_CIRCUIT_EEPROM_COMPLETED /* 0, 0, 0, 0 */
+    CL_CIRCUIT_EEPROM_COMPLETED /* 0, 0, 0, 0 */,
+    CL_CIRCUIT_DS1307_SELECT, /* scl, sda */
+    CL_CIRCUIT_DS1307_SET, /* year since 2000, month*32+day, hour, minute*64+second */
+    CL_CIRCUIT_DS1307_SAMPLE, /* scl, sda */
+    CL_CIRCUIT_DS1307_FIELD, /* 0..6: clock fields, 7: halt bit */
+    CL_CIRCUIT_MCP23017_CONFIGURE, /* packed bus, address, port*256+inputs, pullups */
+    CL_CIRCUIT_MCP23017_WRITE, /* packed bus, address, port, levels */
+    CL_CIRCUIT_MCP23017_READ, /* packed bus, address, port */
+    CL_CIRCUIT_I2C_MEASURE_CONTROL, /* packed bus, address, device, start flag */
+    CL_CIRCUIT_I2C_MEASURE_SAMPLE, /* packed bus, address, device */
+    CL_CIRCUIT_I2C_MEASURE_VALUE /* device, field */
 };
 
 int clcircuit(int service, int a, int b, int c, int d);

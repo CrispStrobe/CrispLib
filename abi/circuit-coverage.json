@@ -4629,5 +4629,6 @@
       "evidence": "../circuit-platforms.md#stop-and-restart-a-running-peripheral",
       "scope": "Continuous device example. Stop releases the processor or interface pins, and Start repeats the exercise."
     }
-  ]
+  ],
+  "pending": ["ds1307", "mcp23017", "ds1621", "adxl345", "sht3x"]
 }

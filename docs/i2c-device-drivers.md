@@ -7,8 +7,9 @@ status. SHT3x also needs a millisecond delay callback. Addresses in this guide
 are seven-bit values.
 
 The protocol checks exercise the C drivers with exact command and reply bytes.
-The CrispBASIC source binding has its own protocol fixture. The remaining
-language bindings and CrispWright examples are tracked in the [development plan](../PLAN.md).
+The [Circuit device reference](circuit-api/README.md#device-reference) documents
+each named API with five language examples and the current verification status.
+The [development plan](../PLAN.md) tracks editor integration and wired replay.
 
 ## DS1307 clock
 
@@ -144,54 +145,20 @@ if (crisp_sht3x_read(bus, 0x44, &sample) == 0) {
 
 [Declarations](../include/crisp/i2c_sensors.h) · [Implementation](../c/core/i2c_sensors.c)
 
-## CrispBASIC source binding
+## Language bindings
 
-Include [i2c-transfer.bas](../bindings/basic/i2c-transfer.bas),
-[ds3231.bas](../bindings/basic/ds3231.bas),
-[i2c-sensors.bas](../bindings/basic/i2c-sensors.bas), and
-[i2c-device-drivers.bas](../bindings/basic/i2c-device-drivers.bas) after your
-main program's `END`. Call `PROCCircuitI2cDevicesInit` once before the first
-operation. In the hosted Circuit interpreter, `pins% = scl% * 128 + sda%`
-encodes the two logical pin numbers.
+See the device reference for signatures, argument ranges, quick starts and
+an example for each function.
 
-| CrispBASIC function | Arguments and result |
-| --- | --- |
-| `FNCircuitDs1307SetDateTime` | SCL, SDA, year, month, day, hour, minute, second. Writes the clock and calculates Sunday as weekday 1. Returns status. |
-| `FNCircuitDs1307Sample` | Packed pins. Read the clock into the local snapshot. Returns status. |
-| `FNCircuitDs1307Field` | Field index 0–6 for seconds, minutes, hours, weekday, day, month, year. Returns −1 without a valid sample or for an invalid index. |
-| `FNCircuitDs1307Halted` | No arguments. Returns the sampled halt bit or −1 without a valid sample. |
-| `FNCircuitMcp23017ConfigurePort` | Packed pins, address, port 0 or 1, input mask, pull-up mask. Returns status. |
-| `FNCircuitMcp23017WritePort` | Packed pins, address, port, output octet. Returns status. |
-| `FNCircuitMcp23017ReadPort` | Packed pins, address, port. Returns the input octet or a negative status. |
-| `FNCircuitDs1621Start` | Packed pins, address. Starts the conversion and returns status. |
-| `FNCircuitDs1621Sample` | Packed pins, address. Returns status, including −8 while the conversion is in progress. |
-| `FNCircuitDs1621HalfDegrees` | No arguments. Returns a signed temperature in half-degrees Celsius or −32768 without a valid sample. |
-| `FNCircuitDs1621Stop` | Packed pins, address. Stops continuous conversion and returns status. |
-| `FNCircuitAdxl345Begin` | Packed pins, address. Checks the part ID and enables measurement. Returns status. |
-| `FNCircuitAdxl345Sample` | Packed pins, address. Reads all three axes and returns status. |
-| `FNCircuitAdxl345Axis` | Axis 0, 1, or 2. Returns signed X, Y, or Z counts or −32768 if unavailable. |
-| `FNCircuitSht3xSample` | Packed pins, address. Requests a measurement and checks both CRC bytes. Returns status. |
-| `FNCircuitSht3xCentidegrees` | No arguments. Returns a signed temperature in hundredths of °C or −32768 if unavailable. |
-| `FNCircuitSht3xHundredthsRH` | No arguments. Returns relative humidity in hundredths of %RH or −1 if unavailable. |
+- [DS1307 clock](circuit-api/ds1307.md)
+- [MCP23017 GPIO expander](circuit-api/mcp23017.md)
+- [DS1621 thermometer](circuit-api/ds1621.md)
+- [ADXL345 accelerometer](circuit-api/adxl345.md)
+- [SHT3x temperature and humidity](circuit-api/sht3x.md)
 
-Check the command status for zero before reading the result. For example,
-this program reads the SHT31 at address `&44` on Uno A5 and A4.
-
-```basic
-PROCCircuitI2cDevicesInit
-scl% = 19
-sda% = 18
-address% = &44
-status% = FNCircuitSht3xSample(scl% * 128 + sda%, address%)
-IF status% THEN ERROR 100, "SHT31 sample failed"
-PRINT "Temperature (C): "; FNCircuitSht3xCentidegrees / 100
-PRINT "Humidity (%RH): "; FNCircuitSht3xHundredthsRH / 100
-END
-```
-
-The CrispBASIC interpreter replay verifies all five command sequences, signed
-results, the sensor CRC error, and invalid arguments against a scripted
-transport. Concatenate the [protocol fixture](../tests/i2c-device-batch-c/check.bas)
-with the four source modules listed above, in that order, to run it.
-Wired replay and the ACK EM BASIC, CrispLogo, Cowgol, and ACK Pascal bindings
-are part of the [delivery tasks](../PLAN.md#ds1307-ds1621-adxl345-mcp23017-and-sht3x).
+The CrispBASIC Circuit examples use the library directive for the relevant
+device. For standalone replay, include the I²C transfer, DS3231,
+I²C sensor and I²C device source modules and the generated named wrappers
+from [basic.json](../bindings/circuit/basic.json). Call
+`PROCCircuitI2cDevicesInit` at program startup when assembling the
+standalone source.

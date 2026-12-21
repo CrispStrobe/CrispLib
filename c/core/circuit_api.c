@@ -1014,3 +1014,129 @@ int clnrfcarrierdetect(void)
 {
     return clcircuit(CL_CIRCUIT_NRF24_CARRIER, 0, 0, 0, 0);
 }
+
+int clds1307select(int scl, int sda)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_DS1307_SELECT, scl, sda, 0, 0);
+}
+
+int clds1307setdatetime(int year, int month, int day, int hour, int minute, int second)
+{
+    if (year < 2000 || year > 2099) return -1;
+    if (month < 1 || month > 12) return -1;
+    if (day < 1 || day > 31) return -1;
+    if (hour < 0 || hour > 23) return -1;
+    if (minute < 0 || minute > 59) return -1;
+    if (second < 0 || second > 59) return -1;
+    return clcircuit(CL_CIRCUIT_DS1307_SET, year - 2000, month * 32 + day, hour, minute * 64 + second);
+}
+
+int clds1307sample(int scl, int sda)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_DS1307_SAMPLE, scl, sda, 0, 0);
+}
+
+int clds1307field(int field)
+{
+    if (field < 0 || field > 6) return -1;
+    return clcircuit(CL_CIRCUIT_DS1307_FIELD, field, 0, 0, 0);
+}
+
+int clds1307halted(void)
+{
+    return clcircuit(CL_CIRCUIT_DS1307_FIELD, 7, 0, 0, 0);
+}
+
+int clmcp23017configureport(int scl, int sda, int address, int port, int inputs, int pullups)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    if (port < 0 || port > 1) return -1;
+    if (inputs < 0 || inputs > 255) return -1;
+    if (pullups < 0 || pullups > 255) return -1;
+    return clcircuit(CL_CIRCUIT_MCP23017_CONFIGURE, scl * 128 + sda, address, port * 256 + inputs, pullups);
+}
+
+int clmcp23017writeport(int scl, int sda, int address, int port, int levels)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    if (port < 0 || port > 1) return -1;
+    if (levels < 0 || levels > 255) return -1;
+    return clcircuit(CL_CIRCUIT_MCP23017_WRITE, scl * 128 + sda, address, port, levels);
+}
+
+int clmcp23017readport(int scl, int sda, int address, int port)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    if (port < 0 || port > 1) return -1;
+    return clcircuit(CL_CIRCUIT_MCP23017_READ, scl * 128 + sda, address, port, 0);
+}
+
+int clds1621start(int scl, int sda, int address)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_I2C_MEASURE_CONTROL, scl * 128 + sda, address, 0, 1);
+}
+
+int clds1621sample(int scl, int sda, int address)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_I2C_MEASURE_SAMPLE, scl * 128 + sda, address, 0, 0);
+}
+
+int clds1621halfdegrees(void)
+{
+    return clcircuit(CL_CIRCUIT_I2C_MEASURE_VALUE, 0, 0, 0, 0);
+}
+
+int clds1621stop(int scl, int sda, int address)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_I2C_MEASURE_CONTROL, scl * 128 + sda, address, 0, 0);
+}
+
+int cladxl345begin(int scl, int sda, int address)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_I2C_MEASURE_CONTROL, scl * 128 + sda, address, 1, 1);
+}
+
+int cladxl345sample(int scl, int sda, int address)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_I2C_MEASURE_SAMPLE, scl * 128 + sda, address, 1, 0);
+}
+
+int cladxl345axis(int axis)
+{
+    if (axis < 0 || axis > 2) return -32768;
+    return clcircuit(CL_CIRCUIT_I2C_MEASURE_VALUE, 1, axis, 0, 0);
+}
+
+int clsht3xsample(int scl, int sda, int address)
+{
+    if (scl < 0 || scl > 127) return -1;
+    if (sda < 0 || sda > 127) return -1;
+    return clcircuit(CL_CIRCUIT_I2C_MEASURE_SAMPLE, scl * 128 + sda, address, 2, 0);
+}
+
+int clsht3xcentidegrees(void)
+{
+    return clcircuit(CL_CIRCUIT_I2C_MEASURE_VALUE, 2, 0, 0, 0);
+}
+
+int clsht3xhundredthsrh(void)
+{
+    return clcircuit(CL_CIRCUIT_I2C_MEASURE_VALUE, 2, 1, 0, 0);
+}
