@@ -92,7 +92,7 @@ void microbit_startup(void)
     if (crisp_microbit_gpio_init())
         serial_line("GPIO INIT ERROR\n");
 }
-#elif defined(CRISP_MICROBIT_SENSOR_SNAPSHOTS) || defined(CRISP_MICROBIT_I2C_PERIPHERALS) || defined(CRISP_MICROBIT_SPI_SENSORS)
+#elif defined(CRISP_MICROBIT_EXTENDED_I2C) || defined(CRISP_MICROBIT_SENSOR_SNAPSHOTS) || defined(CRISP_MICROBIT_I2C_PERIPHERALS) || defined(CRISP_MICROBIT_SPI_SENSORS)
 #include "sensor-console.h"
 
 extern int crisp_microbit_i2c_init(void);
@@ -144,6 +144,11 @@ void sensorreport(int status)
 }
 
 void clbsensorreport(const int *status) { sensorreport(*status); }
+
+#ifdef CRISP_MICROBIT_EXTENDED_I2C
+void clreport(int status) { sensorreport(status); }
+void clbreport(const int *status) { sensorreport(*status); }
+#endif
 
 #endif
 

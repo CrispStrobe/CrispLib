@@ -44,6 +44,11 @@ case "$scenario" in
             "$sources/sensor-snapshots-ack.bas" > "$sources/sensor-ack.tmp"
         mv "$sources/sensor-ack.tmp" "$sources/sensor-snapshots-ack.bas"
         ;;
+    ds1307|mcp23017|ds1621|adxl345|sht3x)
+        programs=$scenario
+        sources=$lib/examples/circuit/stm32f030
+        runtime_define=-DCRISP_MICROBIT_EXTENDED_I2C
+        ;;
     tcs34725|ina219|mpu6050|veml7700|sgp30)
         programs=$scenario
         runtime_define=-DCRISP_MICROBIT_SENSOR_SNAPSHOTS
@@ -91,7 +96,7 @@ case "$scenario" in
         esac
         ;;
     *)
-        echo "Usage: $0 OUTPUT [gpio-motor|gpio-motor-workbench|gpio-input|gpio-output|gpio|pwm|pwm-stop|sensor-snapshots|i2c-peripherals|spi-sensors|gpio-peripherals|shift-registers|keypad|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36]" >&2
+        echo "Usage: $0 OUTPUT [gpio-motor|gpio-motor-workbench|gpio-input|gpio-output|gpio|pwm|pwm-stop|sensor-snapshots|ds1307|mcp23017|ds1621|adxl345|sht3x|i2c-peripherals|spi-sensors|gpio-peripherals|shift-registers|keypad|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36]" >&2
         echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
         exit 2
         ;;
@@ -114,6 +119,8 @@ link_image() {
             set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$core/spi_peripherals.c" "$runtime_define" "$@"
         elif [ "$scenario" = keypad ]; then
             set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$runtime_define" "$@"
+        elif [ "$runtime_define" = -DCRISP_MICROBIT_EXTENDED_I2C ]; then
+            set -- -DCRISP_I2C_EXTENDED_DEVICES_ONLY "$port/i2c-device-circuit.c" "$core/i2c_peripherals.c" "$core/i2c_sensors.c" "$@"
         elif [ "$runtime_define" = -DCRISP_MICROBIT_SENSOR_SNAPSHOTS ]; then
             set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c" "$@"
         elif [ "$runtime_define" = -DCRISP_MICROBIT_SPI_SENSORS ]; then
@@ -157,7 +164,7 @@ fi
 if [ -n "${CRISPBASIC_PROGRAM:-}" ]; then
     : "${CRISPBASIC:?Set CRISPBASIC to the CrispBASIC compiler}"
     case "$scenario" in
-        gpio-motor-workbench|gpio-input|gpio-output|gpio|pwm|pwm-stop|keypad|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|bmp280|servo|lcd20|oled-text|sh1106-text|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306) ;;
+        gpio-motor-workbench|gpio-input|gpio-output|gpio|pwm|pwm-stop|keypad|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|bmp280|servo|lcd20|oled-text|sh1106-text|ds1307|mcp23017|ds1621|adxl345|sht3x|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306) ;;
         *) echo "CrispBASIC export is unavailable for $scenario" >&2; exit 2 ;;
     esac
     "$CRISPBASIC" compile "$CRISPBASIC_PROGRAM" --target native --numeric-profile portable-integer \
@@ -234,6 +241,8 @@ if [ -n "${ACK:-}" ]; then
             set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$core/spi_peripherals.c" "$runtime_define"
         elif [ "$scenario" = keypad ]; then
             set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c" "$runtime_define"
+        elif [ "$runtime_define" = -DCRISP_MICROBIT_EXTENDED_I2C ]; then
+            set -- -DCRISP_I2C_EXTENDED_DEVICES_ONLY "$port/i2c-device-circuit.c" "$core/i2c_peripherals.c" "$core/i2c_sensors.c"
         elif [ "$runtime_define" = -DCRISP_MICROBIT_SENSOR_SNAPSHOTS ]; then
             set -- "$port/i2c-snapshot-circuit.c" "$core/i2c_sensors.c"
         elif [ "$runtime_define" = -DCRISP_MICROBIT_SPI_SENSORS ]; then
@@ -253,8 +262,29 @@ if [ -n "${ACK:-}" ]; then
         set -- "$port/gpio-circuit.c" "$core/gpio.c" "$core/l293d_circuit.c"
     fi
     "$ack" -m./microbit.descr -c -o ack-provider.o ack-provider.s
-    "$ack" -m./microbit.descr -c -I"$lib/include" -o circuit-api.o "$lib/c/core/circuit_api.c"
+    circuit_api=$core/circuit_api.c
     basic_api=$lib/bindings/ack/circuit_basic.c
+    if [ "$runtime_define" = -DCRISP_MICROBIT_EXTENDED_I2C ]; then
+        # The ACK application owns the first 32 KiB of flash.
+        case "$scenario" in
+            ds1307) names='ds1307(select|setdatetime|sample|field|halted)' ;;
+            mcp23017) names='mcp23017(configureport|writeport|readport)|delayms' ;;
+            ds1621) names='ds1621(start|sample|halfdegrees|stop)|delayms' ;;
+            adxl345) names='adxl345(begin|sample|axis)|delayms' ;;
+            sht3x) names='sht3x(sample|centidegrees|hundredthsrh)' ;;
+        esac
+        for surface in "$circuit_api" "$basic_api"; do
+            awk -v names="$names" '
+                /^#include/ { print }
+                $0 ~ ("^(int|void) clb?(" names ")\\(") { keep=1 }
+                keep { print }
+                /^}/ { keep=0 }
+            ' "$surface" > "$work/selected-$(basename "$surface")"
+        done
+        circuit_api=$work/selected-circuit_api.c
+        basic_api=$work/selected-circuit_basic.c
+    fi
+    "$ack" -m./microbit.descr -c -I"$lib/include" -o circuit-api.o "$circuit_api"
     case "$scenario" in
         oled-text|sh1106-text)
             # The string-based OLED surface provides these three wrappers.

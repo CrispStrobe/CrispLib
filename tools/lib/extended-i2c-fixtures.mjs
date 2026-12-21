@@ -8,6 +8,7 @@ export const extendedI2cDevices = {
 };
 
 export const extendedI2cTargets = {
+    'microbit-v2': {kind: 'microbit_breakout'},
     pico: {kind: 'pi_pico'},
     pico2: {kind: 'pi_pico', params: {variant: 'pico2'}},
     stm32f030: {kind: 'stm32f030'},
@@ -16,8 +17,9 @@ export const extendedI2cTargets = {
 
 export function extendedI2cFixture(platform, device, held) {
     const stm32 = platform.startsWith('stm32');
-    const controller = stm32 ? 'stm32' : 'pico';
-    const [scl, sda] = stm32 ? ['pa0', 'pa1'] : ['gp5', 'gp4'];
+    const microbit = platform === 'microbit-v2';
+    const controller = microbit ? 'mcu' : stm32 ? 'stm32' : 'pico';
+    const [scl, sda] = microbit ? ['p0', 'p1'] : stm32 ? ['pa0', 'pa1'] : ['gp5', 'gp4'];
     const levelShift = device === 'ds1307';
     const bench = {vcc: levelShift ? 5 : 3.3, parts: [], wires: []};
     const part = (id, kind, x, y, params = {}) => bench.parts.push({id, kind, x, y, params: structuredClone(params)});
@@ -43,7 +45,10 @@ export function extendedI2cFixture(platform, device, held) {
         wire(vcc, 'level.hv');
         wire(ground, 'level.gnd');
     }
-    if (stm32) {
+    if (microbit) {
+        wire(logicSupply, controller + '.3v_l');
+        wire(ground, controller + '.gnd_l');
+    } else if (stm32) {
         wire(logicSupply, controller + '.vdd');
         wire(logicSupply, controller + '.vdda');
         wire(ground, controller + '.vss');

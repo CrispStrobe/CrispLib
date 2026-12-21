@@ -1,5 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
-20 REM STM32F030 and STM32G030 use PA0 for SCL and PA1 for SDA. Addresses are seven-bit values.
+20 REM Pin arguments 0 and 1 map to STM32 PA0/PA1 or micro:bit V2 P0/P1. Addresses are seven-bit values.
 30 REM The fixture is at -10.5 C. Wait and retry only when the thermometer reports conversion is pending (-8).
 40 SCL%=0: SDA%=1: ADDRESS%=72
 50 CALL clbds1621start(SCL%, SDA%, ADDRESS%, RESULT%)

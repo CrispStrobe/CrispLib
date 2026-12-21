@@ -15,13 +15,22 @@ assert.ok(file && Object.hasOwn(extendedI2cTargets, platform) && Object.hasOwn(e
     'Usage: node tools/replay-native-i2c-devices.mjs CRISPWRIGHT CHIP DEVICE FIRMWARE [CASE]');
 
 const stm32 = platform.startsWith('stm32');
-const [scl, sda] = stm32 ? ['pa0', 'pa1'] : ['gp5', 'gp4'];
+const microbit = platform === 'microbit-v2';
+const [scl, sda] = microbit ? ['p0', 'p1'] : stm32 ? ['pa0', 'pa1'] : ['gp5', 'gp4'];
 const pins = [scl.toUpperCase(), sda.toUpperCase()];
 const load = path => import(pathToFileURL(resolve(app, 'scripts/lib', path)));
 const firmware = await readFile(file);
-const replay = stm32 ?
-    (await load('crisplib-stm32-wired-replay.mjs')).stm32WiredReplayFactory(platform, firmware) :
-    await (await load('crisplib-pico-wired-replay.mjs')).picoWiredReplayFactory(firmware, platform);
+let replay;
+if (microbit) {
+    const {microbitWiredReplayFactory} = await load('crisplib-microbit-wired-replay.mjs');
+    replay = await microbitWiredReplayFactory(firmware);
+} else if (stm32) {
+    const {stm32WiredReplayFactory} = await load('crisplib-stm32-wired-replay.mjs');
+    replay = stm32WiredReplayFactory(platform, firmware);
+} else {
+    const {picoWiredReplayFactory} = await load('crisplib-pico-wired-replay.mjs');
+    replay = await picoWiredReplayFactory(firmware, platform);
+}
 const {clockFrames} = await load('crisplib-i2c-trace.mjs');
 const require = createRequire(resolve(app, 'package.json'));
 const registry = pathToFileURL(require.resolve('bw-circuit-ui/model/parts-registry.js'));

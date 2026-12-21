@@ -70,8 +70,11 @@ and [20×4 text interface](docs/pico-lcd20.md).
   and Pico 2. See the [Pico and Pico 2 qualification report](reports/pico-extended-i2c-qualification.md).
 - [x] Compile native firmware for all five languages and replay it on
   STM32F030F4 and STM32G030C6. See the [STM32 qualification report](reports/stm32-extended-i2c-qualification.md).
+- [x] Compile native firmware for all five languages and replay it on
+  micro:bit V2. The [micro:bit qualification report](reports/microbit-extended-i2c-qualification.md)
+  records 25 firmware routes, 50 cold boots and 50 held-bus cases.
 - [ ] Publish the five native fixtures in the Circuit and Code galleries.
-  Done when Uno R3, classic Nano, Pico, Pico 2, STM32F030 and STM32G030 each
+  Done when Uno R3, classic Nano, Pico, Pico 2, STM32F030, STM32G030 and micro:bit V2 each
   offer every language, Run starts the chosen firmware, and the exact
   installed release passes the wired replay.
 - [ ] Qualify native firmware on the remaining targets. Done for each target

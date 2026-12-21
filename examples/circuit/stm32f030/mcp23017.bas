@@ -1,5 +1,5 @@
 10 REM SPDX-License-Identifier: MIT
-20 REM STM32F030 and STM32G030 use PA0 for SCL and PA1 for SDA. Addresses are seven-bit values.
+20 REM Pin arguments 0 and 1 map to STM32 PA0/PA1 or micro:bit V2 P0/P1. Addresses are seven-bit values.
 30 REM Set GPA0 high, leave GPA1 pulled up, then clear GPA0 and read the port.
 40 result% = FNCircuitMcp23017WritePort(0, 1, 32, 0, 1)
 50 IF result% <> 0 THEN GOTO 900

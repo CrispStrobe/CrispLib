@@ -1037,6 +1037,28 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "micro:bit V2 breakout"
+      ],
+      "devices": [
+        "ds1307",
+        "mcp23017",
+        "ds1621",
+        "adxl345",
+        "sht3x"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../../reports/microbit-extended-i2c-qualification.md",
+      "scope": "Native nRF52833 Intel HEX with open-drain P0 and P1, verified using cold boots, I²C frames, and held SCL and SDA."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "G-Pascal 65C02 with W65C22"
       ],
       "devices": [

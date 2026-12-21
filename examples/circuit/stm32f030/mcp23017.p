@@ -1,5 +1,5 @@
 { SPDX-License-Identifier: MIT }
-{ STM32F030 and STM32G030 use PA0 for SCL and PA1 for SDA. Addresses are seven-bit values. }
+{ Pin arguments 0 and 1 map to STM32 PA0/PA1 or micro:bit V2 P0/P1. Addresses are seven-bit values. }
 { Set GPA0 high, leave GPA1 pulled up, then clear GPA0 and read the port. }
 program Sensor;
 label 900, 999;

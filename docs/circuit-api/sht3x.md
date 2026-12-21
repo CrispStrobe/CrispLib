@@ -190,6 +190,7 @@ Read relative humidity in hundredths of %RH from 0 to 10000, or −1 without a v
 | Native simulator | Arduino Uno R3, Arduino Nano (classic) | All five | Native ATmega328P firmware with the fast I²C settle fix. Checked two cold boots and held SCL and SDA for each combination. [Replay and setup](../../reports/atmega328p-extended-i2c-qualification.md) |
 | Native simulator | Raspberry Pi Pico (RP2040), Raspberry Pi Pico 2 (RP2350) | All five | Wired native UF2 on Pico and ARM ELF on Pico 2 with cold boots, bus frame checks, and held SCL and SDA. [Replay and setup](../../reports/pico-extended-i2c-qualification.md) |
 | Native simulator | STM32F030F4, STM32G030C6 | All five | Native STM32 binaries with open-drain PA0 and PA1, verified using cold boots, I²C frames, and held SCL and SDA. [Replay and setup](../../reports/stm32-extended-i2c-qualification.md) |
+| Native simulator | micro:bit V2 breakout | All five | Native nRF52833 Intel HEX with open-drain P0 and P1, verified using cold boots, I²C frames, and held SCL and SDA. [Replay and setup](../../reports/microbit-extended-i2c-qualification.md) |
 
 All five means ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. Other board and language combinations await a provider, toolchain, or wired replay.
 
