@@ -66,9 +66,12 @@ and [20×4 text interface](docs/pico-lcd20.md).
 - [x] Compile native firmware for all five languages and replay it on Uno R3
   and classic Nano. The [ATmega328P qualification report](reports/atmega328p-extended-i2c-qualification.md)
   records 50 combinations with cold boots and held-bus tests.
+- [x] Compile native firmware for all five languages and replay it on Pico
+  and Pico 2. See the [Pico and Pico 2 qualification report](reports/pico-extended-i2c-qualification.md).
 - [ ] Publish the five native fixtures in the Circuit and Code galleries.
-  Done when Uno R3 and classic Nano each offer every language, Run starts
-  the chosen firmware, and the exact installed release passes the wired replay.
+  Done when Uno R3, classic Nano, Pico and Pico 2 each offer every language,
+  Run starts the chosen firmware, and the exact installed release passes
+  the wired replay.
 - [ ] Qualify native firmware on the remaining targets. Done for each target
   after compiling all offered languages and checking bus transactions and
   device output in its simulator. Track physical evidence separately.

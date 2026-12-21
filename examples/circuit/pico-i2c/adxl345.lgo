@@ -1,0 +1,14 @@
+; SPDX-License-Identifier: MIT
+; Pico and Pico 2 use GP5 for SCL and GP4 for SDA. Addresses are seven-bit values.
+; Read signed X, Y and Z counts from one acceleration snapshot.
+to peripheral
+  if notequalp (cladxl345begin 5 4 83) 0 [print "SENSOR-ERROR stop]
+  if notequalp (cldelayms 10) 0 [print "SENSOR-ERROR stop]
+  if notequalp (cladxl345sample 5 4 83) 0 [print "SENSOR-ERROR stop]
+  if notequalp (cladxl345axis 0) 64 [print "SENSOR-ERROR stop]
+  if notequalp (cladxl345axis 1) -128 [print "SENSOR-ERROR stop]
+  if notequalp (cladxl345axis 2) 256 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral

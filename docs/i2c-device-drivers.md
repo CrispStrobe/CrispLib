@@ -11,8 +11,9 @@ The [Circuit device reference](circuit-api/README.md#device-reference) documents
 each named API with five language examples and the current verification status.
 The [development plan](../PLAN.md) tracks editor integration and wired replay.
 
-The [Uno R3 and classic Nano firmware guide](../reports/atmega328p-extended-i2c-qualification.md)
-shows how to build and replay examples for all five languages with these devices.
+Build and replay these device examples in all five languages on
+[Uno R3 and classic Nano](../reports/atmega328p-extended-i2c-qualification.md)
+or [Pico and Pico 2](../reports/pico-extended-i2c-qualification.md).
 
 ## DS1307 clock
 

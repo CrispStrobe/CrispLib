@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# Pico and Pico 2 use GP5 for SCL and GP4 for SDA. Addresses are seven-bit values.
+# Set 29 February 2024 at 12:34:56 and read back the running clock.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClDs1307Select(5, 4) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1307SetDateTime(2027, 2, 29, 0, 0, 0) != -1 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1307SetDateTime(2024, 2, 29, 12, 34, 56) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1307Sample(5, 4) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1307Field(4) != 29 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1307Field(2) != 12 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1307Halted() != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");

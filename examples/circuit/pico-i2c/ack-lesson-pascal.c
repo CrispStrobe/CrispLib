@@ -44,7 +44,7 @@ void cli2ctimeout(void)
 
 void clreport(int status)
 {
-#if defined(CRISP_ACK_BMP280)
+#if defined(CRISP_ACK_BMP280) || defined(CRISP_ACK_EXTENDED_I2C)
     const char *line = status ? "SENSOR ERROR\n" : "SENSOR OK\n";
 #elif defined(CRISP_ACK_LCD20)
     const char *line = status ? "LCD ERROR\n" : "LCD OK\n";

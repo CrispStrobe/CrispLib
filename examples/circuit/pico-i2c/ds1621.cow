@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Pico and Pico 2 use GP5 for SCL and GP4 for SDA. Addresses are seven-bit values.
+# The fixture is at -10.5 C. Wait and retry only when the thermometer reports conversion is pending (-8).
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClDs1621Start(5, 4, 72) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+var status := ClDs1621Sample(5, 4, 72);
+if status == -8 then
+    if ClDelayMs(1000) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+    status := ClDs1621Sample(5, 4, 72);
+end if;
+if status != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1621HalfDegrees() != -21 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClDs1621Stop(5, 4, 72) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");

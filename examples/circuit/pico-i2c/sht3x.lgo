@@ -1,0 +1,13 @@
+; SPDX-License-Identifier: MIT
+; Pico and Pico 2 use GP5 for SCL and GP4 for SDA. Addresses are seven-bit values.
+; Read -10.50 C and 50.00 percent RH. The second address has no device.
+to peripheral
+  if notequalp (clsht3xsample 5 4 68) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clsht3xcentidegrees) -1050 [print "SENSOR-ERROR stop]
+  if notequalp (clsht3xhundredthsrh) 5000 [print "SENSOR-ERROR stop]
+  if notequalp (clsht3xsample 5 4 69) -3 [print "SENSOR-ERROR stop]
+  if notequalp (clsht3xhundredthsrh) -1 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral

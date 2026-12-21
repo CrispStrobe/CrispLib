@@ -1,0 +1,17 @@
+; SPDX-License-Identifier: MIT
+; Pico and Pico 2 use GP5 for SCL and GP4 for SDA. Addresses are seven-bit values.
+; The fixture is at -10.5 C. Wait and retry only when the thermometer reports conversion is pending (-8).
+to peripheral
+  if notequalp (clds1621start 5 4 72) 0 [print "SENSOR-ERROR stop]
+  localmake "status (clds1621sample 5 4 72)
+  if equalp :status -8 [
+    if notequalp (cldelayms 1000) 0 [print "SENSOR-ERROR stop]
+    localmake "status (clds1621sample 5 4 72)
+  ]
+  if notequalp :status 0 [print "SENSOR-ERROR stop]
+  if notequalp (clds1621halfdegrees) -21 [print "SENSOR-ERROR stop]
+  if notequalp (clds1621stop 5 4 72) 0 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# Pico and Pico 2 use GP5 for SCL and GP4 for SDA. Addresses are seven-bit values.
+# Set GPA0 high, leave GPA1 pulled up, then clear GPA0 and read the port.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClMcp23017WritePort(5, 4, 32, 0, 1) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMcp23017ConfigurePort(5, 4, 32, 0, 254, 2) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+# Let the weak pull-up settle before reading GPA1.
+if ClDelayMs(2) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMcp23017ReadPort(5, 4, 32, 0) != 3 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMcp23017WritePort(5, 4, 32, 0, 0) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMcp23017ReadPort(5, 4, 32, 0) != 2 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");

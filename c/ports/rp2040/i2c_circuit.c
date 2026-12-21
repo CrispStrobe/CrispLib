@@ -9,6 +9,7 @@
 #include <crisp/circuit_gadgets.h>
 #include <crisp/hd44780.h>
 #include <crisp/i2c_sensors.h>
+#include <crisp/i2c_device_circuit.h>
 #include <crisp/rp2040_i2c.h>
 #include <crisp/rp2040_circuit.h>
 #include <crisp/rp2040_spi.h>
@@ -65,6 +66,7 @@ static int lux_ready;
 static struct crisp_bmp280_sample bmp;
 static int bmp_ready;
 static struct crisp_sensor_sample sensors;
+static struct i2c_device_state i2c_devices;
 
 static int uses_spi(int pin)
 {
@@ -117,7 +119,11 @@ int crisp_rp2040_i2c_circuit_init(int scl, int sda)
         return CRISP_I2C_GPIO_INVALID;
     status = crisp_rp2040_i2c_init(&gpio, scl, sda, &bus, &byte_bus);
     if (!status) {
+        int device;
         board_ready = 1;
+        i2c_devices.rtc_selected = i2c_devices.rtc_ready = 0;
+        for (device = 0; device < I2C_DEVICE_COUNT; ++device)
+            i2c_devices.ready[device] = 0;
         lcd_ready = rtc_ready = lux_ready = bmp_ready = sensors.count = 0;
 #ifdef CRISP_RP2040_LCD_STDOUT
         reset_lcd_console();
@@ -222,6 +228,35 @@ int clcircuit(int service, int a, int b, int c, int d)
         return CRISP_I2C_GPIO_INVALID;
 
     switch (service) {
+    case CL_CIRCUIT_DS1307_SELECT:
+        if (a != gpio.scl || b != gpio.sda) {
+            i2c_devices.rtc_selected = 0;
+            return CRISP_I2C_GPIO_INVALID;
+        }
+        return i2c_device_service(&i2c_devices, &bus, service, a, b, c, d);
+    case CL_CIRCUIT_DS1307_SAMPLE:
+        if (a != gpio.scl || b != gpio.sda) {
+            i2c_devices.rtc_ready = 0;
+            return CRISP_I2C_GPIO_INVALID;
+        }
+        return i2c_device_service(&i2c_devices, &bus, service, a, b, c, d);
+    case CL_CIRCUIT_MCP23017_CONFIGURE:
+    case CL_CIRCUIT_MCP23017_WRITE:
+    case CL_CIRCUIT_MCP23017_READ:
+        if (a != gpio.scl * 128 + gpio.sda)
+            return CRISP_I2C_GPIO_INVALID;
+        return i2c_device_service(&i2c_devices, &bus, service, a, b, c, d);
+    case CL_CIRCUIT_I2C_MEASURE_CONTROL:
+    case CL_CIRCUIT_I2C_MEASURE_SAMPLE:
+        if (a != gpio.scl * 128 + gpio.sda) {
+            if (c < I2C_DEVICE_COUNT) i2c_devices.ready[c] = 0;
+            return CRISP_I2C_GPIO_INVALID;
+        }
+        return i2c_device_service(&i2c_devices, &bus, service, a, b, c, d);
+    case CL_CIRCUIT_DS1307_SET:
+    case CL_CIRCUIT_DS1307_FIELD:
+    case CL_CIRCUIT_I2C_MEASURE_VALUE:
+        return i2c_device_service(&i2c_devices, &bus, service, a, b, c, d);
     case CL_CIRCUIT_LCD_BEGIN:
         if (a != gpio.scl * 128 + gpio.sda || (c != CRISP_LCD_16X2 && c != CRISP_LCD_20X4))
             return CRISP_I2C_GPIO_INVALID;

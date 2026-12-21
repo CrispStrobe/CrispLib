@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY [pico|pico2]" >&2
+    echo "Usage: $0 l293d|lcd20|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|bmp280|servo|oled-text|sh1106-text|peripherals|spi-sensors|sensor-snapshots|ds1307|mcp23017|ds1621|adxl345|sht3x|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36|keypad OUTPUT_DIRECTORY [pico|pico2]" >&2
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
@@ -53,7 +53,7 @@ matrix_pair=OFF
 if [ "$scenario" = max7219-chain ]; then matrix_pair=ON; fi
 case "$scenario" in
     l293d|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|servo|max7219|max7219-chain|mcp3008) gpio_only=ON; lcd20=OFF ;;
-    bmp280|peripherals|spi-sensors|sensor-snapshots|pcf8574|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|bh1750|as5600|ssd1306) gpio_only=OFF; lcd20=OFF ;;
+    bmp280|peripherals|spi-sensors|sensor-snapshots|ds1307|mcp23017|ds1621|adxl345|sht3x|pcf8574|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|bh1750|as5600|ssd1306) gpio_only=OFF; lcd20=OFF ;;
     lcd20|hd44780) gpio_only=OFF; lcd20=ON ;;
     oled-text|sh1106-text) gpio_only=OFF; lcd20=OFF; oled=ON ;;
     *) echo "Unsupported Pico Circuit example: $scenario" >&2; exit 2 ;;
@@ -90,7 +90,7 @@ if [ "$mode" = all ] || [ "$mode" = logo ]; then
     case "$logo_compiler" in /*) ;; *) logo_compiler=$PWD/$logo_compiler ;; esac
     logo_source=$scenario.lgo
     case "$scenario" in
-        gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|sensor-snapshots|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306)
+        gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|sensor-snapshots|gpio-peripherals|shift-registers|74hc595|74hc165|seven-segment|tmp36|keypad|bmp280|servo|ds1307|mcp23017|ds1621|adxl345|sht3x|pcf8574|hd44780|ds3231|mcp4725|at24c02|tcs34725|ina219|mpu6050|veml7700|sgp30|max7219|max7219-chain|mcp3008|bh1750|as5600|ssd1306)
             python3 "$lib/tools/prepare-circuit-logo.py" "$lib/bindings/circuit/peripherals.lgo" "$lesson_source/$scenario.lgo" > "$work/$logo_source"
             ;;
         *)
@@ -152,6 +152,11 @@ case "$scenario" in
         if [ "$scenario" = hd44780 ]; then
             set -- "$@" "$core/circuit_text.c" "$lib/bindings/ack/circuit_text_basic.c"
         fi
+        ack_binding=$lib/bindings/ack/circuit_basic.c
+        pascal_runtime=$examples/ack-lesson-pascal.c
+        ;;
+    ds1307|mcp23017|ds1621|adxl345|sht3x)
+        set -- -DCRISP_ACK_EXTENDED_I2C "$@" "$core/circuit_api.c"
         ack_binding=$lib/bindings/ack/circuit_basic.c
         pascal_runtime=$examples/ack-lesson-pascal.c
         ;;

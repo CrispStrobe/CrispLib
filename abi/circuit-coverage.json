@@ -991,6 +991,29 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "Raspberry Pi Pico (RP2040)",
+        "Raspberry Pi Pico 2 (RP2350)"
+      ],
+      "devices": [
+        "ds1307",
+        "mcp23017",
+        "ds1621",
+        "adxl345",
+        "sht3x"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../../reports/pico-extended-i2c-qualification.md",
+      "scope": "Wired native UF2 on Pico and ARM ELF on Pico 2 with cold boots, bus frame checks, and held SCL and SDA."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "G-Pascal 65C02 with W65C22"
       ],
       "devices": [
