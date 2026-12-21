@@ -18,21 +18,21 @@ between transactions.
 ## Build and replay
 
 Use the [STM32 toolchain setup](../docs/stm32-i2c-device-cards.md#build-and-replay).
-Set \`CRISPWRIGHT_ROOT\` to a CrispWright checkout with the wired simulator
+Set `CRISPWRIGHT_ROOT` to a CrispWright checkout with the wired simulator
 dependencies installed. Run from the CrispLib checkout.
 
-\`\`\`sh
+```sh
 out=$(mktemp -d)
 device=mcp23017
 
 for board in stm32f030 stm32g030; do
     tools/build-stm32f030-circuit.sh "$device" "$out/$board" "$board" || exit 1
     for language in crispbasic logo cowgol ack-basic pascal; do
-        node tools/replay-native-i2c-devices.mjs "$CRISPWRIGHT_ROOT" "$board" \\
+        node tools/replay-native-i2c-devices.mjs "$CRISPWRIGHT_ROOT" "$board" \
             "$device" "$out/$board/$language.bin" || exit 1
     done
 done
-\`\`\`
+```
 
 All 50 device, board and language combinations compiled and passed
 the wired simulator replay. The 100 cold boots checked device output,

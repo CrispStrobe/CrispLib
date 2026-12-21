@@ -18,13 +18,13 @@ simulated wiring.
 ## Build and replay
 
 Use the [Pico toolchain setup](../docs/pico-i2c-device-cards.md#build-and-replay).
-Set \`CRISPWRIGHT_ROOT\` to a CrispWright checkout with its simulator dependencies
+Set `CRISPWRIGHT_ROOT` to a CrispWright checkout with its simulator dependencies
 installed and the LabWired WASM bundle staged for Pico 2.
 
-Run these commands from the CrispLib checkout. Set \`device\` to a device ID
+Run these commands from the CrispLib checkout. Set `device` to a device ID
 from the table, using lowercase letters.
 
-\`\`\`sh
+```sh
 out=$(mktemp -d)
 device=mcp23017
 
@@ -33,11 +33,11 @@ for board in pico pico2; do
     ext=uf2
     if [ "$board" = pico2 ]; then ext=elf; fi
     for language in crispbasic logo cowgol ack-basic pascal; do
-        node tools/replay-pico-i2c-devices.mjs "$CRISPWRIGHT_ROOT" "$board" \\
+        node tools/replay-pico-i2c-devices.mjs "$CRISPWRIGHT_ROOT" "$board" \
             "$device" "$out/$board/$language.$ext" || exit 1
     done
 done
-\`\`\`
+```
 
 The replay checks two cold boots and two separate bus faults with SDA or SCL
 held low. Each normal run checks the bus frames and leaves both GPIOs released.
@@ -64,7 +64,7 @@ The [exact board pin passed upstream CI](https://github.com/CrispStrobe/cw-board
 | Raspberry Pi Pico SDK | a1438dff1d38bd9c65dbd693f0e5db4b9ae91779 |
 | ACK toolchain checkout | ccaf2df2982307aa965430d43a656c66b90bd75f |
 | ARM GCC | 13.2.1 |
-| LabWired WASM SHA-256 | \`0975588a1c529c7b3fcdb7d1e714637d75e4585ed76c0028e8c3e96a44fb5c46\` |
+| LabWired WASM SHA-256 | `0975588a1c529c7b3fcdb7d1e714637d75e4585ed76c0028e8c3e96a44fb5c46` |
 
 This report covers compiled firmware in the wired simulator. Installed
 galleries and physical boards have separate qualification tasks.
