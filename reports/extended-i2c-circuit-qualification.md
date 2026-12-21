@@ -15,6 +15,11 @@ clock lease was released.
 | [ADXL345](../docs/circuit-api/adxl345.md) | The three signed readings were 64, −128 and 256 counts. |
 | [SHT3x](../docs/circuit-api/sht3x.md) | The SHT31 fixture returned −1050 hundredths of °C and 5000 hundredths of %RH from the same measurement. |
 
+A final replay on the seated Uno circuits passed another 100 checks. It
+ran each device test and each gallery program again, checked that Stop
+released the simulated pins and clock during an active transfer, and compiled
+and ran all 25 quick starts from the published device pages.
+
 The five languages were ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol and
 ACK Pascal. The controller profiles were Uno R3, classic Nano, Mega,
 RP2040 Pico, ESP8266, micro:bit breakout, STM32F030F4, STM32G030C6,

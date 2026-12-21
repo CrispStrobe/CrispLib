@@ -60,7 +60,7 @@ and [20×4 text interface](docs/pico-lcd20.md).
   five Circuit consumers.
 - [x] Add selectable examples for Circuit and Code and qualify the hosted
   programs. The [qualification report](reports/extended-i2c-circuit-qualification.md)
-  records 250 board/language runs and 25 Uno gallery programs.
+  records 250 board/language runs, 25 Uno gallery programs and the 100-check seated replay.
 - [ ] Qualify Stop during a pending measurement. Done when each simulator
   route releases the clock and I²C lines and runs a new sample after Stop.
 - [ ] Add native firmware examples using the portable I²C drivers. Done for
