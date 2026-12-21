@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# STM32F030 and STM32G030 use PA0 for SCL and PA1 for SDA. Addresses are seven-bit values.
+# Set GPA0 high, leave GPA1 pulled up, then clear GPA0 and read the port.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClMcp23017WritePort(0, 1, 32, 0, 1) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMcp23017ConfigurePort(0, 1, 32, 0, 254, 2) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+# Let the weak pull-up settle before reading GPA1.
+if ClDelayMs(2) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMcp23017ReadPort(0, 1, 32, 0) != 3 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMcp23017WritePort(0, 1, 32, 0, 0) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClMcp23017ReadPort(0, 1, 32, 0) != 2 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");

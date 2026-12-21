@@ -1014,6 +1014,29 @@
     {
       "mode": "Native simulator",
       "profiles": [
+        "STM32F030F4",
+        "STM32G030C6"
+      ],
+      "devices": [
+        "ds1307",
+        "mcp23017",
+        "ds1621",
+        "adxl345",
+        "sht3x"
+      ],
+      "languages": [
+        "ack",
+        "basic",
+        "logo",
+        "cowgol",
+        "pascal"
+      ],
+      "evidence": "../../reports/stm32-extended-i2c-qualification.md",
+      "scope": "Native STM32 binaries with open-drain PA0 and PA1, verified using cold boots, I²C frames, and held SCL and SDA."
+    },
+    {
+      "mode": "Native simulator",
+      "profiles": [
         "G-Pascal 65C02 with W65C22"
       ],
       "devices": [

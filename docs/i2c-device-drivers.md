@@ -12,8 +12,9 @@ each named API with five language examples and the current verification status.
 The [development plan](../PLAN.md) tracks editor integration and wired replay.
 
 Build and replay these device examples in all five languages on
-[Uno R3 and classic Nano](../reports/atmega328p-extended-i2c-qualification.md)
-or [Pico and Pico 2](../reports/pico-extended-i2c-qualification.md).
+[Uno R3 and classic Nano](../reports/atmega328p-extended-i2c-qualification.md),
+[Pico and Pico 2](../reports/pico-extended-i2c-qualification.md) or
+[STM32F030 and STM32G030](../reports/stm32-extended-i2c-qualification.md).
 
 ## DS1307 clock
 

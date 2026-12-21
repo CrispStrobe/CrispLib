@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# STM32F030 and STM32G030 use PA0 for SCL and PA1 for SDA. Addresses are seven-bit values.
+# Read -10.50 C and 50.00 percent RH. The second address has no device.
+include "cowgol.coh";
+include "brickwright.coh";
+include "circuit.coh";
+include "peripherals.coh";
+
+if ClSht3xSample(0, 1, 68) != 0 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClSht3xCentidegrees() != -1050 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClSht3xHundredthsRH() != 5000 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClSht3xSample(0, 1, 69) != -3 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+if ClSht3xHundredthsRH() != -1 then bw_print_text("SENSOR ERROR"); ExitWithError(); end if;
+bw_print_text("SENSOR OK");

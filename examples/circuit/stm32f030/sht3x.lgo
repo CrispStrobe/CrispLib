@@ -1,0 +1,13 @@
+; SPDX-License-Identifier: MIT
+; STM32F030 and STM32G030 use PA0 for SCL and PA1 for SDA. Addresses are seven-bit values.
+; Read -10.50 C and 50.00 percent RH. The second address has no device.
+to peripheral
+  if notequalp (clsht3xsample 0 1 68) 0 [print "SENSOR-ERROR stop]
+  if notequalp (clsht3xcentidegrees) -1050 [print "SENSOR-ERROR stop]
+  if notequalp (clsht3xhundredthsrh) 5000 [print "SENSOR-ERROR stop]
+  if notequalp (clsht3xsample 0 1 69) -3 [print "SENSOR-ERROR stop]
+  if notequalp (clsht3xhundredthsrh) -1 [print "SENSOR-ERROR stop]
+  print "SENSOR-OK
+end
+
+peripheral

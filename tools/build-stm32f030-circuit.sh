@@ -3,7 +3,7 @@
 set -eu
 
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-    echo "Usage: $0 spi-sensors|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|i2c-peripherals|sensor-snapshots|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|shift-registers|keypad|pcf8574|hd44780|ds3231|ds3231-calendar|mcp4725|at24c02|at24c02-block|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|max7219-chain|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
+    echo "Usage: $0 spi-sensors|gpio-motor|gpio-input|gpio-output|gpio|pwm|pwm-stop|button-led|i2c-peripherals|sensor-snapshots|ds1307|mcp23017|ds1621|adxl345|sht3x|tcs34725|lcd20|l293d|bmp280|servo|oled-text|sh1106-text|gpio-peripherals|shift-registers|keypad|pcf8574|hd44780|ds3231|ds3231-calendar|mcp4725|at24c02|at24c02-block|ina219|mpu6050|veml7700|sgp30|bh1750|max7219|max7219-chain|mcp3008|as5600|ssd1306|74hc595|74hc165|seven-segment|tmp36 OUTPUT_DIRECTORY [stm32f030|stm32g030]" >&2
     echo 'Add -stop to pcf8574, ds3231, mcp3008, bh1750, as5600, ssd1306, bmp280 or servo for a continuous lesson.' >&2
     exit 2
 fi
@@ -91,6 +91,17 @@ case "$scenario" in
         example_define=-DCRISP_BMP280_FIXED32
         peripheral_names='bmp280(begin|sample|temperaturecode|pressure|temperaturetenthsc|pressuretenthshpa)'
         set -- "$port/bmp280-circuit.c" "$core/i2c_gpio.c" "$core/circuit_devices.c"
+        ;;
+    ds1307|mcp23017|ds1621|adxl345|sht3x)
+        example_define=-DCRISP_SENSOR_SNAPSHOTS_EXAMPLE
+        case "$scenario" in
+            ds1307) peripheral_names='ds1307(select|setdatetime|sample|field|halted)' ;;
+            mcp23017) peripheral_names='mcp23017(configureport|writeport|readport)|delayms' ;;
+            ds1621) peripheral_names='ds1621(start|sample|halfdegrees|stop)|delayms' ;;
+            adxl345) peripheral_names='adxl345(begin|sample|axis)|delayms' ;;
+            sht3x) peripheral_names='sht3x(sample|centidegrees|hundredthsrh)' ;;
+        esac
+        set -- -DCRISP_I2C_EXTENDED_DEVICES_ONLY "$port/i2c-device-circuit.c" "$core/i2c_gpio.c" "$core/i2c_peripherals.c" "$core/i2c_sensors.c"
         ;;
     tcs34725)
         example_define=-DCRISP_TCS34725_EXAMPLE
