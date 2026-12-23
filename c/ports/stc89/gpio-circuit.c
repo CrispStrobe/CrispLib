@@ -131,17 +131,17 @@ static int led_pulses(int pin, int duty, int period, int cycles)
         return -1;
 
     if (!high || high == period) {
-        drive(mask, high != 0);
+        drive_output(mask, high != 0);
         status = wait_ms(period * cycles);
     } else {
         while (cycles-- > 0 && !status) {
-            drive(mask, 1);
+            drive_output(mask, 1);
             status = wait_ms(high);
-            drive(mask, 0);
+            drive_output(mask, 0);
             if (!status) status = wait_ms(period - high);
         }
     }
-    drive(mask, 0);
+    drive_output(mask, 0);
     return status;
 }
 #endif

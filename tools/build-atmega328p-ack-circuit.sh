@@ -319,6 +319,8 @@ link() {
     if [ "$scenario" = bmp280 ]; then
         python3 "$lib/tools/join-avr-service.py" "$out/$image.hex" compensation.hex
     fi
+    # 32 KB flash; the assembler tools do not know the device's size.
+    python3 "$lib/tools/check-ihex-size.py" "$out/$image.hex" 32768
     end_bss=$(awk '$NF == "endbss" { print $1 }' "$image.symbols")
     printf '%s: %d bytes static SRAM including alignment\n' "$image" "$((0x$end_bss - 0x100))"
 }

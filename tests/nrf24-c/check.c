@@ -421,6 +421,30 @@ static void test_xn297_framing(void)
     assert(memcmp(got_addr, addr, 5) == 0);
     assert(memcmp(got_payload, payload, 8) == 0);
 
+    /* On the air the CRC is that of the published XN297 drivers: CRC-16 from
+     * 0xB5D2 over the scrambled bytes, XORed with a constant for the length. */
+    {
+        static const struct { int len; unsigned int xorout; } published[] = {
+            {1, 0x8BBBU}, {2, 0x85E1U}, {3, 0x3E8CU}, {4, 0x451EU},
+            {5, 0x18E6U}, {6, 0x6B24U}, {7, 0xE7ABU}, {8, 0x3828U}
+        };
+        int n, i, bit;
+        for (n = 0; n < (int)(sizeof(published) / sizeof(published[0])); ++n) {
+            unsigned int crc = 0xB5D2U;
+            int size = 5 + published[n].len;
+            assert(crisp_xn297_encode(addr, 5, payload, published[n].len, frame,
+                (int)sizeof(frame)) == size + 2);
+            for (i = 0; i < size; ++i) {
+                crc ^= (unsigned int)frame[i] << 8;
+                for (bit = 0; bit < 8; ++bit)
+                    crc = ((crc << 1) ^ (crc & 0x8000U ? 0x1021U : 0U)) & 0xFFFFU;
+            }
+            crc ^= published[n].xorout;
+            assert(frame[size] == (crc >> 8));
+            assert(frame[size + 1] == (crc & 0xFFU));
+        }
+    }
+
     /* Flipping any bit must fail CRC check with -2. */
     frame[6] ^= 0x04;
     assert(crisp_xn297_decode(frame, flen, 5, got_addr, got_payload, (int)sizeof(got_payload)) == -2);
