@@ -1,33 +1,33 @@
 ! SPDX-License-Identifier: MIT
 .sect .text; .sect .rom; .sect .data; .sect .bss
-.define avr_probe_init, i2cok, i2cheld, i2cerror, __trap
-.extern crisp_atmega328p_circuit_init, _avr_uart_putc
+.define avr_probe_init, _i2cok, _i2cheld, _i2cerror, __trap
+.extern _crisp_atmega328p_circuit_init, .avr_uart_putc
 
 .sect .text
 avr_probe_init:
-	jmp crisp_atmega328p_circuit_init
+	jmp _crisp_atmega328p_circuit_init
 
-i2cok:
+_i2cok:
 	ldi r30, lo8(ok)
 	ldi r31, hi8(ok)
 	rjmp report
-i2cheld:
+_i2cheld:
 	ldi r30, lo8(held)
 	ldi r31, hi8(held)
 	rjmp report
-i2cerror:
+_i2cerror:
 	ldi r30, lo8(error)
 	ldi r31, hi8(error)
 report:
 	lpm r24, Z+
 	tst r24
 	breq 1f
-	call _avr_uart_putc
+	call .avr_uart_putc
 	rjmp report
 1:
 	ret
 __trap:
-	rcall i2cerror
+	rcall _i2cerror
 2:
 	rjmp 2b
 

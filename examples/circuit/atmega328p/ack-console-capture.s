@@ -1,12 +1,12 @@
 ! SPDX-License-Identifier: MIT
 .sect .text; .sect .rom; .sect .data; .sect .bss
-.define _avr_putc
-.extern crisp_atmega328p_console_put, _avr_uart_putc
+.define .avr_putc
+.extern _crisp_atmega328p_console_put, .avr_uart_putc
 .sect .text
 
 ! Preserve the ACK console probe's length, SRAM pointer and flash pointer.
 ! The C capture function takes an integer on the EM22 argument stack.
-_avr_putc:
+.avr_putc:
 	push r20
 	push r21
 	push r26
@@ -16,7 +16,7 @@ _avr_putc:
 	push r24
 	push r1
 	push r24
-	call crisp_atmega328p_console_put
+	call _crisp_atmega328p_console_put
 	pop r0
 	pop r0
 	tst r24
@@ -30,4 +30,4 @@ _avr_putc:
 	breq 1f
 	ret
 1:
-	jmp _avr_uart_putc
+	jmp .avr_uart_putc

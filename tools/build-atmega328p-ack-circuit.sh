@@ -233,9 +233,9 @@ case "$runtime" in
             "$platform/l293d-probe-runtime.s" > fixture-runtime.s
         if [ "$scenario" = gpio-peripherals ]; then
             cat >> fixture-runtime.s <<'ASM'
-.define liveok
+.define _liveok
 .sect .text
-liveok:
+_liveok:
     ldi r30, lo8(live_text)
     ldi r31, hi8(live_text)
     jmp report
@@ -269,10 +269,10 @@ ASM
 esac
 case "$runtime" in
     i2c-peripherals|lcd20|oled-text|sh1106-text)
-        sed 's/_avr_putc/_avr_uart_putc/g' boot.s > capture-boot.s
+        sed 's/[.]avr_putc/.avr_uart_putc/g' boot.s > capture-boot.s
         mv capture-boot.s boot.s
         # The receipt must bypass the capture hook even on the error path.
-        sed 's/_avr_putc/_avr_uart_putc/g' fixture-runtime.s > capture-runtime.s
+        sed 's/[.]avr_putc/.avr_uart_putc/g' fixture-runtime.s > capture-runtime.s
         mv capture-runtime.s fixture-runtime.s
         "$assembler" -u -o ack-console-capture.o "$examples/ack-console-capture.s"
         objects="$objects ack-console-capture.o"

@@ -1,8 +1,8 @@
 ! SPDX-License-Identifier: MIT
 .sect .text; .sect .rom; .sect .data; .sect .bss
-.define crisp_bmp280_decode
+.define _crisp_bmp280_decode
 .sect .text
-crisp_bmp280_decode:
+_crisp_bmp280_decode:
     in r30, 0x3d
     in r31, 0x3e
     ldd r24, Z+3

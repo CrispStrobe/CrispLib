@@ -52,9 +52,9 @@ glyphs:""")
 elif not sys.argv[2:]:
     print("""! Generated from c/core/ssd1306_font.h.
 .sect .text; .sect .rom; .sect .data; .sect .bss
-.define crisp_avr_glyph_row
+.define _crisp_avr_glyph_row
 .sect .text
-crisp_avr_glyph_row:
+_crisp_avr_glyph_row:
     in r30, 0x3d
     in r31, 0x3e
     ldd r24, Z+3
