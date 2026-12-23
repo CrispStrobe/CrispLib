@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 #include <crisp/nrf24.h>
 
-#define NRF24_POLL_LIMIT 256
+/* 50 us apart. The slowest legal setting needs 83 ms: 16 transmissions of
+ * 1.5 ms at 250 kbps, and 15 retry delays of 4 ms. */
+#define NRF24_POLL_LIMIT 2000
 
 static int radio_valid(const struct crisp_nrf24_radio *radio)
 {
@@ -573,12 +575,15 @@ static unsigned char bit_reverse8(unsigned char b)
     return out;
 }
 
-static unsigned int xn297_crc16(const unsigned char *data, int len)
+/* CRC-16/CCITT over the bits as they are before scrambling, inverted. The
+ * published drivers have the same CRC as one over the scrambled bits that
+ * starts with 0xB5D2 and ends with a table lookup by frame length. */
+static unsigned int xn297_crc16(const unsigned char *frame, int len)
 {
-    unsigned int crc = 0xB5D2U;
+    unsigned int crc = 0xFFFFU;
     int i, bit;
     for (i = 0; i < len; ++i) {
-        crc ^= ((unsigned int)data[i]) << 8;
+        crc ^= ((unsigned int)(frame[i] ^ xn297_scramble[i]) & 0xFFU) << 8;
         for (bit = 0; bit < 8; ++bit) {
             if (crc & 0x8000U)
                 crc = ((crc << 1) ^ 0x1021U) & 0xFFFFU;
@@ -586,7 +591,7 @@ static unsigned int xn297_crc16(const unsigned char *data, int len)
                 crc = (crc << 1) & 0xFFFFU;
         }
     }
-    return crc;
+    return crc ^ 0xFFFFU;
 }
 
 int crisp_xn297_encode(const unsigned char *addr, int addr_len,
@@ -611,7 +616,7 @@ int crisp_xn297_encode(const unsigned char *addr, int addr_len,
     for (i = 0; i < payload_len; ++i)
         out[addr_len + i] = (unsigned char)(bit_reverse8(payload[i]) ^ xn297_scramble[addr_len + i]);
 
-    /* CRC-16 over the scrambled address + payload, then XOR with next two scramble bytes. */
+    /* The CRC is scrambled like the bytes before it. */
     crc = xn297_crc16(out, addr_len + payload_len);
     out[addr_len + payload_len] = (unsigned char)(((crc >> 8) & 0xFFU) ^ xn297_scramble[addr_len + payload_len]);
     out[addr_len + payload_len + 1] = (unsigned char)((crc & 0xFFU) ^ xn297_scramble[addr_len + payload_len + 1]);

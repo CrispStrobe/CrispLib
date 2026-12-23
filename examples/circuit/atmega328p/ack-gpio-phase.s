@@ -1,7 +1,7 @@
 ! SPDX-License-Identifier: MIT
-.define clstep
+.define _clstep
 .sect .text
-clstep:
+_clstep:
     in r30, 0x3d
     in r31, 0x3e
     ldd r19, Z+3

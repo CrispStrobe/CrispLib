@@ -1,14 +1,14 @@
 ! SPDX-License-Identifier: MIT
 .sect .text; .sect .rom; .sect .data; .sect .bss
-.define avr_probe_init, sensorreport, __trap
-.extern crisp_atmega328p_circuit_init, _avr_putc
+.define avr_probe_init, _sensorreport, __trap
+.extern _crisp_atmega328p_circuit_init, .avr_putc
 
 .sect .text
 avr_probe_init:
-	jmp crisp_atmega328p_circuit_init
+	jmp _crisp_atmega328p_circuit_init
 
 ! The fixture passes 0 for success, 1 for a mismatch, or an I2C fault code.
-sensorreport:
+_sensorreport:
 	in r30, 0x3d
 	in r31, 0x3e
 	ldd r19, Z+3
@@ -22,9 +22,9 @@ sensorreport:
 	neg r19
 	mov r24, r19
 	subi r24, 208
-	call _avr_putc
+	call .avr_putc
 	ldi r24, 10
-	jmp _avr_putc
+	jmp .avr_putc
 ok:
 	ldi r30, lo8(ok_text)
 	ldi r31, hi8(ok_text)
@@ -36,7 +36,7 @@ write:
 	lpm r24, Z+
 	tst r24
 	breq 1f
-	call _avr_putc
+	call .avr_putc
 	rjmp write
 1:
 	ret
